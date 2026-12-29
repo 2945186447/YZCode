@@ -52,7 +52,11 @@ const Context = createContext<MarketingTouchController | null>(null);
 // 导出给左下角活动仲裁层（SidebarBottomActivity）读取 Banner 可见性；控制器仍是唯一 owner。
 export { Context as MarketingTouchContext };
 
-export function MarketingTouchProvider({
+export function MarketingTouchProvider(props: { children: ReactNode; desktop: boolean }) {
+  const platform = usePlatform();
+  return platform.enterpriseAuth ? props.children : <OfficialMarketingTouchProvider {...props} />;
+}
+function OfficialMarketingTouchProvider({
   children,
   desktop,
 }: {
@@ -86,8 +90,8 @@ export function MarketingTouchProvider({
   );
   const refreshStartEntitlementRef = useRef(startEntitlement.refresh);
   refreshStartEntitlementRef.current = startEntitlement.refresh;
-  const identity = user?.id ?? "anonymous";
   const createRuntime = useCallback(() => {
+    const isSignedIn = Boolean(user);
     const service = services.marketingTouchService;
     // 冷启动竞态修复：IntlProvider 读完 setting.json 之前 locale 只是占位初值（中文系统即 zh-CN），
     // 以前这时就创建 runtime 发 marketing/touch，X-Client-Language 会带错语言。等语言确定后再启动；
@@ -246,7 +250,7 @@ export function MarketingTouchProvider({
             };
           }
         }
-        if (!user) {
+        if (!isSignedIn) {
           requestLogin();
           return { status: "cancelled" };
         }
@@ -311,8 +315,7 @@ export function MarketingTouchProvider({
   }, [
     services,
     platform,
-    identity,
-    Boolean(user),
+    user,
     restoring,
     locale,
     localeResolved,

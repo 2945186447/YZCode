@@ -132,10 +132,8 @@ export function usePluginUiToolCallModel(
   }, [
     onOpenSidePane,
     presentation,
-    routedSurfaceKey,
     toolCall.title,
     toolCall.toolId,
-    toolSurfaceKey,
   ]);
 
   const handleDisplayModeRequest = useCallback(
@@ -148,9 +146,10 @@ export function usePluginUiToolCallModel(
     },
     [onOpenSidePane, openInSidePane],
   );
+  const onOpenBrowserUrl = context.onOpenBrowserUrl;
   const handleOpenExternal = useCallback(
-    (url: string) => context.onOpenBrowserUrl?.(url),
-    [context.onOpenBrowserUrl],
+    (url: string) => onOpenBrowserUrl?.(url),
+    [onOpenBrowserUrl],
   );
 
   // MCP 的业务失败仍可能是 completed 且带 UI 元数据；只检查有结果会让错误行争抢同一页面并留下空白卡片。

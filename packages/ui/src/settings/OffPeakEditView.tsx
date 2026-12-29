@@ -289,7 +289,6 @@ export function OffPeakEditView({
       confirmLabel: intl.formatMessage({ id: "offPeak.discard.confirm" }),
       confirmVariant: "destructive",
       showCloseButton: true,
-      showKeyboardHints: false,
       presentation: "automation-confirmation",
     });
     if (confirmed) onBack();
@@ -352,6 +351,7 @@ export function OffPeakEditView({
     onBack,
     onSubmit,
     prompt,
+    showToast,
     title,
     workspacePath,
     selectedProject,

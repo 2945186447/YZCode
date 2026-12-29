@@ -44,7 +44,7 @@ const RUNTIME_RECYCLE_RETRY_DELAYS_MS = [250, 1_000, 3_000] as const;
 /**
  * runtime 反复回收、退避重连额度耗尽时写入 `lastError` 的终态 code（`fault.subscription.*` 词表）。
  *
- * Bug 原因：这里原来直接存中文句子「ZCode agent runtime 已被回收，重连未成功」，会话错误面板和
+ * Bug 原因：这里原来直接存中文句子「YZCode agent runtime 已被回收，重连未成功」，会话错误面板和
  * 子代理输出区都原样显示，英文等界面也看到中文；遥测按 code 聚合时还只能归到
  * `fault.subscribe.unknown`。现在 store 只存 code，文案在显示层用下面的 formatConversationSubscriptionError 按当前 locale 翻译。
  */
@@ -107,10 +107,10 @@ function isRuntimeRecycleError(error: unknown): boolean {
   return (
     // 冷订阅可能亲自拉起新 runtime；restart 令在途 ACK 失效后仍须有界重订，不能停在 error。
     message.includes("fault.subscription.runtimeRestarted") ||
-    message.includes("ZCode agent transport closed") ||
-    message.includes("ZCode Protocol client disposed") ||
-    message.includes("ZCode Protocol client is disposed") ||
-    message.includes("ZCode Agent runtime is not running")
+    message.includes("YZCode agent transport closed") ||
+    message.includes("YZCode Protocol client disposed") ||
+    message.includes("YZCode Protocol client is disposed") ||
+    message.includes("YZCode Agent runtime is not running")
   );
 }
 

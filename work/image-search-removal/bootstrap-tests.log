@@ -1,0 +1,348 @@
+apps/zcode-cli                           |  WARN  Unsupported engine: wanted: {"node":"24.14.0"} (current: {"node":"v24.24.0","pnpm":"10.33.2"})
+
+ RUN  v4.1.4 C:/Users/24531/Desktop/Aias/YZCode_go/YZCode/apps/zcode-cli/packages/bootstrap
+
+ ❯ tests/plugins.test.ts (60 tests | 23 failed) 188960ms
+     × keeps every bundled plugin package, manifest, and seed version aligned 35ms
+     × resolves design default and explicit preference: undefined 5004ms
+     × resolves design default and explicit preference: true 5000ms
+     × resolves design default and explicit preference: false 5048ms
+     × does not restore retired official image search from stale CDN or installed cache 5001ms
+     × can disable one document plugin without disabling the other formats 4401ms
+     × includes the merged YZCode official marketplace and Claude marketplace for empty storage 3268ms
+     × installs and enables a marketplace plugin from a zip URL source through the facade 5002ms
+     × preserves an explicit user disable when installing a plugin 5013ms
+     × preserves an explicit workspace disable when installing a plugin 5011ms
+     × uninstalls a built-in by suppressing it and purging config 5000ms
+     × preserves hook executable mode when rebuilding an older filesystem version 2902ms
+     × projects bundled iOS simulator skills, commands, and MCP when enabled 5010ms
+     × projects bundled Android emulator skills, commands, and MCP when enabled 5013ms
+     × persists sensitive plugin options in the selected User or Workspace config 5009ms
+     × writes Workspace enablement without mutating User config 5017ms
+     × writes nested Workspace plugin state to the Workspace-owned config 5003ms
+     × keeps Marketplace default enablement in User config for a legacy Workspace scope 5003ms
+     × ignores Marketplace declarations from Workspace config 5027ms
+     × resolves User relative marketplace paths from the declaring config directory 5004ms
+     × keeps official marketplace projection when User declares a reserved id 5003ms
+     × matches Workspace config paths case-insensitively on Windows 2ms
+     × default-enables skill-creator through the app-startup plugin discovery path 5001ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 23 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/plugins.test.ts > YZCode plugins > keeps every bundled plugin package, manifest, and seed version aligned
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/plugins.test.ts:260:79
+    258|       });
+    259|       for (const requiredSeedPath of plugin.requiredSeedPaths ?? []) {
+    260|         expect(existsSync(join(packageRoot, ...requiredSeedPath.split(…
+       |                                                                               ^
+    261|       }
+    262|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/23]⎯
+
+ FAIL  tests/plugins.test.ts > YZCode plugins > resolves design default and explicit preference: undefined
+ FAIL  tests/plugins.test.ts > YZCode plugins > resolves design default and explicit preference: true
+ FAIL  tests/plugins.test.ts > YZCode plugins > resolves design default and explicit preference: false
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/plugins.test.ts:335:36
+    333|   });
+    334|
+    335|   it.each([undefined, true, false])(
+       |                                    ^
+    336|     "resolves design default and explicit preference: %s",
+    337|     async (enabled) => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/23]⎯
+
+ FAIL  tests/plugins.test.ts > YZCode plugins > does not restore retired official image search from stale CDN or installed cache
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/plugins.test.ts:377:3
+    375|   );
+    376|
+    377|   it("does not restore retired official image search from stale CDN or…
+       |   ^
+    378|     const root = await mkdtemp(join(tmpdir(), "zcode-retired-image-sea…
+    379|     const pluginStorageRoot = join(root, "plugins");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/23]⎯
+
+ FAIL  tests/plugins.test.ts > YZCode plugins > can disable one document plugin without disabling the other formats
+AssertionError: expected undefined to be false // Object.is equality
+
+- Expected:
+false
+
++ Received:
+undefined
+
+ ❯ tests/plugins.test.ts:441:86
+    439|         workingDirectory: root,
+    440|       });
+    441|       expect(outcome.plugins.find((plugin) => plugin.name === "documen…
+       |                                                                                      ^
+    442|       for (const name of ["pdf", "presentations", "spreadsheets"])
+    443|         expect(outcome.plugins.find((plugin) => plugin.name === name)?…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/23]⎯
+
+ FAIL  tests/plugins.test.ts > YZCode plugins > includes the merged YZCode official marketplace and Claude marketplace for empty storage
+AssertionError: expected [ { …(6) }, { …(6) } ] to deeply equal ArrayContaining{…}
+
+- Expected
++ Received
+
+@@ -1,17 +1,19 @@
+- ArrayContaining [
+-   ObjectContaining {
++ [
++   {
++     "description": "Official YZCode plugins marketplace: built-in and community plugins for YZCode.",
+      "id": "zcode-plugins-official",
+      "isOfficial": true,
+      "name": "zcode-plugins-official",
+-     "pluginCount": 16,
++     "pluginCount": 15,
+      "source": {
+        "source": "url",
+        "url": "https://cdn-zcode.z.ai/zcode/official-plugin/marketplace.json",
+      },
+    },
+-   ObjectContaining {
++   {
++     "description": "Directory of popular Claude Code extensions including development tools, productivity plugins, and MCP integrations",
+      "id": "claude-plugins-official",
+      "isOfficial": true,
+      "name": "claude-plugins-official",
+      "pluginCount": 0,
+      "source": {
+
+ ❯ tests/plugins.test.ts:812:37
+    810|       });
+    811|
+    812|       expect(overview.marketplaces).toEqual(
+       |                                     ^
+    813|         expect.arrayContaining([
+    814|           expect.objectContaining({
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/23]⎯
+
+ FAIL  tests/plugins.test.ts > YZCode plugins > installs and enables a marketplace plugin from a zip URL source through the facade
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/plugins.test.ts:1055:3
+    1053|   }, 30_000);
+    1054|
+    1055|   it("installs and enables a marketplace plugin from a zip URL source …
+       |   ^
+    1056|     const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-zip-mar…
+    1057|     const pluginStorageRoot = join(root, "plugins");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/23]⎯
+
+ FAIL  tests/plugins.test.ts > YZCode plugins > preserves an explicit user disable when installing a plugin
+ FAIL  tests/plugins.test.ts > YZCode plugins > preserves an explicit workspace disable when installing a plugin
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/plugins.test.ts:1153:42
+    1151|   });
+    1152|
+    1153|   it.each(["user", "workspace"] as const)("preserves an explicit %s di…
+       |                                          ^
+    1154|     const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-reinsta…
+    1155|     const pluginStorageRoot = join(root, "plugins");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/23]⎯
+
+ FAIL  tests/plugins.test.ts > YZCode plugins > uninstalls a built-in by suppressing it and purging config
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/plugins.test.ts:1431:3
+    1429|   });
+    1430|
+    1431|   it("uninstalls a built-in by suppressing it and purging config", asy…
+       |   ^
+    1432|     const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-uninsta…
+    1433|     const pluginStorageRoot = join(root, "plugins");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/23]⎯
+
+ FAIL  tests/plugins.test.ts > YZCode plugins > preserves hook executable mode when rebuilding an older filesystem version
+AssertionError: expected +0 not to be +0 // Object.is equality
+ ❯ tests/plugins.test.ts:1977:88
+    1975|       await resolveOfficialPluginRoots({ storageRoot: pluginStorageRoo…
+    1976|
+    1977|       expect((await stat(join(targetRoot, "hooks", "run-hook.cmd"))).m…
+       |                                                                                        ^
+    1978|     } finally {
+    1979|       process.argv[1] = originalEntrypoint;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/23]⎯
+
+ FAIL  tests/plugins.test.ts > YZCode plugins > projects bundled iOS simulator skills, commands, and MCP when enabled
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/plugins.test.ts:2047:3
+    2045|   });
+    2046|
+    2047|   it("projects bundled iOS simulator skills, commands, and MCP when en…
+       |   ^
+    2048|     const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-plugins…
+    2049|     const configPath = join(root, "config.json");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/23]⎯
+
+ FAIL  tests/plugins.test.ts > YZCode plugins > projects bundled Android emulator skills, commands, and MCP when enabled
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/plugins.test.ts:2128:3
+    2126|   });
+    2127|
+    2128|   it("projects bundled Android emulator skills, commands, and MCP when…
+       |   ^
+    2129|     const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-plugins…
+    2130|     const configPath = join(root, "config.json");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/23]⎯
+
+ FAIL  tests/plugins.test.ts > YZCode plugins > persists sensitive plugin options in the selected User or Workspace config
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/plugins.test.ts:2219:3
+    2217|   });
+    2218|
+    2219|   it("persists sensitive plugin options in the selected User or Worksp…
+       |   ^
+    2220|     const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-plugin-…
+    2221|     const userConfigPath = join(root, "user-config.json");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/23]⎯
+
+ FAIL  tests/plugins.test.ts > YZCode plugins > writes Workspace enablement without mutating User config
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/plugins.test.ts:2344:3
+    2342|   });
+    2343|
+    2344|   it("writes Workspace enablement without mutating User config", async…
+       |   ^
+    2345|     const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-plugin-…
+    2346|     const userConfigPath = join(root, "user-config.json");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/23]⎯
+
+ FAIL  tests/plugins.test.ts > YZCode plugins > writes nested Workspace plugin state to the Workspace-owned config
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/plugins.test.ts:2393:3
+    2391|   });
+    2392|
+    2393|   it("writes nested Workspace plugin state to the Workspace-owned conf…
+       |   ^
+    2394|     const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-nested-…
+    2395|     const repositoryRoot = join(root, "repository");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/23]⎯
+
+ FAIL  tests/plugins.test.ts > YZCode plugins > keeps Marketplace default enablement in User config for a legacy Workspace scope
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/plugins.test.ts:2501:3
+    2499|   });
+    2500|
+    2501|   it("keeps Marketplace default enablement in User config for a legacy…
+       |   ^
+    2502|     const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-user-ma…
+    2503|     const pluginStorageRoot = join(root, "plugins");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/23]⎯
+
+ FAIL  tests/plugins.test.ts > YZCode plugins > ignores Marketplace declarations from Workspace config
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/plugins.test.ts:2656:3
+    2654|   });
+    2655|
+    2656|   it("ignores Marketplace declarations from Workspace config", async (…
+       |   ^
+    2657|     const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-ignore-…
+    2658|     const marketplaceId = "workspace-market";
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/23]⎯
+
+ FAIL  tests/plugins.test.ts > YZCode plugins > resolves User relative marketplace paths from the declaring config directory
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/plugins.test.ts:2695:3
+    2693|   });
+    2694|
+    2695|   it("resolves User relative marketplace paths from the declaring conf…
+       |   ^
+    2696|     const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-user-ma…
+    2697|     const userConfigPath = join(root, "user", "config.json");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/23]⎯
+
+ FAIL  tests/plugins.test.ts > YZCode plugins > keeps official marketplace projection when User declares a reserved id
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/plugins.test.ts:2736:3
+    2734|   });
+    2735|
+    2736|   it("keeps official marketplace projection when User declares a reser…
+       |   ^
+    2737|     const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-reserve…
+    2738|     const pluginStorageRoot = join(root, "plugins");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/23]⎯
+
+ FAIL  tests/plugins.test.ts > YZCode plugins > matches Workspace config paths case-insensitively on Windows
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/plugins.test.ts:2921:83
+    2919|
+    2920|   it("matches Workspace config paths case-insensitively on Windows", (…
+    2921|     expect(isWorkspacePluginConfigPath("C:\\repo\\.ZCODE\\CONFIG.JSON"…
+       |                                                                                   ^
+    2922|     expect(isWorkspacePluginConfigPath("C:\\repo\\zcode.json", "win32"…
+    2923|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/23]⎯
+
+ FAIL  tests/plugins.test.ts > YZCode plugins > default-enables skill-creator through the app-startup plugin discovery path
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/plugins.test.ts:2929:3
+    2927|   // path does. Without forwarding the default-enabled set, `/skill sk…
+    2928|   // failed with "Skill not found" inside a session even though it was…
+    2929|   it("default-enables skill-creator through the app-startup plugin dis…
+       |   ^
+    2930|     const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-startup…
+    2931|     const pluginStorageRoot = join(root, "plugins");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/23]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  23 failed | 37 passed (60)
+   Start at  09:34:48
+   Duration  241.27s (transform 21.31s, setup 0ms, import 51.05s, tests 188.96s, environment 0ms)
+
+undefined
+C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\packages\bootstrap:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run tests/plugins.test.ts

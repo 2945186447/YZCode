@@ -1,8 +1,9 @@
 import { mkdirSync, writeFileSync } from "node:fs";
+import { unlink } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const root = resolve(import.meta.dirname, "..");
-const target = process.argv[2];
 const readyMarkerNames = {
   main: ".main-build-ready",
   host: ".host-build-ready",
@@ -14,14 +15,28 @@ const readyMarkerNames = {
   "extension-host": ".extension-host-build-ready",
 };
 
-if (!Object.hasOwn(readyMarkerNames, target)) {
-  throw new Error(`unknown ready marker target: ${target ?? "<empty>"}`);
+export async function resetDevReadyMarkers(desktopRoot = root) {
+  // 开发重启保留已有入口，仅撤销本轮就绪状态；dev.mjs 等待各目标重新构建后放行。
+  await Promise.all(
+    Object.values(readyMarkerNames).map(async (name) => {
+      await unlink(resolve(desktopRoot, "out", name)).catch((error) => {
+        if (error.code !== "ENOENT") throw error;
+      });
+    }),
+  );
 }
 
-const readyMarkerPath = resolve(root, "out", readyMarkerNames[target]);
-
-mkdirSync(dirname(readyMarkerPath), { recursive: true });
-
-// tsup 的 CLI 级 onSuccess 会被每个子构建单独触发，不能代表 desktop 整体构建完成。
-// 这里改成 main/host/preload 各自写独立 marker，dev.mjs 只有在三者都就绪后才会启动 Electron。
-writeFileSync(readyMarkerPath, `${new Date().toISOString()}\n`, "utf8");
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const target = process.argv[2];
+  if (target === "--reset") {
+    await resetDevReadyMarkers();
+  } else {
+    if (!Object.hasOwn(readyMarkerNames, target)) {
+      throw new Error(`unknown ready marker target: ${target ?? "<empty>"}`);
+    }
+    const readyMarkerPath = resolve(root, "out", readyMarkerNames[target]);
+    mkdirSync(dirname(readyMarkerPath), { recursive: true });
+    // 每个目标成功后各自写 marker；dev.mjs 等待所有目标，不能由任一子构建提前放行。
+    writeFileSync(readyMarkerPath, `${new Date().toISOString()}\n`, "utf8");
+  }
+}

@@ -1,0 +1,13 @@
+
+> zcode@4.2.0 test:engineering C:\Users\24531\Desktop\Aias\YZCode_go\YZCode
+> vitest run --project engineering "packages/desktop/test/frozenProjectMigration.test.ts"
+
+
+ RUN  v4.1.4 C:/Users/24531/Desktop/Aias/YZCode_go/YZCode
+
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  16:13:27
+   Duration  10.57s (transform 3.94s, setup 556ms, import 8.51s, tests 8ms, environment 0ms)
+

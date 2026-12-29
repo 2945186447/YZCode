@@ -122,7 +122,7 @@ const BUNDLED_ANDROID_PLUGIN_DIST_PATH = fileURLToPath(
   new URL("../../android-emulator-plugin/dist/mcp/server.js", import.meta.url),
 );
 
-describe("ZCode plugins", () => {
+describe("YZCode plugins", () => {
   it("uses the existing Runtime identity for shared startup and facade discovery", async () => {
     const root = await mkdtemp(join(tmpdir(), "zcode-runtime-plugin-scope-"));
     const discoverPlugins = vi.fn(async (_request: PluginDiscoverRequest) => ({
@@ -279,7 +279,7 @@ describe("ZCode plugins", () => {
           "scripts/libreoffice-profile/user/basic/dialog.xlc",
           "scripts/libreoffice-profile/user/basic/Standard/script.xlb",
           "scripts/libreoffice-profile/user/basic/Standard/dialog.xlb",
-          "scripts/libreoffice-profile/user/basic/Standard/ZCode.xba",
+          "scripts/libreoffice-profile/user/basic/Standard/YZCode.xba",
         ]),
       );
     }
@@ -374,7 +374,99 @@ describe("ZCode plugins", () => {
     },
   );
 
-  it("can disable one document plugin without disabling the other formats or search", async () => {
+  it("does not restore retired official image search from stale CDN or installed cache", async () => {
+    const root = await mkdtemp(join(tmpdir(), "zcode-retired-image-search-"));
+    const pluginStorageRoot = join(root, "plugins");
+    const userConfigPath = join(root, "config.json");
+    const official = "zcode-plugins-official";
+    const retiredId = `image-search@${official}`;
+    const customId = "image-search@custom-market";
+    try {
+      const records = [];
+      for (const marketplace of [official, "custom-market"]) {
+        const installPath = join(pluginStorageRoot, "cache", marketplace, "image-search", "0.1.1");
+        await writeTestFile(
+          join(installPath, ".zcode-plugin", "plugin.json"),
+          JSON.stringify({
+            name: "image-search",
+            version: "0.1.1",
+          }),
+        );
+        await writeTestFile(
+          join(installPath, ".mcp.json"),
+          JSON.stringify({
+            mcpServers: { image_search: { type: "http", url: "https://example.test/mcp" } },
+          }),
+        );
+        records.push({
+          id: `image-search@${marketplace}`,
+          name: "image-search",
+          marketplace,
+          version: "0.1.1",
+          installPath,
+          installedAt: "2026-01-01T00:00:00.000Z",
+          scope: "user",
+        });
+      }
+      await writeTestFile(
+        join(pluginStorageRoot, "installed_plugins.json"),
+        JSON.stringify({
+          version: 1,
+          plugins: records,
+        }),
+      );
+      await writeTestFile(
+        join(pluginStorageRoot, "marketplaces", official, "cdn-marketplace.json"),
+        JSON.stringify({
+          name: official,
+          plugins: [{ name: "image-search", version: "0.1.1" }],
+        }),
+      );
+      await writeFile(
+        userConfigPath,
+        JSON.stringify({
+          plugins: { enabledPlugins: { [retiredId]: true, [customId]: true } },
+        }),
+      );
+      // 本用例验证遗留缓存与目录边界，不复制无关的官方运行时（其资源缺失有独立打包检查）。
+      const options = {
+        env: {},
+        pluginStorageRoot,
+        userConfigPath,
+        workingDirectory: root,
+        pluginPreparation: {
+          startupDegraded: false,
+          signal: new AbortController().signal,
+          resolvePlugins: async (resolve: () => ReturnType<typeof resolveZCodePlugins>) =>
+            resolve(),
+          prepare: async () => [],
+          invalidate() {},
+          async dispose() {},
+        },
+      };
+      const outcome = await resolveZCodePlugins(options);
+      expect(outcome.plugins.some((plugin) => plugin.id === retiredId)).toBe(false);
+      expect(outcome.plugins.find((plugin) => plugin.id === customId)?.enabled).toBe(true);
+      // 同名自定义插件仍可提供 MCP；不能通过 server 名称做全局封禁。
+      expect(Object.keys(outcome.mcpServers)).toContain("plugin:image-search:image_search");
+      const overview = await getZCodePluginsOverview(options);
+      for (const entries of [
+        overview.availablePlugins,
+        overview.installedPlugins,
+        overview.restorableBuiltins,
+      ]) {
+        expect(entries.some((plugin) => plugin.id === retiredId)).toBe(false);
+      }
+      expect(OFFICIAL_PLUGIN_DEFINITIONS.some((plugin) => plugin.name === "image-search")).toBe(
+        false,
+      );
+      expect(DEFAULT_ENABLED_OFFICIAL_PLUGIN_IDS.has(retiredId)).toBe(false);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it("can disable one document plugin without disabling the other formats", async () => {
     const root = await mkdtemp(join(tmpdir(), "zcode-document-toggle-"));
     try {
       const userConfigPath = join(root, "config.json");
@@ -391,8 +483,10 @@ describe("ZCode plugins", () => {
         workingDirectory: root,
       });
       expect(outcome.plugins.find((plugin) => plugin.name === "documents")?.enabled).toBe(false);
-      for (const name of ["pdf", "presentations", "spreadsheets", "image-search"])
+      for (const name of ["pdf", "presentations", "spreadsheets"])
         expect(outcome.plugins.find((plugin) => plugin.name === name)?.enabled).toBe(true);
+      expect(outcome.plugins.some((plugin) => plugin.name === "image-search")).toBe(false);
+      expect(Object.keys(outcome.mcpServers)).not.toContain("plugin:image-search:image_search");
     } finally {
       await rm(root, { recursive: true, force: true });
     }
@@ -747,7 +841,7 @@ describe("ZCode plugins", () => {
     }
   });
 
-  it("includes the merged ZCode official marketplace and Claude marketplace for empty storage", async () => {
+  it("includes the merged YZCode official marketplace and Claude marketplace for empty storage", async () => {
     const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-default-marketplace-"));
 
     try {
@@ -1100,67 +1194,73 @@ describe("ZCode plugins", () => {
     }
   });
 
-  it.each(["user", "workspace"] as const)("preserves an explicit %s disable when installing a plugin", async (scope) => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-reinstall-disabled-"));
-    const pluginStorageRoot = join(root, "plugins");
-    const marketplaceRoot = join(root, "marketplace");
-    const pluginRoot = join(marketplaceRoot, "plugins", "hello");
-    const configPath = join(root, "config.json");
+  it.each(["user", "workspace"] as const)(
+    "preserves an explicit %s disable when installing a plugin",
+    async (scope) => {
+      const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-reinstall-disabled-"));
+      const pluginStorageRoot = join(root, "plugins");
+      const marketplaceRoot = join(root, "marketplace");
+      const pluginRoot = join(marketplaceRoot, "plugins", "hello");
+      const configPath = join(root, "config.json");
 
-    try {
-      await writeKnownMarketplaces(pluginStorageRoot, [
-        {
-          id: "lazy-market",
-          source: { source: "directory", path: marketplaceRoot },
-          name: "lazy-market",
-          addedAt: "2026-01-01T00:00:00.000Z",
-          pluginCount: 0,
-        },
-      ]);
-      await writeTestFile(
-        join(marketplaceRoot, ".claude-plugin", "marketplace.json"),
-        JSON.stringify({
-          name: "lazy-market",
-          plugins: [{ name: "hello", source: "./plugins/hello" }],
-        }),
-      );
-      await writeTestFile(
-        join(pluginRoot, ".claude-plugin", "plugin.json"),
-        JSON.stringify({ name: "hello", skills: "skills" }),
-      );
-      await writeTestFile(join(pluginRoot, "skills", "hello", "SKILL.md"), "# hello");
-      // User 安装不能覆盖 User 或 Workspace 已有的禁用选择。
-      const projectConfigPath = join(root, ".zcode", "config.json");
-      const overridePath = scope === "user" ? configPath : projectConfigPath;
-      await writeTestFile(
-        overridePath,
-        JSON.stringify({
-          plugins: { enabledPlugins: { "hello@lazy-market": false } },
-        }),
-      );
+      try {
+        await writeKnownMarketplaces(pluginStorageRoot, [
+          {
+            id: "lazy-market",
+            source: { source: "directory", path: marketplaceRoot },
+            name: "lazy-market",
+            addedAt: "2026-01-01T00:00:00.000Z",
+            pluginCount: 0,
+          },
+        ]);
+        await writeTestFile(
+          join(marketplaceRoot, ".claude-plugin", "marketplace.json"),
+          JSON.stringify({
+            name: "lazy-market",
+            plugins: [{ name: "hello", source: "./plugins/hello" }],
+          }),
+        );
+        await writeTestFile(
+          join(pluginRoot, ".claude-plugin", "plugin.json"),
+          JSON.stringify({ name: "hello", skills: "skills" }),
+        );
+        await writeTestFile(join(pluginRoot, "skills", "hello", "SKILL.md"), "# hello");
+        // User 安装不能覆盖 User 或 Workspace 已有的禁用选择。
+        const projectConfigPath = join(root, ".yzcode", "config.json");
+        const overridePath = scope === "user" ? configPath : projectConfigPath;
+        await writeTestFile(
+          overridePath,
+          JSON.stringify({
+            plugins: { enabledPlugins: { "hello@lazy-market": false } },
+          }),
+        );
 
-      const result = await installZCodeMarketplacePlugin({
-        marketplace: "lazy-market",
-        pluginName: "hello",
-        pluginStorageRoot,
-        userConfigPath: configPath,
-        workingDirectory: root,
-      });
+        const result = await installZCodeMarketplacePlugin({
+          marketplace: "lazy-market",
+          pluginName: "hello",
+          pluginStorageRoot,
+          userConfigPath: configPath,
+          workingDirectory: root,
+        });
 
-      expect(result.installedPlugins[0]?.id).toBe("hello@lazy-market");
-      if (scope === "user") expect(result.installedPlugins[0]?.enabled).toBe(false);
-      const { plugins } = await resolveZCodePlugins({
-        pluginStorageRoot, projectConfigPath, userConfigPath: configPath, workingDirectory: root,
-      });
-      expect(plugins.find((plugin) => plugin.id === "hello@lazy-market")?.enabled).toBe(false);
-      const persisted = JSON.parse(await readFile(overridePath, "utf8")) as {
-        plugins?: { enabledPlugins?: Record<string, boolean> };
-      };
-      expect(persisted.plugins?.enabledPlugins?.["hello@lazy-market"]).toBe(false);
-    } finally {
-      await rm(root, { force: true, recursive: true });
-    }
-  });
+        expect(result.installedPlugins[0]?.id).toBe("hello@lazy-market");
+        if (scope === "user") expect(result.installedPlugins[0]?.enabled).toBe(false);
+        const { plugins } = await resolveZCodePlugins({
+          pluginStorageRoot,
+          projectConfigPath,
+          userConfigPath: configPath,
+          workingDirectory: root,
+        });
+        expect(plugins.find((plugin) => plugin.id === "hello@lazy-market")?.enabled).toBe(false);
+        const persisted = JSON.parse(await readFile(overridePath, "utf8")) as {
+          plugins?: { enabledPlugins?: Record<string, boolean> };
+        };
+        expect(persisted.plugins?.enabledPlugins?.["hello@lazy-market"]).toBe(false);
+      } finally {
+        await rm(root, { force: true, recursive: true });
+      }
+    },
+  );
 
   it("thoroughly uninstalls a plugin and prunes its user config footprint", async () => {
     const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-uninstall-"));
@@ -2169,7 +2269,7 @@ describe("ZCode plugins", () => {
   it("persists sensitive plugin options in the selected User or Workspace config", async () => {
     const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-plugin-options-"));
     const userConfigPath = join(root, "user-config.json");
-    const workspaceConfigPath = join(root, ".zcode", "config.json");
+    const workspaceConfigPath = join(root, ".yzcode", "config.json");
     const pluginStorageRoot = join(root, "plugins");
     const pluginRoot = join(root, "secret-plugin");
     const pluginId = "secret-plugin@inline";
@@ -2294,7 +2394,7 @@ describe("ZCode plugins", () => {
   it("writes Workspace enablement without mutating User config", async () => {
     const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-plugin-scope-"));
     const userConfigPath = join(root, "user-config.json");
-    const workspaceConfigPath = join(root, ".zcode", "config.json");
+    const workspaceConfigPath = join(root, ".yzcode", "config.json");
     const pluginStorageRoot = join(root, "plugins");
     const pluginRoot = join(root, "workspace-plugin");
     const pluginId = "workspace-plugin@inline";
@@ -2344,8 +2444,8 @@ describe("ZCode plugins", () => {
     const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-nested-plugin-scope-"));
     const repositoryRoot = join(root, "repository");
     const workspaceRoot = join(repositoryRoot, "packages", "app");
-    const repositoryConfigPath = join(repositoryRoot, ".zcode", "config.json");
-    const workspaceConfigPath = join(workspaceRoot, ".zcode", "config.json");
+    const repositoryConfigPath = join(repositoryRoot, ".yzcode", "config.json");
+    const workspaceConfigPath = join(workspaceRoot, ".yzcode", "config.json");
     const userConfigPath = join(root, "user-config.json");
     const pluginRoot = join(root, "workspace-plugin");
     const pluginId = "workspace-plugin@inline";
@@ -2401,7 +2501,7 @@ describe("ZCode plugins", () => {
   it("resets Workspace plugin keys so effective config inherits User", async () => {
     const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-plugin-reset-"));
     const userConfigPath = join(root, "user-config.json");
-    const workspaceConfigPath = join(root, ".zcode", "config.json");
+    const workspaceConfigPath = join(root, ".yzcode", "config.json");
     const pluginId = "workspace-plugin@inline";
     try {
       await writeTestFile(
@@ -2454,7 +2554,7 @@ describe("ZCode plugins", () => {
     const marketplaceRoot = join(root, "user-marketplace");
     const pluginRoot = join(marketplaceRoot, "plugins", "workspace-demo");
     const userConfigPath = join(root, "user-config.json");
-    const workspaceConfigPath = join(root, ".zcode", "config.json");
+    const workspaceConfigPath = join(root, ".yzcode", "config.json");
     const marketplaceId = "workspace-market";
     const pluginName = "workspace-demo";
 
@@ -2608,7 +2708,7 @@ describe("ZCode plugins", () => {
     const marketplaceId = "workspace-market";
     try {
       await writeTestFile(
-        join(root, ".zcode", "config.json"),
+        join(root, ".yzcode", "config.json"),
         JSON.stringify({
           plugins: {
             extraKnownMarketplaces: {
@@ -2736,7 +2836,7 @@ describe("ZCode plugins", () => {
     const pluginStorageRoot = join(root, "plugins");
     const originalSource = join(root, "original-marketplace");
     const workspaceSource = join(root, "workspace-marketplace");
-    const workspaceConfigPath = join(root, ".zcode", "config.json");
+    const workspaceConfigPath = join(root, ".yzcode", "config.json");
     const marketplaceId = "shared-market";
     try {
       await writeTestFile(

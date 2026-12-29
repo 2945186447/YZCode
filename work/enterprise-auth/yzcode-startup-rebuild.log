@@ -1,0 +1,154 @@
+apps/zcode-cli                           |  WARN  Unsupported engine: wanted: {"node":"24.14.0"} (current: {"node":"v24.24.0","pnpm":"10.33.2"})
+[tsup] ZCODE_ENV=test ZCODE_PRODUCT_FLAVOR=production
+[MAIN] CLI Building entry: {"main/index":"src/main/index.ts","preinstalled-tools/process":"src/preinstalled-tools/process.ts","main/browserWebmRecorder":"src/main/browserView/electronBrowserWebmRecorder.ts","main/zcodeDataSizeWorker":"src/main/zcodeDataSizeWorker.ts","main/storageScanWorker":"src/main/storageScanWorker.ts"}
+[MAIN] CLI Using tsconfig: tsconfig.json
+[PRELOAD] CLI Building entry: {"preload/embeddedBrowserJavaScriptDialog":"src/preload/embeddedBrowserJavaScriptDialog.ts","preload/codingPlanWebview":"src/preload/codingPlanWebview.ts","preload/rewardsWebview":"src/preload/rewardsWebview.ts","preload/browserVideoRecorder":"src/preload/browserVideoRecorder.ts","preload/index":"src/preload/index.ts","preload/resourceManager":"src/preload/resourceManager.ts","preload/cuaPermissionPanel":"src/preload/cuaPermissionPanel.ts","preload/pluginSandbox":"src/preload/pluginSandbox/index.ts"}
+[PRELOAD] CLI Using tsconfig: tsconfig.json
+[PLUGIN-SANDBOX-ALIAS] CLI Building entry: {"plugin-sandbox-alias":"src/renderer/src/plugin-sandbox/alias.ts","gen-ui":"src/renderer/src/plugin-sandbox/genUi.ts"}
+[PLUGIN-SANDBOX-ALIAS] CLI Using tsconfig: tsconfig.json
+[HOST] CLI Building entry: {"host/index":"src/host/index.ts","host/tasksStorageWorker":"src/host/database-startup/tasksStorageWorker.ts"}
+[HOST] CLI Using tsconfig: tsconfig.json
+[SCHEDULER] CLI Building entry: {"scheduler/index":"src/scheduler/index.ts"}
+[SCHEDULER] CLI Using tsconfig: tsconfig.json
+[EXTENSION-HOST] CLI Building entry: {"extension-host/index":"src/extension-host/index.ts"}
+[EXTENSION-HOST] CLI Using tsconfig: tsconfig.json
+[MAIN] CLI tsup v8.5.1
+[MAIN] CLI Using tsup config: C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\packages\desktop\tsup.config.ts
+[PRELOAD] CLI tsup v8.5.1
+[PRELOAD] CLI Using tsup config: C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\packages\desktop\tsup.config.ts
+[PLUGIN-SANDBOX-ALIAS] CLI tsup v8.5.1
+[PLUGIN-SANDBOX-ALIAS] CLI Using tsup config: C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\packages\desktop\tsup.config.ts
+[HOST] CLI tsup v8.5.1
+[HOST] CLI Using tsup config: C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\packages\desktop\tsup.config.ts
+[SCHEDULER] CLI tsup v8.5.1
+[SCHEDULER] CLI Using tsup config: C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\packages\desktop\tsup.config.ts
+[EXTENSION-HOST] CLI tsup v8.5.1
+[EXTENSION-HOST] CLI Using tsup config: C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\packages\desktop\tsup.config.ts
+[MAIN] CLI Target: node22
+[MAIN] ESM Build start
+[PRELOAD] CLI Target: node22
+[PRELOAD] CJS Build start
+[SCHEDULER] CLI Target: node22
+[SCHEDULER] ESM Build start
+[PLUGIN-SANDBOX-ALIAS] CLI Target: es2022
+[PLUGIN-SANDBOX-ALIAS] IIFE Build start
+[EXTENSION-HOST] CLI Target: node22
+[EXTENSION-HOST] ESM Build start
+[HOST] CLI Target: node22
+[HOST] ESM Build start
+[PLUGIN-SANDBOX-ALIAS] IIFE out\plugin-sandbox\plugin-sandbox-alias.js     1.05 MB
+[PLUGIN-SANDBOX-ALIAS] IIFE out\plugin-sandbox\gen-ui.js                   1.06 MB
+[PLUGIN-SANDBOX-ALIAS] IIFE out\plugin-sandbox\plugin-sandbox-alias.js.map 2.66 MB
+[PLUGIN-SANDBOX-ALIAS] IIFE out\plugin-sandbox\gen-ui.js.map               2.65 MB
+[PLUGIN-SANDBOX-ALIAS] IIFE ⚡️ Build success in 2234ms
+[EXTENSION-HOST] ESM out\extension-host\chunk-YTS2AQR4.js     120.30 KB
+[EXTENSION-HOST] ESM out\extension-host\chunk-AHO7TEPF.js     233.00 B
+[EXTENSION-HOST] ESM out\extension-host\index.js              2.42 MB
+[EXTENSION-HOST] ESM out\extension-host\chunk-AHO7TEPF.js.map 71.00 B
+[EXTENSION-HOST] ESM out\extension-host\chunk-YTS2AQR4.js.map 229.91 KB
+[EXTENSION-HOST] ESM out\extension-host\index.js.map          5.67 MB
+[EXTENSION-HOST] ESM ⚡️ Build success in 3771ms
+[PRELOAD] CJS out\preload\browserVideoRecorder.cjs                367.00 B
+[PRELOAD] CJS out\preload\embeddedBrowserJavaScriptDialog.cjs     1.33 MB
+[PRELOAD] CJS out\preload\codingPlanWebview.cjs                   1.32 MB
+[PRELOAD] CJS out\preload\index.cjs                               1.38 MB
+[PRELOAD] CJS out\preload\resourceManager.cjs                     1.32 MB
+[PRELOAD] CJS out\preload\rewardsWebview.cjs                      1.31 MB
+[PRELOAD] CJS out\preload\cuaPermissionPanel.cjs                  1.32 MB
+[PRELOAD] CJS out\preload\pluginSandbox.cjs                       1.30 MB
+[PRELOAD] CJS out\preload\browserVideoRecorder.cjs.map            703.00 B
+[PRELOAD] CJS out\preload\embeddedBrowserJavaScriptDialog.cjs.map 2.75 MB
+[PRELOAD] CJS out\preload\codingPlanWebview.cjs.map               2.74 MB
+[PRELOAD] CJS out\preload\resourceManager.cjs.map                 2.74 MB
+[PRELOAD] CJS out\preload\index.cjs.map                           2.85 MB
+[PRELOAD] CJS out\preload\cuaPermissionPanel.cjs.map              2.74 MB
+[PRELOAD] CJS out\preload\rewardsWebview.cjs.map                  2.74 MB
+[PRELOAD] CJS out\preload\pluginSandbox.cjs.map                   2.73 MB
+[PRELOAD] CJS ⚡️ Build success in 6203ms
+[SCHEDULER] ESM out\scheduler\chunk-CIC2EMZR.js     306.00 B
+[SCHEDULER] ESM out\scheduler\chunk-AKHSQ6UA.js     3.02 KB
+[SCHEDULER] ESM out\scheduler\index.js              1.85 MB
+[SCHEDULER] ESM out\scheduler\chunk-CIC2EMZR.js.map 201.00 B
+[SCHEDULER] ESM out\scheduler\chunk-AKHSQ6UA.js.map 4.65 KB
+[SCHEDULER] ESM out\scheduler\index.js.map          9.87 MB
+[SCHEDULER] ESM ⚡️ Build success in 8228ms
+[MAIN] ESM out\preinstalled-tools\process.js     55.86 KB
+[MAIN] ESM out\main\chunk-JNEHJRJD.js            14.42 KB
+[MAIN] ESM out\main\chunk-IPK6PXPH.js            211.09 KB
+[MAIN] ESM out\main\browserWebmRecorder.js       276.00 B
+[MAIN] ESM out\main\chunk-SMLWUXAD.js            15.84 KB
+[MAIN] ESM out\main\zcodeDataSizeWorker.js       815.00 B
+[MAIN] ESM out\main\chunk-VWBGSEBC.js            4.02 KB
+[MAIN] ESM out\main\storageScanWorker.js         1.53 KB
+[MAIN] ESM out\main\chunk-2U2QH7JU.js            743.00 B
+[MAIN] ESM out\main\chunk-5QPD22TA.js            444.00 B
+[MAIN] ESM out\main\chunk-SFCE2KDC.js            127.74 KB
+[MAIN] ESM out\main\chunk-SNSLERGI.js            25.58 KB
+[MAIN] ESM out\main\chunk-2AHV4VRM.js            1.87 KB
+[MAIN] ESM out\main\chunk-YFERE3LO.js            301.00 B
+[MAIN] ESM out\main\chunk-3MI7O3EZ.js            997.00 B
+[MAIN] ESM out\main\chunk-75XTJEDJ.js            215.00 B
+[MAIN] ESM out\main\chunk-7XYS7LA5.js            25.49 KB
+[MAIN] ESM out\main\chunk-ISX54XJV.js            1.21 KB
+[MAIN] ESM out\main\chunk-YSQCHTM3.js            2.52 KB
+[MAIN] ESM out\main\chunk-ZOFTRTKQ.js            33.11 KB
+[MAIN] ESM out\main\chunk-GDXMLGPL.js            2.36 KB
+[MAIN] ESM out\main\chunk-OXAM3P6J.js            515.00 KB
+[MAIN] ESM out\main\index.js                     1.65 MB
+[MAIN] ESM out\main\chunk-UOIVY4D4.js            1.47 MB
+[MAIN] ESM out\main\chunk-JNEHJRJD.js.map        29.19 KB
+[MAIN] ESM out\preinstalled-tools\process.js.map 107.89 KB
+[MAIN] ESM out\main\browserWebmRecorder.js.map   71.00 B
+[MAIN] ESM out\main\chunk-VWBGSEBC.js.map        7.86 KB
+[MAIN] ESM out\main\chunk-IPK6PXPH.js.map        451.91 KB
+[MAIN] ESM out\main\chunk-SMLWUXAD.js.map        25.48 KB
+[MAIN] ESM out\main\zcodeDataSizeWorker.js.map   1.26 KB
+[MAIN] ESM out\main\chunk-2U2QH7JU.js.map        1.48 KB
+[MAIN] ESM out\main\chunk-5QPD22TA.js.map        209.00 B
+[MAIN] ESM out\main\storageScanWorker.js.map     2.54 KB
+[MAIN] ESM out\main\chunk-YFERE3LO.js.map        71.00 B
+[MAIN] ESM out\main\chunk-SNSLERGI.js.map        51.42 KB
+[MAIN] ESM out\main\chunk-2AHV4VRM.js.map        4.74 KB
+[MAIN] ESM out\main\chunk-75XTJEDJ.js.map        71.00 B
+[MAIN] ESM out\main\chunk-ISX54XJV.js.map        1.74 KB
+[MAIN] ESM out\main\chunk-7XYS7LA5.js.map        50.76 KB
+[MAIN] ESM out\main\chunk-GDXMLGPL.js.map        283.00 B
+[MAIN] ESM out\main\chunk-YSQCHTM3.js.map        4.73 KB
+[MAIN] ESM out\main\chunk-3MI7O3EZ.js.map        1.31 KB
+[MAIN] ESM out\main\chunk-ZOFTRTKQ.js.map        127.65 KB
+[MAIN] ESM out\main\chunk-SFCE2KDC.js.map        772.55 KB
+[MAIN] ESM out\main\index.js.map                 3.24 MB
+[MAIN] ESM out\main\chunk-UOIVY4D4.js.map        3.24 MB
+[MAIN] ESM out\main\chunk-OXAM3P6J.js.map        5.86 MB
+[MAIN] ESM ⚡️ Build success in 8945ms
+[HOST] ESM out\host\tasksStorageWorker.js     2.23 KB
+[HOST] ESM out\host\chunk-QQ5C7SJU.js         344.00 B
+[HOST] ESM out\host\chunk-7RSKYLZ5.js         2.57 KB
+[HOST] ESM out\host\chunk-656YN5TR.js         897.00 B
+[HOST] ESM out\host\chunk-DZ3COUHU.js         25.42 KB
+[HOST] ESM out\host\chunk-TGC2OAYE.js         959.00 B
+[HOST] ESM out\host\chunk-2PV4YIBG.js         14.14 KB
+[HOST] ESM out\host\chunk-FJD7SXNS.js         24.96 KB
+[HOST] ESM out\host\chunk-4V2NVB6G.js         1.14 KB
+[HOST] ESM out\host\chunk-TWE5V2AY.js         37.37 KB
+[HOST] ESM out\host\chunk-QRVWQHDJ.js         1.83 KB
+[HOST] ESM out\host\chunk-HWCQZXOI.js         546.59 KB
+[HOST] ESM out\host\chunk-FJTFKH5O.js         1.37 KB
+[HOST] ESM out\host\tasksStorageWorker.js.map 3.67 KB
+[HOST] ESM out\host\chunk-63263N6L.js         1.56 MB
+[HOST] ESM out\host\chunk-QQ5C7SJU.js.map     203.00 B
+[HOST] ESM out\host\chunk-656YN5TR.js.map     1.30 KB
+[HOST] ESM out\host\chunk-7RSKYLZ5.js.map     5.12 KB
+[HOST] ESM out\host\chunk-DZ3COUHU.js.map     51.41 KB
+[HOST] ESM out\host\chunk-TGC2OAYE.js.map     1.65 KB
+[HOST] ESM out\host\chunk-2PV4YIBG.js.map     29.08 KB
+[HOST] ESM out\host\chunk-FJD7SXNS.js.map     50.48 KB
+[HOST] ESM out\host\chunk-4V2NVB6G.js.map     2.45 KB
+[HOST] ESM out\host\chunk-QRVWQHDJ.js.map     174.00 B
+[HOST] ESM out\host\chunk-TWE5V2AY.js.map     130.99 KB
+[HOST] ESM out\host\chunk-FJTFKH5O.js.map     2.33 KB
+[HOST] ESM out\host\index.js                  4.15 MB
+[HOST] ESM out\host\chunk-HWCQZXOI.js.map     1.07 MB
+[HOST] ESM out\host\chunk-63263N6L.js.map     3.30 MB
+[HOST] ESM out\host\index.js.map              9.12 MB
+[HOST] ESM ⚡️ Build success in 10350ms

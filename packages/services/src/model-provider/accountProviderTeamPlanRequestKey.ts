@@ -50,7 +50,7 @@ export async function resolveAccountTeamPlanRuntimeMaterial(
   }
   const zcodeJwtToken = account.zcodeJwtToken;
   if (family === "bigmodel" && zcodeJwtToken && token === zcodeJwtToken) {
-    // BigModel /api/biz 只接受登录 access token，不能使用旧版本误存的 ZCode JWT。
+    // BigModel /api/biz 只接受登录 access token，不能使用旧版本误存的 YZCode JWT。
     log.warn(undefined, "Team Plan runtime key projection skipped: stale zcode JWT token", {
       family,
       projectId,

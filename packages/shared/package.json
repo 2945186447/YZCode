@@ -6,6 +6,7 @@
     "#src/*": "./src/*"
   },
   "exports": {
+    "./enterprise-auth": "./src/enterprise-auth/index.ts",
     ".": "./src/index.ts",
     "./runtime-env": "./src/runtimeEnv.ts",
     "./test-ids": "./src/test-ids.ts",
@@ -32,9 +33,7 @@
     "./workspace-hook-trust-store-file": "./src/workspace-hook-trust-store-file.ts",
     "./managed-worktree": "./src/managed-worktree/index.ts",
     "./gen-ui": "./src/gen-ui/index.ts",
-    "./testing/fake-relay-v2": "./test/fixtures/fake-relay-v2.ts",
     "./request-security": "./src/request-security-edition/index.ts",
-    "./web-remote-relay": "./src/web-remote-relay/index.ts",
     "./conversation-telemetry": "./src/conversation-telemetry/index.ts",
     "./conversation-telemetry/messageTelemetry": "./src/conversation-telemetry/messageTelemetry.ts",
     "./conversation-telemetry/providerTelemetryIdentity": "./src/conversation-telemetry/providerTelemetryIdentity.ts",
@@ -47,6 +46,7 @@
     "lint:fix": "oxlint --fix"
   },
   "dependencies": {
+    "@2945186447/enterprise-contracts": "file:../../vendor/enterprise-contracts.tgz",
     "@napi-rs/keyring": "2.1.2",
     "@zcode/model-option-map": "workspace:*",
     "@zcode/session-control": "workspace:*",

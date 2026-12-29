@@ -57,6 +57,6 @@ export function useWorkspaceOpenInEditorTarget(scope: WorkspaceOpenInEditorScope
 
   return useMemo(
     () => resolveWorkspaceOpenInEditorTarget(tabs, scope),
-    [scope.workspaceIdentity, scope.workspacePath, scope.workspaceRemoteSessionId, tabs],
+    [scope, tabs],
   );
 }

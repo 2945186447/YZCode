@@ -1,9 +1,30 @@
-import { readFileSync, existsSync } from "node:fs";
-import { resolve } from "node:path";
+import { readFileSync, existsSync, readdirSync } from "node:fs";
+import { resolve, relative } from "node:path";
 import { pathToFileURL } from "node:url";
 import { defineConfig } from "tsup";
 import { getBuildMetadata } from "./scripts/build-metadata.mjs";
 import { resolveDesktopProductFlavor } from "./scripts/desktop-product-identity.mjs";
+/** 企业认证新增能力曾被同目录旧 JS 覆盖；显式 .js 导入不会优先选择 TS。 */
+export function assertNoShadowingDesktopJavaScript(
+  sourceRoot = resolve(import.meta.dirname, "src/enterprise-auth"),
+): void {
+  const visit = (directory: string): void => {
+    for (const entry of readdirSync(directory, { withFileTypes: true })) {
+      const path = resolve(directory, entry.name);
+      if (entry.isDirectory()) visit(path);
+      else if (
+        entry.name.endsWith(".js") &&
+        [".ts", ".tsx"].some((extension) => existsSync(path.slice(0, -3) + extension))
+      ) {
+        throw new Error(
+          `Stale compiled JavaScript shadows Desktop TypeScript: ${relative(sourceRoot, path)}. Remove the emitted sibling; compilation must use outDir.`,
+        );
+      }
+    }
+  };
+  visit(sourceRoot);
+}
+assertNoShadowingDesktopJavaScript();
 const { copyGenUiRuntimeAssets } = await import(
   pathToFileURL(resolve(import.meta.dirname, "scripts/gen-ui-runtime-assets.mjs")).href
 );
@@ -67,8 +88,13 @@ function loadEnvFiles(): Record<string, string> {
 }
 
 const env = loadEnvFiles();
+const enterpriseApiBaseUrl =
+  process.env.ENTERPRISE_API_BASE_URL?.trim() || env.ENTERPRISE_API_BASE_URL?.trim();
+if (process.env.NODE_ENV === "production" && !enterpriseApiBaseUrl) {
+  throw new Error("Enterprise production builds require ENTERPRISE_API_BASE_URL (HTTPS).");
+}
 const { environment: zcodeEnv } = await loadBuiltinProviderConfig();
-// 安装包身份与后端环境分轴：ZCODE_PREVIEW_IDENTITY=1 让生产后端的构建仍以 ZCode Preview 身份打包运行。
+// 安装包身份与后端环境分轴：ZCODE_PREVIEW_IDENTITY=1 让生产后端的构建仍以 YZCode 身份打包运行。
 const zcodeProductFlavor = resolveDesktopProductFlavor({ ...process.env, ZCODE_ENV: zcodeEnv });
 console.log(`[tsup] ZCODE_ENV=${zcodeEnv} ZCODE_PRODUCT_FLAVOR=${zcodeProductFlavor}`);
 
@@ -197,6 +223,9 @@ export function resolvePreinstalledToolsTestBuild(
 
 function createSharedDefines() {
   return {
+    __ZCODE_ENTERPRISE_API_BASE_URL__: JSON.stringify(
+      enterpriseApiBaseUrl || "http://127.0.0.1:8787",
+    ),
     __ZCODE_PREINSTALL_TEST_BUILD__: JSON.stringify(resolvePreinstalledToolsTestBuild(process.env)),
     __ZCODE_VERSION__: JSON.stringify(buildMetadata.appVersion),
     __ZCODE_MIN_COMPATIBLE_VERSION__: JSON.stringify(buildMetadata.minCompatibleVersion),
@@ -206,7 +235,7 @@ function createSharedDefines() {
     __ZCODE_PRODUCT_FLAVOR__: JSON.stringify(zcodeProductFlavor),
     ...buildTimeConfigDefines,
     // Computer Use Helper build identity — helperInstaller 读它决定下载哪个 Helper bundle。
-    // 缺失时 installer 抛 "Packaged ZCode is missing its embedded Computer Use Helper build identity"。
+    // 缺失时 installer 抛 "Packaged YZCode is missing its embedded Computer Use Helper build identity"。
     // CI 构建时通过 ZCODE_CUA_HELPER_BUILD_ID env 注入；dev 为空串走兜底（dev helper 不走下载）。
     __ZCODE_CUA_HELPER_BUILD_ID__: JSON.stringify(
       process.env.ZCODE_CUA_HELPER_BUILD_ID?.trim() ?? "",

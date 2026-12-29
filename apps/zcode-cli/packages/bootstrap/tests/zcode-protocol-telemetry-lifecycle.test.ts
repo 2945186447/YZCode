@@ -180,7 +180,7 @@ vi.mock("@zcode/telemetry", async (importOriginal) => ({
 
 import { runZCodeProtocolAgent } from "../src/zcode-protocol-entrypoint.js";
 
-describe("ZCode Protocol telemetry lifecycle", () => {
+describe("YZCode Protocol telemetry lifecycle", () => {
   afterEach(() => {
     vi.clearAllMocks();
     telemetryMocks.emitMcpOnStart = false;

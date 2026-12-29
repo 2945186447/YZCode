@@ -374,6 +374,7 @@ async function executeToolCallImpl(
       executionInput = resolution.input;
     }
 
+    await deps.assertExecutionAllowed?.();
     const preToolHookResult = await runPreToolUseHooks(
       deps,
       canonicalToolCall,
@@ -646,6 +647,8 @@ async function executeToolCallImpl(
         ...(inputAdjustments === undefined ? {} : { inputAdjustments }),
       };
 
+      // 审批等待期间可能撤权，真正执行前再次检查。
+      await deps.assertExecutionAllowed?.();
       const output = await executeWithTimeout(
         entry.handler,
         executionInput,

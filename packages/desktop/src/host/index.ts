@@ -4,6 +4,7 @@ import { ZCODE_PRODUCT_FLAVOR, resolveZCodeRuntimeEnv } from "@zcode/shared";
 import { normalizeRemoteConnectionError, sanitizeRemoteConnectionLog } from "@zcode/shared";
 import { createCredentialCipherBridge } from "@zcode/shared/credential-security";
 import { join } from "node:path";
+import { createEnterpriseModelHostBridge } from "../enterprise-auth/hostBridge.js";
 /* eslint-disable max-lines -- Host 入口集中编排 local/remote service wiring，本次退出保护需要在同一处桥接 host 上报。 */
 /* eslint-disable max-lines -- host process 入口集中维护 local/remote 初始化和资源回收，realtime bridge 接入后先保持同文件收口。 */
 /**
@@ -69,7 +70,6 @@ import {
   IExtensionGrantsService,
   IPluginManagementService,
   IWindowControllerService,
-  IConversationShareService,
   IManagedWorktreeService,
   IPromptAttachmentTransferService,
   IZCodeAgentService,
@@ -80,7 +80,6 @@ import {
   type IServiceAccessor,
   type ZCodeAgentV4ClientMode,
   collectServiceMemoryDiagnostics,
-  createWebRemoteProjectTreeActivityBridge,
 } from "@zcode/services";
 import {
   createLocalServices,
@@ -88,7 +87,6 @@ import {
   createRemoteProjectConnectionAdmission,
   releaseRemoteProjectProfileHost,
   findRemoteProjectHostIdForProfile,
-  updateRemoteProjectHostServer,
   remoteProjectHostIdForProfile,
   remoteProjectHostIdForTarget,
   prepareRemoteServerConnection,
@@ -207,7 +205,6 @@ import {
   createWindowHostTerminalOwners,
   createTerminalScope,
 } from "./windowHostAttachmentRpcPolicy.js";
-import { scopeConversationShareServiceForAttachment } from "./conversationShareAttachmentService.js";
 import {
   createWindowRemoteConnectionRegistry,
   type WindowRemoteConnectionCloseEvent,
@@ -719,7 +716,7 @@ async function dispatchOffPeakRun(request: OffPeakRunDispatchRequest): Promise<{
   const zcodeTaskService = activeServices?.getOptional(IZCodeTaskService);
   const zcodeAgentService = activeServices?.getOptional(IZCodeAgentService);
   if (!zcodeTaskService || !zcodeAgentService) {
-    throw new Error("ZCode task service is not initialized.");
+    throw new Error("YZCode task service is not initialized.");
   }
   const runtime = await ensureOffPeakRuntime();
   if (!runtime) {
@@ -1100,7 +1097,7 @@ async function dispatchCronRun(request: CronRunDispatchRequest): Promise<{
   const targetServices = resolveAutomationTargetServices(request);
   const zcodeTaskService = targetServices.getOptional(IZCodeTaskService);
   if (!zcodeTaskService) {
-    throw new Error("ZCode task service is not initialized.");
+    throw new Error("YZCode task service is not initialized.");
   }
   const modelSelectionService = targetServices.getOptional(IModelSelectionService);
   if (!modelSelectionService) {
@@ -1622,12 +1619,12 @@ function createReportingRemoteZCodeTaskService<T extends object>(
     const onDynamicTaskReady = Reflect.get(target, "onDynamicTaskReady");
     if (typeof onDynamicTaskReady !== "function") {
       workspaceTaskTracker.finish(taskId, meta);
-      throw new Error("remote ZCode task service does not expose onDynamicTaskReady");
+      throw new Error("remote YZCode task service does not expose onDynamicTaskReady");
     }
     const subscribe = onDynamicTaskReady.call(target, taskId);
     if (typeof subscribe !== "function") {
       workspaceTaskTracker.finish(taskId, meta);
-      throw new Error("remote ZCode task ready event is not subscribable");
+      throw new Error("remote YZCode task ready event is not subscribable");
     }
     workspaceProxyState.trackTaskReady(
       taskId,
@@ -1638,7 +1635,7 @@ function createReportingRemoteZCodeTaskService<T extends object>(
     return true;
   }
 
-  // remote workspace 的 ZCode Agent manager 跑在远端 server，desktop main 不能直接看到
+  // remote workspace 的 YZCode Agent manager 跑在远端 server，desktop main 不能直接看到
   // `handles` 状态。sendPrompt Promise 只是远端 ACK，必须等待 task ready 才能允许回收 workspace。
   return new Proxy(service, {
     get(target, property, receiver) {
@@ -1781,12 +1778,12 @@ function warmUpZCodeAgent(
       if (!result.available) {
         if (result.reasonCode === "provider_not_ready") {
           logger.info(
-            `ZCode agent warmup waiting for provider/model (${reason}) workspace=${workspacePath}`,
+            `YZCode agent warmup waiting for provider/model (${reason}) workspace=${workspacePath}`,
           );
           return;
         }
         logger.warn(
-          `ZCode agent warmup unavailable (${reason}) workspace=${workspacePath} reason=${result.reason ?? "unknown"}`,
+          `YZCode agent warmup unavailable (${reason}) workspace=${workspacePath} reason=${result.reason ?? "unknown"}`,
         );
         return;
       }
@@ -1794,11 +1791,11 @@ function warmUpZCodeAgent(
       // presentation 只剩 mode 与 slash commands。预热不能为读取 presentation 额外创建
       // Agent App，否则其 MCP close 会占住协议通道并阻塞真正的 Session 初始化。
       logger.info(
-        `ZCode agent warmup ready (${reason}) workspace=${workspacePath} transport=${result.transportKind ?? "unknown"}`,
+        `YZCode agent warmup ready (${reason}) workspace=${workspacePath} transport=${result.transportKind ?? "unknown"}`,
       );
     })
     .catch((error) => {
-      logger.warn(`ZCode agent warmup failed (${reason}) workspace=${workspacePath}:`, error);
+      logger.warn(`YZCode agent warmup failed (${reason}) workspace=${workspacePath}:`, error);
     });
 }
 
@@ -1861,7 +1858,7 @@ let desktopDataBaseDirMigration:
 // 扩展门面（docs/plugins/extension-host.md）：InitLocal 建立服务后创建，Host 退出时断开扩展进程端口。
 let windowHostExtensions: WindowHostExtensions | null = null;
 /**
- * Main 推送的实时界面语言，供 ZCode endpoint 请求的 X-Client-Language。
+ * Main 推送的实时界面语言，供 YZCode endpoint 请求的 X-Client-Language。
  * 过去 Host 用进程 Intl locale（Dock 启动无 LANG 会回退 en-US）；setting.json 写入可能滞后或失败，
  * 也不能代表当前界面，所以只认 Main 的 InitLocal 初值与 application-locale-changed 变更。
  */
@@ -2533,16 +2530,6 @@ const windowRemoteConnectionRegistry = createWindowRemoteConnectionRegistry<
 });
 
 const windowHostControllerRuntime = createWindowHostControllerRuntime({
-  onRunStarted: (run) =>
-    parentPort?.postMessage({
-      type: HostResponseTypes.Broadcast,
-      message: { channel: "mobile-push:run", payload: run },
-    }),
-  onNotification: (event) =>
-    parentPort?.postMessage({
-      type: HostResponseTypes.Broadcast,
-      message: { channel: "mobile-push:event", payload: event },
-    }),
   createId: randomUUID,
   readHostTaskList: (query) => {
     if (!activeServices) throw new Error("Window Host services unavailable");
@@ -2660,13 +2647,6 @@ const windowHostControllerRuntime = createWindowHostControllerRuntime({
       sourceAvailability: "online" as const,
     };
   },
-});
-
-// 手机 project.readTree 叠加实时待处理交互；只有手机 attachment 存在时才监听投影并广播。
-const webRemoteProjectTreeActivity = createWebRemoteProjectTreeActivityBridge({
-  readRows: () => windowHostControllerRuntime.readTaskRows(),
-  subscribeRows: (onChange) => windowHostControllerRuntime.subscribeTaskRows(onChange),
-  notifyProjectChange,
 });
 
 function wireLocalResourceTelemetry(services: ServiceCollection): void {
@@ -2864,10 +2844,6 @@ function exposeServicesOnMessagePort(
   // 未读自动写入只归窗口 base renderer；手机和 remote facade 不能重复消费同一完成信号。
   const controllerAttachment = windowHostControllerRuntime.createAttachmentService(
     clientMode === "desktop-continuous" && attachmentScope.kind === "local",
-    // 侧栏手动顺序只在桌面 renderer 偏好里；桌面上报后叠加到手机 readTree，手机 attachment 不能写。
-    clientMode === "desktop-continuous"
-      ? { onProjectDisplayOrder: (order) => webRemoteProjectTreeActivity.setProjectOrder(order) }
-      : {},
   );
   const overrides = new Map<string, unknown>([
     [IWindowControllerService.channelName, controllerAttachment],
@@ -2912,35 +2888,7 @@ function exposeServicesOnMessagePort(
   if (connectionScope) {
     overrides.set(IZCodeAgentService.channelName, connectionScope.service);
   }
-  const conversationShareService = services.getOptional(IConversationShareService);
-  if (conversationShareService) {
-    // Share service 若继续持有 raw Agent，会绕过当前 MessagePort 已握手的 trusted carrier，
-    // rowsRange 会以 connection untrusted 拒绝。必须复用同一 attachment connection scope。
-    overrides.set(
-      IConversationShareService.channelName,
-      scopeConversationShareServiceForAttachment(
-        conversationShareService,
-        clientMode,
-        connectionScope?.service,
-        connectionContext,
-      ),
-    );
-  }
   if (scopedTerminal) overrides.set(ITerminalService.channelName, scopedTerminal);
-  const isWebRemoteAttachment = clientMode === "web-remote-replayable";
-  const baseProjectService = isWebRemoteAttachment
-    ? ((overrides.get(IProjectService.channelName) as IProjectService | undefined) ??
-      services.getOptional(IProjectService))
-    : undefined;
-  if (baseProjectService) {
-    overrides.set(
-      IProjectService.channelName,
-      webRemoteProjectTreeActivity.decorate(baseProjectService),
-    );
-  }
-  const webRemoteProjectTreeRetention = isWebRemoteAttachment
-    ? webRemoteProjectTreeActivity.retain()
-    : undefined;
   exposeWindowHostAttachmentServices({
     server,
     services,
@@ -2948,9 +2896,6 @@ function exposeServicesOnMessagePort(
     clientMode,
     attachmentScope,
     windowServices: activeServices ?? undefined,
-    ...(isWebRemoteAttachment
-      ? { decorateWindowProjectService: webRemoteProjectTreeActivity.decorate }
-      : {}),
   });
   let disposed = false;
   let flowUpdateChain = Promise.resolve();
@@ -2979,7 +2924,6 @@ function exposeServicesOnMessagePort(
       flowStateDisposable.dispose();
       controllerAttachment.dispose();
       legacyTerminalScope?.dispose();
-      webRemoteProjectTreeRetention?.dispose();
       void disposePromptAttachmentTransfer?.().catch((error: unknown) => {
         logger.warn("failed to dispose remote attachment transfer", error);
       });
@@ -3277,7 +3221,11 @@ process.on(
   }),
 );
 
+const enterpriseModelBridge = createEnterpriseModelHostBridge((message) =>
+  parentPort?.postMessage(message),
+);
 parentPort.on("message", async (e: Electron.MessageEvent) => {
+  if (enterpriseModelBridge.receive(e.data)) return;
   // 私有凭据回复先交给 bridge 校验并结束等待；通用校验丢弃非法回复会遗留文件锁。
   if (e.data?.type === HostMessageTypes.CredentialCipherResult) {
     const { type: _type, ...reply } = e.data;
@@ -3666,7 +3614,7 @@ parentPort.on("message", async (e: Electron.MessageEvent) => {
       parentPort.postMessage({
         type: HostResponseTypes.SessionMessageDeliverResult,
         result: {
-          error: "ZCode task service is not initialized.",
+          error: "YZCode task service is not initialized.",
           messageId: msg.request.messageId,
           requestId: msg.request.requestId,
           sessionId: msg.request.fromSessionId,
@@ -3702,7 +3650,9 @@ parentPort.on("message", async (e: Electron.MessageEvent) => {
   if (msg.type === HostMessageTypes.SessionMessageDeliveryResult) {
     const zcodeTaskService = activeServices?.getOptional(IZCodeTaskService);
     if (!zcodeTaskService) {
-      logger.warn("session message delivery result received before ZCode task service initialized");
+      logger.warn(
+        "session message delivery result received before YZCode task service initialized",
+      );
       return;
     }
     void zcodeTaskService.sendSessionMessageDeliveryResult(msg.result).catch((error) => {
@@ -4234,6 +4184,8 @@ parentPort.on("message", async (e: Electron.MessageEvent) => {
           log: (message, details) => logger.warn(message, details),
           establishOwner: () => {
             const initializedServices = createLocalServices({
+              enterpriseManagedModels: true,
+              enterpriseModelPort: enterpriseModelBridge.port,
               // 固定目录与发布目标无关；准备完成后，既有会话下一条命令即可找到入口。
               preinstalledToolsBinDir: resolvePreinstalledToolsBinDir({
                 dataRoot: getZCodeDataRootDir(),
@@ -4311,28 +4263,6 @@ parentPort.on("message", async (e: Electron.MessageEvent) => {
                     throw new Error("project.host-offline");
                   return remoteProjectHostIdForProfile(resolved);
                 },
-                // 手机一键更新远端：与设置页「更新远端」同一条 updateSource 链，守卫与状态 owner 不变。
-                updateHost: async (host, input) => {
-                  if (!sourceServerManagementService)
-                    throw Object.assign(new Error("remote-project.update-unavailable"), {
-                      code: "remote-project.update-unavailable",
-                    });
-                  logger.info("remote project host update requested", {
-                    hostId: host.id,
-                    force: input.force,
-                  });
-                  const outcome = await updateRemoteProjectHostServer(
-                    sourceServerManagementService,
-                    host,
-                    input,
-                  );
-                  logger.info("remote project host update settled", {
-                    hostId: host.id,
-                    status: outcome.status,
-                    ...(outcome.status === "updated" ? { resolvedHostId: outcome.hostId } : {}),
-                  });
-                  return outcome;
-                },
                 readConnectionStates: async () => {
                   const result = new Map<
                     string,
@@ -4343,7 +4273,6 @@ parentPort.on("message", async (e: Electron.MessageEvent) => {
                       | "lastConnectionStatus"
                       | "upgradeTarget"
                       | "errorCode"
-                      | "canUpdateServer"
                     >
                   >();
                   for (const state of windowRemoteConnectionRegistry.listConnections()) {
@@ -4385,10 +4314,6 @@ parentPort.on("message", async (e: Electron.MessageEvent) => {
                         // 修复原因：投影曾丢掉 upgradeTarget，桌面端过旧时详情入口误显示“更新远端”。
                         upgradeTarget: state.upgradeTarget,
                         errorCode: state.errorCode,
-                        // 能力声明：只有 SSH/WSL/Docker 线路的远端过旧可由手机经 updateHost 更新。
-                        ...(state.upgradeTarget === "server"
-                          ? { canUpdateServer: true as const }
-                          : {}),
                       });
                   }
                   return result;
@@ -4665,7 +4590,7 @@ parentPort.on("message", async (e: Electron.MessageEvent) => {
           projects: services.get(IProjectService),
           // 能力 models.list（§18.1 H9）：与输入框模型选择器同一份视图。
           modelSelection: services.get(IModelSelectionService),
-          // 授权记录与审计（§17.7、§17.8）：~/.zcode/v2/extensions，只由扩展门面读写。
+          // 授权记录与审计（§17.7、§17.8）：~/.yzcode/v2/extensions，只由扩展门面读写。
           dataDir: join(getAppConfigDir(), "extensions"),
           postToMain: (message) => parentPort.postMessage(message),
         });

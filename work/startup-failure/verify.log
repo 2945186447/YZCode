@@ -1,0 +1,1 @@
+PASS: archived database copy reaches ready, original tasks/ledger preserved, new migration applied once; fresh database ready; synthetic upgrade preserves edited/manual/multi-root projects and all task facts; repeat startup idempotent.

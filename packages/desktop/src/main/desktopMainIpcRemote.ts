@@ -39,10 +39,6 @@ import {
   reportRemoteConnectResultToArms,
   type RemoteConnectionStats,
 } from "./desktopRemoteUsageArmsTelemetry.js";
-import {
-  registerWebRemoteControlIpcHandlers,
-  type WebRemoteControlIpcManager,
-} from "./desktopWebRemoteControlIpc.js";
 import { openFileUrlInDefaultApp, openPathInDefaultApp } from "./desktopMainIpcHelpers.js";
 import type { ConfirmExecutableFileOpen } from "@desktop/main/file-open-apps/index.js";
 import { getStabilityLifecycleScene } from "@desktop/main/desktopStabilityTelemetry.js";
@@ -221,7 +217,6 @@ export function registerRemoteIpcHandlers(options: {
   };
   /** 仅由 VITE_ZCODE_E2E_STORE_BRIDGE + test runner 双门禁打开。 */
   finalArmsCustomEventE2EEnabled?: boolean;
-  webRemoteControlManager: WebRemoteControlIpcManager;
   createRemoteWorkspaceSession: (
     win: BrowserWindow,
     target: RemoteTarget,
@@ -332,11 +327,6 @@ export function registerRemoteIpcHandlers(options: {
       },
     );
   }
-
-  registerWebRemoteControlIpcHandlers({
-    reportRemoteUsageEvent,
-    webRemoteControlManager: options.webRemoteControlManager,
-  });
 
   ipcMain.on(PlatformChannels.OAuthRegisterState, (event, payload: unknown) => {
     const registration = parseOAuthStateRegistration(payload);

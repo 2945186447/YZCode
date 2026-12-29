@@ -3,9 +3,10 @@
  * MCP Settings Section
  *
  * Manages MCP server configuration in the settings page.
- * Supports the unified ZCode Agent MCP source backed by settings directories.
+ * Supports the unified YZCode Agent MCP source backed by settings directories.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { EnterpriseMcpSettings, useEnterpriseSession } from "@/enterprise-auth/index.js";
 import { convertToZCodeAgentMcpServer } from "@zcode/shared";
 import {
   TID_MCP_OPEN_AUTHORIZATION_BUTTON,
@@ -594,6 +595,8 @@ export function McpSettingsSection({
     { unscopedServices, forceUnscoped: Boolean(cacheAuthorityKey || unscopedServices) },
   );
   const platform = usePlatform();
+  const enterpriseSession = useEnterpriseSession();
+  const enterpriseServers = useMcpStore((store) => store.enterpriseServers);
 
   const storedServers = useMcpStore((s) => s.servers);
   const storedStatusSnapshots = useMcpStore((s) => s.statusSnapshots);
@@ -654,13 +657,13 @@ export function McpSettingsSection({
     },
     [onEditorOpenChange],
   );
-  const serverStatusListKey = useMemo(
-    () =>
-      [buildMcpServerStatusListKey(servers), buildPluginMcpServerStatusListKey(plugins)]
-        .filter(Boolean)
-        .join("|"),
-    [plugins, servers],
-  );
+  const serverStatusListKey = [
+    enterpriseServers.map((server) => server.name).join("|"),
+    buildMcpServerStatusListKey(servers),
+    buildPluginMcpServerStatusListKey(plugins),
+  ]
+    .filter(Boolean)
+    .join("|");
   const statusListRefreshQueueRef = useRef<McpStatusListRefreshQueue | null>(null);
   if (!statusListRefreshQueueRef.current) {
     statusListRefreshQueueRef.current = createMcpStatusListRefreshQueue();
@@ -710,13 +713,13 @@ export function McpSettingsSection({
     mcpConfigReadyWorkspaceKey,
     serverStatusListKey,
   ]);
-  const pendingMcpOAuthAuthorizationRefreshKey = useMemo(
-    () => buildPendingMcpOAuthAuthorizationRefreshKey(servers, statusSnapshots),
-    [servers, statusSnapshots],
+  const pendingMcpOAuthAuthorizationRefreshKey = buildPendingMcpOAuthAuthorizationRefreshKey(
+    servers,
+    statusSnapshots,
   );
-  const pendingMcpOAuthAuthorizationRefreshServers = useMemo(
-    () => buildMcpOAuthAuthorizationStatusRefreshServers(servers, statusSnapshots),
-    [servers, statusSnapshots],
+  const pendingMcpOAuthAuthorizationRefreshServers = buildMcpOAuthAuthorizationStatusRefreshServers(
+    servers,
+    statusSnapshots,
   );
   const pendingMcpOAuthAuthorizationRefreshDeadline = useMemo(
     () =>
@@ -1152,13 +1155,9 @@ export function McpSettingsSection({
     requestMcpServerStatusList,
   ]);
 
-  const scopedServers = useMemo(
-    () =>
-      servers.filter(
-        (server) =>
-          server.scope === scopeFilter || (scopeFilter === "user" && server.scope === "common"),
-      ),
-    [scopeFilter, servers],
+  const scopedServers = servers.filter(
+    (server) =>
+      server.scope === scopeFilter || (scopeFilter === "user" && server.scope === "common"),
   );
   const filteredServers = useMemo(
     () => filterLocalMcpServers(scopedServers, query),
@@ -1170,7 +1169,7 @@ export function McpSettingsSection({
       ? remoteTarget
       : null;
   const isRemoteSyncContext = Boolean(connectedRemoteSyncTarget);
-  const pluginMcpServers = useMemo(() => {
+  const pluginMcpServers = (() => {
     if (!shouldShowPluginMcpServersInMcpSettings(isRemoteSyncContext)) {
       // 插件 MCP 列表来自本机插件管理 store，不是当前远端目标。
       // 远端 MCP 设置页必须和 Skills 一样只展示远端工作区可读写的资源。
@@ -1190,24 +1189,11 @@ export function McpSettingsSection({
       (plugin) => plugin.enabled,
     );
     return buildPluginMcpServerItems(scopedPlugins, query, statusSnapshots);
-  }, [
-    installedPlugins,
-    activeWorkspaceKey,
-    isRemoteSyncContext,
-    pluginConfigScope,
-    pluginStoreAuthorityKey,
-    pluginStoreWorkspaceIdentity,
-    pluginStoreWorkspacePath,
-    plugins,
-    query,
-    scopeFilter,
-    statusSnapshots,
-  ]);
+  })();
   const pluginListingById = useMemo(
     () => new Map(availablePlugins.map((plugin) => [plugin.id, plugin.listing])),
     [availablePlugins],
   );
-  const filteredMcpCount = filteredServers.length + pluginMcpServers.length;
   const pluginMcpGroups = useMemo(
     () => groupPluginMcpServersByPlugin(pluginMcpServers),
     [pluginMcpServers],
@@ -1215,6 +1201,11 @@ export function McpSettingsSection({
   const mcpProjectionReady =
     !activeWorkspacePath ||
     (mcpStoreMatchesActiveWorkspace && mcpConfigReadyWorkspaceKey === activeWorkspaceKey);
+  const enterpriseMatches =
+    enterpriseSession?.bootstrap?.mcpServices.filter((item) =>
+      `${item.name} ${item.description}`.toLowerCase().includes(query.trim().toLowerCase()),
+    ).length ?? 0;
+  const filteredMcpCount = filteredServers.length + pluginMcpServers.length + enterpriseMatches;
   const hasEmptySearchResult = Boolean(query.trim()) && filteredMcpCount === 0;
   const installedServers = useMemo(
     () =>
@@ -1647,6 +1638,7 @@ export function McpSettingsSection({
             />
           ) : null}
         </section>
+        <EnterpriseMcpSettings query={query} />
         {pluginMcpGroups.map((group) => (
           <section
             key={group.pluginId}

@@ -281,6 +281,7 @@ export function EditToolCallBlock(context: ToolCallBlockRenderContext) {
       context.childToolList,
       context.codePreviewSettings,
       context.displayModel,
+      context.animateDiffCountOnMount,
       context.onOpenBrowserUrl,
       context.onOpenCodeViewer,
       context.onOpenFileLink,

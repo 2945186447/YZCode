@@ -8,6 +8,7 @@ export interface SqliteSchemaMigration {
 }
 
 export class SqliteSchemaMigrationChecksumError extends Error {
+  readonly kind = "checksum_mismatch" as const;
   public constructor(public readonly migrationId: string) {
     super(
       `SQLite migration checksum mismatch for ${migrationId}. Historical migrations are immutable; add a new migration instead.`,

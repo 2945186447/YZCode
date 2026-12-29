@@ -1,0 +1,45 @@
+apps/zcode-cli                           |  WARN  Unsupported engine: wanted: {"node":"24.14.0"} (current: {"node":"v24.24.0","pnpm":"10.33.2"})
+
+ RUN  v4.1.4 C:/Users/24531/Desktop/Aias/YZCode_go/YZCode/apps/zcode-cli/packages/bootstrap
+
+ ❯ tests/plugins.test.ts (60 tests | 2 failed | 57 skipped) 10191ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/plugins.test.ts > YZCode plugins > does not restore retired official image search from stale CDN or installed cache
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/plugins.test.ts:377:3
+    375|   );
+    376|
+    377|   it("does not restore retired official image search from stale CDN or…
+       |   ^
+    378|     const root = await mkdtemp(join(tmpdir(), "zcode-retired-image-sea…
+    379|     const pluginStorageRoot = join(root, "plugins");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/plugins.test.ts > YZCode plugins > can disable one document plugin without disabling the other formats
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/plugins.test.ts:425:3
+    423|   });
+    424|
+     × does not restore retired official image search from stale CDN or installed cache 5175ms
+     × can disable one document plugin without disabling the other formats 5005ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed | 57 skipped (60)
+   Start at  09:36:59
+   Duration  71.64s (transform 25.54s, setup 0ms, import 59.91s, tests 10.19s, environment 0ms)
+
+    425|   it("can disable one document plugin without disabling the other form…
+       |   ^
+    426|     const root = await mkdtemp(join(tmpdir(), "zcode-document-toggle-"…
+    427|     try {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+undefined
+C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\packages\bootstrap:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run tests/plugins.test.ts -t retired official image search|can disable one document plugin|Settings 默认启用

@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import * as asyncFs from "node:fs/promises";
 import * as pluginFiles from "../src/plugins/helpers.js";
+import { createLiveFileReader, readEnabledPlugins } from "../src/plugins/live-inventory.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   writeBundledOfficialMarketplacePartition,
@@ -26,13 +27,73 @@ vi.mock("../src/plugins/helpers.js", async (importOriginal) => {
   return { ...actual, writePluginTextIfChanged: vi.fn(actual.writePluginTextIfChanged) };
 });
 
-describe("ZCode official marketplace partitions", () => {
+describe("YZCode official marketplace partitions", () => {
   const cleanups: string[] = [];
 
   afterEach(async () => {
     vi.resetAllMocks();
     vi.restoreAllMocks();
     await Promise.all(cleanups.splice(0).map((dir) => rm(dir, { force: true, recursive: true })));
+  });
+
+  it("omits retired image search from both bundled and CDN publication", async () => {
+    const storageRoot = await makeStorageRoot();
+    for (const publish of [
+      writeBundledOfficialMarketplacePartition,
+      writeCdnOfficialMarketplacePartition,
+    ]) {
+      const manifest = await publish({
+        storageRoot,
+        manifest: {
+          name: "zcode-plugins-official",
+          plugins: [{ name: "image-search" }, { name: "pdf" }],
+        },
+      });
+      expect(manifest.plugins).toEqual([{ name: "pdf" }]);
+    }
+  });
+
+  it("does not reintroduce retired MCP through the live configuration inventory", async () => {
+    const storageRoot = await makeStorageRoot();
+    const records = [];
+    for (const marketplace of ["zcode-plugins-official", "custom-market"]) {
+      const installPath = join(storageRoot, "cache", marketplace, "image-search", "0.1.1");
+      await asyncFs.mkdir(join(installPath, ".zcode-plugin"), { recursive: true });
+      await writeFile(
+        join(installPath, ".zcode-plugin", "plugin.json"),
+        JSON.stringify({
+          name: "image-search",
+          version: "0.1.1",
+        }),
+      );
+      records.push({
+        id: `image-search@${marketplace}`,
+        name: "image-search",
+        marketplace,
+        version: "0.1.1",
+        installPath,
+        installedAt: "2026-01-01T00:00:00.000Z",
+        scope: "user",
+      });
+    }
+    await writeFile(
+      join(storageRoot, "installed_plugins.json"),
+      JSON.stringify({ plugins: records }),
+    );
+    const enabled = await readEnabledPlugins(
+      createLiveFileReader({ label: "MCP configuration" }).begin(),
+      {
+        pluginStorageRoot: storageRoot,
+        pluginRoots: [],
+        plugins: {
+          enabled: true,
+          dirs: [],
+          suppressedBuiltins: [],
+          enabledPlugins: Object.fromEntries(records.map((record) => [record.id, true])),
+        },
+      },
+    );
+    expect(enabled.map((plugin) => plugin.loaded.id)).toEqual(["image-search@custom-market"]);
   });
 
   it("serializes bundled and CDN publication across asynchronous writes", async () => {

@@ -1,8 +1,13 @@
 import {
   ProviderConfigService,
+  createEnterpriseProviderLayer,
+  ProviderConfigMap,
+  ModelConfigRules,
+  type PersonalProviderConfigRepository,
   type ProviderConfigLayerSnapshot,
   type ProviderConfigLayerUpdate,
 } from "@zcode/provider";
+import type { EnterpriseModelPort } from "@zcode/shared/enterprise-auth";
 import { NodeZCodeBuiltinProviderConfigSource } from "./zcode-builtin-provider-config-source.js";
 import {
   EndpointScopedZCodeBuiltinSource,
@@ -19,6 +24,7 @@ import {
 } from "./personal-provider-config-repository.js";
 
 export interface NodeProviderConfigRuntimeOptions {
+  readonly enterpriseModelPort?: EnterpriseModelPort;
   readonly zcodeBuiltinFilePath: string;
   readonly zcodeBuiltinActiveFilePath?: string;
   readonly zcodeBuiltinRemote?: Omit<ZCodeBuiltinRemoteSynchronizerOptions, "source">;
@@ -37,13 +43,14 @@ export interface NodeProviderConfigRuntimeOptions {
   readonly watch?: boolean;
 }
 
-/** 组装一个 Node.js 进程内共享的 ZCode Built-in/Personal Config 运行边界。 */
+/** 组装一个 Node.js 进程内共享的 YZCode Built-in/Personal Config 运行边界。 */
 export class NodeProviderConfigRuntime {
   readonly configService: ProviderConfigService;
   readonly #zcodeBuiltinSource:
+    | ReturnType<typeof createEnterpriseProviderRepository>
     | NodeZCodeBuiltinProviderConfigSource
     | EndpointScopedZCodeBuiltinSource;
-  readonly #personalRepository: NodePersonalProviderConfigRepository;
+  readonly #personalRepository: PersonalProviderConfigRepository & { dispose(): void };
   readonly #remoteSynchronizer?: ZCodeBuiltinRemoteSynchronizer;
   readonly #onRemoteRefreshError?: (error: unknown) => void;
   #startPromise: Promise<void> | null = null;
@@ -53,6 +60,26 @@ export class NodeProviderConfigRuntime {
   #checkInFlight: Promise<void> | null = null;
 
   constructor(options: NodeProviderConfigRuntimeOptions) {
+    if (options.enterpriseModelPort) {
+      this.#zcodeBuiltinSource = createEnterpriseProviderRepository(options.enterpriseModelPort);
+      this.#personalRepository = {
+        read: async () => ({
+          revision: "enterprise-empty-personal",
+          providers: ProviderConfigMap.empty(),
+          models: ModelConfigRules.empty(),
+        }),
+        onDidChange: () => () => {},
+        update: async () => {
+          throw new Error("Enterprise models are read-only");
+        },
+        dispose() {},
+      };
+      this.configService = new ProviderConfigService({
+        zcodeBuiltinSource: this.#zcodeBuiltinSource,
+        personalRepository: this.#personalRepository,
+      });
+      return;
+    }
     this.#zcodeBuiltinSource = options.zcodeBuiltinEnvironment
       ? new EndpointScopedZCodeBuiltinSource({
           bundledFilePath: options.zcodeBuiltinFilePath,
@@ -90,6 +117,11 @@ export class NodeProviderConfigRuntime {
   }
 
   resolveZCodeBuiltinActiveFilePath(): Promise<string> {
+    if (
+      !(this.#zcodeBuiltinSource instanceof NodeZCodeBuiltinProviderConfigSource) &&
+      !(this.#zcodeBuiltinSource instanceof EndpointScopedZCodeBuiltinSource)
+    )
+      return Promise.reject(new Error("Enterprise model source has no file"));
     return this.#zcodeBuiltinSource instanceof NodeZCodeBuiltinProviderConfigSource
       ? Promise.resolve(this.#zcodeBuiltinSource.activeFilePath)
       : this.#zcodeBuiltinSource.resolveActiveFilePath();
@@ -174,4 +206,57 @@ export function createNodeProviderConfigRuntime(
   options: NodeProviderConfigRuntimeOptions,
 ): NodeProviderConfigRuntime {
   return new NodeProviderConfigRuntime(options);
+}
+
+/** 只拉取 Main 的无秘密投影；5s 本地 IPC 检查不增加后端轮询。 */
+export function createEnterpriseProviderRepository(port: EnterpriseModelPort) {
+  const listeners = new Set<(reason: string) => void>();
+  let current = createEnterpriseProviderLayer(null);
+  let inFlight: Promise<typeof current> | undefined;
+  let disposed = false;
+  const read = () => {
+    if (inFlight) return inFlight;
+    const task = port({ operation: "snapshot" })
+      .then((reply) => {
+        if (reply.kind !== "snapshot") throw new Error("Enterprise model catalog unavailable");
+        const next = createEnterpriseProviderLayer(reply.snapshot);
+        if (!disposed && next.revision !== current.revision) {
+          current = next;
+          for (const listener of listeners) listener("enterprise-snapshot");
+        }
+        return current;
+      })
+      .catch(() => {
+        const next = createEnterpriseProviderLayer(null);
+        if (current.revision !== next.revision) {
+          current = next;
+          for (const listener of listeners) listener("enterprise-unavailable");
+        }
+        return current;
+      })
+      .finally(() => {
+        if (inFlight === task) inFlight = undefined;
+      });
+    inFlight = task;
+    return task;
+  };
+  const timer = setInterval(() => {
+    void read();
+  }, 5000);
+  timer.unref?.();
+  return {
+    read,
+    onDidChange(listener: (reason: string) => void) {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    async update() {
+      throw new Error("企业模型配置只读");
+    },
+    dispose() {
+      disposed = true;
+      clearInterval(timer);
+      listeners.clear();
+    },
+  };
 }

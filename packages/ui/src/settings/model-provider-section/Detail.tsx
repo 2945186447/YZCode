@@ -376,7 +376,7 @@ export function ModelProviderSectionDetail({
       silent: true,
       reason: "access",
     });
-  }, [selectedTeamPlanContext, selectedTeamPlanEntitlement.refresh]);
+  }, [selectedTeamPlanContext, selectedTeamPlanEntitlement]);
   const effectiveSelectedPlanNavItem = isPlanNavItem(selectedNavItem)
     ? resolveTeamScopedPlanNavItem(selectedNavItem, selectedTeamPlanEntitlement)
     : null;

@@ -1,4 +1,6 @@
 [
+  "packages/desktop/test/brandIconAssets.test.ts",
+  "packages/desktop/test/frozenProjectMigration.test.ts",
   ".agents/skills/zcode-large-task-fixture/scripts/generate-large-task-fixture.test.mjs",
   "packages/desktop/scripts/gen-ui-runtime-assets.test.ts",
   "packages/desktop/test/app-asar-repack.test.ts",
@@ -171,7 +173,6 @@
   "packages/plugin-api/test/version.test.ts",
   "packages/server/test/remoteOfficialPluginAssets.test.ts",
   "packages/server/test/tsupConfig.test.ts",
-  "packages/web/test/viteConfigLoad.test.ts",
   "packages/zcode-server-cli/test/packaging.test.ts",
   "packages/zcode-server-cli/test/stageRemoteAssetsCli.test.ts",
   "packages/zcode-server-cli/test/tsupConfig.test.ts",

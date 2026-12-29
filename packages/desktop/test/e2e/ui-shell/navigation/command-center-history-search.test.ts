@@ -9,7 +9,7 @@ import { isIsolatedE2EHomeDir } from "#e2e/helpers/e2e-runtime-paths";
 import { restartIntoWorkspacePreservingProfile } from "#e2e/helpers/model-provider-restart-runtime";
 import { seedProviderReadinessHistoryFixture } from "#e2e/helpers/provider-readiness-history-fixture";
 import { openMobilePairingPage } from "#e2e/helpers/mobile-pairing";
-import { WEB_REMOTE_CONTROL_FIXTURE_CREDENTIALS } from "#e2e/helpers/web-remote-control-session-events-fixture";
+import { MOBILE_FIXTURE_CREDENTIALS } from "#e2e/helpers/mobile-fixture-credentials";
 
 const marker = "E2E_HISTORY_TITLE";
 const bodyMarker = "E2E_HISTORY_BODY";
@@ -62,7 +62,7 @@ describe("Command Center Host 历史搜索", () => {
           });
         }
         // node:sqlite 只提供同步接口；夹具在 Host 退出后写入，避免与迁移/索引写入竞争。
-        const db = new DatabaseSync(join(home, ".zcode/v2/tasks-index.sqlite"));
+        const db = new DatabaseSync(join(home, ".yzcode/v2/tasks-index.sqlite"));
         try {
           const stamp = Date.now() - 36 * 24 * 60 * 60 * 1000;
           db.prepare(`UPDATE tasks SET host_id='local', root_path=workspace_path,
@@ -84,7 +84,7 @@ describe("Command Center Host 历史搜索", () => {
         } finally {
           db.close();
         }
-        const settingsPath = join(home, ".zcode/v2/setting.json");
+        const settingsPath = join(home, ".yzcode/v2/setting.json");
         const settings = JSON.parse(await readFile(settingsPath, "utf8"));
         await writeFile(
           settingsPath,
@@ -126,7 +126,7 @@ describe("Command Center Host 历史搜索", () => {
     await openSearch();
     await searchAndExpect(marker, visibleCases);
     await browser.keys("Escape");
-    const db = new DatabaseSync(join(home, ".zcode/v2/tasks-index.sqlite"), { readOnly: true });
+    const db = new DatabaseSync(join(home, ".yzcode/v2/tasks-index.sqlite"), { readOnly: true });
     try {
       expect(
         db.prepare("SELECT archived FROM tasks WHERE task_id='session_e2e_history_archived'").get(),
@@ -199,7 +199,7 @@ describe("Command Center Host 历史搜索", () => {
       });
       await context.addInitScript((credentials) => {
         for (const [key, value] of Object.entries(credentials)) localStorage.setItem(key, value);
-      }, WEB_REMOTE_CONTROL_FIXTURE_CREDENTIALS);
+      }, MOBILE_FIXTURE_CREDENTIALS);
       const page = await context.newPage();
       await openMobilePairingPage(page, await pairing, {
         artifactDir: process.env.ZCODE_E2E_ARTIFACT_DIR!,

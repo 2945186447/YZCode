@@ -399,18 +399,6 @@ describe("session persistence", () => {
         mediaType: "video/quicktime",
       });
       expect(messagesSpy).not.toHaveBeenCalled();
-      // Share 预检用 stat 与行内记录的字节数比较：必须是附件字节数，而不是 data URL 文本长度。
-      await expect(
-        app.statPromptAttachment?.({
-          ref: originalPath,
-          mime: "video/quicktime",
-          messageId,
-          attachmentIndex: 0,
-        }),
-      ).resolves.toMatchObject({
-        totalBytes: persistedBytes.byteLength,
-        mediaType: "video/quicktime",
-      });
       await expect(
         app.readPromptAttachment({
           ref: originalPath,
@@ -513,19 +501,6 @@ describe("session persistence", () => {
         });
       }
 
-      for (const [attachmentIndex, attachment] of attachments.entries()) {
-        await expect(
-          app.statPromptAttachment?.({
-            ref: "zcode-artifact://unused",
-            mime: "image/png",
-            messageId,
-            attachmentIndex,
-          }),
-        ).resolves.toMatchObject({
-          totalBytes: attachment.bytes.byteLength,
-          mediaType: "image/png",
-        });
-      }
     } finally {
       await app?.close?.();
       store.close();
@@ -614,14 +589,14 @@ describe("session persistence", () => {
     const configPath = join(tempRoot, "config.json");
     const enabledSkillPath = join(
       tempRoot,
-      ".zcode",
+      ".yzcode",
       "skills",
       "enabled-runtime-skill",
       "SKILL.md",
     );
     const disabledSkillPath = join(
       tempRoot,
-      ".zcode",
+      ".yzcode",
       "skills",
       "disabled-runtime-skill",
       "SKILL.md",
@@ -1614,7 +1589,7 @@ describe("session persistence", () => {
     }
   });
 
-  it("blocks ZCode Protocol startup on database migration before protocol connection", async () => {
+  it("blocks YZCode Protocol startup on database migration before protocol connection", async () => {
     const tempRoot = await mkdtemp(join(tmpdir(), "zcode-protocol-migration-gate-"));
     const dbPath = join(tempRoot, "session.sqlite");
     const db = new DatabaseSync(dbPath);
@@ -1652,7 +1627,7 @@ describe("session persistence", () => {
     }
   });
 
-  it("schedules log retention cleanup after ZCode Protocol startup completes", async () => {
+  it("schedules log retention cleanup after YZCode Protocol startup completes", async () => {
     const tempRoot = await mkdtemp(join(tmpdir(), "zcode-protocol-log-retention-"));
     const dbPath = join(tempRoot, "session.sqlite");
     const output = createMemoryWritable();
@@ -1687,7 +1662,7 @@ describe("session persistence", () => {
     }
   });
 
-  it("routes AI SDK warnings away from ZCode Protocol stdout", async () => {
+  it("routes AI SDK warnings away from YZCode Protocol stdout", async () => {
     const tempRoot = await mkdtemp(join(tmpdir(), "zcode-protocol-ai-sdk-warning-"));
     const dbPath = join(tempRoot, "session.sqlite");
     const logDir = join(tempRoot, "log");
@@ -2583,7 +2558,7 @@ describe("session persistence", () => {
         "user",
       ]);
       expect(capturedMessages.map((message) => message.content)).toEqual([
-        expect.stringContaining("You are ZCode"),
+        expect.stringContaining("You are YZCode"),
         expect.stringContaining("# Harness"),
         // 环境、模型与日期是历史中的动态公告，按宣告顺序排在首个 prompt 之前。
         expect.stringContaining("# Context management"),
@@ -2680,7 +2655,7 @@ describe("session persistence", () => {
       expect(resume.appliedMessageCount).toBe(8);
       expect(result.response).toBe("second answer");
       expect(capturedMessages.map((message) => message.content)).toEqual([
-        expect.stringContaining("You are ZCode"),
+        expect.stringContaining("You are YZCode"),
         expect.stringContaining("# Harness"),
         expect.stringContaining("# Context management"),
         expect.stringContaining("SessionStart hook additional context: "),
@@ -2953,7 +2928,7 @@ describe("session persistence", () => {
       isGitRepository: true,
       gitBranch: "feature/original",
       gitMainBranch: "main",
-      gitUser: "ZCode Tester <tester@example.com>",
+      gitUser: "YZCode Tester <tester@example.com>",
       gitStatus: "dirty",
       gitStatusLines: [" M first.ts"],
       recentCommits: ["abc123 first commit"],

@@ -405,25 +405,28 @@ export function ProviderModelsSection({
     resolve: resolveAddModelConfig,
   });
   const { draft: addDraft } = editor;
+  const resetEditor = editor.reset;
+  const cancelEditor = editor.cancel;
+  const commitEditor = editor.commit;
 
   const openAddDialog = useCallback(() => {
-    editor.reset(createEmptyModel());
+    resetEditor(createEmptyModel());
     setAddDraftErrorField(null);
     setAddCommitError(null);
     setAddDialogOpen(true);
-  }, [editor.reset]);
+  }, [resetEditor]);
 
   const updateAddDraft = (patch: Partial<ProviderModelDraftValues>) => {
     editor.change(patch);
     setAddDraftErrorField(null);
   };
 
-  const cancelAddDialog = () => {
+  const cancelAddDialog = useCallback(() => {
     setAddDialogOpen(false);
-    editor.reset(createEmptyModel());
+    resetEditor(createEmptyModel());
     setAddDraftErrorField(null);
-    editor.cancel();
-  };
+    cancelEditor();
+  }, [cancelEditor, resetEditor]);
 
   const handleAddDialogOpenChange = useCallback(
     (open: boolean) => {
@@ -444,7 +447,7 @@ export function ProviderModelsSection({
     setAddSaving(true);
     setAddCommitError(null);
     try {
-      const result = await editor.commit();
+      const result = await commitEditor();
       if (result.status === "invalid") {
         setAddDraftErrorField(result.field);
         return false;
@@ -452,7 +455,7 @@ export function ProviderModelsSection({
       // 过去只发起异步添加就关闭弹窗，失败后输入也丢了；以实际保存完成作为结束边界。
       await onAddModel(result.model);
       setAddDialogOpen(false);
-      editor.reset(createEmptyModel());
+      resetEditor(createEmptyModel());
       return true;
     } catch (error) {
       setAddCommitError(error instanceof Error ? error.message : String(error));
@@ -461,7 +464,7 @@ export function ProviderModelsSection({
       addSavingRef.current = false;
       setAddSaving(false);
     }
-  }, [editor, onAddModel]);
+  }, [commitEditor, onAddModel, resetEditor]);
   const addDraftErrorMessage = addDraftErrorField
     ? intl.formatMessage({
         id: `settings.modelProvider.modelMetadata.invalid.${addDraftErrorField}`,

@@ -22,7 +22,6 @@ import type {
   ZCodeAgentRuntimePolicy,
   ZCodeAgentWorkspaceTarget,
 } from "./zcodeAgent.js";
-import { isRemoteInputPredictionEnabled } from "./inputPredictionSwitch.js";
 
 export type ZCodeAgentV4ClientMode = "desktop-continuous" | "web-remote-replayable";
 
@@ -245,8 +244,6 @@ function createHello(context: ZCodeAgentV4ConnectionContext): HelloMessage {
       workflowRunDeltas: true,
       pluginDiscovery: true,
       historyFirst: true,
-      // 手机远控输入预测：受 Host 开关控制；缺席/false 时手机不得发起 inputPrediction。
-      inputPrediction: isRemoteInputPredictionEnabled(),
       // 手机任务列表预加载：rowsRange 支持 residency=resident-only（只读热会话）。
       residentRowsRange: true,
     },
@@ -711,8 +708,8 @@ export function createZCodeAgentConnectionScope(
             for (const entry of owned.values()) {
               if (workspaceKey(entry.target) === key && entry.topic === topic) forget(entry);
             }
-            for (const group of [...pendingByOwnership.values()]) {
-              for (const pending of [...group]) {
+            for (const group of Array.from(pendingByOwnership.values())) {
+              for (const pending of Array.from(group)) {
                 if (workspaceKey(pending.target) !== key || pending.topic !== topic) continue;
                 pending.invalidatedByRuntimeRestart = true;
                 removePendingOwnership(pending);
@@ -842,18 +839,6 @@ export function createZCodeAgentConnectionScope(
     async attachmentReadV4(params) {
       assertReady();
       return base.attachmentReadV4(withTrustedConnection(params, forwardedConnection(params)));
-    },
-    async conversationAttachmentReadV4(params) {
-      assertReady();
-      return base.conversationAttachmentReadV4(
-        withTrustedConnection(params, forwardedConnection(params)),
-      );
-    },
-    async conversationAttachmentStatV4(params) {
-      assertReady();
-      return base.conversationAttachmentStatV4(
-        withTrustedConnection(params, forwardedConnection(params)),
-      );
     },
     async attachmentPreviewSourceV4(params) {
       assertReady();

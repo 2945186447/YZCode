@@ -1,0 +1,35 @@
+
+ RUN  v4.1.7 C:/Users/24531/Desktop/Aias/YZCode_go/YZCode/apps/zcode-cli/packages/adapters
+
+ ❯ tests/mcp-config-source-registry.test.ts (12 tests | 1 failed) 109ms
+   × lets every view see plugin servers by identity on a shared entry 15ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/mcp-config-source-registry.test.ts > lets every view see plugin servers by identity on a shared entry
+AssertionError: expected [] to deeply equal [ 'plugin:example:service' ]
+
+- Expected
++ Received
+
+- [
+-   "plugin:example:service",
+- ]
++ []
+
+ ❯ tests/mcp-config-source-registry.test.ts:317:63
+    315|   const second = await registry.acquire(trusted);
+    316|   try {
+    317|     expect(first.getSnapshot().trustedOfficialCuaServerNames).toEqual(…
+       |                                                               ^
+    318|     expect(second.getSnapshot().trustedOfficialCuaServerNames).toEqual…
+    319|   } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  1 failed | 121 passed | 2 skipped (124)
+   Start at  15:38:36
+   Duration  8.69s (transform 10.52s, setup 0ms, import 27.59s, tests 1.30s, environment 0ms)
+

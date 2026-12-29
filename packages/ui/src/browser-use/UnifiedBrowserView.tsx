@@ -701,11 +701,12 @@ export function UnifiedBrowserView({
       reportBrowserGuest(isSelected);
     };
 
+    const responsiveMode = isResponsiveMode;
     const handleDomReady = () => {
       // Electron/Chromium 会把主窗口页面 zoom 继续传播到 guest；仅补偿外层
       // transform 时，guest innerWidth/DPR 仍会变化。自由尺寸必须把 guest zoom 固定为 1，
       // 普通模式仍交给 Electron 自然传播，避免主动改写网页 zoom。
-      if (isResponsiveMode) setGuestZoomFactor(webview, 1);
+      if (responsiveMode) setGuestZoomFactor(webview, 1);
       // did-attach 是完整历史恢复的最早时机；dom-ready 保留为 Electron 版本兼容兜底。
       reportBrowserGuest(isSelected);
 
@@ -953,6 +954,7 @@ export function UnifiedBrowserView({
     detachBrowserGuestBeforeReplacement,
     intl,
     isResidencyRestore,
+    isResponsiveMode,
     isDownloadNavigationFailure,
     isSelected,
     platform,

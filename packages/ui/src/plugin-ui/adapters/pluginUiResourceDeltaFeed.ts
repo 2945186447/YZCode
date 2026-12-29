@@ -51,5 +51,5 @@ export function usePluginUiResourceDeltaFeed(
     if (!store || !scope) return;
     return attachPluginUiResourceDeltaFeed(store, scope);
     // scope 按会话键比较（SessionPane 每次渲染可能新建对象），不把对象本身放进依赖。
-  }, [store, sessionKey]);
+  }, [store, scope, sessionKey]);
 }

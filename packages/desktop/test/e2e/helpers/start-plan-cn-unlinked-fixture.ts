@@ -1,6 +1,6 @@
 /**
  * 国内入口（zai_cn）新账号夹具：账号从未注册 BigModel。
- * ZCode 主体与 JWT 有效；登录回包与 profile 都只有 ZCode 主体，没有 bigmodel 关联块。
+ * YZCode 主体与 JWT 有效；登录回包与 profile 都只有 YZCode 主体，没有 bigmodel 关联块。
  * Spec 与账号控制面 mock 共用这些值，避免两侧各写一份身份导致 profile 匹配不上。
  */
 export const CN_UNLINKED_E2E_USER_ID = "zcode-cn-new-user";

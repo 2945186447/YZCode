@@ -170,8 +170,8 @@ body {
  * 中日韩汉字共用码位，字形由字体决定：--font-mono 为中文在 monospace 前写死了 SC 字体，
  * 日文/韩文界面会因此显示中文字形（如「直」「骨」）。<html lang> 由 ZCodeIntlProvider 跟随界面语言写入，
  * 这里按 lang 把对应语言的字体排到 SC 前面；无衬线正文走 system-ui，浏览器会按 lang 自动选日/韩字形。
- * 日文界面例外：汉字先交给下方的 ZCode Han JP / SC 字体，再回到 system-ui，
- * 见下方「ZCode Han」规则与 docs/ui/ja-locale-han-font-pairing.md。
+ * 日文界面例外：汉字先交给下方的 YZCode Han JP / SC 字体，再回到 system-ui，
+ * 见下方「YZCode Han」规则与 docs/ui/ja-locale-han-font-pairing.md。
  */
 :root:lang(ja) {
   --font-mono:
@@ -197,7 +197,7 @@ body {
  * 自动失效并回到原有回退。见 docs/ui/ja-locale-han-font-pairing.md。
  */
 @font-face {
-  font-family: "ZCode Han JP";
+  font-family: "YZCode Han JP";
   font-weight: 400;
   src: local("HiraginoSans-W3"), local("Hiragino Sans W3");
   unicode-range:
@@ -205,7 +205,7 @@ body {
 }
 
 @font-face {
-  font-family: "ZCode Han JP";
+  font-family: "YZCode Han JP";
   font-weight: 700;
   src: local("HiraginoSans-W6"), local("Hiragino Sans W6");
   unicode-range:
@@ -213,7 +213,7 @@ body {
 }
 
 @font-face {
-  font-family: "ZCode Han SC";
+  font-family: "YZCode Han SC";
   font-weight: 400;
   src: local("HiraginoSansGB-W3"), local("Hiragino Sans GB W3");
   unicode-range:
@@ -221,7 +221,7 @@ body {
 }
 
 @font-face {
-  font-family: "ZCode Han SC";
+  font-family: "YZCode Han SC";
   font-weight: 700;
   src: local("HiraginoSansGB-W6"), local("Hiragino Sans GB W6");
   unicode-range:
@@ -230,7 +230,7 @@ body {
 
 :root:lang(ja) {
   --font-sans:
-    "ZCode Han JP", "ZCode Han SC", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
+    "YZCode Han JP", "YZCode Han SC", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
     "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
   --default-font-family: var(--font-sans);
 }

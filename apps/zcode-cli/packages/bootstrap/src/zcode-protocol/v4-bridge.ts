@@ -1860,7 +1860,7 @@ export function createConversationV4Gateway(
       } catch (error) {
         if (!(error instanceof SessionLifecycleError) || error.code !== "sessionNotFound")
           throw error;
-        context.logger?.warn("ZCode Protocol v4 cold resume has no persisted session", {
+        context.logger?.warn("YZCode Protocol v4 cold resume has no persisted session", {
           activeSessionCount: context.sessions.size,
           event: "zcode_protocol.v4.resume_persisted_missing",
           module: "bootstrap.zcode_protocol",
@@ -2050,16 +2050,6 @@ export function createConversationV4Gateway(
         throw new Error(`fault.attachment.sessionNotFound: ${sessionId}`);
       }
       return record.app.readPromptAttachment(input);
-    },
-    statSessionAttachment: async (sessionId, input) => {
-      const record = context.sessions.get(sessionId);
-      if (!record) {
-        throw new Error(`fault.attachment.sessionNotFound: ${sessionId}`);
-      }
-      if (!record.app.statPromptAttachment) {
-        throw new Error("fault.attachment.statUnsupported");
-      }
-      return record.app.statPromptAttachment(input);
     },
     resolveSessionAttachmentPreviewSource: async (sessionId, input) => {
       const record = context.sessions.get(sessionId);
@@ -2349,7 +2339,7 @@ export function createConversationV4Gateway(
       };
     },
     onError: (scope, error, errorContext) =>
-      context.logger?.warn("ZCode Protocol v4 gateway error", {
+      context.logger?.warn("YZCode Protocol v4 gateway error", {
         ...errorContext,
         error: error instanceof Error ? error.message : String(error),
         event: "zcode_protocol.v4.gateway_error",

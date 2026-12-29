@@ -1,0 +1,129 @@
+
+> zcode@4.2.0 architecture:context C:\Users\24531\Desktop\Aias\YZCode_go\YZCode
+> node scripts/architecture/architecture-check.mjs context "enterprise-auth-protocol"
+
+# Architecture context: enterprise-auth-protocol
+owner: desktop
+managed: true
+requires: none
+layers: contract
+
+## Files
+- packages/shared/src/enterprise-auth/module.ts
+- packages/shared/src/enterprise-auth/contract.example.ts
+- packages/shared/src/enterprise-auth/contract.ts
+- public: packages/shared/src/enterprise-auth/index.ts
+- public: packages/shared/src/enterprise-auth/contract.ts
+
+## Contract
+### packages/shared/src/enterprise-auth/CONTRACT.md
+
+# Enterprise authentication protocol
+
+Desktop Main owns the session. Renderer consumes revisioned state and sends login/logout/retry commands through IPlatformService. No command returns a Token. Offline permits cached UI entry, never authorizes invocation. 401 revokes local session; network/500 preserves valid cached configuration. See doc/enterprise-auth-cutover.
+
+
+### packages/shared/src/enterprise-auth/contract.ts
+
+```ts
+import { z } from "zod";
+
+export const enterpriseEmployeeSchema = z.object({
+  id: z.string().min(1),
+  username: z.string().min(1),
+  realName: z.string(),
+  status: z.enum(["active", "disabled"]).optional(),
+  departmentId: z.string().nullable().optional(),
+  departmentName: z.string().nullable().optional(),
+  positionId: z.string().nullable().optional(),
+  positionName: z.string().nullable().optional(),
+});
+export const enterpriseBootstrapSchema = z.object({
+  employee: enterpriseEmployeeSchema.extend({ status: z.literal("active") }),
+  configRevision: z.number().int().nonnegative().safe(),
+  mcpAgents: z.array(
+    z.object({
+      id: z.string().min(1),
+      name: z.string(),
+      type: z.enum(["mcp", "agent"]),
+      description: z.string(),
+      entryUrl: z.string().url(),
+      enabled: z.boolean(),
+      updatedAt: z.string().datetime(),
+    }),
+  ),
+  modelCapabilities: z.array(
+    z.object({
+      id: z.string().min(1),
+      provider: z.string().min(1),
+      model: z.string().min(1),
+      displayName: z.string(),
+      capabilities: z.array(z.string()),
+      updatedAt: z.string().datetime(),
+    }),
+  ),
+  featureFlags: z.record(z.string(), z.boolean()),
+  desktopUpdate: z.union([
+    z.object({ latestVersion: z.null() }),
+    z.object({
+      latestVersion: z.string().min(1),
+      mandatory: z.boolean(),
+      downloadUrl: z.string().url(),
+      sha256: z.string().regex(/^[a-fA-F0-9]{64}$/),
+      releaseNotes: z.string(),
+    }),
+  ]),
+});
+export const enterpriseLoginSchema = z
+  .object({
+    username: z.string().trim().min(1).max(128),
+    password: z.string().min(1).max(4096),
+  })
+  .strict();
+export type EnterpriseEmployee = z.infer<typeof enterpriseEmployeeSchema>;
+export type EnterpriseBootstrap = z.infer<typeof enterpriseBootstrapSchema>;
+export type EnterpriseLogin = z.infer<typeof enterpriseLoginSchema>;
+/** Token 不进入投影；缓存不代表在线授权。revision 用于拒绝迟到的 IPC 快照。 */
+export interface EnterpriseAuthState {
+  revision: number;
+  status: "loading" | "signed-out" | "ready" | "offline" | "unavailable";
+  bootstrap: EnterpriseBootstrap | null;
+  error: string | null;
+  syncedAt: string | null;
+}
+export interface EnterpriseAuthPort {
+  getState(): Promise<EnterpriseAuthState>;
+  login(input: EnterpriseLogin): Promise<EnterpriseAuthState>;
+  logout(): Promise<EnterpriseAuthState>;
+  retry(): Promise<EnterpriseAuthState>;
+  onStateChanged(listener: (state: EnterpriseAuthState) => void): () => void;
+}
+export const EnterpriseAuthChannels = {
+  state: "enterprise-auth:state",
+  login: "enterprise-auth:login",
+  logout: "enterprise-auth:logout",
+  retry: "enterprise-auth:retry",
+  changed: "enterprise-auth:changed",
+} as const;
+/** 官方账号迁移白名单；用户自填 provider API Key 不属于 OAuth key 空间。 */
+export const OFFICIAL_OAUTH_CREDENTIAL_KEYS = [
+  "oauth:active_provider",
+  "oauth:login_attribution",
+  "oauth:session_revision",
+  "oauth:linked_bigmodel",
+  "zcodejwttoken",
+  ...["zai", "zai_cn", "bigmodel"].flatMap((id) => [
+    `oauth:${id}:access_token`,
+    `oauth:${id}:refresh_token`,
+    `oauth:${id}:user_info`,
+  ]),
+] as const;
+```
+
+## Direct dependency contracts
+- none discovered
+
+## Boundaries
+- Cross-module imports must use declared requirements and public entrypoints.
+- Add a contract example and document invariants before exposing a new capability.
+- New source files must live inside a managed module (rule: unmanaged-new-file).

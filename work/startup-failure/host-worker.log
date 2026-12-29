@@ -1,0 +1,1 @@
+PASS: compiled Host worker completes twice on archived database copy, then CLI storage protocol completes; task facts and historical ledger unchanged, new migration recorded once; tampered synthetic copy reports checksum_mismatch with migration ID.

@@ -1,0 +1,1 @@
+PASS: stdio trust, validation, initialize/listTools, Host/cwd/process isolation, process-tree cleanup, renewal, closed admission.

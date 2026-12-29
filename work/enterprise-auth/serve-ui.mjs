@@ -1,0 +1,10 @@
+import { createServer } from 'vite';
+import react from '@vitejs/plugin-react';
+import tailwind from '@tailwindcss/vite';
+import { createRequire } from 'node:module';
+import { resolve, dirname } from 'node:path';
+const require=createRequire(resolve('packages/desktop/package.json'));
+const root=resolve('work/enterprise-auth/ui');
+const server=await createServer({configFile:false,root,plugins:[react(),tailwind()],resolve:{alias:{'@zcode/shared/enterprise-auth':resolve('packages/shared/src/enterprise-auth/index.ts'),'@':resolve('packages/ui/src'),react:dirname(require.resolve('react/package.json')),'react-dom':dirname(require.resolve('react-dom/package.json'))},dedupe:['react','react-dom']},server:{host:'127.0.0.1',port:5176,strictPort:true,fs:{allow:[resolve('.')]}},define:{__ZCODE_VERSION__:JSON.stringify('4.2.0'),__ZCODE_ENV__:JSON.stringify('test')}});
+await server.listen();
+process.stdout.write('Enterprise UI fixture listening on 5176\n');

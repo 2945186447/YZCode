@@ -151,8 +151,6 @@ export function GeneralSectionContent({
   notificationSoundEnabled,
   closeToTrayOnWindows,
   keepAwakeWhileRunning = false,
-  mobilePushEnabled = true,
-  onMobilePushEnabledChange = async () => {},
   desktopChromiumHardwareAccelerationEnabled = true,
   receivePreviewUpdates,
   autoDownloadAndInstallUpdates,
@@ -195,9 +193,6 @@ export function GeneralSectionContent({
   notificationSoundEnabled: boolean;
   closeToTrayOnWindows: boolean;
   keepAwakeWhileRunning?: boolean;
-  /** 本机 offline push 上报开关（spec：docs/web-remote-control/mobile-event-push.md 6.4），仅桌面端展示 */
-  mobilePushEnabled?: boolean;
-  onMobilePushEnabledChange?: (enabled: boolean) => Promise<void>;
   desktopChromiumHardwareAccelerationEnabled?: boolean;
   receivePreviewUpdates: boolean;
   autoDownloadAndInstallUpdates: boolean;
@@ -282,13 +277,20 @@ export function GeneralSectionContent({
     await onTerminalFontFamilyChange(normalizedTerminalFontFamily);
   }, [normalizedTerminalFontFamily, onTerminalFontFamilyChange]);
 
-  const handleIntegratedTerminalShellChange = useCallback(
-    async (value: string) => {
+  const handleIntegratedTerminalShellChange = async (value: string) => {
       if (value === "auto") {
         await onIntegratedTerminalShellChange({ mode: "auto" });
         return;
       }
-      const option = visibleIntegratedTerminalShellOptions.find(
+      const option = (selectedIntegratedTerminalShellOption
+        ? [
+            selectedIntegratedTerminalShellOption,
+            ...integratedTerminalShellOptions.filter(
+              (candidate) => candidate.id !== selectedIntegratedTerminalShellOption.id,
+            ),
+          ]
+        : integratedTerminalShellOptions
+      ).find(
         (candidate) => candidate.id === value,
       );
       if (!option) {
@@ -301,9 +303,7 @@ export function GeneralSectionContent({
         label: option.label,
         path: option.path,
       });
-    },
-    [onIntegratedTerminalShellChange, visibleIntegratedTerminalShellOptions],
-  );
+  };
 
   const [localHttpProxy, setLocalHttpProxy] = useState(httpProxy);
 
@@ -696,23 +696,6 @@ export function GeneralSectionContent({
             />
           }
         />
-        {isDesktop ? (
-          <SettingsRow
-            searchId="settings.mobilePush"
-            label={intl.formatMessage({ id: "settings.mobilePush" })}
-            description={intl.formatMessage({ id: "settings.mobilePushDescription" })}
-            control={
-              <Switch
-                aria-label={intl.formatMessage({ id: "settings.mobilePush" })}
-                data-testid="settings-mobile-push-switch"
-                checked={mobilePushEnabled}
-                onCheckedChange={(checked) => {
-                  void onMobilePushEnabledChange(checked);
-                }}
-              />
-            }
-          />
-        ) : null}
         {isWindowsDesktop || isLinuxDesktop ? (
           <SettingsRow
             searchId="settings.closeToTrayOnWindows"

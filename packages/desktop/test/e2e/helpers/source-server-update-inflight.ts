@@ -73,6 +73,8 @@ export async function connectDuringNextSourceUpdate(input: {
         if (!port && message instanceof Uint8Array) {
           const text = new TextDecoder().decode(message);
           if (text.includes(channel) && text.includes("updateSource")) {
+            // Capture the concrete MessagePort instance to observe its reply channel.
+            // eslint-disable-next-line @typescript-eslint/no-this-alias
             port = this;
             this.addEventListener("message", receive);
           }

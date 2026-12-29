@@ -25,7 +25,7 @@ import {
 // PLM-EXT-STORE（docs/plugins/plugin-publishing.md §4.3–4.4）：商店按插件 API 版本挡住不兼容的扩展插件，
 // 安装前在详情页显示「含常驻代码」与申请的权限。本地市场四个插件：
 // - ok：engines ^1.4.0（App 的 EXTENSION_API_VERSION 是 1.4.0），申请完全访问与系统通知，可以装；
-// - future：engines ^99.0.0，商店显示「需要更新 ZCode」，不能装；
+// - future：engines ^99.0.0，商店显示「需要更新 YZCode」，不能装；
 // - installed：先装兼容的 1.0.0，目录再升到不兼容的 2.0.0：不显示更新，「全部更新」跳过它；
 // - plain：不带扩展，安装与更新行为不变。
 const CASE_ID = "PLM-EXT-STORE";
@@ -208,7 +208,7 @@ describe("PLM-EXT-STORE 商店按插件 API 版本挡住不兼容的扩展插件
     expect(findAvailable(initial, PLAIN)?.listing?.extensionSummary).toBeUndefined();
     expect(findAvailable(initial, PLAIN)?.componentTypes ?? []).not.toContain("extension");
 
-    // (a) 列表：不兼容的插件按钮是不能点的「需要更新 ZCode」；兼容的与普通的照常「安装」。
+    // (a) 列表：不兼容的插件按钮是不能点的「需要更新 YZCode」；兼容的与普通的照常「安装」。
     await setPluginPresentation({ locale: "zh-CN", theme: "zai-light", width: 1400, height: 900 });
     await openPluginSettings();
     await clickPluginControl("plugin-store-segment-personal");
@@ -216,7 +216,7 @@ describe("PLM-EXT-STORE 商店按插件 API 版本挡住不兼容的扩展插件
     expect(await readInstallButton(FUTURE)).toEqual({
       disabled: true,
       blocked: "requires-update",
-      text: "需要更新 ZCode",
+      text: "需要更新 YZCode",
     });
     expect(await readInstallButton(OK)).toEqual({ disabled: false, blocked: null, text: "安装" });
     expect(await readInstallButton(PLAIN)).toEqual({
@@ -233,7 +233,7 @@ describe("PLM-EXT-STORE 商店按插件 API 版本挡住不兼容的扩展插件
     });
     expect(
       await getPluginControlText("plugin-store-extension-incompatible", { pluginId: FUTURE }),
-    ).toContain("更新 ZCode");
+    ).toContain("更新 YZCode");
     const futureNotice = await readExtensionNotice(FUTURE);
     expect(futureNotice?.text).toContain("含常驻代码");
     expect(futureNotice?.grants).toEqual([{ grant: "sessions.read", text: "读取会话" }]);
@@ -266,7 +266,7 @@ describe("PLM-EXT-STORE 商店按插件 API 版本挡住不兼容的扩展插件
     await openPluginCard(FUTURE);
     expect(await readInstallButton(FUTURE)).toMatchObject({
       disabled: true,
-      text: "Requires newer ZCode",
+      text: "Requires newer YZCode",
     });
     expect((await readExtensionNotice(FUTURE))?.text).toContain("Includes resident code");
     await backToStoreList();

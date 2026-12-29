@@ -33,7 +33,7 @@ test("includes the document judge agent in official SEA assets", async () => {
         `skills/${skill}/SKILL.md`,
         "scripts/zcode_libreoffice.py",
         "scripts/libreoffice-profile/user/registrymodifications.xcu",
-        "scripts/libreoffice-profile/user/basic/Standard/ZCode.xba",
+        "scripts/libreoffice-profile/user/basic/Standard/YZCode.xba",
       ])
         assert.ok(
           plugin.files.some((file) => file.path === path),
@@ -80,7 +80,7 @@ test("includes the document judge agent in official SEA assets", async () => {
 
 for (const missing of [
   "skills/docx/SKILL.md",
-  "scripts/libreoffice-profile/user/basic/Standard/ZCode.xba",
+  "scripts/libreoffice-profile/user/basic/Standard/YZCode.xba",
 ]) {
   test(`rejects a documents SEA seed missing ${missing}`, async () => {
     const directory = await mkdtemp(join(tmpdir(), "zcode-sea-document-missing-"));

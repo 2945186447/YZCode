@@ -72,7 +72,7 @@ test("headless broker leaves every other tool at today's deny semantics", async 
     assert.equal(result.decision, "deny", `${toolName} must stay denied`);
     assert.equal(
       result.reason,
-      `ZCode requested permissions to use ${toolName}, but you haven't granted it yet.`,
+      `YZCode requested permissions to use ${toolName}, but you haven't granted it yet.`,
     );
   }
 });
@@ -730,7 +730,7 @@ test("a resolvable custom command waits for settle instead of early-returning", 
         metadata: {
           description: "Start a dynamic workflow",
           name: "launch-plan",
-          path: "/workspace/.zcode/commands/launch-plan.md",
+          path: "/workspace/.yzcode/commands/launch-plan.md",
           scope: "project",
           source: "zcode",
         },

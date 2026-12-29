@@ -39,7 +39,7 @@ const PAGE_HTML = `<!doctype html>
 <html>
   <head><title>Bridge Smoke</title></head>
   <body>
-    <h1>ZCode Bridge Smoke</h1>
+    <h1>YZCode Bridge Smoke</h1>
     <label>Name <input id="name" aria-label="Name" /></label>
     <button id="greet" onclick="document.getElementById('out').textContent = 'Hello, ' + document.getElementById('name').value">Greet</button>
     <p id="out"></p>
@@ -122,7 +122,7 @@ async function main(): Promise<void> {
   });
   const connections: ChromeExtensionConnection[] = [];
   const bridge = new ChromeExtensionBridgeServer({
-    appName: "ZCode Smoke",
+    appName: "YZCode Smoke",
     logger: { info: (m) => log(m), warn: (m) => log(m), debug: () => undefined },
     onConnection: (connection) => {
       connections.push(connection);
@@ -221,7 +221,7 @@ async function main(): Promise<void> {
     expectOk(
       await run({
         method: "playwright",
-        action: { name: "locator", selector: "#name", operation: "fill", value: "ZCode" },
+        action: { name: "locator", selector: "#name", operation: "fill", value: "YZCode" },
         tabId,
       }),
       "locator fill",
@@ -242,7 +242,7 @@ async function main(): Promise<void> {
       }),
       "evaluate",
     );
-    assert.equal(greeting.value, "Hello, ZCode");
+    assert.equal(greeting.value, "Hello, YZCode");
     log("locator fill/click", greeting.value);
 
     // 3. ref 快照与可信输入（CDP Input）。

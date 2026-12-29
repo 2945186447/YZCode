@@ -17,7 +17,7 @@ const esES: Record<string, string> = {
   "preinstalledTools.deleteNotice.python":
     "También se eliminarán los paquetes de Python añadidos por el agente.",
   "preinstalledTools.deleteAutoNotice":
-    "Con la preinstalación automática activada, ZCode volverá a descargarla la próxima vez que se inicie.",
+    "Con la preinstalación automática activada, YZCode volverá a descargarla la próxima vez que se inicie.",
   "preinstalledTools.deleteCancel": "Cancelar",
   "preinstalledTools.deletionBlocked":
     "El agente está usando {name}. Inténtalo de nuevo más tarde.",
@@ -31,7 +31,7 @@ const esES: Record<string, string> = {
   "preinstalledTools.agentEnabledDescription":
     "Desactívalo para que el agente use la instalación de {name} que ya existe en este equipo.",
   "preinstalledTools.autoInstallDescription":
-    "Prepara las herramientas en segundo plano al iniciar ZCode. Si lo desactivas, no habrá más descargas automáticas. Las herramientas instaladas seguirán disponibles.",
+    "Prepara las herramientas en segundo plano al iniciar YZCode. Si lo desactivas, no habrá más descargas automáticas. Las herramientas instaladas seguirán disponibles.",
   "preinstalledTools.remoteNotice":
     "Hay un espacio de trabajo remoto abierto. Este cuadro de diálogo gestiona este equipo y no instala herramientas en el dispositivo remoto.",
   "preinstalledTools.download": "Descargar",
@@ -45,7 +45,7 @@ const esES: Record<string, string> = {
     "Para convertir documentos a PDF, convertir presentaciones y recalcular fórmulas de hojas de cálculo",
   "preinstalledTools.loading": "Cargando…",
   "preinstalledTools.loadFailed":
-    "No se pudieron iniciar las herramientas preinstaladas. Reinicia ZCode e inténtalo de nuevo. Si el problema continúa, infórmalo desde Ayuda → Exportar registros.",
+    "No se pudieron iniciar las herramientas preinstaladas. Reinicia YZCode e inténtalo de nuevo. Si el problema continúa, infórmalo desde Ayuda → Exportar registros.",
   "preinstalledTools.unavailable": "Esta versión aún no ofrece esta herramienta.",
   "preinstalledTools.readyInfo": "Versión {version} · {size} GB ocupados",
   "preinstalledTools.downloadInfo": "Descargando {loaded} / {total} MB",
@@ -114,59 +114,6 @@ const esES: Record<string, string> = {
   "preview.image.copyFailed":
     "No se pudo copiar la imagen. Comprueba el acceso al portapapeles e inténtalo de nuevo.",
   "archives.nav": "Gestión de archivados",
-  "conversationShare.manage.nav": "Compartidos",
-  "conversationShare.manage.loginTitle": "Inicia sesión para gestionar lo que has compartido",
-  "conversationShare.manage.loginDescription":
-    "Inicia sesión con la cuenta que usaste para crear los enlaces compartidos.",
-  "conversationShare.manage.login": "Iniciar sesión",
-  "conversationShare.manage.loading": "Cargando…",
-  "conversationShare.manage.loadFailed": "No se pudieron cargar tus elementos compartidos.",
-  "conversationShare.manage.retry": "Reintentar",
-  "conversationShare.manage.emptyTitle": "No hay elementos compartidos activos",
-  "conversationShare.manage.emptyDescription":
-    "Las conversaciones que compartas aparecerán aquí. No se muestran los compartidos caducados.",
-  "conversationShare.manage.statusActive": "Activo",
-  "conversationShare.manage.statusRevoked": "Detenido",
-  "conversationShare.manage.visibilityPrivate": "Solo yo",
-  "conversationShare.manage.visibilityLink": "Cualquiera con el enlace",
-  "conversationShare.manage.importReadonly": "Solo lectura",
-  "conversationShare.manage.importImportable": "Importar y continuar",
-  "conversationShare.manage.remainingDay": "Queda 1 día",
-  "conversationShare.manage.remainingDays": "Quedan {count} días",
-  "conversationShare.manage.remainingHour": "Queda 1 hora",
-  "conversationShare.manage.remainingHours": "Quedan {count} horas",
-  "conversationShare.manage.remainingLessThanHour": "Queda menos de 1 hora",
-  "conversationShare.manage.createdAt": "Creado {time}",
-  "conversationShare.manage.expiresAt": "Caduca {time}",
-  "conversationShare.manage.openConversation": "Ir a la conversación",
-  "conversationShare.manage.copyLink": "Copiar enlace",
-  "conversationShare.manage.copied": "Copiado",
-  "conversationShare.manage.open": "Abrir página compartida",
-  "conversationShare.manage.more": "Más acciones",
-  "conversationShare.manage.revoke": "Dejar de compartir",
-  "conversationShare.manage.restore": "Reanudar uso compartido",
-  "conversationShare.manage.remove": "Eliminar",
-  "conversationShare.manage.loadMore": "Cargar más",
-  "conversationShare.manage.loadingMore": "Cargando…",
-  "conversationShare.manage.loadMoreFailed": "No se pudo cargar más. Inténtalo de nuevo.",
-  "conversationShare.manage.cancel": "Cancelar",
-  "conversationShare.manage.revokeTitle": "¿Dejar de compartir esto?",
-  "conversationShare.manage.revokeDescription":
-    "El enlace dejará de funcionar de inmediato. Puedes reanudarlo más tarde. Los enlaces de descarga en páginas ya abiertas caducarán en breve; las copias importadas no se ven afectadas.",
-  "conversationShare.manage.revokeDescriptionNoArtifactAccess":
-    "El enlace dejará de funcionar de inmediato. Puedes reanudarlo más tarde. Las copias importadas no se ven afectadas.",
-  "conversationShare.manage.revokeDescriptionWithArtifactTtl":
-    "El enlace dejará de funcionar de inmediato. Puedes reanudarlo más tarde. Quienes ya hayan abierto este enlace compartido podrán descargar sus archivos adjuntos durante un máximo de {minutes} min; las copias importadas no se ven afectadas.",
-  "conversationShare.manage.removeTitle": "¿Eliminar este elemento compartido?",
-  "conversationShare.manage.removeDescription":
-    "El enlace dejará de funcionar de forma permanente y se eliminará el contenido compartido. Esta acción no se puede deshacer.",
-  "conversationShare.manage.removeDescriptionWithArtifactTtl":
-    "El enlace dejará de funcionar de forma permanente y se eliminará el contenido compartido. Esta acción no se puede deshacer. Quienes ya hayan abierto este enlace compartido podrán descargar sus archivos adjuntos durante un máximo de {minutes} min.",
-  "conversationShare.manage.rowFailed": "La acción falló. Inténtalo de nuevo.",
-  "conversationShare.manage.rowRateLimited":
-    "Demasiadas solicitudes. Inténtalo de nuevo más tarde.",
-  "conversationShare.manage.rowRemovedNotice":
-    "Un elemento compartido ya no está disponible y se ha quitado de la lista.",
   "archives.checking": "Comprobando…",
   "archives.checkingProgress": "Comprobando sesiones: {completed}/{total}…",
   "archives.checkingDescription":
@@ -296,8 +243,8 @@ const esES: Record<string, string> = {
     "Los proyectos de este equipo se pueden restaurar más tarde desde Proyectos quitados en esta página.",
   "projectManagement.confirm.restoreRemote":
     "Para recuperar un proyecto remoto más tarde, vuelve a añadirlo desde su dispositivo.",
-  "projectManagement.confirm.data.option": "Eliminar también sus datos de ZCode",
-  "projectManagement.confirm.data.optionOne": "Eliminar también sus datos de ZCode",
+  "projectManagement.confirm.data.option": "Eliminar también sus datos de YZCode",
+  "projectManagement.confirm.data.optionOne": "Eliminar también sus datos de YZCode",
   "projectManagement.confirm.data.note":
     "Sesiones, archivos de sesión, puntos de control y memoria de los {count} proyectos de este equipo.",
   "projectManagement.confirm.data.noteOne":
@@ -386,8 +333,8 @@ const esES: Record<string, string> = {
   "project.hasUnread": "El proyecto tiene tareas no leídas",
   "project.projectOrder": "Orden de proyectos",
   "project.taskOrder": "Orden de tareas",
-  "project.browseHint": "ZCode puede leer y editar estas carpetas",
-  "project.connectAndBrowseHint": "Estado del dispositivo: {status}. ZCode se conectará primero.",
+  "project.browseHint": "YZCode puede leer y editar estas carpetas",
+  "project.connectAndBrowseHint": "Estado del dispositivo: {status}. YZCode se conectará primero.",
   "project.selectHost": "Elige una conexión remota",
   "project.back": "Atrás",
   "project.next": "Siguiente",
@@ -400,7 +347,7 @@ const esES: Record<string, string> = {
   "project.trustFolderTitle": "¿Confiar en esta carpeta?",
   "project.trustFoldersTitle": "¿Confiar en estas carpetas?",
   "project.trustFoldersDescription":
-    "ZCode puede leer y editar archivos en estas carpetas y ejecutar comandos dentro de tu configuración de permisos actual. Continúa solo si confías en todas las carpetas de la lista.",
+    "YZCode puede leer y editar archivos en estas carpetas y ejecutar comandos dentro de tu configuración de permisos actual. Continúa solo si confías en todas las carpetas de la lista.",
   "project.trustFoldersAndCreate": "Confiar en las carpetas y crear",
   "project.trustFoldersAndRestore": "Confiar en las carpetas y restaurar",
   "project.existingOnDeviceHint": "¿Ya tienes proyectos en este dispositivo?",
@@ -483,7 +430,7 @@ const esES: Record<string, string> = {
   "git.managedWorktree.error.bucket-exhausted": "No se pudo asignar una carpeta para el worktree",
   "git.managedWorktree.error.worktree-dirty": "El worktree tiene cambios sin confirmar",
   "git.managedWorktree.error.worktree-in-use": "Una tarea está usando este worktree",
-  "git.managedWorktree.error.not-managed": "Esta carpeta no es un worktree gestionado por ZCode",
+  "git.managedWorktree.error.not-managed": "Esta carpeta no es un worktree gestionado por YZCode",
   "git.managedWorktree.error.source-offline":
     "El dispositivo que aloja este proyecto no está conectado. Conéctalo e inténtalo de nuevo.",
   "git.managedWorktree.error.git-failed": "Falló la operación de Git",
@@ -526,7 +473,7 @@ const esES: Record<string, string> = {
     "No se pudo confirmar si la tarea se inició. No se eliminó nada. Inténtalo más tarde.",
   "git.managedWorktree.error.removing": "Este worktree se está eliminando. Inténtalo más tarde.",
   "git.managedWorktree.manage.unsupportedDevice":
-    "La versión de ZCode de este dispositivo no puede gestionar worktrees. Actualiza primero el servicio remoto.",
+    "La versión de YZCode de este dispositivo no puede gestionar worktrees. Actualiza primero el servicio remoto.",
   "git.managedWorktree.manage.summary.one": "{count} worktree · unos {size}",
   "git.managedWorktree.manage.summaryCount.one": "{count} worktree",
   "git.managedWorktree.manage.nav": "Worktrees",
@@ -568,7 +515,7 @@ const esES: Record<string, string> = {
   "git.managedWorktree.manage.confirm.tasks":
     "Las tareas que lo usan se conservan, pero pasarán a ser de solo lectura.",
   "git.managedWorktree.manage.confirm.discardChanges":
-    "Los cambios sin confirmar y los archivos sin seguimiento se eliminarán permanentemente. ZCode no podrá recuperarlos.",
+    "Los cambios sin confirmar y los archivos sin seguimiento se eliminarán permanentemente. YZCode no podrá recuperarlos.",
   "git.managedWorktree.manage.confirm.sourceMissing":
     "El repositorio de origen ya no existe, así que no se pueden comprobar los cambios sin confirmar. Esta acción no se puede deshacer.",
   "git.managedWorktree.manage.confirm.removalLeftover":
@@ -652,7 +599,7 @@ const esES: Record<string, string> = {
   "remote.action.downgrade-server": "Cambiar el remoto a {version}",
   "remote.downgradeConfirmTitle": "¿Cambiar el remoto a {version}?",
   "remote.downgradeConfirmDescription":
-    "El servicio remoto de ZCode cambiará de {current} a {version}, la misma versión que esta app de escritorio. Los dispositivos que aún usen la app de escritorio más reciente deberán volver a actualizar el remoto al conectarse. Es posible que la versión anterior no muestre por completo el contenido escrito por la versión más reciente.",
+    "El servicio remoto de YZCode cambiará de {current} a {version}, la misma versión que esta app de escritorio. Los dispositivos que aún usen la app de escritorio más reciente deberán volver a actualizar el remoto al conectarse. Es posible que la versión anterior no muestre por completo el contenido escrito por la versión más reciente.",
   "remote.downgradeConfirm": "Cambiar",
   "remote.downgradedHint":
     "Una app de escritorio anterior cambió este remoto de {from} a la versión actual. El remoto solo se actualizará cuando lo confirmes.",
@@ -682,7 +629,7 @@ const esES: Record<string, string> = {
   "remote.error.sourceServerReleaseDnsFailed":
     "No se puede resolver la dirección de descarga del servicio remoto",
   "remote.error.sourceServerReleaseDnsFailed.reason":
-    "Comprueba la red de este dispositivo o la configuración del proxy de ZCode.",
+    "Comprueba la red de este dispositivo o la configuración del proxy de YZCode.",
   "remote.error.downloadFailed.reason":
     "No se pudo descargar el paquete de instalación. Comprueba tu conexión y vuelve a intentarlo.",
   "remote.error.uploadFailed.reason":
@@ -826,7 +773,7 @@ const esES: Record<string, string> = {
   "startPlan.recommendation.dismiss": "No volver a mostrar",
   "occupationOnboarding.stepMode": "Modo de interfaz",
   "occupationOnboarding.modeTitle": "Elige tu modo de interfaz",
-  "occupationOnboarding.modeDescription": "¿Cómo quieres que ZCode muestre su trabajo?",
+  "occupationOnboarding.modeDescription": "¿Cómo quieres que YZCode muestre su trabajo?",
   "occupationOnboarding.coding": "Modo programación",
   "occupationOnboarding.codingDescription":
     "Quiero ver el código, la salida de los comandos y los detalles de los cambios durante todo el proceso de desarrollo.",
@@ -882,13 +829,13 @@ const esES: Record<string, string> = {
     "Migra el historial de conversaciones desde Claude Code",
   "occupationOnboarding.memory": "Activar la memoria del espacio de trabajo",
   "occupationOnboarding.memoryDescription":
-    "Permite que ZCode recuerde tus preferencias y el contexto de tu trabajo.",
+    "Permite que YZCode recuerde tus preferencias y el contexto de tu trabajo.",
   "occupationOnboarding.suggestions": "Activar sugerencias proactivas de tareas",
   "occupationOnboarding.suggestionsDescription":
     "Muestra sugerencias en las conversaciones nuevas. Haz clic para rellenar el cuadro de mensaje.",
   "occupationOnboarding.close": "Salir de la introducción",
   "plugin.discovery.confirmTitle": "Plugin oficial recomendado",
-  "plugin.discovery.official": "Marketplace oficial de ZCode",
+  "plugin.discovery.official": "Marketplace oficial de YZCode",
   "plugin.discovery.workspaceEnable": "Activa este plugin en el espacio de trabajo actual.",
   "plugin.discovery.userInstall":
     "Los plugins instalados se guardan para este usuario. Es posible que aún se requiera configuración o autorización.",
@@ -896,22 +843,22 @@ const esES: Record<string, string> = {
   "plugin.discovery.skip": "Omitir",
   "plugin.discovery.install": "Instalar",
   "plugin.discovery.enable": "Activar",
-  "startup.global.silent": "Iniciando ZCode",
+  "startup.global.silent": "Iniciando YZCode",
   "startup.global.upgrading": "Actualizando los datos locales",
   "startup.global.initializing": "Inicializando los datos locales",
   "startup.global.waiting": "Esperando a que se prepare la base de datos",
   "startup.global.saving": "Guardando las actualizaciones",
   "startup.global.finishing": "Finalizando el inicio",
   "startup.global.servicesFailed":
-    "Los datos locales están listos, pero no se pudieron iniciar los servicios de la aplicación. Copia la información de diagnóstico, luego cierra y vuelve a abrir ZCode.",
+    "Los datos locales están listos, pero no se pudieron iniciar los servicios de la aplicación. Copia la información de diagnóstico, luego cierra y vuelve a abrir YZCode.",
   "startup.global.starting": "Preparando los datos locales",
   "startup.global.preparing_host_storage": "Preparando el índice de tareas",
   "startup.global.preparing_session_storage": "Preparando el historial de chat",
-  "startup.global.starting_services": "Iniciando ZCode",
+  "startup.global.starting_services": "Iniciando YZCode",
   "startup.global.ready": "Los datos locales están listos",
   "startup.global.failed": "Error en la preparación del inicio",
   "startup.global.help":
-    "ZCode se abrirá cuando termine la preparación. Si el historial es extenso, puede tardar más. Mantén la aplicación abierta.",
+    "YZCode se abrirá cuando termine la preparación. Si el historial es extenso, puede tardar más. Mantén la aplicación abierta.",
   "startup.global.diagnostic": "ID de diagnóstico",
   "startup.global.copy": "Copiar diagnóstico",
   "startup.global.exportLogs": "Exportar registros",
@@ -936,15 +883,15 @@ const esES: Record<string, string> = {
   "startup.global.error.open_failed":
     "No se pudo abrir la base de datos. Comprueba que el directorio de datos exista y sea accesible, y vuelve a intentarlo.",
   "startup.global.error.lock_timeout":
-    "Se agotó el tiempo de espera del bloqueo de escritura de la base de datos. Es posible que otro proceso de ZCode o de la CLI esté actualizando los datos. Vuelve a intentarlo cuando termine.",
+    "Se agotó el tiempo de espera del bloqueo de escritura de la base de datos. Es posible que otro proceso de YZCode o de la CLI esté actualizando los datos. Vuelve a intentarlo cuando termine.",
   "startup.global.error.sql_failed":
     "La preparación no finalizó. Copia los diagnósticos y revisa los registros. Resuelve el problema y vuelve a intentarlo manualmente. La aplicación no lo reintentará automáticamente.",
   "startup.global.error.startup_status_timeout":
-    "No se recibió el estado de inicio. Sal y vuelve a abrir ZCode. Si vuelve a fallar, proporciona los diagnósticos a soporte.",
+    "No se recibió el estado de inicio. Sal y vuelve a abrir YZCode. Si vuelve a fallar, proporciona los diagnósticos a soporte.",
   "startup.global.error.transport_closed":
-    "El proceso de preparación se cerró o se desconectó. Sal y vuelve a abrir ZCode para comprobar de nuevo los registros de migración.",
+    "El proceso de preparación se cerró o se desconectó. Sal y vuelve a abrir YZCode para comprobar de nuevo los registros de migración.",
   "startup.global.error.unsupported_runtime":
-    "El agente configurado no admite la preparación del almacenamiento. Restaura el agente incluido y vuelve a abrir ZCode.",
+    "El agente configurado no admite la preparación del almacenamiento. Restaura el agente incluido y vuelve a abrir YZCode.",
   "startup.database.checking": "Comprobando el historial",
   "startup.database.waiting_for_lock": "Esperando a que otra ventana prepare los datos",
   "startup.database.migrating": "Actualizando el historial",
@@ -999,7 +946,7 @@ const esES: Record<string, string> = {
   "offPeak.chatCreated.queuedAt": "N.º {position} en la cola",
   "offPeak.chatCreated.open": "Ir a tareas en horas de baja demanda",
   "settings.computerUse.disabledToast":
-    "Computer Use está desactivado. Las conversaciones existentes requieren reiniciar ZCode para aplicar el cambio.",
+    "Computer Use está desactivado. Las conversaciones existentes requieren reiniciar YZCode para aplicar el cambio.",
   "settings.modelProvider.connectionUnavailableNotice": "El plan actual no está disponible.",
   "settings.modelProvider.switchConnection": "Cambiar a «{connection}»",
   "settings.modelProvider.connectionSuggestionStale":
@@ -1121,7 +1068,7 @@ const esES: Record<string, string> = {
   "manualClaimPlan.claim.share.copyImageSucceeded": "Imagen copiada",
   "manualClaimPlan.claim.share.actionFailed": "No se pudo compartir. Inténtalo de nuevo.",
   "manualClaimPlan.claim.share.twitterText":
-    "He reclamado {subtitle} en ZCode. Descarga e instala ZCode para reclamar el tuyo. https://zcode.z.ai",
+    "He reclamado {subtitle} en YZCode. Descarga e instala YZCode para reclamar el tuyo. https://zcode.z.ai",
   "manualClaimPlan.claim.share.twitterTextLabel": "Texto de la publicación en Twitter/X",
   "common.loading": "Cargando...",
   "common.listSeparator": ", ",
@@ -1140,356 +1087,7 @@ const esES: Record<string, string> = {
   "common.saveChanges": "Guardar cambios",
   "common.saving": "Guardando...",
   "common.delete": "Eliminar",
-  "conversationShare.popover.title": "Compartir conversación",
-  "conversationShare.range.label": "Contenido compartido",
-  "conversationShare.range.all": "Todos los turnos completados · {count}",
-  "conversationShare.range.selected": "{count} seleccionados",
-  "conversationShare.range.exceeded": "{count} filas por encima del límite",
-  "conversationShare.range.locate": "Ir a la conversación",
-  "conversationShare.range.adjust": "Ajustar",
-  "conversationShare.range.confirm": "Confirmar",
-  "conversationShare.trigger": "Compartir",
-  "conversationShare.artifact.notIncluded": "Este artefacto no se incluyó",
-  "conversationShare.artifact.sourceUnavailable": "Origen no disponible",
-  "conversationShare.artifact.unsupported": "No compatible con este enlace compartido",
-  "conversationShare.artifact.limitExceeded": "Se superó el límite de tamaño para compartir",
-  "conversationShare.artifact.dashboardUnavailable": "Panel no disponible",
-  "conversationShare.artifact.dashboardInvalid": "No se puede mostrar el panel",
-  "conversationShare.artifact.openDownload": "Abrir / descargar",
-  "conversationShare.artifact.openFile": "Abrir archivo",
-  "conversationShare.artifact.resourceUnavailable": "Recurso no disponible",
-  "conversationShare.artifact.previewFailed":
-    "No se pudo cargar la vista previa; prueba a abrir el archivo",
-  "conversationShare.artifact.loading": "Cargando…",
-  "conversationShare.workflowUnavailable": "Instantánea del flujo de trabajo no disponible",
-  "conversationShare.workflowPartial":
-    "Algunos datos del flujo de trabajo no están disponibles en esta instantánea",
-  "conversationShare.capturedSnapshot": "Instantánea al compartir",
-  "conversationShare.readonly.computerUse": "Computer Use",
-  "conversationShare.readonly.explore": "Explorar",
-  "conversationShare.readonly.execute": "Ejecutar",
-  "conversationShare.readonly.changes": "Cambios",
-  "conversationShare.readonly.artifactPreview": "Descargar archivo",
-  "conversation.row.unreadable": "Este mensaje requiere una versión más reciente de ZCode",
-  "conversationShare.readonly.unsupportedRows":
-    "Parte del contenido requiere una versión más reciente de ZCode",
-  "conversationShare.workflowSnapshot":
-    "Instantánea tomada al ejecutar la herramienta; no se actualiza en tiempo real",
-  "conversationShare.shareTitle": "Título del enlace compartido",
-  "conversationShare.permissionLabel": "Acceso",
-  "conversationShare.permission.private": "Solo yo",
-  "conversationShare.permission.linkViewer": "Con el enlace: solo ver",
-  "conversationShare.permission.linkViewerSummary": "Con el enlace: solo ver",
-  "conversationShare.permission.linkEditor": "Con el enlace: importar y continuar",
-  "conversationShare.permission.linkEditorSummary": "Con el enlace: importar y continuar",
-  "conversationShare.permission.privateSummary": "Solo yo",
-  "conversationShare.ttlLabel": "Caduca tras",
-  "conversationShare.ttl.hour": "1 hora",
-  "conversationShare.ttl.hours": "{count} horas",
-  "conversationShare.ttl.day": "1 día",
-  "conversationShare.ttl.days": "{count} días",
-  "conversationShare.error.shareRevoked":
-    "Este enlace compartido se revocó. Genera un nuevo enlace.",
-  "conversationShare.openLink": "Abrir página compartida",
-  "conversationShare.result.title": "Enlace compartido creado",
-  "conversationShare.result.openInBrowser": "Ver en el navegador",
-  "conversationShare.result.dismiss": "Cerrar resultado",
-  "conversationShare.generatingLink": "Generando enlace para compartir",
-  "conversationShare.copyLink": "Copiar enlace",
-  "conversationShare.copySucceeded": "Enlace copiado",
-  "conversationShare.publishSucceeded": "Enlace para compartir creado",
-  "conversationShare.publishSucceededWithSkips":
-    "Enlace creado; parte del contenido no se incluye por completo",
-  "conversationShare.copyFailed": "No se pudo copiar el enlace",
-  "conversationShare.error.serviceUnavailable":
-    "El servicio para compartir no está disponible temporalmente. Inténtalo más tarde.",
-  "conversationShare.error.safetyCheckRejected":
-    "El contenido no superó la comprobación de seguridad. Ajusta la conversación o los archivos seleccionados.",
-  "conversationShare.error.safetyCheckUnavailable":
-    "El servicio de comprobación de seguridad no está disponible. Inténtalo más tarde.",
-  "conversationShare.error.preparationNotFound":
-    "La preparación para compartir ya no está disponible. Genera un nuevo enlace.",
-  "conversationShare.error.preparationExpired":
-    "La preparación para compartir caducó. Genera un nuevo enlace.",
-  "conversationShare.import.notAllowed":
-    "Este enlace compartido es de solo lectura. Pide al autor que active la importación.",
-  "conversationShare.import.unsupportedVersion":
-    "Este formato de enlace compartido no es compatible. Actualiza ZCode.",
-  "conversationShare.issue.ruleLabel": "Regla de validación",
-  "conversationShare.issue.pathLabel": "Ruta del campo",
-  "conversationShare.issue.fieldLabel": "Campo",
-  "conversationShare.issue.rowLabel": "Fila de contenido (empezando en 1)",
-  "conversationShare.issue.rowKindLabel": "Tipo de contenido",
-  "conversationShare.publishFailed":
-    "No se pudo generar el enlace para compartir. Inténtalo de nuevo.",
-  "conversationShare.error.authenticationRequired":
-    "Inicia sesión en ZCode antes de compartir. Si ya has iniciado sesión, vuelve a iniciarla e inténtalo de nuevo.",
-  "conversationShare.error.featureDisabled":
-    "La función de compartir no está disponible en este momento. Inténtalo más tarde.",
-  "conversationShare.error.artifactNotAllowed":
-    "Un tipo de archivo de vista previa no se puede compartir. Anula la selección de esa conversación e inténtalo de nuevo.",
-  "conversationShare.error.limitExceeded":
-    "La conversación seleccionada o sus archivos superan el límite para compartir. Selecciona menos conversaciones.",
-  "conversationShare.error.rateLimited":
-    "Demasiados intentos de compartir. Espera un momento e inténtalo de nuevo.",
-  "conversationShare.error.rateLimitedWait":
-    "Demasiados intentos de compartir. Inténtalo de nuevo en {seconds} segundos.",
-  "conversationShare.error.invalidContractHttp":
-    "El servicio para compartir devolvió HTTP {status}. Inténtalo de nuevo y, si el problema persiste, proporciona los detalles del error.",
-  "conversationShare.error.invalidContract":
-    "ZCode no pudo leer la respuesta del servicio para compartir, por lo que no se completó la acción. Inténtalo más tarde. Si sigue fallando, copia el ID de solicitud desde Detalles del error y contacta con soporte.",
-  "conversationShare.issue.clientRequestIdLabel": "ID de solicitud del cliente",
-  "conversationShare.issue.codeLabel": "Código de error",
-  "conversationShare.error.network":
-    "La conexión se interrumpió o agotó el tiempo de espera. Comprueba tu red e inténtalo de nuevo.",
-  "conversationShare.error.safetyCheckTimeout":
-    "La comprobación de seguridad tardó demasiado. Inténtalo más tarde.",
-  "conversationShare.error.invalidSelection":
-    "La conversación seleccionada cambió. Vuelve a abrir el panel para compartir y selecciónala de nuevo.",
-  "conversationShare.error.invalidConversation":
-    "La conversación seleccionada no se puede publicar. Anula la selección de los turnos más recientes e inténtalo de nuevo. Si sigue fallando, copia el ID de solicitud desde los detalles del error e infórmalo.",
-  "conversationShare.error.runningTurn":
-    "Un turno seleccionado sigue en ejecución. Anula su selección y espera a que termine antes de compartir.",
-  "conversationShare.error.streamingRow":
-    "Una respuesta seleccionada aún se está generando. Espera a que termine el turno antes de compartir.",
-  "conversationShare.error.activeToolCall":
-    "Una llamada a herramienta seleccionada sigue activa. Espera a que termine antes de compartir.",
-  "conversationShare.error.activeSubagent":
-    "Una subtarea seleccionada sigue en ejecución. Espera a que termine antes de compartir.",
-  "conversationShare.error.inputAttachment":
-    "No se pudo compartir un archivo adjunto del usuario. Comprueba que aún existe e inténtalo de nuevo.",
-  "conversationShare.error.inlineToolImage":
-    "Un turno seleccionado contiene una imagen de herramienta insertada no compatible. Anula la selección de ese turno e inténtalo de nuevo.",
-  "conversationShare.error.unsupportedTimeline":
-    "Un turno seleccionado contiene una rama o un registro de restauración no compatible. Anula la selección de ese turno e inténtalo de nuevo.",
-  "conversationShare.error.unsafeUrl":
-    "El contenido seleccionado incluye una URL de archivo local o insertado. Elimínala antes de compartir.",
-  "conversationShare.error.missingProductTurn":
-    "La conversación seleccionada está incompleta. Vuelve a abrir el panel para compartir y selecciona el turno de nuevo.",
-  "conversationShare.error.artifactTypeNotAllowed":
-    "Un tipo de archivo de vista previa no se puede compartir. Anula la selección de su turno e inténtalo de nuevo.",
-  "conversationShare.error.artifactExtensionMissing":
-    "Un archivo de vista previa no tiene una extensión válida. Revisa el archivo e inténtalo de nuevo.",
-  "conversationShare.error.artifactOutsideWorkspace":
-    "Un archivo de vista previa está fuera del espacio de trabajo actual. Vuelve a generarlo o muévelo e inténtalo de nuevo.",
-  "conversationShare.error.artifactChanged":
-    "Un archivo de vista previa cambió antes de compartir. Vuelve a generarlo e inténtalo de nuevo.",
-  "conversationShare.error.artifactReadFailed":
-    "No se pudo leer un archivo de vista previa. Comprueba que aún existe y es accesible e inténtalo de nuevo.",
-  "conversationShare.error.artifactSizeLimit":
-    "Un archivo supera el límite de tamaño por archivo. Anula la selección de ese turno o usa un archivo más pequeño e inténtalo de nuevo.",
-  "conversationShare.error.artifactManifest":
-    "El manifiesto de archivos de vista previa está incompleto. Vuelve a generar el archivo y actualiza el panel para compartir.",
-  "conversationShare.error.payloadLimit":
-    "La conversación o los archivos seleccionados superan el límite para compartir. Selecciona menos contenido e inténtalo de nuevo.",
-  "conversationShare.error.disclosureRequired":
-    "Revisa y confirma el contenido compartido antes de crear el enlace.",
-  "conversationShare.error.uploadFailed":
-    "La subida está incompleta o el estado del enlace compartido cambió. Inténtalo de nuevo.",
-  "conversationShare.error.connectionUnavailable":
-    "La conexión de escritorio no está lista. Vuelve a abrir el panel para compartir e inténtalo de nuevo.",
-  "conversationShare.error.noShareableContent":
-    "La selección actual no tiene contenido que se pueda compartir. Selecciona otros turnos.",
-  "conversationShare.error.summary":
-    "No se pudo compartir: se encontraron {count} problema(s). Consulta los detalles en el panel para compartir.",
-  "conversationShare.issue.artifactTypeNotAllowed":
-    "Turno {turnOrdinal}: {artifactDisplayName} ({artifactType}) no se puede compartir y se omitirá. Tipos compatibles: {allowedFormats}.",
-  "conversationShare.issue.artifactExtensionMissing":
-    "Turno {turnOrdinal}: el archivo de vista previa no tiene una extensión válida. Revisa el nombre del archivo e inténtalo de nuevo.",
-  "conversationShare.issue.artifactOutsideWorkspace":
-    "Turno {turnOrdinal}: el archivo de vista previa está fuera del espacio de trabajo actual. Muévelo o vuelve a generarlo e inténtalo de nuevo.",
-  "conversationShare.issue.artifactChanged":
-    "Turno {turnOrdinal}: {artifactDisplayName} cambió mientras se leía. Vuelve a generar el archivo e inténtalo de nuevo.",
-  "conversationShare.issue.contentUnavailable":
-    "Parte del contenido del flujo de trabajo se comparte como resumen. Consulta las notas de disponibilidad en la página compartida.",
-  "conversationShare.issue.artifactReadFailed":
-    "Turno {turnOrdinal}: no se pudo leer {artifactDisplayName}. Comprueba que aún existe y es accesible.",
-  "conversationShare.issue.inputAttachment":
-    "El turno {turnOrdinal} contiene un archivo adjunto del usuario, que no es compatible en esta versión. Anula la selección de este turno.",
-  "conversationShare.issue.inputAttachmentUnavailable":
-    "El turno {turnOrdinal} contiene un archivo adjunto del usuario que ya no existe o no se puede leer.",
-  "conversationShare.issue.inlineToolImage":
-    "El turno {turnOrdinal} contiene una imagen de herramienta insertada que no se puede incluir en un enlace compartido público.",
-  "conversationShare.issue.runningTurn":
-    "El turno {turnOrdinal} sigue en ejecución. Espera a que termine o anula su selección.",
-  "conversationShare.issue.streamingRow":
-    "El turno {turnOrdinal} aún se está generando. Espera a que termine o anula su selección.",
-  "conversationShare.issue.activeToolCall":
-    "El turno {turnOrdinal} tiene una llamada a herramienta sin terminar. Anula la selección de este turno.",
-  "conversationShare.issue.activeSubagent":
-    "El turno {turnOrdinal} tiene una subtarea en ejecución. Espera a que termine o anula su selección.",
-  "conversationShare.issue.unsupportedTimeline":
-    "El turno {turnOrdinal} contiene un registro de la línea de tiempo que no se puede incluir en un enlace compartido público.",
-  "conversationShare.issue.noShareableContent":
-    "La selección actual no tiene contenido que se pueda compartir. Selecciona otros turnos.",
-  "conversationShare.issue.unsafeUrl":
-    "El turno {turnOrdinal} contiene una dirección de archivo local o insertado, que no es compatible. Elimínala e inténtalo de nuevo.",
-  "conversationShare.issue.missingProductTurn":
-    "A la selección le falta la identidad completa de un turno. Vuelve a seleccionar la conversación.",
-  "conversationShare.issue.invalidSelection":
-    "Los turnos seleccionados cambiaron. Vuelve a la selección y elígelos de nuevo.",
-  "conversationShare.issue.invalidConversation":
-    "La conversación seleccionada está incompleta. Anula la selección de los turnos afectados e inténtalo de nuevo.",
-  "conversationShare.issue.staleConversation":
-    "La conversación cambió mientras se preparaba el enlace compartido. Vuelve a la selección e inténtalo de nuevo.",
-  "conversationShare.issue.rowsLimit":
-    "La conversación tiene {actual} filas, por encima del límite de {limit}. Reduce los turnos seleccionados.",
-  "conversationShare.issue.artifactCountLimit":
-    "La conversación tiene {actual} artefactos, por encima del límite de {limit}. Reduce los turnos seleccionados.",
-  "conversationShare.issue.artifactSizeLimit":
-    "{artifactDisplayName} ocupa {actual}, por encima del límite por archivo de {limit}. Anula la selección del turno o vuelve a generar un archivo más pequeño.",
-  "conversationShare.issue.artifactTotalSizeLimit":
-    "Los artefactos suman {actual}, por encima del límite de {limit}. Reduce los artefactos o deselecciona los turnos afectados.",
-  "conversationShare.issue.payloadSizeLimit":
-    "La solicitud para compartir ocupa {actual}, por encima del límite de {limit}. Reduce los turnos o artefactos seleccionados.",
-  "conversationShare.issue.artifactManifest":
-    "El manifiesto de artefactos de vista previa está duplicado o incompleto. Vuelve a generar los archivos y actualiza el panel de compartir.",
-  "conversationShare.issue.uploadIncomplete":
-    "La confirmación de subida de {artifactDisplayName} no coincide con el archivo. Asegúrate de que no haya cambiado e inténtalo de nuevo.",
-  "conversationShare.issue.invalidServiceResponse":
-    "El servicio de compartir devolvió una respuesta ilegible. Inténtalo de nuevo más tarde.",
-  "conversationShare.issue.unknown":
-    "No se pudo compartir y no se pudo determinar la causa. Vuelve a intentarlo y, si el problema persiste, proporciona los detalles del error.",
-  "conversationShare.issue.unsupportedContent":
-    "Parte del contenido del turno {turnOrdinal} tiene un formato que el servicio de compartir no admite. Actualiza ZCode o deselecciona el turno y vuelve a compartir.",
-  "conversationShare.issue.artifactTypeRejected":
-    "No se puede compartir {artifactDisplayName} ({artifactType}) del turno {turnOrdinal}. Deselecciona el turno e inténtalo de nuevo.",
-  "conversationShare.issue.artifactFormatMismatch":
-    "La extensión de {artifactDisplayName} en el turno {turnOrdinal} no coincide con su formato real. Corrige la extensión, vuelve a exportar el archivo o deselecciona el turno.",
-  "conversationShare.issue.artifactDimensionsExceeded":
-    "{artifactDisplayName} en el turno {turnOrdinal} es demasiado grande (máximo 8192 píxeles por lado). Redimensiónalo e inténtalo de nuevo, o deselecciona el turno.",
-  "conversationShare.issue.artifactCorrupted":
-    "{artifactDisplayName} en el turno {turnOrdinal} está dañado o incompleto. Vuelve a exportarlo e inténtalo de nuevo, o deselecciona el turno.",
-  "conversationShare.issue.artifactEncodingInvalid":
-    "{artifactDisplayName} en el turno {turnOrdinal} no tiene codificación UTF-8. Conviértelo e inténtalo de nuevo, o deselecciona el turno.",
-  "conversationShare.issue.artifactUploadRejected":
-    "No se puede subir {artifactDisplayName} del turno {turnOrdinal}. Deselecciona el turno e inténtalo de nuevo. Si sigue fallando, copia el ID de solicitud de los detalles del error y notifícalo.",
-  "conversationShare.issue.artifactUploadMissing":
-    "{artifactDisplayName} no se subió por completo. Inténtalo de nuevo.",
-  "conversationShare.issue.artifactUploadMissingAny":
-    "Algunos archivos no se subieron por completo. Inténtalo de nuevo.",
-  "conversationShare.issue.contentBlocksLimit":
-    "La selección contiene {actual} bloques de contenido, por encima del límite de {limit}. Selecciona menos turnos.",
-  "conversationShare.issue.preparationStale":
-    "Este intento de compartir ya no es válido. Vuelve a generar el enlace.",
-  "conversationShare.issue.conversationSafetyRejected":
-    "El texto de la conversación no superó la comprobación de seguridad. Selecciona menos turnos o ajusta la selección e inténtalo de nuevo.",
-  "conversationShare.issue.artifactSafetyRejected":
-    "{artifactDisplayName} en el turno {turnOrdinal} no superó la comprobación de seguridad. Deselecciona el turno o elimina el archivo e inténtalo de nuevo.",
-  "conversationShare.issue.details": "Detalles del error",
-  "conversationShare.issue.requestIdLabel": "ID de solicitud del servidor",
-  "conversationShare.issue.requestId": "ID de solicitud del servidor: {requestId}",
-  "conversationShare.issue.requestIdMissing": "No se recibió ningún ID de solicitud del servidor.",
-  "conversationShare.issue.copyRequestId": "Copiar ID de solicitud",
-  "conversationShare.issue.deselectTurn": "Deseleccionar este turno",
-  "conversationShare.issue.retryPreflight": "Volver a comprobar",
-  "conversationShare.issue.more": "{count} problema(s) más no se muestran.",
-  "conversationShare.warning.banner":
-    "Parte del contenido no se incluye por completo en el enlace compartido",
-  "conversationShare.warning.details": "Ver detalles",
-  "conversationShare.warning.popoverTitle": "Contenido no incluido por completo",
-  "conversationShare.warning.groupFiles": "Archivos no subidos",
-  "conversationShare.warning.groupDegraded": "Se muestra de forma simplificada",
-  "conversationShare.warning.artifactSkipped":
-    "Turno {turnOrdinal}: no se pudo leer {artifactDisplayName}, por lo que se omitió. Si debía compartirse, vuelve a generar el archivo y compártelo de nuevo.",
-  "conversationShare.warning.inputAttachmentSkipped":
-    "Turno {turnOrdinal}: el archivo adjunto de entrada no se incluye en lo compartido; el texto del turno sí se comparte.",
-  "conversationShare.warning.inputAttachmentUnavailable":
-    "Turno {turnOrdinal}: {artifactDisplayName} ya no existe o no se puede leer, y se omitió.",
-  "conversationShare.warning.artifactTypeSkipped":
-    "Turno {turnOrdinal}: {artifactDisplayName} ({artifactType}) no es compatible y se omitió. Tipos compatibles: {allowedFormats}.",
-  "conversationShare.warning.artifactChangedSkipped":
-    "Turno {turnOrdinal}: {artifactDisplayName} cambió antes de compartirse y se omitió.",
-  "conversationShare.warning.toolPresentationUnavailable":
-    "Turno {turnOrdinal}: {actual} resultado(s) de herramientas, como diffs de archivos o salida de terminal, se muestran solo como texto en la página compartida.",
-  "conversationShare.warning.toolPresentationLimit":
-    "{actual} resultado(s) de herramientas superan el límite de visualización ({limit} bloques de contenido) y se muestran solo como texto en la página compartida.",
-  "conversationShare.partial.panelLabel": "Selecciona las conversaciones que quieres compartir",
-  "conversationShare.partial.empty": "No hay conversaciones completadas para compartir",
-  "conversationShare.preflight.reviewIssues": "Revisar problemas al compartir",
-  "conversationShare.preflight.reviewSkipped": "Parte del contenido estará incompleta · Detalles",
-  "conversationShare.preflight.reviewDeferred": "Hay archivos por comprobar · Detalles",
-  "conversationShare.partial.preflightChecking": "Comprobando el contenido para compartir…",
-  "conversationShare.partial.preflightUnavailable":
-    "No se puede comprobar este contenido. Sigue las instrucciones de abajo.",
-  "conversationShare.partial.preflightBlocked":
-    "Parte del contenido no se puede compartir. Primero resuelve los problemas de abajo.",
-  "conversationShare.partial.preflightDeferred":
-    "Algunos archivos aún no se pueden comprobar. Se volverán a verificar al publicar.",
-  "conversationShare.publish.failedTitle": "Error al publicar lo compartido",
-  "conversationShare.publish.failedDescription":
-    "Revisa el motivo del error y los detalles a continuación.",
-  "conversationShare.publish.retry": "Reintentar generación",
-  "conversationShare.publish.footerMeta": "Compartir {selected} turno(s) de conversación, {access}",
-  "conversationShare.publish.failedFooter":
-    "Tu selección se ha conservado. Revisa el error y vuelve a intentarlo.",
-  "conversationShare.publish.failedFooterNeedsChange":
-    "Deselecciona los turnos con problemas o cambia la selección para volver a generar el enlace.",
-  "conversationShare.partial.selectAll": "Seleccionar todo",
-  "conversationShare.partial.selectionCount": "{selected}/{total}",
-  "conversationShare.partial.cancel": "Cancelar",
-  "conversationShare.partial.confirm": "Crear enlace para compartir",
-  "conversationShare.partial.publishing": "Generando…",
-  "conversationShare.progress.collecting": "Recopilando la conversación y los artefactos…",
-  "conversationShare.progress.uploading": "Subiendo artefactos…",
-  "conversationShare.progress.checking": "Confirmando la publicación…",
-  "conversationShare.progress.collectingFailed":
-    "Error al recopilar la conversación y los artefactos",
-  "conversationShare.progress.uploadingFailed": "Error al subir los artefactos",
-  "conversationShare.progress.checkingFailed": "Error al confirmar la publicación",
-  "conversationShare.phase.collecting": "Preparar contenido",
-  "conversationShare.phase.uploading": "Subir artefactos",
-  "conversationShare.phase.checking": "Confirmar publicación",
-  "conversationShare.phase.collectingComplete": "Conversación y artefactos listos",
-  "conversationShare.phase.uploadingComplete": "Artefactos subidos",
-  "conversationShare.phase.uploadingActive": "Subiendo {completed} / {total}",
-  "conversationShare.phase.collectingPending": "Esperando para empezar",
-  "conversationShare.phase.uploadingPending": "Esperando la preparación",
-  "conversationShare.phase.checkingPending": "Esperando la subida",
-  "conversationShare.phase.failed": "Error",
-  "conversationShare.disclosure.description": "Sin comprobaciones automáticas.",
-  "conversationShare.disclosure.checkbox": "Lo he revisado: no hay información confidencial.",
-  "conversationShare.disclosure.scope.trigger": "Qué revisar",
-  "conversationShare.disclosure.scope.title": "Alcance de la revisión",
-  "conversationShare.disclosure.scope.reviewLabel": "Revisa estas áreas",
-  "conversationShare.disclosure.scope.conversation":
-    "Contenido de la conversación: mensajes del usuario, respuestas del asistente y títulos de tareas",
-  "conversationShare.disclosure.scope.tools":
-    "Entradas y salidas de herramientas: comandos, parámetros y resultados",
-  "conversationShare.disclosure.scope.generated":
-    "Contenido generado: código, archivos y contenido de vista previa",
-  "conversationShare.disclosure.scope.sensitiveLabel": "Revisa con atención",
-  "conversationShare.disclosure.scope.sensitive":
-    "Credenciales, tokens, contraseñas, claves privadas, direcciones internas e información personal",
-  "conversationShare.disclosure.scope.note":
-    "El sistema no analiza ni oculta este contenido automáticamente. Revisa cada elemento antes de compartir.",
-  "conversationShare.import.source": "Importado de un enlace compartido: {title}",
-  "conversationShare.import.dividerLabel": "Importado de un enlace compartido",
-  "conversationShare.import.fallbackRemoteWorkspace":
-    "Importado de un enlace compartido: {title}. El espacio de trabajo actual es remoto, lo que la importación aún no admite, así que la sesión se creó en el espacio de trabajo local {workspacePath}.",
-  "conversationShare.import.fallbackDefaultWorkspace":
-    "Importado de un enlace compartido: {title}. No había ningún espacio de trabajo de destino disponible, así que la sesión se creó en el espacio de trabajo predeterminado {workspacePath}.",
-  "conversationShare.import.downloading": "Descargando archivos compartidos: {completed}/{total}",
-  "conversationShare.import.installing": "Instalando archivos compartidos",
-  "conversationShare.import.committing": "Creando la conversación compartida",
-  "conversationShare.import.complete": "Importación completada",
-  "conversationShare.import.loginRequired":
-    "Este contenido compartido no se puede importar de forma anónima. Inicia sesión en ZCode e inténtalo de nuevo",
-  "conversationShare.import.notFound":
-    "No se encontró el contenido compartido o no tienes acceso. Comprueba el enlace y tu cuenta.",
-  "conversationShare.import.expired":
-    "El enlace compartido ha caducado. Pide al autor que cree uno nuevo",
-  "conversationShare.import.revoked":
-    "Este enlace compartido se revocó. Pide al autor que vuelva a compartirlo",
-  "conversationShare.import.integrityFailed":
-    "Error al verificar el contenido compartido. Pide al autor que cree un enlace nuevo.",
-  "conversationShare.import.failed":
-    "Error al importar el contenido compartido. Inténtalo de nuevo más tarde; si el problema persiste, contacta con el soporte.",
-  "conversationShare.import.integrityFailedWithArtifact":
-    "Error al verificar el archivo compartido {artifactDisplayName}; se detuvo la importación. Pide al autor que cree un enlace nuevo.",
-  "conversationShare.import.failedWithArtifact":
-    "Error al descargar el archivo compartido {artifactDisplayName}. Comprueba tu conexión de red y vuelve a intentarlo.",
-  "conversationShare.import.retry": "Reintentar",
+  "conversation.row.unreadable": "Este mensaje requiere una versión más reciente de YZCode",
   "settings.resourceGroup.item.one": "{count} elemento",
   "settings.resourceGroup.item.other": "{count} elementos",
   "pluginCreator.add": "Añadir",
@@ -1711,7 +1309,7 @@ const esES: Record<string, string> = {
     "Falló la operación o la actualización de la lista. Actualiza la lista para ver qué tareas quedan.",
   "taskList.noArchivedTasks": "No hay tareas archivadas",
   "bots.title": "Bots",
-  "bots.description": "Conecta chats externos y webhooks a los bots de ZCode.",
+  "bots.description": "Conecta chats externos y webhooks a los bots de YZCode.",
   "bots.listTitle": "Bots",
   "bots.addBot": "Nuevo bot",
   "bots.addBinding": "Añadir vinculación",
@@ -1767,9 +1365,9 @@ const esES: Record<string, string> = {
   "bots.setup.guide.weixin.create.1":
     "Inicia el inicio de sesión de Weixin con QR, escanea el código QR con Weixin y confirma en tu teléfono.",
   "bots.setup.guide.weixin.create.2":
-    "ZCode guarda automáticamente el bot_token devuelto por iLink; después de escanear, envía cualquier mensaje al bot en Weixin para activar el chat.",
+    "YZCode guarda automáticamente el bot_token devuelto por iLink; después de escanear, envía cualquier mensaje al bot en Weixin para activar el chat.",
   "bots.setup.guide.weixin.create.3":
-    "ZCode usa un cliente iLink integrado: `/ilink/bot/getupdates` para el long polling y `/ilink/bot/sendmessage` para las respuestas.",
+    "YZCode usa un cliente iLink integrado: `/ilink/bot/getupdates` para el long polling y `/ilink/bot/sendmessage` para las respuestas.",
   "bots.setup.guide.weixin.bind.1": "Abre el chat directo de Weixin que quieres vincular.",
   "bots.setup.guide.weixin.bind.2": "Envía {command}.",
   "bots.setup.guide.weixin.bind.3":
@@ -1786,13 +1384,13 @@ const esES: Record<string, string> = {
   "bots.setup.guide.feishu.bind.3":
     "Vuelve aquí cuando la vinculación se complete para terminar de configurar el espacio de trabajo y la CLI predeterminados.",
   "bots.setup.guide.webhook.create.1":
-    "El modo webhook no requiere un bot nativo en el producto de terceros; tu integración solo necesita enviar mensajes mediante POST a ZCode.",
+    "El modo webhook no requiere un bot nativo en el producto de terceros; tu integración solo necesita enviar mensajes mediante POST a YZCode.",
   "bots.setup.guide.webhook.create.2":
     "Define primero un secreto compartido; añade también una URL de webhook saliente si quieres recibir respuestas asíncronas.",
   "bots.setup.guide.webhook.create.3":
     "Mantén un userId estable para cada usuario externo, de modo que la vinculación y el contexto futuro correspondan a la misma persona.",
   "bots.setup.guide.webhook.bind.1":
-    "Envía mediante POST un callback de mensaje privado al endpoint `/api/bots/webhook` de ZCode.",
+    "Envía mediante POST un callback de mensaje privado al endpoint `/api/bots/webhook` de YZCode.",
   "bots.setup.guide.webhook.bind.2":
     'El payload debe incluir al menos este botId, un userId estable y `chatType: "private"`, y el campo text debe ser {command}.',
   "bots.setup.guide.webhook.bind.3":
@@ -1935,7 +1533,7 @@ const esES: Record<string, string> = {
   "bots.runtime.telegramLongPollingStarting": "El long polling de Telegram se está iniciando.",
   "bots.runtime.telegramLongPollingStopped": "El long polling de Telegram está detenido.",
   "bots.runtime.telegramLongPollingHandledElsewhere":
-    "Otra ventana de ZCode está gestionando el long polling de Telegram.",
+    "Otra ventana de YZCode está gestionando el long polling de Telegram.",
   "bots.runtime.telegramTokenMissing": "Falta la credencial del bot de Telegram.",
   "bots.runtime.telegramPollingFailedRetrying": "Error en el polling de Telegram; reintentando.",
   "bots.runtime.feishuWebSocketStarting": "El WebSocket de Feishu se está iniciando.",
@@ -2023,15 +1621,15 @@ const esES: Record<string, string> = {
   "bots.unbindSuccess": "Bot desvinculado",
   "bots.unbindFailed": "Error al desvincular el bot: {error}",
   "bots.deleteFailed": "Error al eliminar el bot: {error}",
-  "welcome.title": "Te damos la bienvenida a ZCode",
+  "welcome.title": "Te damos la bienvenida a YZCode",
   "welcome.username": "Nombre de usuario",
   "welcome.password": "Contraseña",
   "welcome.login": "Iniciar sesión",
   "welcome.loggingIn": "Iniciando sesión...",
   "welcome.loginFailed": "Error al iniciar sesión",
-  "login.title": "Te damos la bienvenida a ZCode",
-  "login.description": "Inicia sesión en Z.AI para empezar a usar ZCode",
-  "login.copyright": "© 2026 ZCode. Todos los derechos reservados.",
+  "login.title": "Te damos la bienvenida a YZCode",
+  "login.description": "Inicia sesión en Z.AI para empezar a usar YZCode",
+  "login.copyright": "© 2026 YZCode. Todos los derechos reservados.",
   "login.agreement.prefix": "Al iniciar sesión, aceptas nuestros",
   "login.agreement.conjunction": "y",
   "login.agreement.terms": "Términos del servicio",
@@ -2098,7 +1696,7 @@ const esES: Record<string, string> = {
   "app.currentTheme": "Actual: {theme}",
   "app.login": "Conectar",
   "app.logout": "Desconectar",
-  "logout.confirm.title": "¿Desconectar y reiniciar ZCode?",
+  "logout.confirm.title": "¿Desconectar y reiniciar YZCode?",
   "logout.confirm.descriptionWithRunningSessions":
     "Hay {count} sesión(es) en ejecución. Al desconectar, se interrumpirán y la app se reiniciará.",
   "logout.confirm.descriptionDefault":
@@ -2464,7 +2062,7 @@ const esES: Record<string, string> = {
   "modelTrajectory.close": "Cerrar",
   "modelTrajectory.loading": "Cargando trayectoria…",
   "modelTrajectory.empty":
-    "No hay llamadas al modelo registradas (solo ZCode Agent escribe model-io)",
+    "No hay llamadas al modelo registradas (solo YZCode Agent escribe model-io)",
   "modelTrajectory.error": "No se pudo cargar la trayectoria",
   "modelTrajectory.truncatedNotice": "Demasiados registros; se muestran las llamadas más recientes",
   "modelTrajectory.summaryCalls": "{count} llamadas",
@@ -3000,7 +2598,7 @@ const esES: Record<string, string> = {
   "titleBar.menu.view.actualSize": "Tamaño real",
   "titleBar.menu.view.zoomIn": "Acercar",
   "titleBar.menu.view.zoomOut": "Alejar",
-  "titleBar.menu.help.about": "Acerca de ZCode",
+  "titleBar.menu.help.about": "Acerca de YZCode",
   "titleBar.menu.help.checkForUpdates": "Buscar actualizaciones",
   "titleBar.menu.help.feedback": "Enviar comentarios",
   "sidebar.menu.community": "Comunidad",
@@ -3064,7 +2662,7 @@ const esES: Record<string, string> = {
   "update.toast.devSkipped":
     "Las actualizaciones están desactivadas en las compilaciones de desarrollo",
   "update.toast.error": "Error al buscar actualizaciones: {error}",
-  "forceUpdate.title": "Actualiza ZCode para continuar",
+  "forceUpdate.title": "Actualiza YZCode para continuar",
   "forceUpdate.description":
     "Tu versión actual v{currentVersion} es inferior a la versión mínima compatible v{minimalVersion}. Actualiza antes de seguir usando este cliente.",
   "forceUpdate.currentVersion": "Versión actual",
@@ -3151,13 +2749,13 @@ const esES: Record<string, string> = {
   "workspaceSidebar.reconnectingManual": "Reconectando manualmente",
   "workspaceSidebar.notConnected": "No conectado",
   "remote.error.sourceServerInstallRequired":
-    "ZCode Server no está instalado en el dispositivo remoto. Confirma la instalación para continuar.",
+    "YZCode Server no está instalado en el dispositivo remoto. Confirma la instalación para continuar.",
   "remote.error.sourceServerIdentityChangePending":
     "La identidad del destino de conexión ha cambiado. Confirma si quieres usarlo como un dispositivo nuevo.",
   "remote.error.credentialsRequired":
     "No hay ninguna contraseña SSH ni clave privada utilizable. Vuelve a la configuración para añadir una.",
   "remote.error.sourceServerUpgradeRequired":
-    "El dispositivo remoto no es compatible con esta versión de ZCode Desktop y debe actualizarse.",
+    "El dispositivo remoto no es compatible con esta versión de YZCode Desktop y debe actualizarse.",
   "remote.error.sourceServerRunningTasks":
     "El dispositivo remoto aún tiene tareas en ejecución. Espera a que terminen o confirma una actualización forzada.",
   "remote.error.sourceServerDowngradeUnconfirmed":
@@ -3200,7 +2798,7 @@ const esES: Record<string, string> = {
   "remote.error.retryableHint": "Puedes volver a intentarlo más tarde.",
   "remote.error.connectionClosed": "Se cerró la conexión remota",
   "workspaceSidebar.unavailableLocalDirectory":
-    "El directorio del espacio de trabajo no existe o no es accesible. Por ahora solo puedes ver el historial. Restaura el directorio y reinicia ZCode para continuar.",
+    "El directorio del espacio de trabajo no existe o no es accesible. Por ahora solo puedes ver el historial. Restaura el directorio y reinicia YZCode para continuar.",
   "workspaceSidebar.toggleSidebar": "Mostrar u ocultar barra lateral",
   "workspaceSidebar.resizeSidebar": "Cambiar tamaño de la barra lateral",
   "workspaceSidebar.showFileTree": "Mostrar archivos",
@@ -3235,7 +2833,7 @@ const esES: Record<string, string> = {
   "ssh.assetInstallMode.local-download-upload": "Descargar localmente y luego subir",
   "ssh.assetInstallMode.remote-download": "Descargar en el servidor remoto",
   "ssh.assetInstallModeDescription":
-    "La descarga en el servidor remoto reduce la espera de subida, pero el servidor debe poder acceder a la CDN de ZCode y disponer de herramientas de descarga, extracción y verificación de checksum.",
+    "La descarga en el servidor remoto reduce la espera de subida, pero el servidor debe poder acceder a la CDN de YZCode y disponer de herramientas de descarga, extracción y verificación de checksum.",
   "ssh.password": "Contraseña",
   "ssh.passwordPlaceholder": "Introduce tu contraseña SSH",
   "ssh.privateKey": "Clave privada",
@@ -3327,7 +2925,7 @@ const esES: Record<string, string> = {
     "Error de conexión · reintenta o ajusta la configuración y vuelve a intentarlo",
   "remote.phase.channel": "Conectar al dispositivo",
   "remote.phase.identify": "Identificar dispositivo",
-  "remote.phase.deploy": "Instalar ZCode Server",
+  "remote.phase.deploy": "Instalar YZCode Server",
   "remote.phase.handshake": "Iniciar y comprobar compatibilidad",
   "remote.phase.workspace": "Abrir carpeta del proyecto",
   "remote.phaseSub.workspaceReading": "Leyendo {path}",
@@ -3337,7 +2935,7 @@ const esES: Record<string, string> = {
   "remote.progress.copyError": "Copiar detalles del error",
   "remote.progress.copied": "Copiado",
   "remote.link.local": "Este dispositivo",
-  "remote.link.localVersion": "ZCode v{version}",
+  "remote.link.localVersion": "YZCode v{version}",
   "remote.link.deviceHint": "Los detalles del dispositivo aparecerán tras conectar",
   "remote.link.devicePending": "Dispositivo remoto",
   "remote.recognizedDevice": "Conectado al dispositivo {device}",
@@ -3370,7 +2968,7 @@ const esES: Record<string, string> = {
   "remote.phaseSub.channelEstablished.docker": "Conectado al contenedor",
   "remote.phaseSub.channelEstablished": "Conectado al dispositivo",
   "remote.phaseSub.identifyExisting": "Conectado al dispositivo {device}",
-  "remote.phaseSub.identifyNew": "Dispositivo nuevo · ZCode Server no instalado",
+  "remote.phaseSub.identifyNew": "Dispositivo nuevo · YZCode Server no instalado",
   "remote.phaseSub.deploySkipped": "El remoto ya está en v{version} · despliegue omitido",
   "remote.phaseSub.deployWaitingConfirm": "Esperando confirmación de instalación…",
   "remote.phaseSub.deployUploading": "Subiendo {file} · {sent} / {total}",
@@ -3500,7 +3098,7 @@ const esES: Record<string, string> = {
   "remote.kind.wsl": "WSL",
   "remote.kind.docker": "Docker",
   "remote.kind.server.note":
-    "Servidor (conexión directa a un servicio de ZCode en ejecución) solo se muestra en compilaciones de desarrollo.",
+    "Servidor (conexión directa a un servicio de YZCode en ejecución) solo se muestra en compilaciones de desarrollo.",
   "remote.addAndConnect": "Añadir y conectar",
   "remote.connect": "Conectar",
   "remote.connecting": "Conectando...",
@@ -3511,16 +3109,16 @@ const esES: Record<string, string> = {
   "remote.connectionLog": "Registro de conexión",
   "remote.connectionLogEmpty": "esperando la salida de la conexión...",
   "remote.connectingConfirmTitle": "¿Detener la conexión actual?",
-  "remote.sourceServerInstallTitle": "Es necesario instalar ZCode Server",
+  "remote.sourceServerInstallTitle": "Es necesario instalar YZCode Server",
   "remote.sourceServerInstallDescription":
-    "ZCode subirá la versión correspondiente, la instalará en ~/.zcode/server e iniciará el servicio remoto. Se conservarán los archivos remotos heredados existentes.",
+    "YZCode subirá la versión correspondiente, la instalará en ~/.yzcode/server e iniciará el servicio remoto. Se conservarán los archivos remotos heredados existentes.",
   "remote.sourceServerInstallConfirm": "Instalar y continuar",
   "remote.installTarget": "Cuenta de destino",
   "remote.installVersion": "Versión a instalar",
   "remote.installLocation": "Ubicación de instalación",
   "remote.sourceServerBoundaryTitle": "Local sin conexión, las tareas siguen en ejecución",
   "remote.sourceServerBoundaryDescription":
-    "Las tareas remotas siguen ejecutándose aunque cierres ZCode o suspendas tu ordenador.",
+    "Las tareas remotas siguen ejecutándose aunque cierres YZCode o suspendas tu ordenador.",
   "remote.sourceServerBoundaryEyebrow": "Nueva conexión remota",
   "remote.sourceServerBoundaryLocalDevice": "Este equipo",
   "remote.sourceServerBoundaryLocalStatus": "Suspendido / cerrado",
@@ -3544,7 +3142,7 @@ const esES: Record<string, string> = {
   "settings.source.retiredEntryNote": "El destino de conexión cambió; nueva identidad confirmada",
   "settings.source.retiredNameSuffix": " (antiguo)",
   "settings.source.reinstallRequired":
-    "ZCode Server se desinstaló en el equipo remoto; los registros de conexión y de tareas se conservan en este dispositivo.",
+    "YZCode Server se desinstaló en el equipo remoto; los registros de conexión y de tareas se conservan en este dispositivo.",
   "settings.source.reinstallAndConnect": "Reinstalar y conectar",
   "settings.source.copyDeviceId": "Copiar ID del dispositivo",
   "common.justNow": "ahora mismo",
@@ -3566,7 +3164,7 @@ const esES: Record<string, string> = {
     "Usa la versión de este ordenador. Se conservan los proyectos y las tareas.",
   "settings.source.reinstallRemoteServiceTitle": "¿Reinstalar el servicio remoto?",
   "settings.source.reinstallRemoteServiceDescription":
-    "Se reinstalará ZCode Server {version} en {source}. Se reemplazarán los archivos de programa dañados. Se conservarán los proyectos, las tareas, la configuración y la información de inicio de sesión.",
+    "Se reinstalará YZCode Server {version} en {source}. Se reemplazarán los archivos de programa dañados. Se conservarán los proyectos, las tareas, la configuración y la información de inicio de sesión.",
   "settings.source.reinstallRemoteServiceConfirm": "Reinstalar",
   "settings.source.stopRemoteService": "Detener servicio remoto",
   "settings.source.stopRemoteServiceTitle": "¿Detener el servicio remoto?",
@@ -3577,9 +3175,9 @@ const esES: Record<string, string> = {
   "settings.source.remoteServiceNoRunningTasks":
     "No hay tareas en ejecución en este dispositivo en este momento.",
   "settings.source.remoteServiceOtherClientsNotice":
-    "Si ZCode en otro ordenador está conectado a este dispositivo, podría volver a iniciar el servicio remoto.",
+    "Si YZCode en otro ordenador está conectado a este dispositivo, podría volver a iniciar el servicio remoto.",
   "settings.source.stopRemoteServiceStartupReconnectNotice":
-    "«Reconectar automáticamente al iniciar» está activado, por lo que el servicio remoto se volverá a iniciar la próxima vez que abras ZCode.",
+    "«Reconectar automáticamente al iniciar» está activado, por lo que el servicio remoto se volverá a iniciar la próxima vez que abras YZCode.",
   "settings.source.remoteServiceUpdateRequired": "Disponible tras actualizar el servicio remoto",
   "settings.source.removeOpenProjects": "Se desconectarán estos proyectos abiertos:\n{projects}",
   "settings.source.noOpenProjects": "Este dispositivo no tiene proyectos abiertos.",
@@ -3588,7 +3186,7 @@ const esES: Record<string, string> = {
   "settings.machine.unknownRemote": "Dispositivo remoto",
   "settings.source.connectionName": "Nombre de la conexión",
   "settings.source.connectionAddress": "Dirección",
-  "settings.source.connectionNameHint": "Solo se usa para identificar esta conexión en ZCode.",
+  "settings.source.connectionNameHint": "Solo se usa para identificar esta conexión en YZCode.",
   "settings.source.deviceNameRequired": "El nombre del dispositivo es obligatorio.",
   "settings.source.error.connection-profile-unavailable":
     "Esta conexión ya no está disponible. Actualiza e inténtalo de nuevo.",
@@ -3635,7 +3233,7 @@ const esES: Record<string, string> = {
     "Comprobando el dispositivo y los archivos de actualización",
   "settings.source.updatePhase.downloading": "Descargando archivos de actualización",
   "settings.source.updatePhase.uploading": "Subiendo archivos de actualización",
-  "settings.source.updatePhase.installing": "Instalando ZCode Server",
+  "settings.source.updatePhase.installing": "Instalando YZCode Server",
   "settings.source.updatePhase.reconnecting": "Iniciando el servicio y reconectando",
   "settings.source.updatePhase.completed": "Actualización completada",
   "settings.source.updateLog": "Registro de actualización ({count})",
@@ -3705,13 +3303,13 @@ const esES: Record<string, string> = {
   "sourceServer.restartFailedToast":
     "No se pudo reiniciar el servicio remoto en {source}. Ver detalles.",
   "sourceServer.controllerUpdateAvailableToast":
-    "ZCode tiene una actualización para {source}\nEscritorio {current} → {available}; actualiza ZCode para que coincida con este dispositivo.",
+    "YZCode tiene una actualización para {source}\nEscritorio {current} → {available}; actualiza YZCode para que coincida con este dispositivo.",
   "settings.source.forceUpdate": "Forzar actualización",
   "settings.source.forceUpdateTitle": "¿Forzar la actualización de este dispositivo?",
   "settings.source.forceUpdateDescription":
     "Una actualización forzada detiene las tareas que aún se están ejecutando en este dispositivo. Confirma que esas tareas pueden interrumpirse.",
   "settings.source.controllerUpdateRequired":
-    "Primero actualiza este ZCode Desktop; ZCode Server no se puede actualizar desde aquí.",
+    "Primero actualiza este YZCode Desktop; YZCode Server no se puede actualizar desde aquí.",
   "settings.source.neverConnected": "No conectado",
   "settings.source.unidentifiedProfiles": "No conectado",
   "settings.source.unidentifiedProfilesDescription":
@@ -3775,7 +3373,7 @@ const esES: Record<string, string> = {
   "remote.log.requestingSession": "Solicitando al proceso anfitrión que cree una sesión remota...",
   "remote.log.sessionReady":
     "Sesión remota creada correctamente. Ahora puedes elegir un directorio.",
-  "server.description": "Conéctate a un servidor de ZCode que ya esté en ejecución.",
+  "server.description": "Conéctate a un servidor de YZCode que ya esté en ejecución.",
   "server.url": "URL del servidor",
   "server.urlPlaceholder": "p. ej., https://studio.example.com:3030",
   "server.name": "Nombre visible",
@@ -3933,7 +3531,7 @@ const esES: Record<string, string> = {
   "chat.changeSummary.reverted": "Deshecho",
   "chat.changeSummary.rewindDialog.title": "Deshacer cambios en archivos",
   "chat.changeSummary.rewindDialog.description":
-    "ZCode vuelve a comprobar el contenido actual de los archivos antes de escribir. Si otro proceso modificó algún archivo, no se escribirá ninguno.",
+    "YZCode vuelve a comprobar el contenido actual de los archivos antes de escribir. Si otro proceso modificó algún archivo, no se escribirá ninguno.",
   "chat.changeSummary.rewindDialog.loading": "Comprobando archivos reversibles…",
   "chat.changeSummary.rewindDialog.safeTitle": "Se pueden deshacer de forma segura: {count}",
   "chat.changeSummary.rewindDialog.unsafeTitle": "No se pueden deshacer de forma segura: {count}",
@@ -3983,7 +3581,7 @@ const esES: Record<string, string> = {
   "chat.previewCards.video": "Vídeo",
   "chat.previewCards.audio": "Audio",
   "chat.previewCards.openExternal": "Abrir en el navegador",
-  "chat.message.link.openInZCode": "Abrir en ZCode",
+  "chat.message.link.openInZCode": "Abrir en YZCode",
   "chat.previewCards.previewInSidePane": "Vista previa",
   "chat.previewCards.openDefaultApp": "Abrir con la app predeterminada",
   "chat.previewCards.openWith": "Abrir con",
@@ -4128,7 +3726,7 @@ const esES: Record<string, string> = {
     "Al iniciar la terminal integrada, hereda cuando sea posible el entorno del shell de inicio de sesión, el proxy, las variables de Kubernetes y la fuente de la terminal local.",
   "settings.terminalFontFamily": "Fuente de la terminal",
   "settings.terminalFontFamilyDescription":
-    "Déjalo en blanco para detectar automáticamente la configuración de la terminal del sistema; indica un valor para reemplazar la fuente de la terminal de ZCode.",
+    "Déjalo en blanco para detectar automáticamente la configuración de la terminal del sistema; indica un valor para reemplazar la fuente de la terminal de YZCode.",
   "settings.terminalFontFamilyPlaceholder":
     "Déjalo en blanco para heredar, p. ej. MesloLGS NF, monospace",
   "settings.integratedTerminalShell": "Shell de la terminal integrada",
@@ -4255,9 +3853,6 @@ const esES: Record<string, string> = {
   "settings.notificationSound": "Sonido de notificación",
   "settings.notificationSoundDescription":
     "Con las notificaciones activadas, puedes silenciar por separado el sonido de las notificaciones de tareas.",
-  "settings.mobilePush": "Notificaciones push en el móvil",
-  "settings.mobilePushDescription":
-    "Cuando una tarea se complete, falle o necesite tu confirmación, se enviará una notificación a la app móvil con esta cuenta iniciada.",
   "notification.taskWithTitle": "Tarea: {title}",
   "notification.taskWaiting": "Tarea en espera de tu confirmación",
   "notification.completed": "Tarea completada",
@@ -4287,7 +3882,7 @@ const esES: Record<string, string> = {
     "Muestra las tarjetas de la herramienta Todo en el flujo de mensajes. ",
   "settings.zcodeInteractionBehavior": "Comportamiento de interacción",
   "settings.zcodeInteractionBehaviorDescription":
-    "Mientras ZCode se ejecuta, añade las acciones posteriores a la cola o indícales que se ejecuten tras la siguiente llamada a herramienta.",
+    "Mientras YZCode se ejecuta, añade las acciones posteriores a la cola o indícales que se ejecuten tras la siguiente llamada a herramienta.",
   "settings.zcodeInteractionBehavior.option.queue": "Cola",
   "settings.zcodeInteractionBehavior.option.guide": "Guiar",
   "settings.pluginAutoRecommendation": "Recomendaciones automáticas de plugins",
@@ -4330,14 +3925,14 @@ const esES: Record<string, string> = {
   "settings.taskAutoArchiveDays.option.30": "Archivar tras 30 días",
   "settings.dataBaseDir": "Ruta de almacenamiento de datos",
   "settings.dataBaseDirDescription":
-    "Directorio raíz de los datos de la app (por defecto, el directorio personal del usuario). Los datos existentes se copiarán a la nueva ubicación. El sufijo .zcode/v2 no se puede cambiar.",
+    "Directorio raíz de los datos de la app (por defecto, el directorio personal del usuario). Los datos existentes se copiarán a la nueva ubicación. El sufijo .yzcode/v2 no se puede cambiar.",
   "settings.dataBaseDirPlaceholder": "Predeterminado: directorio personal del usuario",
   "settings.dataBaseDirBrowse": "Elegir carpeta",
   "settings.dataBaseDirSave": "Guardar",
   "settings.dataBaseDirCopying": "Copiando datos, no cierres la app...",
   "settings.dataBaseDirCopyFailed": "Error al copiar los datos. No se cambió la ruta.",
   "settings.dataBaseDirForbiddenInstallDir":
-    "En Windows, el directorio de datos no puede ser la carpeta de instalación de ZCode. Elige una carpeta fuera de la ubicación de instalación de la app.",
+    "En Windows, el directorio de datos no puede ser la carpeta de instalación de YZCode. Elige una carpeta fuera de la ubicación de instalación de la app.",
   "settings.dataBaseDirRestartRequired":
     "Datos guardados. Reinicia la app para aplicar los cambios.",
   "settings.locale.system": "Predeterminado del sistema",
@@ -4354,7 +3949,7 @@ const esES: Record<string, string> = {
   "settings.migration.title": "Migración",
   "settings.migration.sectionTitle": "Migración del historial de Claude",
   "settings.migration.sectionDescription":
-    "Analiza el historial nativo de Claude Code en este equipo, filtra opcionalmente por espacio de trabajo y período de actividad, y luego importa las sesiones seleccionadas a sus listas de tareas correspondientes en ZCode.",
+    "Analiza el historial nativo de Claude Code en este equipo, filtra opcionalmente por espacio de trabajo y período de actividad, y luego importa las sesiones seleccionadas a sus listas de tareas correspondientes en YZCode.",
   "settings.migration.badge.localOnly": "Registros locales de Claude",
   "settings.migration.badge.manualOnly": "Solo manual",
   "settings.migration.currentWorkspace": "Espacio de trabajo actual",
@@ -4411,14 +4006,14 @@ const esES: Record<string, string> = {
   "settings.usageTitle": "Estadísticas de uso",
   "settings.usageDescription":
     "Consulta estadísticas aproximadas de actividad y uso de modelos agregadas a partir de las sesiones locales.",
-  "resourceManager.storage.summaryTotal": "Espacio total usado por ZCode",
+  "resourceManager.storage.summaryTotal": "Espacio total usado por YZCode",
   "resourceManager.storage.scanning": "Calculando…",
   "resourceManager.storage.lastScanned": "Último cálculo: {time}",
   "resourceManager.storage.idle": "Aún no calculado",
   "resourceManager.storage.failed": "Error en el cálculo",
   "resourceManager.storage.rescan": "Volver a calcular",
   "resourceManager.storage.disk": "Disco",
-  "resourceManager.storage.diskUsage": "ZCode usa {used}",
+  "resourceManager.storage.diskUsage": "YZCode usa {used}",
   "resourceManager.storage.diskFree": "{free} libres de {total}",
   "resourceManager.storage.diskUnknown": "Capacidad del disco no disponible",
   "resourceManager.storage.roots": "Directorios de datos",
@@ -4496,7 +4091,7 @@ const esES: Record<string, string> = {
     "Configuración de certificados guardada. Reinicia la aplicación para aplicar el cambio.",
   "settings.browser.data.section": "Datos del navegador",
   "settings.browser.desktopOnly":
-    "Los datos del navegador solo se pueden administrar en la aplicación de escritorio de ZCode.",
+    "Los datos del navegador solo se pueden administrar en la aplicación de escritorio de YZCode.",
   "settings.browser.otherBrowser.defaultBrowser": "Navegador predeterminado",
   "settings.browser.otherBrowser.defaultBrowserDescription":
     "Elige el navegador integrado o un navegador externo, como Google Chrome.",
@@ -4509,7 +4104,7 @@ const esES: Record<string, string> = {
   "settings.browser.otherBrowser.control.edge": "Controlar mi Microsoft Edge",
   "settings.browser.otherBrowser.connected": "Conectado",
   "settings.browser.otherBrowser.notInstalled":
-    "No se detectó la extensión. Instala la extensión ZCode Browser Bridge en {browser}.",
+    "No se detectó la extensión. Instala la extensión YZCode Browser Bridge en {browser}.",
   "settings.browser.otherBrowser.steps.chrome":
     "Para instalarla: abre {url} en tu navegador, activa el «Modo de desarrollador» en la esquina superior derecha, haz clic en «Cargar descomprimida» en la esquina superior izquierda y selecciona la carpeta de abajo.",
   "settings.browser.otherBrowser.steps.edge":
@@ -4521,7 +4116,7 @@ const esES: Record<string, string> = {
   "settings.browser.otherBrowser.openFolder": "Abrir la carpeta de la extensión",
   "settings.browser.otherBrowser.openFailed": "No se pudo abrir la carpeta de la extensión.",
   "settings.browser.otherBrowser.unavailable":
-    "El puerto de conexión está ocupado. Cierra las ventanas o instancias adicionales de ZCode y reinicia ZCode.",
+    "El puerto de conexión está ocupado. Cierra las ventanas o instancias adicionales de YZCode y reinicia YZCode.",
   "settings.browser.import.title": "Importar el estado de inicio de sesión de Chrome",
   "settings.browser.import.description":
     "Trae una sola vez tu estado de inicio de sesión de Chrome al navegador integrado para que la IA pueda abrir los sitios en los que ya has iniciado sesión y trabajar con más fluidez.",
@@ -4539,13 +4134,13 @@ const esES: Record<string, string> = {
   "settings.browser.import.elevationCancelled":
     "Se canceló el acceso de administrador de Windows. No se importó ninguna cookie.",
   "settings.browser.import.helperVerificationFailed":
-    "ZCode no pudo verificar su componente de importación segura de Windows. Reinstala o actualiza ZCode antes de importar cookies.",
+    "YZCode no pudo verificar su componente de importación segura de Windows. Reinstala o actualiza YZCode antes de importar cookies.",
   "settings.browser.import.appBoundFailed":
     "Windows no pudo desbloquear las cookies App-Bound de Chrome. No se importó ninguna cookie.",
   "settings.browser.import.adminConfirmTitle":
     "¿Permitir el acceso de administrador para importar las cookies de Chrome?",
   "settings.browser.import.adminConfirmDescription":
-    "En Windows, Chrome protege las cookies con el cifrado App-Bound. Solo para esta importación, ZCode solicitará acceso de administrador, iniciará un servicio temporal del sistema y lo eliminará inmediatamente después. Las contraseñas de Chrome nunca se leen ni se importan.",
+    "En Windows, Chrome protege las cookies con el cifrado App-Bound. Solo para esta importación, YZCode solicitará acceso de administrador, iniciará un servicio temporal del sistema y lo eliminará inmediatamente después. Las contraseñas de Chrome nunca se leen ni se importan.",
   "settings.browser.import.adminConsent":
     "Confirmo el acceso de administrador solo para esta importación de cookies",
   "settings.browser.import.adminConfirmAction": "Continuar y solicitar acceso",
@@ -4613,7 +4208,8 @@ const esES: Record<string, string> = {
   "settings.mcp.trust.trusted": "Se confía en la declaración actual",
   "settings.mcp.trust.failed":
     "La declaración cambió o la confianza no está disponible. Actualiza e inténtalo de nuevo.",
-  "settings.mcp.description": "Gestiona las configuraciones de servidores MCP que usa ZCode Agent.",
+  "settings.mcp.description":
+    "Gestiona las configuraciones de servidores MCP que usa YZCode Agent.",
   "settings.mcp.create.open": "Añadir servidor MCP",
   "settings.mcp.import.open": "Importar servidores MCP de agentes externos",
   "settings.mcp.import.action": "Importar",
@@ -4650,7 +4246,7 @@ const esES: Record<string, string> = {
     "Abre la autorización para terminar de conectar este servidor MCP del plugin.",
   "settings.mcp.oauth.openAuthorization": "Abrir autorización",
   "settings.mcp.statusOnlyUnsupported":
-    "Este ZCode Agent no puede actualizar el estado de OAuth. Actualiza o reinicia ZCode y vuelve a abrir la configuración de MCP para realizar una actualización completa.",
+    "Este YZCode Agent no puede actualizar el estado de OAuth. Actualiza o reinicia YZCode y vuelve a abrir la configuración de MCP para realizar una actualización completa.",
   "settings.mcp.refreshFailed": "No se pudo actualizar el estado de MCP: {error}",
   "settings.mcp.status.toolCount": "{count} herramientas",
   "settings.mcp.status.connectedReason": "Conectado y disponible.",
@@ -4677,7 +4273,7 @@ const esES: Record<string, string> = {
   "settings.mcp.failure.official_origin_untrusted":
     "La URL del servidor MCP no superó la comprobación de seguridad. Se bloqueó la conexión.",
   "settings.mcp.failure.not_authenticated":
-    "No has iniciado sesión. Inicia sesión en ZCode para usar este servidor MCP.",
+    "No has iniciado sesión. Inicia sesión en YZCode para usar este servidor MCP.",
   "settings.mcp.failure.coding_plan_required":
     "Esta cuenta no tiene un Coding Plan. Compra o configura un Coding Plan para usar este servidor MCP.",
   "settings.mcp.failure.server_not_found":
@@ -4696,7 +4292,7 @@ const esES: Record<string, string> = {
   "settings.mcp.failureAdvice.config_invalid":
     "Revisa el comando, los argumentos, la dirección del servidor y las variables de entorno de MCP. Corrige la configuración y luego actualiza el estado.",
   "settings.mcp.failureAdvice.runtime_unavailable":
-    "En el dispositivo que ejecuta este MCP, instala o configura el entorno de ejecución necesario y asegúrate de que ZCode pueda encontrar el comando de inicio.",
+    "En el dispositivo que ejecuta este MCP, instala o configura el entorno de ejecución necesario y asegúrate de que YZCode pueda encontrar el comando de inicio.",
   "settings.mcp.failureAdvice.process_start_failed":
     "En el dispositivo que ejecuta este MCP, revisa el comando de inicio, el directorio de trabajo, las rutas de los scripts y los permisos de ejecución. Instala las dependencias de Python desde el archivo de requisitos del plugin (como requirements.txt) con el intérprete o el entorno virtual de ese comando. Para los MCP de Node, revisa Node.js y las dependencias de paquetes. Actualiza el estado después de corregir el entorno.",
   "settings.mcp.failureAdvice.network_unreachable":
@@ -4710,11 +4306,11 @@ const esES: Record<string, string> = {
   "settings.mcp.failureAdvice.unexpected_disconnect":
     "Revisa el error que aparece abajo y los registros del servidor. Comprueba si el proceso terminó, si falta una dependencia o si se interrumpió la conexión; luego actualiza el estado.",
   "settings.mcp.failureAdvice.oauth_authorization_failed":
-    "Vuelve a abrir el enlace de autorización de este servidor MCP. Completa la autorización en el navegador, vuelve a ZCode y actualiza el estado.",
+    "Vuelve a abrir el enlace de autorización de este servidor MCP. Completa la autorización en el navegador, vuelve a YZCode y actualiza el estado.",
   "settings.mcp.failureAdvice.official_origin_untrusted":
     "Comprueba que el plugin y la dirección del servidor procedan de una configuración de confianza. No desactives las comprobaciones de seguridad ni introduzcas credenciales de inicio de sesión en una dirección desconocida.",
   "settings.mcp.failureAdvice.not_authenticated":
-    "Inicia sesión en ZCode y luego actualiza el estado de MCP. Si la cuenta sigue apareciendo con la sesión iniciada, vuelve a iniciar sesión e inténtalo de nuevo.",
+    "Inicia sesión en YZCode y luego actualiza el estado de MCP. Si la cuenta sigue apareciendo con la sesión iniciada, vuelve a iniciar sesión e inténtalo de nuevo.",
   "settings.mcp.failureAdvice.coding_plan_required":
     "En la configuración del modelo, revisa el Coding Plan de la cuenta y el equipo o proyecto seleccionado. Actualiza el estado tras confirmar que el acceso está activo.",
   "settings.mcp.failureAdvice.server_not_found":
@@ -4797,7 +4393,7 @@ const esES: Record<string, string> = {
   "settings.mcpServers.import.targetLabel": "Destino de importación",
   "settings.mcpServers.import.target.global": "Importar al ámbito global",
   "settings.mcpServers.import.target.project": "Importar al proyecto",
-  "settings.mcpServers.import.importing": "Importando servidores MCP en ZCode",
+  "settings.mcpServers.import.importing": "Importando servidores MCP en YZCode",
   "settings.mcpServers.import.imported": "Importado",
   "settings.mcpServers.import.skipped": "Omitido",
   "settings.mcpServers.import.failed": "Error",
@@ -4941,7 +4537,7 @@ const esES: Record<string, string> = {
   "settings.modelProvider.startPlan.highlight.trial.label": "Periodo de prueba",
   "settings.modelProvider.startPlan.highlight.trial.value": "5 días naturales",
   "settings.modelProvider.startPlan.highlight.trial.description":
-    "El tiempo empieza a contar tras iniciar sesión en ZCode 3.x.",
+    "El tiempo empieza a contar tras iniciar sesión en YZCode 3.x.",
   "settings.modelProvider.startPlan.highlight.quota.label": "Cuota diaria",
   "settings.modelProvider.startPlan.highlight.quota.value": "3M tokens al día",
   "settings.modelProvider.startPlan.highlight.quota.description":
@@ -4951,7 +4547,7 @@ const esES: Record<string, string> = {
   "settings.modelProvider.startPlan.highlight.metering.description":
     "Solo se mide tras usar los modelos insignia GLM de la plataforma.",
   "settings.modelProvider.startPlan.compatibility":
-    "Compatible con BYOK y BYOA. ZCode gestiona automáticamente la URL base, el formato de API y la clave de API.",
+    "Compatible con BYOK y BYOA. YZCode gestiona automáticamente la URL base, el formato de API y la clave de API.",
   "settings.modelProvider.codingPlan.title": "{provider} - Coding Plan",
   "settings.modelProvider.codingPlan.webview.title": "Mejorar plan",
   "settings.modelProvider.codingPlan.webview.authInjectFailed":
@@ -5091,7 +4687,7 @@ const esES: Record<string, string> = {
   "settings.modelProvider.codingPlan.purchase.teamMemberNoticeTitle":
     "Asigna miembros a tu plan de equipo",
   "settings.modelProvider.codingPlan.purchase.teamMemberNoticeDescription":
-    "Añádete a ti mismo o a otros miembros en la página de gestión del plan de equipo de BigModel. Una vez asignados, la cuota del equipo estará disponible en ZCode.",
+    "Añádete a ti mismo o a otros miembros en la página de gestión del plan de equipo de BigModel. Una vez asignados, la cuota del equipo estará disponible en YZCode.",
   "settings.modelProvider.codingPlan.purchase.manageTeamPlan": "Gestionar plan de equipo",
   "settings.modelProvider.codingPlan.manage": "Gestionar",
   "settings.modelProvider.planCard.codingPlan": "Coding Plan",
@@ -5495,7 +5091,7 @@ const esES: Record<string, string> = {
   "settings.modelProvider.resetForm": "Restablecer formulario",
   "settings.modelProvider.fieldHelp": "Acerca de {field}",
   "settings.modelProvider.help.contextWindow":
-    "La capacidad de contexto que el modelo puede procesar de una vez, en tokens. ZCode la usa para gestionar el contexto.\nNo superes el límite real del modelo.",
+    "La capacidad de contexto que el modelo puede procesar de una vez, en tokens. YZCode la usa para gestionar el contexto.\nNo superes el límite real del modelo.",
   "settings.modelProvider.help.maxOutputTokens":
     "El número máximo de tokens que puede generar una sola solicitud al modelo.\nNo superes el límite real del modelo.",
   "settings.modelProvider.help.inputModalities":
@@ -5511,7 +5107,7 @@ const esES: Record<string, string> = {
   "settings.modelProvider.help.advanced":
     "**Esquema de herramientas MFJS**: activa la compatibilidad con Moonshot Flavored JSON Schema, que suele usar la API del modelo Kimi de Moonshot. Actívalo solo cuando la API del modelo requiera este formato.",
   "settings.modelProvider.help.followRecommendedConfig":
-    "Busca la configuración recomendada según el ID del modelo, la URL base y el formato de API. ZCode actualiza continuamente las recomendaciones y las sincroniza contigo automáticamente.\nSi cambias un ajuste manualmente, ese ajuste pasa a gestionarse de forma manual y deja de seguir las actualizaciones recomendadas; los demás ajustes siguen gestionados por la configuración inteligente.",
+    "Busca la configuración recomendada según el ID del modelo, la URL base y el formato de API. YZCode actualiza continuamente las recomendaciones y las sincroniza contigo automáticamente.\nSi cambias un ajuste manualmente, ese ajuste pasa a gestionarse de forma manual y deja de seguir las actualizaciones recomendadas; los demás ajustes siguen gestionados por la configuración inteligente.",
   "settings.modelProvider.modelDefaultsLoaded":
     "Se encontró una configuración inteligente para este modelo",
   "settings.modelProvider.modelConfigIncomplete": "La configuración del modelo está incompleta",
@@ -5594,7 +5190,7 @@ const esES: Record<string, string> = {
   "settings.usage.sourceProvider": "Fuente: {provider}",
   "settings.usage.billingBanner.title": "Coding Plan de {provider}",
   "settings.usage.billingBanner.description":
-    "Conecta tu cuenta de {provider} para consultar los derechos de tu Coding Plan y sigue programando en ZCode tras comprarlo o configurarlo.",
+    "Conecta tu cuenta de {provider} para consultar los derechos de tu Coding Plan y sigue programando en YZCode tras comprarlo o configurarlo.",
   "settings.usage.billingBanner.compactDescription":
     "Conecta tu cuenta de {provider} para sincronizar el uso.",
   "settings.usage.billingBanner.buy": "Comprar Coding Plan",
@@ -5661,7 +5257,7 @@ const esES: Record<string, string> = {
   "settings.usage.entitlementFiveHourUsage": "Restante en 5 horas",
   "settings.usage.entitlementWeeklyUsage": "Restante semanal",
   "settings.usage.entitlementMonthlyMcpUsage": "Llamadas a herramientas",
-  "settings.usage.entitlementServerMcpUsage": "ZCode MCP",
+  "settings.usage.entitlementServerMcpUsage": "YZCode MCP",
   "settings.usage.entitlementResetAt": "Se restablece {time}",
   "settings.usage.entitlementUsageDetails": "Detalle de uso de herramientas",
   "settings.usage.entitlementPromptCap": "Bolsa de prompts de 5 horas",
@@ -5719,10 +5315,10 @@ const esES: Record<string, string> = {
   "sidebar.usage.plan.fiveHour": "5 horas",
   "sidebar.usage.plan.weekly": "Semanal",
   "sidebar.usage.plan.toolCalls": "Llamadas a herramientas",
-  "sidebar.usage.plan.mcp": "ZCode MCP",
-  "sidebar.usage.plan.zcodeMcp": "ZCode MCP",
+  "sidebar.usage.plan.mcp": "YZCode MCP",
+  "sidebar.usage.plan.zcodeMcp": "YZCode MCP",
   "sidebar.usage.plan.zcodeMcpDescription":
-    "Cuota diaria total de los MCP de plugins integrados en ZCode",
+    "Cuota diaria total de los MCP de plugins integrados en YZCode",
   "chat.planUsage.title": "Uso del plan",
   "chat.planUsage.titleWithPlan": "Uso del plan {plan}",
   "chat.planUsage.providerFallback": "Proveedor actual",
@@ -5911,7 +5507,7 @@ const esES: Record<string, string> = {
   "settings.skills.delete.title": "Eliminar habilidad",
   "settings.skills.delete.description":
     "¿Eliminar «{name}»? Se borrará la carpeta de la habilidad del disco y no se podrá deshacer.",
-  "settings.skills.agent.glm": "ZCode Agent",
+  "settings.skills.agent.glm": "YZCode Agent",
   "settings.skills.agent.unknown": "Origen desconocido",
   "settings.skills.create.open": "Nueva habilidad",
   "settings.skills.create.taskCreateFailed":
@@ -5952,10 +5548,10 @@ const esES: Record<string, string> = {
   "settings.skills.import.mode.copy": "Copiar",
   "settings.skills.import.mode.symlink": "Enlace simbólico",
   "settings.skills.import.mode.copy.description":
-    "Copia el directorio completo de la habilidad en ZCode. Los cambios posteriores en el directorio del agente externo no se sincronizarán automáticamente.",
+    "Copia el directorio completo de la habilidad en YZCode. Los cambios posteriores en el directorio del agente externo no se sincronizarán automáticamente.",
   "settings.skills.import.mode.symlink.description":
-    "Crea un enlace de directorio a la habilidad del agente externo. ZCode seguirá los cambios posteriores en el origen, pero la habilidad depende de que esa ruta de origen siga disponible.",
-  "settings.skills.import.importing": "Importando habilidades en ZCode",
+    "Crea un enlace de directorio a la habilidad del agente externo. YZCode seguirá los cambios posteriores en el origen, pero la habilidad depende de que esa ruta de origen siga disponible.",
+  "settings.skills.import.importing": "Importando habilidades en YZCode",
   "settings.skills.import.imported": "Importadas",
   "settings.skills.import.skipped": "Omitidas",
   "settings.skills.import.failed": "Fallidas",
@@ -6008,7 +5604,7 @@ const esES: Record<string, string> = {
   "settings.skills.diagnostics.code.skill_not_found": "Habilidad no encontrada",
   "settings.subagents.title": "Subagentes",
   "settings.subagents.description":
-    "Administra los archivos Markdown de subagentes de usuario que utiliza ZCode Agent.",
+    "Administra los archivos Markdown de subagentes de usuario que utiliza YZCode Agent.",
   "settings.subagents.workspaceScopeUnsupported":
     "No se admite crear ni editar a nivel de espacio de trabajo",
   "settings.subagents.searchPlaceholder": "Buscar subagentes...",
@@ -6090,8 +5686,7 @@ const esES: Record<string, string> = {
   "settings.subagents.model.inherit": "Heredar",
   "settings.subagents.model.defaultBuiltIn": "Predeterminado",
   "settings.subagents.model.defaultBuiltIn.tooltip":
-    "Usa GLM-5.3-Flash cuando la sesión usa GLM-5.4 / GLM-5.3 en Coding Plan; si no, sigue al modelo principal",
-  "settings.subagents.model.followMain": "Seguir el modelo principal",
+    "Sigue el modelo principal actual, incluido el esfuerzo de razonamiento y sus opciones",
   "settings.subagents.model.defaultMain": "Heredar predeterminado",
   "settings.subagents.model.select": "Seleccionar modelo",
   "settings.subagents.model.main": "Principal",
@@ -6200,12 +5795,12 @@ const esES: Record<string, string> = {
   "settings.plugins.store.viewMoreFew": "Ver {names}",
   "settings.plugins.store.showLess": "Mostrar menos",
   "settings.plugins.store.install": "Instalar",
-  "settings.plugins.store.extension.requiresUpdate": "Requiere una versión más reciente de ZCode",
+  "settings.plugins.store.extension.requiresUpdate": "Requiere una versión más reciente de YZCode",
   "settings.plugins.store.extension.incompatibleHint":
-    "Este plugin necesita una versión más reciente de ZCode. Actualiza ZCode y luego instálalo.",
+    "Este plugin necesita una versión más reciente de YZCode. Actualiza YZCode y luego instálalo.",
   "settings.plugins.store.extension.title": "Incluye código residente",
   "settings.plugins.store.extension.description":
-    "Cuando está activado, el código de extensión del plugin se ejecuta de forma continua dentro de ZCode.",
+    "Cuando está activado, el código de extensión del plugin se ejecuta de forma continua dentro de YZCode.",
   "settings.plugins.store.extension.grantsTitle": "Permisos solicitados",
   "settings.plugins.store.extension.noGrants": "No solicita permisos",
   "settings.plugins.store.extension.consentNote":
@@ -6419,10 +6014,10 @@ const esES: Record<string, string> = {
   "settings.plugins.import.mode.copy": "Copiar",
   "settings.plugins.import.mode.symlink": "Enlace simbólico",
   "settings.plugins.import.mode.copy.description":
-    "Copia el directorio completo del plugin en ZCode y lo registra en plugins.dirs. Los cambios posteriores en el directorio del agente externo no se sincronizarán automáticamente.",
+    "Copia el directorio completo del plugin en YZCode y lo registra en plugins.dirs. Los cambios posteriores en el directorio del agente externo no se sincronizarán automáticamente.",
   "settings.plugins.import.mode.symlink.description":
-    "Crea un enlace de directorio al plugin del agente externo y lo registra en plugins.dirs. ZCode seguirá los cambios posteriores del origen, pero el plugin depende de que esa ruta de origen siga disponible.",
-  "settings.plugins.import.importing": "Importando plugins en ZCode",
+    "Crea un enlace de directorio al plugin del agente externo y lo registra en plugins.dirs. YZCode seguirá los cambios posteriores del origen, pero el plugin depende de que esa ruta de origen siga disponible.",
+  "settings.plugins.import.importing": "Importando plugins en YZCode",
   "settings.plugins.import.imported": "Importados",
   "settings.plugins.import.skipped": "Omitidos",
   "settings.plugins.import.failed": "Fallidos",
@@ -6431,9 +6026,9 @@ const esES: Record<string, string> = {
   "settings.plugins.import.finish": "Listo",
   "settings.commands.title": "Comandos",
   "settings.commands.description":
-    "Administra los archivos de comandos .md de ZCode Agent. Los comandos se pueden invocar con /command-name en el chat.",
+    "Administra los archivos de comandos .md de YZCode Agent. Los comandos se pueden invocar con /command-name en el chat.",
   "settings.commands.sourceFilterLabel": "Filtro de origen",
-  "settings.commands.source.zcodeAgent": "ZCode Agent",
+  "settings.commands.source.zcodeAgent": "YZCode Agent",
   "settings.commands.add": "Nuevo",
   "settings.commands.addNew": "Nuevo comando",
   "settings.commands.addDescription":
@@ -6494,10 +6089,10 @@ const esES: Record<string, string> = {
   "settings.commands.import.mode.copy": "Copiar",
   "settings.commands.import.mode.symlink": "Enlace simbólico",
   "settings.commands.import.mode.copy.description":
-    "Copia el archivo del comando en ZCode. Los cambios posteriores en el archivo del agente externo no se sincronizarán automáticamente.",
+    "Copia el archivo del comando en YZCode. Los cambios posteriores en el archivo del agente externo no se sincronizarán automáticamente.",
   "settings.commands.import.mode.symlink.description":
-    "Crea un enlace al archivo del comando del agente externo. ZCode seguirá los cambios posteriores del origen, pero el comando depende de que la ruta de origen siga disponible.",
-  "settings.commands.import.importing": "Importando comandos en ZCode",
+    "Crea un enlace al archivo del comando del agente externo. YZCode seguirá los cambios posteriores del origen, pero el comando depende de que la ruta de origen siga disponible.",
+  "settings.commands.import.importing": "Importando comandos en YZCode",
   "settings.commands.import.imported": "Importado",
   "settings.commands.import.skipped": "Omitido",
   "settings.commands.import.failed": "Error",
@@ -6599,7 +6194,7 @@ const esES: Record<string, string> = {
   "settings.hooks.customJson": "JSON de campos personalizados",
   "settings.hooks.customJsonObjectError": "Los campos personalizados deben ser un objeto JSON.",
   "settings.hooks.customJsonParseError": "No se pudo analizar el JSON de campos personalizados.",
-  "settings.plugins.zcodeOnly": "Solo ZCode Agent",
+  "settings.plugins.zcodeOnly": "Solo YZCode Agent",
   "settingsSync.dialog.title": "Importar configuración",
   "settingsSync.dialog.description":
     "Solo se importarán los elementos que falten. La configuración existente se omitirá automáticamente.",
@@ -6608,8 +6203,8 @@ const esES: Record<string, string> = {
   "settingsSync.action.rescanning": "Buscando...",
   "settingsSync.action.importSelected": "Importar selección",
   "settingsSync.action.importing": "Importando...",
-  "settingsSync.action.finish": "Empezar a usar ZCode",
-  "settingsSync.agent.zcode": "ZCode Agent",
+  "settingsSync.action.finish": "Empezar a usar YZCode",
+  "settingsSync.agent.zcode": "YZCode Agent",
   "settingsSync.agent.claudeCode": "Claude Code",
   "settingsSync.agent.codexCli": "Codex CLI",
   "settingsSync.agent.openCode": "OpenCode",
@@ -6659,7 +6254,7 @@ const esES: Record<string, string> = {
   "settingsSync.discovery.description":
     "La configuración importable de agentes ya no se busca automáticamente.",
   "settingsSync.discovery.helper":
-    "Solo se importarán los elementos que falten y no se sobrescribirá tu configuración actual de ZCode.",
+    "Solo se importarán los elementos que falten y no se sobrescribirá tu configuración actual de YZCode.",
   "settingsSync.discovery.agentCount": "Agentes encontrados: {count}",
   "settingsSync.discovery.categoryCount": "Categorías encontradas: {count}",
   "settingsSync.discovery.error": "Error en el análisis: {error}",
@@ -6686,7 +6281,7 @@ const esES: Record<string, string> = {
   "onboarding.stepDescription.agentSettings":
     "Elige de qué agentes quieres importar los proveedores.",
   "onboarding.stepDescription.migration":
-    "Inicia la migración y espera mientras ZCode importa tu selección.",
+    "Inicia la migración y espera mientras YZCode importa tu selección.",
   "onboarding.sessions.empty":
     "Aún no hay espacios de trabajo. Analiza el historial local y luego elige los espacios de trabajo que quieres migrar.",
   "onboarding.sessions.count": "{count} sesiones",
@@ -6708,7 +6303,7 @@ const esES: Record<string, string> = {
     "No se pudo comprobar el estado de migración de AGENTS.md: {error}",
   "onboarding.agentsFile.confirmTitle": "¿Sobrescribir el AGENTS.md predeterminado?",
   "onboarding.agentsFile.confirmDescription":
-    "ZCode copiará {source} a {target}.\nSi el archivo de destino ya existe, se sobrescribirá la configuración de AGENTS predeterminada de ZCode.",
+    "YZCode copiará {source} a {target}.\nSi el archivo de destino ya existe, se sobrescribirá la configuración de AGENTS predeterminada de YZCode.",
   "onboarding.agentsFile.confirmAction": "Sobrescribir y migrar",
   "onboarding.finish.summary.label.imported": "Importados",
   "onboarding.finish.summary.label.skipped": "Omitidos",
@@ -6799,8 +6394,8 @@ const esES: Record<string, string> = {
   "chat.emptyResult.description":
     "Esta tarea finalizó sin contenido en el chat. Puede que se detuviera antes de que el modelo generara una respuesta.",
   "chat.placeholder.newTask":
-    "Pregunta lo que quieras a ZCode, usa @ para añadir contexto y / para comandos o capacidades",
-  "chat.placeholder.newTaskMobile": "Pregunta lo que quieras a ZCode…",
+    "Pregunta lo que quieras a YZCode, usa @ para añadir contexto y / para comandos o capacidades",
+  "chat.placeholder.newTaskMobile": "Pregunta lo que quieras a YZCode…",
   "chat.placeholder.followUpAsk": "Pide cambios adicionales",
   "chat.placeholder.followUpQueue": "Sigue escribiendo para poner en cola cambios adicionales",
   "chat.placeholder.loading": "Inicializando tarea...",
@@ -7105,7 +6700,7 @@ const esES: Record<string, string> = {
   "chat.compact.duplicateBlocked": "Ya hay una compresión en ejecución o en cola.",
   "chat.modelSwitch.contextWindowGuard.title": "Comprime el contexto antes de cambiar de modelo",
   "chat.modelSwitch.contextWindowGuard.description":
-    "Esta conversación ha usado {used} tokens, lo que supera el contexto disponible de {modelName}, que es de {target} tokens tras reservar la salida máxima.\nPrimero comprime la conversación actual con el modelo actual. Si el contexto comprimido cabe, ZCode continuará con el cambio de modelo.",
+    "Esta conversación ha usado {used} tokens, lo que supera el contexto disponible de {modelName}, que es de {target} tokens tras reservar la salida máxima.\nPrimero comprime la conversación actual con el modelo actual. Si el contexto comprimido cabe, YZCode continuará con el cambio de modelo.",
   "chat.modelSwitch.contextWindowGuard.compress": "Comprimir",
   "chat.modelSwitch.contextWindowGuard.runningBlocked":
     "Esta conversación ha usado más contexto del disponible en el modelo de destino tras reservar la salida máxima. Hay que comprimir la conversación antes de cambiar de modelo, pero la tarea actual sigue en ejecución y no se puede comprimir el contexto ahora. Espera a que termine la tarea y vuelve a cambiar de modelo.",
@@ -7117,11 +6712,11 @@ const esES: Record<string, string> = {
     "Computer Use está inactivo: se iniciará automáticamente la primera vez que lo uses",
   "chat.toolbar.computerUse.tooltip.starting": "Activando el plugin de Computer Use…",
   "chat.toolbar.computerUse.tooltip.ready":
-    "Computer Use está listo: describe lo que quieres que haga ZCode",
+    "Computer Use está listo: describe lo que quieres que haga YZCode",
   "chat.toolbar.computerUse.tooltip.permissionRequired":
     "Faltan permisos de macOS: haz clic para concederlos",
   "chat.toolbar.computerUse.tooltip.error":
-    "No se pudo activar Computer Use. Reinicia la app ZCode y vuelve a intentarlo, o pide a ZCode que revise los registros",
+    "No se pudo activar Computer Use. Reinicia la app YZCode y vuelve a intentarlo, o pide a YZCode que revise los registros",
   "chat.toolbar.computerUse.tooltip.sessionBusy":
     "Hay una conversación en curso. No se puede activar o desactivar Computer Use ahora; inténtalo de nuevo cuando termine.",
   "chat.toolbar.mode.description":
@@ -7501,7 +7096,7 @@ const esES: Record<string, string> = {
     "No se pudo conectar con el agente local; los flujos de trabajo globales no están disponibles.",
   "workflows.hub.empty.title": "Aún no hay flujos de trabajo guardados en tus proyectos abiertos",
   "workflows.hub.empty.hint":
-    "Diseña un flujo de trabajo con ZCode en el chat y, cuando funcione, pídele que lo guarde en un proyecto. Los proyectos que no están abiertos no aparecen aquí.",
+    "Diseña un flujo de trabajo con YZCode en el chat y, cuando funcione, pídele que lo guarde en un proyecto. Los proyectos que no están abiertos no aparecen aquí.",
   "workflows.hub.noWorkspace": "Abre un espacio de trabajo para ver sus flujos de trabajo.",
   "workflows.hub.loadError": "No se pudieron leer los flujos de trabajo: {error}",
   "workflows.hub.invalid": "No se pudieron leer {count} archivos",
@@ -7566,7 +7161,7 @@ const esES: Record<string, string> = {
   "workflows.hub.detail.description": "Descripción",
   "workflows.hub.detail.whenToUse": "Cuándo usarlo",
   "workflows.hub.detail.whenToUse.help":
-    "Una pista de enrutamiento para ZCode: cuándo este flujo de trabajo es la opción adecuada.",
+    "Una pista de enrutamiento para YZCode: cuándo este flujo de trabajo es la opción adecuada.",
   "workflows.hub.detail.args": "Argumentos",
   "workflows.hub.detail.args.name": "Nombre",
   "workflows.hub.detail.args.type": "Tipo",
@@ -7588,7 +7183,7 @@ const esES: Record<string, string> = {
   "workflows.hub.detail.meta.descriptionRequired": "La descripción es obligatoria",
   "workflows.hub.detail.script": "Script",
   "workflows.hub.detail.script.note":
-    "El script es de solo lectura. Para cambiarlo, revísalo con ZCode en el chat y guarda una nueva versión.",
+    "El script es de solo lectura. Para cambiarlo, revísalo con YZCode en el chat y guarda una nueva versión.",
   "workflows.hub.detail.script.copy": "Copiar script",
   "workflows.hub.detail.loadError": "No se pudo leer este flujo de trabajo: {reason}",
   "workflows.hub.detail.notFound": "Este flujo de trabajo ya no está en el proyecto.",
@@ -7779,10 +7374,10 @@ const esES: Record<string, string> = {
   "chat.toolCall.workflow.saveRun.announce.project": "Guardado en el proyecto",
   "chat.toolCall.workflow.saveRun.announce.global": "Guardado como flujo de trabajo global",
   "chat.toolCall.workflow.saveRun.title": "Guardar flujo de trabajo",
-  "chat.toolCall.workflow.saveRun.lead": "Deja que ZCode lo refine y lo guarde",
+  "chat.toolCall.workflow.saveRun.lead": "Deja que YZCode lo refine y lo guarde",
   "chat.toolCall.workflow.saveRun.lead.hint":
-    "ZCode extrae un flujo de trabajo reutilizable y luego te pide que lo confirmes.",
-  "chat.toolCall.workflow.saveRun.lead.sending": "Enviado a ZCode…",
+    "YZCode extrae un flujo de trabajo reutilizable y luego te pide que lo confirmes.",
+  "chat.toolCall.workflow.saveRun.lead.sending": "Enviado a YZCode…",
   "chat.toolCall.workflow.saveRun.lead.unsupported": "Este agente no puede guardar directamente.",
   "chat.toolCall.workflow.saveRun.or": "o guárdalo tal cual",
   "chat.toolCall.workflow.saveRun.name": "Nombre",
@@ -8166,11 +7761,11 @@ const esES: Record<string, string> = {
   "chat.slash.subagents.title": "Agentes",
   "chat.slash.subagents.empty": "No hay agentes que coincidan",
   "chat.slash.emptyUnavailable":
-    "No se ha publicado ningún comando de barra para la sesión actual de ZCode Agent",
+    "No se ha publicado ningún comando de barra para la sesión actual de YZCode Agent",
   "chat.slash.emptyResults": "No hay comandos de barra que coincidan",
   "chat.error.connectionLost": "Se perdió la conexión con el agente",
   "chat.error.runtimeRecycledReconnectFailed":
-    "El entorno de ejecución del agente de ZCode se liberó y no se pudo volver a conectar",
+    "El entorno de ejecución del agente de YZCode se liberó y no se pudo volver a conectar",
   "chat.error.processExited": "El proceso del agente se cerró inesperadamente",
   "chat.error.dismiss": "Descartar error",
   "chat.error.retry": "Reintentar",
@@ -8212,9 +7807,9 @@ const esES: Record<string, string> = {
   "chat.quota.startPlan.concurrentLimit.switchModel":
     "Se alcanzó el límite de solicitudes simultáneas del modelo actual. Cambia de modelo para continuar con la tarea actual.",
   "chat.quota.mcp.quotaExhausted":
-    "ZCode MCP «{server}» agotó la cuota de hoy. Se restablecerá mañana.",
+    "YZCode MCP «{server}» agotó la cuota de hoy. Se restablecerá mañana.",
   "chat.quota.mcp.codingPlanRequired":
-    "No tienes cuota de ZCode MCP «{server}». Inicia sesión o consigue un Coding Plan para usarlo.",
+    "No tienes cuota de YZCode MCP «{server}». Inicia sesión o consigue un Coding Plan para usarlo.",
   "chat.quota.providerLimited":
     "Se alcanzó el límite de cuota o del plan de la cuenta actual. Mejora o ajusta el plan para continuar.",
   "chat.quota.action.upgrade": "Mejorar",
@@ -8485,7 +8080,7 @@ const esES: Record<string, string> = {
   "resourceManager.network.empty": "Esperando nuevas solicitudes de red…",
   "resourceManager.network.noMatches": "No hay solicitudes coincidentes",
   "resourceManager.storage": "Almacenamiento",
-  "resourceManager.appUsage": "ZCode",
+  "resourceManager.appUsage": "YZCode",
   "resourceManager.systemUsage": "Sistema",
   "resourceManager.category.base": "Servicios base",
   "resourceManager.category.task": "Procesos de tareas",
@@ -8731,7 +8326,7 @@ const esES: Record<string, string> = {
   "feedback.submit.template.section.errorSummaryLine": "Resumen del error: {message}",
   "feedback.submit.template.section.errorDetail": "Detalles del error",
   "feedback.submit.template.section.errorTraceId": "TraceID: {traceId}",
-  "feedback.submit.template.section.copyErrorHeading": "Información del error de ZCode",
+  "feedback.submit.template.section.copyErrorHeading": "Información del error de YZCode",
   "feedback.submit.template.section.notProvided": "No proporcionado",
   "feedback.submit.template.section.remoteLogEmpty": "No se capturaron registros de conexión",
   "feedback.submit.template.section.taskFeedbackTitle": "Comentarios sobre la tarea: {title}",
@@ -8896,7 +8491,7 @@ const esES: Record<string, string> = {
   "automations.statusFilter.completed": "Completadas",
   "automations.statusFilter.failed": "Fallidas",
   "automations.statusFilter.empty": "Ninguna tarea coincide con este filtro",
-  "offPeak.keepAwakeBanner": "Mantén tu equipo activo mientras ZCode ejecuta un chat.",
+  "offPeak.keepAwakeBanner": "Mantén tu equipo activo mientras YZCode ejecuta un chat.",
   "offPeak.sectionTitle": "Tareas en tiempo inactivo",
   "offPeak.createButton": "Crear tarea en tiempo inactivo",
   "offPeak.templates.sectionTitle": "Plantilla de tarea en tiempo inactivo",
@@ -8957,7 +8552,7 @@ const esES: Record<string, string> = {
   "offPeak.form.titlePlaceholder": "p. ej., Refactorización nocturna",
   "offPeak.form.instructionsLabel": "Instrucciones",
   "offPeak.form.instructionsPlaceholder":
-    "Describe una tarea que ZCode pueda realizar en segundo plano, incluido el resultado esperado y cualquier restricción…",
+    "Describe una tarea que YZCode pueda realizar en segundo plano, incluido el resultado esperado y cualquier restricción…",
   "offPeak.form.permissionWarning":
     "Las ejecuciones en tiempo inactivo son desatendidas. Las acciones que requieran confirmación pausarán la tarea hasta que respondas.",
   "offPeak.form.modelLabel": "Modelo",
@@ -9157,9 +8752,9 @@ const esES: Record<string, string> = {
   "automations.runs.prevPage": "Anterior",
   "automations.runs.nextPage": "Siguiente",
   "chat.cuaReadiness.toolsNotLoaded":
-    "ZCode Computer Use aún se está preparando: sus herramientas todavía no se han cargado ({count} cargadas). Concede los permisos de abajo; las herramientas aparecerán cuando el proceso auxiliar esté listo.",
+    "YZCode Computer Use aún se está preparando: sus herramientas todavía no se han cargado ({count} cargadas). Concede los permisos de abajo; las herramientas aparecerán cuando el proceso auxiliar esté listo.",
   "chat.cuaReadiness.toolsPreparing":
-    "ZCode Computer Use aún se está preparando: sus herramientas todavía no se han cargado. Concede los permisos de abajo; las herramientas aparecerán cuando el proceso auxiliar esté listo.",
+    "YZCode Computer Use aún se está preparando: sus herramientas todavía no se han cargado. Concede los permisos de abajo; las herramientas aparecerán cuando el proceso auxiliar esté listo.",
   "chat.toolCall.cua.requestAccess": "Comprobar el acceso de Computer Use",
   "chat.toolCall.cua.appName": "Computer Use",
   "chat.toolCall.cua.listApps": "Listar aplicaciones en ejecución",
@@ -9282,9 +8877,9 @@ const esES: Record<string, string> = {
   "cuaPermission.modal.restartButton": "Reiniciar Helper",
   "cuaPermission.modal.restarting": "Reiniciando Helper…",
   "cuaPermission.modal.restartFailed": "No se pudo reiniciar Helper: {error}",
-  "cuaPermission.modal.relaunchAppButton": "Reiniciar ZCode",
+  "cuaPermission.modal.relaunchAppButton": "Reiniciar YZCode",
   "cuaPermission.modal.relaunchAppHint":
-    "¿Sigue sin funcionar tras reiniciar Helper? Reinicia ZCode para recargar por completo el proceso de Helper.",
+    "¿Sigue sin funcionar tras reiniciar Helper? Reinicia YZCode para recargar por completo el proceso de Helper.",
   "cuaPermission.status.granted": "Concedido",
   "cuaPermission.status.missing": "No concedido",
   "cuaPermission.status.unknown": "Desconocido",
@@ -9298,7 +8893,7 @@ const esES: Record<string, string> = {
   "cuaPermission.tools.agentUpdateRequired":
     "El agente conectado es demasiado antiguo para una comprobación segura de disponibilidad. Actualízalo o reinícialo y vuelve a comprobarlo.",
   "cuaPermission.tools.untrustedRuntime":
-    "Se encontraron herramientas de Computer Use, pero no proceden del plugin verificado de ZCode. Revisa la instalación del plugin y vuelve a comprobarlo.",
+    "Se encontraron herramientas de Computer Use, pero no proceden del plugin verificado de YZCode. Revisa la instalación del plugin y vuelve a comprobarlo.",
   "cuaPermission.perm.accessibility": "Accesibilidad",
   "cuaPermission.perm.accessibility.purpose": "Leer/controlar elementos de la UI + simular entrada",
   "cuaPermission.perm.screenRecording": "Grabación de pantalla",
@@ -9309,7 +8904,7 @@ const esES: Record<string, string> = {
     "Actualiza macOS antes de usarlo. La configuración de permisos no se puede completar en versiones anteriores.",
   "cuaPermission.ready": "Permisos listos",
   "cuaPermission.ready.sessionValidationHint":
-    "ZCode verificará las herramientas de Computer Use con la sesión exacta cuando se inicie tu primera sesión.",
+    "YZCode verificará las herramientas de Computer Use con la sesión exacta cuando se inicie tu primera sesión.",
   "settings.computerUse.title": "Computer Use",
   "settings.computerUse.toggleLabel": "Activar Computer Use",
   "settings.computerUse.toggleDescription":
@@ -9363,13 +8958,13 @@ const esES: Record<string, string> = {
   "globalNotice.highspeed.textCopyFailed":
     "No se pudo copiar el texto para compartir. Inténtalo de nuevo.",
   "globalNotice.highspeed.copyImage": "Copiar imagen",
-  "globalNotice.highspeed.badge": "Ventajas exclusivas de ZCode y Coding Plan",
+  "globalNotice.highspeed.badge": "Ventajas exclusivas de YZCode y Coding Plan",
   "globalNotice.highspeed.standardTaskSpeed": "Velocidad de generación estándar",
   "globalNotice.highspeed.relativeTaskDuration": "Tiempo de generación relativo",
   "globalNotice.highspeed.speedSummary": "HighSpeed · {duration}",
   "globalNotice.highspeed.lessWaiting": "{percent}% menos de espera",
   "globalNotice.highspeed.copySummary":
-    "Usé la tarjeta Highspeed de ZCode y ahorré {duration} s. Pruébala tú también. Descarga ZCode https://zcode.z.ai",
+    "Usé la tarjeta Highspeed de YZCode y ahorré {duration} s. Pruébala tú también. Descarga YZCode https://zcode.z.ai",
   "globalNotice.highspeed.imageSummary": "{tokens} tokens · {duration} s ahorrados",
   "globalNotice.highspeed.close": "Cerrar la tarjeta para compartir de Highspeed",
   "remoteSync.title": "Sincronización de datos",
@@ -9447,7 +9042,7 @@ const esES: Record<string, string> = {
   "remoteSync.blocked.compatDirectory":
     "El elemento remoto está en el directorio de compatibilidad ~/.agents y no se puede sobrescribir",
   "remoteSync.blocked.externalDirectory":
-    "El plugin remoto con el mismo nombre está fuera de ~/.zcode/plugins (por ejemplo, un checkout de desarrollo) y no se puede actualizar",
+    "El plugin remoto con el mismo nombre está fuera de ~/.yzcode/plugins (por ejemplo, un checkout de desarrollo) y no se puede actualizar",
   "remoteSync.blocked.targetCompatConfig":
     "El dispositivo remoto usa la configuración de compatibilidad ~/.agents; el envío la desactivaría",
   "remoteSync.blocked.sourceRemoved": "El origen se eliminó y no se puede sincronizar",
@@ -9518,12 +9113,12 @@ const esES: Record<string, string> = {
   "voiceInput.action.openSoundSettings": "Abrir configuración de sonido",
   "voiceInput.permission.title": "Se necesita acceso al micrófono",
   "voiceInput.permission.description.mac":
-    "Haz clic en «Solicitar de nuevo» y elige «Permitir» en el cuadro de diálogo del sistema. También puedes activar ZCode en Ajustes del Sistema › Privacidad y seguridad › Micrófono.",
+    "Haz clic en «Solicitar de nuevo» y elige «Permitir» en el cuadro de diálogo del sistema. También puedes activar YZCode en Ajustes del Sistema › Privacidad y seguridad › Micrófono.",
   "voiceInput.permission.reauthorize": "Solicitar de nuevo",
-  "voiceInput.permission.restartTitle": "Reiniciar ZCode",
+  "voiceInput.permission.restartTitle": "Reiniciar YZCode",
   "voiceInput.permission.restartDescription":
-    "Se restableció el permiso del micrófono. Reinicia ZCode, haz clic en el micrófono y elige «Permitir» en el cuadro de diálogo del sistema.",
-  "voiceInput.permission.relaunch": "Reiniciar ZCode",
+    "Se restableció el permiso del micrófono. Reinicia YZCode, haz clic en el micrófono y elige «Permitir» en el cuadro de diálogo del sistema.",
+  "voiceInput.permission.relaunch": "Reiniciar YZCode",
   "voiceInput.permission.granted":
     "El acceso al micrófono está activado. Haz clic en el micrófono para iniciar la entrada de voz.",
   "voiceInput.permission.description.windows":

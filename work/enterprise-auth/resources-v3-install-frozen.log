@@ -1,0 +1,14 @@
+apps/zcode-cli                           |  WARN  Unsupported engine: wanted: {"node":"24.14.0"} (current: {"node":"v24.24.0","pnpm":"10.33.2"})
+Scope: all 55 workspace projects
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 0, reused 1, downloaded 0, added 0
+Progress: resolved 0, reused 113, downloaded 0, added 0
+Progress: resolved 0, reused 114, downloaded 0, added 0
+Progress: resolved 0, reused 193, downloaded 0, added 0
+Progress: resolved 0, reused 194, downloaded 0, added 0
+Packages: +5 -192
+++------------------------------------------------------------------------------
+Progress: resolved 0, reused 194, downloaded 0, added 5
+Progress: resolved 0, reused 194, downloaded 0, added 5, done
+
+Done in 25s using pnpm v10.33.2

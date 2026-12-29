@@ -1,4 +1,4 @@
-import { useServices } from "./useServices.js";
+import { useOptionalServices } from "./useServices.js";
 
 /**
  * Onboarding 完成记录服务（本地持久化，后续上传服务器）。
@@ -7,10 +7,5 @@ import { useServices } from "./useServices.js";
  * useContext 在 try 内调用且每次渲染都会执行，hook 调用顺序保持稳定。
  */
 export function useOnboardingRecordService() {
-  try {
-    const services = useServices();
-    return services.onboardingRecordService ?? null;
-  } catch {
-    return null;
-  }
+  return useOptionalServices()?.onboardingRecordService ?? null;
 }

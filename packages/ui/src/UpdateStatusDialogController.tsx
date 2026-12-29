@@ -219,7 +219,6 @@ export function UpdateStatusDialogController({
         const confirmed = await requestConfirmation({
           presentation: "update-confirmation",
           testId: "update-restart-confirmation",
-          showKeyboardHints: false,
           title: intl.formatMessage(
             { id: "updateReady.confirm.title" },
             { version: displayVersion ?? "" },

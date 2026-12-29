@@ -2,10 +2,11 @@ import { access, cp, mkdir, readFile, rm, stat, writeFile } from "node:fs/promis
 import { dirname, posix } from "node:path";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
+import { createHash } from "node:crypto";
 
 export const DEV_ELECTRON_PROTOCOL_SCHEME = "zcode";
-export const DEV_ELECTRON_APP_NAME = "ZCode Dev";
-export const DEV_ELECTRON_APP_BUNDLE_ID = "dev.zcode.app.development";
+export const DEV_ELECTRON_APP_NAME = "YZCode";
+export const DEV_ELECTRON_APP_BUNDLE_ID = "dev.yzcode.app";
 // 副本布局版本，见 prepareDevElectronAppBundle 中的指纹说明。
 export const DEV_ELECTRON_BUNDLE_FORMAT = 3;
 const execFileAsync = promisify(execFile);
@@ -61,6 +62,12 @@ export function patchDevElectronInfoPlist(plist) {
   let patched = replacePlistString(plist, "CFBundleDisplayName", DEV_ELECTRON_APP_NAME);
   patched = replacePlistString(patched, "CFBundleIdentifier", DEV_ELECTRON_APP_BUNDLE_ID);
   patched = replacePlistString(patched, "CFBundleName", DEV_ELECTRON_APP_NAME);
+  if (patched.includes("<key>CFBundleIconFile</key>")) {
+    patched = replacePlistString(patched, "CFBundleIconFile", "yzcode.icns");
+  } else {
+    const closing = patched.lastIndexOf("</dict>");
+    patched = `${patched.slice(0, closing)}<key>CFBundleIconFile</key><string>yzcode.icns</string>\n${patched.slice(closing)}`;
+  }
   return appendProtocolDeclaration(patched);
 }
 
@@ -74,6 +81,7 @@ export async function prepareDevElectronAppBundle({
   electronVersion,
   arch,
   signApp = signDevElectronApp,
+  iconPath = posix.join(import.meta.dirname.replaceAll("\\", "/"), "../build/icon.icns"),
 }) {
   const appPath = resolveDevElectronAppBundlePath({ runtimeRoot, electronVersion, arch });
   const infoPlistPath = posix.join(appPath, "Contents", "Info.plist");
@@ -91,11 +99,14 @@ export async function prepareDevElectronAppBundle({
   // format 字段记录副本的布局版本：布局修复（例如符号链接策略变更）时递增，
   // 让已存在的旧副本在源二进制没变的情况下也能被判定为需要重拷。
   const sourceStats = await stat(sourceExecutablePath).catch(() => undefined);
+  const icon = await readFile(iconPath);
+  const iconDigest = createHash("sha256").update(icon).digest("hex");
   const sourceStamp = sourceStats
     ? JSON.stringify({
         format: DEV_ELECTRON_BUNDLE_FORMAT,
         size: sourceStats.size,
         mtimeMs: sourceStats.mtimeMs,
+        iconDigest,
       })
     : undefined;
   let needsCopy = true;
@@ -125,6 +136,8 @@ export async function prepareDevElectronAppBundle({
     await cp(electronAppPath, appPath, { recursive: true, verbatimSymlinks: true });
     const patchedInfoPlist = patchDevElectronInfoPlist(await readFile(infoPlistPath, "utf8"));
     await writeFile(infoPlistPath, patchedInfoPlist, "utf8");
+    await mkdir(posix.join(appPath, "Contents", "Resources"), { recursive: true });
+    await writeFile(posix.join(appPath, "Contents", "Resources", "yzcode.icns"), icon);
     await signApp(appPath);
     // 指纹最后写：中途失败时下次仍会判定为需要重拷，不会留下半成品缓存。
     if (sourceStamp !== undefined) await writeFile(sourceStampPath, sourceStamp, "utf8");

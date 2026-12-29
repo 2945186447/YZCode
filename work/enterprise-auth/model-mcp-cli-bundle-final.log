@@ -1,0 +1,9 @@
+apps/zcode-cli                           |  WARN  Unsupported engine: wanted: {"node":"24.14.0"} (current: {"node":"v24.24.0","pnpm":"10.33.2"})
+
+> @zcode/cli@0.1.0 build:desktop-agent C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\packages\cli
+> node scripts/build.mjs --desktop-agent
+
+
+  dist\zcode.cjs  15.3mb
+
+Done in 14497ms

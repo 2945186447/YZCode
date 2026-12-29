@@ -24,7 +24,7 @@ import {
 } from "#e2e/helpers/project-upgrade-order-fixture";
 import { chromium, type Browser, type Page } from "playwright-core";
 import { e2eMobileBrowserLaunchOptions } from "#e2e/helpers/e2e-mobile-browser-executable";
-import { WEB_REMOTE_CONTROL_FIXTURE_CREDENTIALS } from "#e2e/helpers/web-remote-control-session-events-fixture";
+import { MOBILE_FIXTURE_CREDENTIALS } from "#e2e/helpers/mobile-fixture-credentials";
 import { clearAppData, waitForWorkspaceApp, DEFAULT_WORKSPACE } from "#e2e/helpers/desktop-app";
 import { readHostProcesses } from "#e2e/helpers/ssh-remote-p0";
 import { closeResourceManagerWindow } from "#e2e/helpers/resource-manager";
@@ -134,7 +134,7 @@ describe("虚拟项目手机 shared-host 导航", () => {
     await promisify(execFile)("git", ["init", "--initial-branch=extra", additionalRoot]);
     await writeFile(join(cwd, "E2E_VP13_FILES.txt"), "file-only target");
     // 在项目登记目录前准备已迁移数据，避免直写绕过事件后 Controller 仍持有旧列表。
-    const db = new DatabaseSync(join(testHome, ".zcode/v2/tasks-index.sqlite"));
+    const db = new DatabaseSync(join(testHome, ".yzcode/v2/tasks-index.sqlite"));
     try {
       seedLegacyProviderTasks(db, cwd);
       db.prepare(`UPDATE tasks SET host_id='local',root_path=workspace_path,
@@ -260,7 +260,7 @@ describe("虚拟项目手机 shared-host 导航", () => {
         if (sessionStorage.getItem("vp13-fixture-credentials-seeded")) return;
         sessionStorage.setItem("vp13-fixture-credentials-seeded", "1");
         for (const [key, value] of Object.entries(credentials)) localStorage.setItem(key, value);
-      }, WEB_REMOTE_CONTROL_FIXTURE_CREDENTIALS);
+      }, MOBILE_FIXTURE_CREDENTIALS);
       const page = await context.newPage();
       mobilePage = page;
       const cdp = await context.newCDPSession(page);
@@ -877,7 +877,7 @@ describe("虚拟项目手机 shared-host 导航", () => {
       const globalDraft = await readDraft();
       expect(globalDraft.projectId).toBeNull();
       expect(await page.getByTestId("composer-edit-project").count()).toBe(0);
-      expect(globalDraft.path).toContain(join(testHome, ".zcode/workspace"));
+      expect(globalDraft.path).toContain(join(testHome, ".yzcode/workspace"));
       enterStage("PD01/02/10 mobile pending task directory and draft recovery");
       const taskInput = page.getByTestId(TID_V4_COMPOSER_INPUT);
       await taskInput.fill("E2E_PD_MOBILE_DRAFT");

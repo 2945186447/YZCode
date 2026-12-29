@@ -582,7 +582,6 @@ export function useBrowserDesignMode({
           description: intl.formatMessage({ id: "browser.design.pluginRequired.description" }),
           confirmLabel: intl.formatMessage({ id: "browser.design.pluginRequired.action" }),
           testId: "browser-design-plugin-required",
-          showKeyboardHints: false,
         },
         controller.signal,
       );

@@ -1,4 +1,4 @@
-// OFA01–OFA05：系统「用 ZCode 打开」文件（docs/desktop/open-file-with-zcode.md）。
+// OFA01–OFA05：系统「用 YZCode 打开」文件（docs/desktop/open-file-with-zcode.md）。
 // 系统的文件关联最终落到三条入口：Windows/Linux 运行中走 second-instance 的 argv、macOS 走 open-file、
 // 冷启动走 process.argv。这里在 Main 进程直接 emit 前两个事件，保留真实的 Main → preload → 聚焦输入框链路。
 // 冷启动不在这里测：chromedriver 会给不带 -- 的启动参数补上 --（实测 `--/Users/.../x.pdf`），
@@ -83,7 +83,7 @@ async function waitForCards(count: number): Promise<Card[]> {
 
 async function emitSecondInstance(paths: string[]): Promise<void> {
   await browser.electron.execute((electron, args) => {
-    electron.app.emit("second-instance", {}, ["ZCode.exe", ...args], "", {});
+    electron.app.emit("second-instance", {}, ["YZCode.exe", ...args], "", {});
   }, paths);
 }
 
@@ -309,7 +309,7 @@ describe("OFA：系统打开文件放进当前会话输入框", () => {
             original(channel, ...rest);
           };
         }
-        electron.app.emit("second-instance", {}, ["ZCode.exe", ...args], "", {});
+        electron.app.emit("second-instance", {}, ["YZCode.exe", ...args], "", {});
       },
       [PDF, "zcode://payment/callback?status=e2e-ofa05"],
     );

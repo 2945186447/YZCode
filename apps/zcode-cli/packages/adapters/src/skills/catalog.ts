@@ -40,7 +40,7 @@ import {
 } from "./index.js";
 import { findWorktreeRoot, resolveDefaultSkillRoots } from "./roots.js";
 
-const ZCODE_DIR = ".zcode";
+const ZCODE_DIR = ".yzcode";
 const AGENTS_DIR = ".agents";
 
 export interface SkillCatalogSourceOptions {

@@ -1,0 +1,11 @@
+import {createRoot} from 'react-dom/client';
+import {EnterpriseAuthGate,EnterpriseModelSettings} from '../../../packages/ui/src/enterprise-auth/index.ts';
+import {ServiceProvider} from '../../../packages/ui/src/hooks/useServices.tsx';
+import {PlatformProvider} from '../../../packages/ui/src/hooks/usePlatform.tsx';
+import {StoreProvider} from '../../../packages/ui/src/store/StoreProvider.tsx';
+import {ZCodeIntlProvider} from '../../../packages/ui/src/i18n/IntlProvider.tsx';
+import '../../../packages/ui/src/styles.css';
+const broadcast={onMessage:()=>({dispose(){}}),send(){}};
+const services=new Proxy({broadcastService:broadcast},{get(target,key){if(key==='providerSettingsService'){window.localSettingsReads++;throw new Error('Local provider settings must not be read')}return target[key]}});
+const platform={enterpriseAuth:window.fixtureAuth,executeDesktopCommand:async()=>{},getDesktopWindowChromeState:async()=>({isMaximized:false})};
+createRoot(document.getElementById('root')).render(<ServiceProvider services={services as any}><PlatformProvider platform={platform as any}><StoreProvider broadcastService={broadcast as any}><ZCodeIntlProvider initialLocale="zh-CN"><EnterpriseAuthGate><main className="p-6"><EnterpriseModelSettings/></main></EnterpriseAuthGate></ZCodeIntlProvider></StoreProvider></PlatformProvider></ServiceProvider>);

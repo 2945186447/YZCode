@@ -15,7 +15,7 @@ Usage:
 With no command, zcode opens the full-screen TUI.
 
 Commands:
-  app-server Run the ZCode Protocol stdio app server
+  app-server Run the YZCode Protocol stdio app server
   commands   List custom slash commands (\`commands list\`)
   doctor     Inspect runtime and packaging assumptions
   login [zai|bigmodel]  Sign in through browser authorization
@@ -34,7 +34,7 @@ Options:
   --surface <surface>  Presentation surface for headless prompts/app-server: terminal or desktop
   --browser-executable <path> Chrome/Chromium executable for headless Browser Use
   --browser-state <path> Playwright storage state injected into headless Browser Use sessions
-  --no-browser-state Skip the default browser state file (~/.zcode/cli/browser-state.json)
+  --no-browser-state Skip the default browser state file (~/.yzcode/cli/browser-state.json)
   --attach <path>  Attach a local file to --prompt; repeat for multiple files
   --cwd <path>     Run this command from the given directory
   --disallowed-tools, --disallowedTools <tools...>
@@ -295,7 +295,7 @@ Slash Commands:
     },
     terminal: {
       requiresInteractive: "TUI requires an interactive terminal.",
-      starting: "Starting ZCode... Ctrl+C to exit",
+      starting: "Starting YZCode... Ctrl+C to exit",
     },
     transcript: {
       compact: {

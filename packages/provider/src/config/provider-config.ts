@@ -3,6 +3,7 @@ import { ConfigOverlay, type ConfigValidationIssue } from "../config-overlay.js"
 import type { z } from "zod";
 import {
   completeApiKeyAccessDataSchema,
+  enterpriseAccessDataSchema,
   completeZhipuAccountAccessDataSchema,
   completeProviderApiDataSchema,
   completeProviderConfigDataSchema,
@@ -111,7 +112,37 @@ export class ZhipuAccountAccessConfig extends ConfigOverlay<ZhipuAccountAccessCo
   }
 }
 
-export type ProviderAccessConfig = ApiKeyAccessConfig | ZhipuAccountAccessConfig;
+export class EnterpriseAccessConfig extends ConfigOverlay<EnterpriseAccessConfig> {
+  readonly type = "enterprise-managed" as const;
+  readonly modelId: string;
+  readonly generation: number;
+  readonly configRevision: number;
+  constructor(input: Omit<z.infer<typeof enterpriseAccessDataSchema>, "type">) {
+    super();
+    this.modelId = input.modelId;
+    this.generation = input.generation;
+    this.configRevision = input.configRevision;
+    Object.freeze(this);
+  }
+  overlay(next: EnterpriseAccessConfig) {
+    return next;
+  }
+  validateComplete(path: readonly string[] = []) {
+    return validateConfigSchema(enterpriseAccessDataSchema, this.toJSON(), path);
+  }
+  toJSON() {
+    return {
+      type: this.type,
+      modelId: this.modelId,
+      generation: this.generation,
+      configRevision: this.configRevision,
+    };
+  }
+}
+export type ProviderAccessConfig =
+  | ApiKeyAccessConfig
+  | ZhipuAccountAccessConfig
+  | EnterpriseAccessConfig;
 
 export type ProviderAccessConfigObject = Readonly<z.infer<typeof providerAccessDataSchema>>;
 
@@ -500,6 +531,8 @@ function overlayProviderAccess(
   if (next === null || current === undefined || current === null) return next;
   if (current.type !== next.type) return next;
   switch (current.type) {
+    case "enterprise-managed":
+      return next as EnterpriseAccessConfig;
     case "api-key":
     case "zhipu-coding-plan-api-key":
       return current.overlay(next as ApiKeyAccessConfig);

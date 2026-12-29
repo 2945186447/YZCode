@@ -227,7 +227,7 @@ export class BigModelUsageQuotaProvider {
     const account = await this.loadOAuthAccountMaterial(access.family);
     if (!account?.accessToken.trim() || account.accessToken === account.zcodeJwtToken)
       throw new Error("coding_plan_credits_business_login_required");
-    // 只读业务接口使用对应平台登录 token，不能发送模型 Key 或 ZCode JWT。
+    // 只读业务接口使用对应平台登录 token，不能发送模型 Key 或 YZCode JWT。
     const get = async (path: string) => {
       const url =
         access.family === "zai"

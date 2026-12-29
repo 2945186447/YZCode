@@ -195,13 +195,13 @@ describe("subagent tool event projection", () => {
           modelId: createModelId("parent-model"),
         },
         workingDirectory: "/workspace/project",
-        // 这些用例按前台 Agent 写成，关闭「Agent 总在后台」开关（07-subagent.md「ZCode 当前实现」）。
+        // 这些用例按前台 Agent 写成，关闭「Agent 总在后台」开关（07-subagent.md「YZCode 当前实现」）。
         subagents: { alwaysBackground: false },
       },
       {
         eventStore,
         fileSystemPort: new MemoryFileSystem({
-          "/workspace/project/README.md": "ZCode Explore reads this file.\n",
+          "/workspace/project/README.md": "YZCode Explore reads this file.\n",
         }),
         modelFactory: createTestModelFactory({
           async generateText(request: any) {
@@ -355,7 +355,7 @@ describe("subagent tool event projection", () => {
       {
         eventStore,
         fileSystemPort: new MemoryFileSystem({
-          "/workspace/project/README.md": "ZCode background child reads this file.\n",
+          "/workspace/project/README.md": "YZCode background child reads this file.\n",
         }),
         modelFactory: createTestModelFactory({
           async generateText(request: any) {

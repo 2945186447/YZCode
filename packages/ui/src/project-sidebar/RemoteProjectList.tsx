@@ -59,7 +59,8 @@ export function RemoteProjectList({
     };
   }, []);
   const { intl } = useZCodeIntl();
-  const msg = (id: string) => intl.formatMessage({ id: `project.${id}` });
+  const formatMessage = intl.formatMessage;
+  const msg = (id: string) => formatMessage({ id: `project.${id}` });
   const [projects, setProjects] = useState<VirtualProject[]>([]);
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(initialRoots !== undefined);
@@ -82,7 +83,7 @@ export function RemoteProjectList({
         }
       })
       .catch((cause) => {
-        if (active) setError(formatProjectError(cause, intl.formatMessage));
+        if (active) setError(formatProjectError(cause, formatMessage));
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -90,7 +91,7 @@ export function RemoteProjectList({
     return () => {
       active = false;
     };
-  }, [service, hostId, scope, retry]);
+  }, [service, hostId, scope, retry, formatMessage]);
   const add = async (project: VirtualProject) => {
     if (!current()) throw new Error("project.creation-cancelled");
     // 原因：返回草稿或成员换代后，旧选择不得再登记入口或关闭新的流程。

@@ -37,7 +37,7 @@ export interface MigrationOptions {
   onCommitting?: () => void | Promise<void>;
   /** 保留已发布 Host 任务库的三列记账结构；默认使用 CLI/项目四列结构。 */
   journalTable?: "schema_migration" | "tasks_schema_migration";
-  /** 按优先级排列的可写卷目录；首项通常是 ~/.zcode/backup。 */
+  /** 按优先级排列的可写卷目录；首项通常是 ~/.yzcode/backup。 */
   backupDirectories: readonly string[];
   /** 首选卷失败后探测；默认枚举平台已挂载卷，测试可注入受控临时目录。 */
   fallbackBackupDirectories?: () => Promise<readonly string[]>;
@@ -54,6 +54,8 @@ export interface MigrationResult {
 }
 
 export class MigrationChecksumError extends Error {
+  // 跨 Worker 只传结构化错误；kind 缺失会把校验失败误报为通用 sql_failed。
+  readonly kind = "checksum_mismatch" as const;
   constructor(readonly migrationId: string) {
     super(`Migration checksum mismatch: ${migrationId}`);
     this.name = "MigrationChecksumError";

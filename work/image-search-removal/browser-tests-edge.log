@@ -1,0 +1,122 @@
+09:41:38 [vite] (client) [optimizer] scanning dependencies...
+09:41:41 [vite] (client) [optimizer] bundling dependencies...
+✖ installed actions 1200/en-US/light (32309.5087ms)
+✔ PLM-UI-GROUP inline collapse 1200/en-US/light (5750.9515ms)
+✔ installed actions 1200/zh-CN/dark (2933.7592ms)
+✔ PLM-UI-GROUP inline collapse 1200/zh-CN/dark (3488.9438ms)
+✔ installed actions 390/zh-CN/light (2596.2782ms)
+✔ PLM-UI-GROUP inline collapse 390/zh-CN/light (2920.6229ms)
+✔ installed actions 390/en-US/dark (2879.8169ms)
+✔ PLM-UI-GROUP inline collapse 390/en-US/dark (2903.7969ms)
+✖ PSO-01/04/06/07/09 1200/en-US/light (2134.311ms)
+✖ PSO-01/04/06/07/09 390/zh-CN/dark (2293.5082ms)
+✔ PLM-MISSING-CONFIG 1200/en-US/light (2463.3462ms)
+✔ PLM-MISSING-CONFIG 1200/en-US/dark (2565.8802ms)
+✔ PLM-MISSING-CONFIG 1200/zh-CN/light (2753.2325ms)
+✔ PLM-MISSING-CONFIG 1200/zh-CN/dark (2631.631ms)
+✔ PLM-MISSING-CONFIG 390/en-US/light (2538.9419ms)
+✔ PLM-MISSING-CONFIG 390/en-US/dark (3476.0362ms)
+✔ PLM-MISSING-CONFIG 390/zh-CN/light (3944.4796ms)
+✔ PLM-MISSING-CONFIG 390/zh-CN/dark (2913.4383ms)
+✔ PLM-DOCUMENT-ORDER 1200/en-US/light (3310.3138ms)
+✔ PLM-DOCUMENT-ORDER 1200/en-US/dark (3131.3321ms)
+✔ PLM-DOCUMENT-ORDER 1200/zh-CN/light (2696.5098ms)
+✔ PLM-DOCUMENT-ORDER 1200/zh-CN/dark (3113.9681ms)
+✔ PLM-DOCUMENT-ORDER 390/en-US/light (3072.8667ms)
+✔ PLM-DOCUMENT-ORDER 390/en-US/dark (2661.4147ms)
+✔ PLM-DOCUMENT-ORDER 390/zh-CN/light (3011.7593ms)
+✔ PLM-DOCUMENT-ORDER 390/zh-CN/dark (2900.5566ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 23
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 129816.2303
+
+✖ failing tests:
+
+test at packages\ui\test\browser\manual-review\pending\plugin-store-mode-order.test.mjs:77:3
+✖ installed actions 1200/en-US/light (32309.5087ms)
+  page.goto: Timeout 30000ms exceeded.
+  Call log:
+  [2m  - navigating to "http://127.0.0.1:5173/fixture?installedActions=1&locale=en-US&theme=light", waiting until "load"[22m
+  
+      at TestContext.<anonymous> (C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\packages\ui\test\browser\manual-review\pending\plugin-store-mode-order.test.mjs:81:18) {
+    name: 'TimeoutError'
+  }
+
+test at packages\ui\test\browser\manual-review\pending\plugin-store-mode-order.test.mjs:168:3
+✖ PSO-01/04/06/07/09 1200/en-US/light (2134.311ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'p7',
+  +   'p6',
+      'p0',
+      'p1',
+      'p2',
+      'p3',
+      'p4',
+      'p5',
+  -   'p6',
+  -   'p7'
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/Users/24531/Desktop/Aias/YZCode_go/YZCode/packages/ui/test/browser/manual-review/pending/plugin-store-mode-order.test.mjs:198:14)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [
+      'p7', 'p6', 'p0',
+      'p1', 'p2', 'p3',
+      'p4', 'p5'
+    ],
+    expected: [
+      'p0', 'p1', 'p2',
+      'p3', 'p4', 'p5',
+      'p6', 'p7'
+    ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at packages\ui\test\browser\manual-review\pending\plugin-store-mode-order.test.mjs:168:3
+✖ PSO-01/04/06/07/09 390/zh-CN/dark (2293.5082ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'p7',
+  +   'p6',
+      'p0',
+      'p1',
+      'p2',
+      'p3',
+      'p4',
+      'p5',
+  -   'p6',
+  -   'p7'
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/Users/24531/Desktop/Aias/YZCode_go/YZCode/packages/ui/test/browser/manual-review/pending/plugin-store-mode-order.test.mjs:198:14)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [
+      'p7', 'p6', 'p0',
+      'p1', 'p2', 'p3',
+      'p4', 'p5'
+    ],
+    expected: [
+      'p0', 'p1', 'p2',
+      'p3', 'p4', 'p5',
+      'p6', 'p7'
+    ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

@@ -370,7 +370,7 @@ export function InlineEditableProviderCard({
         await target([...modelIds]);
       });
     },
-    [provider.providerId, runSaveOperation],
+    [runSaveOperation],
   );
   const optimisticModelOrder = useOptimisticReorder({
     authoritativeIds: authoritativeModelIds,
@@ -468,10 +468,12 @@ export function InlineEditableProviderCard({
   };
 
   useEffect(() => {
+    const deleteRequested = deleteRequestedRef;
+    const selfSaveRequested = selfSaveRequestedRef;
     return () => {
       cancelIdleDraftSave();
       const cleanupAction = resolveProviderDraftCleanupAction({
-        deleteRequested: deleteRequestedRef.current,
+        deleteRequested: deleteRequested.current,
       });
       if (cleanupAction === "skip-delete") {
         // 确认删除会触发详情卡片卸载；如果 cleanup 继续补保存草稿，
@@ -481,8 +483,8 @@ export function InlineEditableProviderCard({
         });
         return;
       }
-      if (selfSaveRequestedRef.current) {
-        selfSaveRequestedRef.current = false;
+      if (selfSaveRequested.current) {
+        selfSaveRequested.current = false;
         // 模型编辑会先保存新的有效模型列表，随后父层乐观更新会触发本组件 cleanup。
         // 此时如果再用旧草稿补保存，会覆盖刚提交的模型列表。
         logger.info("[ModelProviderSection] 内部保存触发的刷新跳过 cleanup 草稿保存", {

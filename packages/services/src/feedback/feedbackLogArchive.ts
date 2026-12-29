@@ -225,7 +225,7 @@ function sanitizeDiagnosticLog(text: string): string {
     .split(/\r?\n/)
     .map((line) => {
       const match = line.match(
-        /^(\[\d{4}-\d{2}-\d{2}[ T][^\]]+\] \[error\].*?ZCode agent process exited unexpectedly[^{}]*)(\{.*\})$/,
+        /^(\[\d{4}-\d{2}-\d{2}[ T][^\]]+\] \[error\].*?YZCode agent process exited unexpectedly[^{}]*)(\{.*\})$/,
       );
       if (!match) return line;
       // 崩溃记录形态不符时不能原样放行：新脱敏不认 stderr 键，原始 stderr 会进上传包，只留前缀。
@@ -522,7 +522,7 @@ export async function createFeedbackDiagnosticArchive(options: {
     zip.addBuffer(
       Buffer.from(
         [
-          "ZCode diagnostic logs",
+          "YZCode diagnostic logs",
           `timestamp: ${now.toISOString()}`,
           `appVersion: ${ZCODE_VERSION}`,
           `commit: ${ZCODE_COMMIT}`,

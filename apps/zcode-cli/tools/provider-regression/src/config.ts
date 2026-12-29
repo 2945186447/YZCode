@@ -90,6 +90,8 @@ export async function loadConfiguration(providersFile: string, listFile: string)
   const rules = original.toJSON().map((rule) => {
     const access = rule.config.access;
     if (access?.type === "zhipu-account") throw new Error("此测试入口只支持 API Key Provider");
+    if (access?.type === "enterprise-managed")
+      throw new Error("此测试入口不支持企业托管 Provider");
     const key = access?.apiKey?.trim();
     if (key) secrets.push(key);
     else missingKeys.add(rule.providerId);

@@ -1,0 +1,10 @@
+apps/zcode-cli                           |  WARN  Unsupported engine: wanted: {"node":"24.14.0"} (current: {"node":"v24.24.0","pnpm":"10.33.2"})
+
+> @zcode/cli@0.1.0 build C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\packages\cli
+> node scripts/build.mjs
+
+
+  dist\zcode.cjs      30.3mb
+  dist\zcode.cjs.map  56.2mb
+
+Done in 14914ms

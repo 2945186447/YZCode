@@ -105,7 +105,6 @@ export function useRequestExtensionGrant():
         testId: TID_EXTENSION_GRANT_DIALOG,
         intent: "extension-grant",
         scrollableDescription: true,
-        showKeyboardHints: false,
       });
       if (!confirmed) return false;
       try {
@@ -278,7 +277,6 @@ export function useConfirmExtensionEnable(): (
         confirmLabel: intl.formatMessage({ id: "extensions.grants.enable.confirm" }),
         testId: TID_EXTENSION_ENABLE_CONFIRM_DIALOG,
         intent: "extension-enable",
-        showKeyboardHints: false,
       });
     },
     [formatGrants, intl, locale, requestConfirmation, service],
@@ -333,7 +331,6 @@ export function useDecideExtensionActivation():
         testId: TID_EXTENSION_ACTIVATION_DIALOG,
         intent: "extension-activation",
         scrollableDescription: true,
-        showKeyboardHints: false,
       });
       // 关闭对话框（Esc、遮罩）不算决定：仍在等待，「需要确认」一行保留。只有「不激活」按钮记为不激活。
       if (choice === "dismiss") return;

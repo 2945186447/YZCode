@@ -1,0 +1,5 @@
+apps/zcode-cli                           |  WARN  Unsupported engine: wanted: {"node":"24.14.0"} (current: {"node":"v24.24.0","pnpm":"10.33.2"})
+src/model-config.ts(35,5): error TS2353: Object literal may only specify known properties, and 'enterpriseModelPort' does not exist in type 'AiSdkModelExecutionConfig'.
+undefined
+C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\packages\bootstrap:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 2: tsc --noEmit

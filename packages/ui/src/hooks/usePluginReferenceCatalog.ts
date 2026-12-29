@@ -120,10 +120,7 @@ export function usePluginReferenceCatalog(
   // 每次 Picker 重新打开、workspace/session/remote attachment 改变，或 services
   // 实例重连时都创建新的请求身份。渲染只接受同一 scope 的结果，因此 effect 尚未
   // 发出新请求的首帧也不会短暂泄露上一 authority 的 catalog。
-  const requestScope = useMemo(
-    () => ({}),
-    [enabled, remoteSessionId, requestKey, rpcReady, services, workspacePath],
-  );
+  const requestScope = useMemo(() => ({ requestKey }), [requestKey]);
 
   useEffect(() => {
     if (!enabled || !workspacePath || !rpcReady) {

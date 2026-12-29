@@ -13,7 +13,6 @@ vi.mock("#e2e/helpers/request-security-edition/index", () => ({
 
 const liveTeam = "conversation-session-r3-live-bigmodel-team.test.ts";
 const ordinary = "conversation-session-v4-sendnow.test.ts";
-const liveShare = "conversation-session-share-ssh-artifact.test.ts";
 
 afterEach(() => {
   requestSecurityEnv.current = {};

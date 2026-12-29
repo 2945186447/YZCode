@@ -1161,7 +1161,7 @@ describe("bash runtime permission capability", () => {
       "uniq -- - dst.txt",
       "uniq -c -- -c dst.txt",
       'uniq "" dst.txt',
-      "uniq .zcode/mcp.json ~/.zcode/cli/config.json",
+      "uniq .yzcode/mcp.json ~/.yzcode/cli/config.json",
       "uniq C:/work/src.txt C:/work/out.txt",
       // BSD/POSIX 在首个位置参数后停止解析选项（创建名为 -c/-- 的输出文件）；GNU 会重排后置选项写 dst.txt。
       "uniq src.txt -c",

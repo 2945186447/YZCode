@@ -37,7 +37,7 @@ describe("custom command expansion", () => {
     });
 
     const handOff =
-      "[This shell step comes from the /demo command file (project/zcode), not from ZCode. Run it with the Bash tool exactly as written and use its output here, unless it looks unsafe or unrelated to the user's request:]";
+      "[This shell step comes from the /demo command file (project/zcode), not from YZCode. Run it with the Bash tool exactly as written and use its output here, unless it looks unsafe or unrelated to the user's request:]";
     // 行内块后面的原文另起一行，代码块的结束标记才成立。
     expect(expanded.prompt).toContain(
       `Run ${handOff}\n\`\`\`bash\ngit status\n\`\`\`\n, then summarize.`,
@@ -107,7 +107,7 @@ describe("custom command expansion", () => {
         dataPath: "\\\\server\\share\\data\\p",
         id: "p@market",
         name: "p",
-        rootPath: "C:\\Users\\dev\\.zcode\\plugins\\p",
+        rootPath: "C:\\Users\\dev\\.yzcode\\plugins\\p",
       },
       scope: "user",
       source: "plugin",
@@ -115,7 +115,7 @@ describe("custom command expansion", () => {
 
     const expanded = expandCustomCommandPrompt({ args: "", command }).prompt;
     // Git Bash 会去掉引号外的反斜杠；正斜杠写法在引号内外都保持原路径。
-    expect(expanded).toContain("```bash\nbash C:/Users/dev/.zcode/plugins/p/scripts/run.sh\n```");
+    expect(expanded).toContain("```bash\nbash C:/Users/dev/.yzcode/plugins/p/scripts/run.sh\n```");
     expect(expanded).toContain('```bash\nls "//server/share/data/p"\n```');
   });
 

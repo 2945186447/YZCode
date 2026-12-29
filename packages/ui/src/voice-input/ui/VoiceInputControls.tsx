@@ -84,7 +84,7 @@ const VoiceInputWaveform = memo(function VoiceInputWaveform(props: {
 
 /**
  * 麦克风权限引导浮层内容（docs/chat/composer-voice-input.md「权限引导浮层」）。
- * mac：打开系统设置 + 重新授权；重置后仍需重启时只提供重启 ZCode。Windows：只有打开系统设置。
+ * mac：打开系统设置 + 重新授权；重置后仍需重启时只提供重启 YZCode。Windows：只有打开系统设置。
  */
 function MicrophonePermissionGuideContent(props: { guide: MicrophonePermissionGuide }) {
   const { guide } = props;

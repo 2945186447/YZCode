@@ -542,7 +542,7 @@ export function createGitWorktreeRepo(options: {
         if (ident.exitCode === 0) continue;
         if (ident.exitCode !== 128 || ident.timedOut)
           return failure("git-failed", stderrDetail(ident));
-        env[`GIT_${role}_NAME`] = "ZCode";
+        env[`GIT_${role}_NAME`] = "YZCode";
         env[`GIT_${role}_EMAIL`] = "zcode@users.invalid";
       }
       const root = await commandProvider.run({

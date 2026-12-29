@@ -1,11 +1,10 @@
 import { resolveRequestSecurityErrorMessageId } from "@/request-security-edition/errors.js";
 import { getRemoteConnectionFailureCode } from "@/lib/remoteWorkspaceServiceError.js";
 import { formatRemoteConnectionError } from "@/lib/remoteConnectionPresentation.js";
-import { CodingPlanEntryButton } from "@/settings/CodingPlanEntryButton.js";
 /**
  * ChatErrorBanner — 错误提示组件
  *
- * 显示 ZCode Agent 链路中的错误，带 traceId 方便排查。
+ * 显示 YZCode Agent 链路中的错误，带 traceId 方便排查。
  */
 import { useState } from "react";
 import {
@@ -18,7 +17,7 @@ import {
   TID_CHAT_ERROR_BANNER,
   TID_CHAT_ERROR_HOOK_ICON,
 } from "@zcode/shared/test-ids";
-import { AnchorIcon, InfoIcon, RocketIcon, SettingsIcon, X } from "lucide-react";
+import { AnchorIcon, InfoIcon, X } from "lucide-react";
 import { useZCodeIntl } from "./i18n/IntlProvider.js";
 import type { IntlInstance } from "./i18n/IntlProvider.js";
 import { Button } from "./components/ui/button.js";
@@ -100,16 +99,9 @@ function parseClaudeUnknownCommandMessage(message: string): {
   };
 }
 
-/**
- * 缺模型横幅的措辞目标。远端 workspace 的模型目录来自远端 Registry，但本机配置保存后
- * 会由 Provisioning 自动下发到远端，因此只区分措辞，配置/升级动作始终指向本机。
- */
-export type ChatErrorBannerModelConfigTarget = "local" | "remote";
-
 export function resolveChatErrorBannerDisplayMessage(
   error: ZCodeUiError,
   intl: IntlInstance,
-  modelConfigTarget: ChatErrorBannerModelConfigTarget = "local",
 ): string {
   const remoteCode = getRemoteConnectionFailureCode(error);
   if (remoteCode)
@@ -118,15 +110,6 @@ export function resolveChatErrorBannerDisplayMessage(
       reasonCode: remoteCode,
       formatMessage: intl.formatMessage,
     });
-  if (isModelConfigMissingError(error)) {
-    return intl.formatMessage({
-      id:
-        modelConfigTarget === "remote"
-          ? "chat.error.remoteNoAvailableModel"
-          : "chat.error.noAvailableModel",
-    });
-  }
-
   if (error.code === "CLAUDE_UNKNOWN_COMMAND") {
     const parsed = parseClaudeUnknownCommandMessage(error.message);
     if (!parsed) {
@@ -174,11 +157,14 @@ export function resolveChatErrorBannerDisplayMessage(
 export function shouldSuppressChatErrorBanner(
   error: Pick<ZCodeUiError, "code" | "message">,
 ): boolean {
-  // 只有历史恢复残留的模型不可用提示才隐藏；当前发送/草稿报错需要展示，
-  // 否则 registry 移除模型后用户会看到“请求没返回”而没有任何可操作反馈。
-  return Boolean(
-    error.code === "ZCODE_RUNTIME_MODEL_UNAVAILABLE" &&
-    HISTORICAL_MODEL_UNAVAILABLE_MESSAGES.some((message) => error.message.includes(message)),
+  // 企业统一管理模型后，缺配置横幅中的套餐/本地 Key 引导已失效。
+  // 按稳定 code 移除整条提示；普通发送/网络错误仍保留，不能按 message 模糊隐藏。
+  return (
+    isModelConfigMissingError(error) ||
+    Boolean(
+      error.code === "ZCODE_RUNTIME_MODEL_UNAVAILABLE" &&
+      HISTORICAL_MODEL_UNAVAILABLE_MESSAGES.some((message) => error.message.includes(message)),
+    )
   );
 }
 
@@ -188,9 +174,6 @@ export function ChatErrorBanner({
   retryLabel,
   retryDisabled,
   onDismiss,
-  onOpenModelSettings,
-  onOpenUpgrade,
-  modelConfigTarget = "local",
   onReconnect,
   remoteKind,
   feedbackSessionId,
@@ -202,9 +185,6 @@ export function ChatErrorBanner({
   retryLabel?: string;
   retryDisabled?: boolean;
   onDismiss?: () => void;
-  onOpenModelSettings?: () => void;
-  onOpenUpgrade?: () => void;
-  modelConfigTarget?: ChatErrorBannerModelConfigTarget;
   /** 报错所在的会话；反馈单据此只取这条会话的模型（侧栏会话的报错不能带成主会话的模型）。 */
   feedbackSessionId?: string | null;
 }) {
@@ -214,13 +194,8 @@ export function ChatErrorBanner({
   const actionButtonClassName = "shrink-0";
   const requestConfigError = Boolean(resolveRequestSecurityErrorMessageId(error));
   const iconButtonClassName = "shrink-0";
-  const localizedErrorMessage = resolveChatErrorBannerDisplayMessage(
-    error,
-    intl,
-    modelConfigTarget,
-  );
+  const localizedErrorMessage = resolveChatErrorBannerDisplayMessage(error, intl);
   const remoteConnectionFailure = Boolean(getRemoteConnectionFailureCode(error));
-  const modelConfigMissing = isModelConfigMissingError(error);
   const hookBlocked = error.code === "fault.runtime.hookBlocked";
   if (shouldSuppressChatErrorBanner(error)) {
     return null;
@@ -320,38 +295,7 @@ export function ChatErrorBanner({
           </div>
         </div>
 
-        {modelConfigMissing ? (
-          <>
-            {onOpenUpgrade ? (
-              <CodingPlanEntryButton
-                type="button"
-                variant="secondary"
-                size="sm"
-                onClick={onOpenUpgrade}
-                className={cn(actionButtonClassName, "gap-1.5")}
-                aria-label={intl.formatMessage({
-                  id: "chat.quota.action.upgrade",
-                })}
-              >
-                <RocketIcon className="size-3.5" />
-                {intl.formatMessage({ id: "chat.quota.action.upgrade" })}
-              </CodingPlanEntryButton>
-            ) : null}
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              onClick={onOpenModelSettings}
-              className={cn(actionButtonClassName, "gap-1.5")}
-              aria-label={intl.formatMessage({ id: "chat.error.setModels" })}
-            >
-              <SettingsIcon className="size-3.5" />
-              {intl.formatMessage({ id: "chat.error.setModels" })}
-            </Button>
-          </>
-        ) : null}
-
-        {!modelConfigMissing && error.detail ? (
+        {error.detail ? (
           <>
             <Button
               type="button"
@@ -383,47 +327,42 @@ export function ChatErrorBanner({
           </>
         ) : null}
 
-        {!modelConfigMissing ? (
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            onClick={() => {
-              void handleCopyError();
-            }}
-            className={actionButtonClassName}
-            aria-label={intl.formatMessage({ id: "chat.error.copyFull" })}
-          >
-            {intl.formatMessage({ id: "chat.error.copyFull" })}
-          </Button>
-        ) : null}
-
+        <Button
+          type="button"
+          variant="secondary"
+          size="sm"
+          onClick={() => {
+            void handleCopyError();
+          }}
+          className={actionButtonClassName}
+          aria-label={intl.formatMessage({ id: "chat.error.copyFull" })}
+        >
+          {intl.formatMessage({ id: "chat.error.copyFull" })}
+        </Button>
         {/* Bugfix: 错误横幅本身就是异常态，不能再经过 Radix Tooltip 的 Popper/Slot 状态链。
             这里改成普通 Button，避免无可用模型等错误触发横幅时发生 Maximum update depth 循环。 */}
-        {!modelConfigMissing ? (
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            onClick={() => {
-              void handleOpenFeedback();
-            }}
-            // ChatErrorBanner 这里之前混用了原生 button，导致按钮体系、焦点态和禁用态都绕开了设计系统。
-            // 统一收口到 Button 组件后，错误横幅里的所有操作按钮才能保持同一套交互和主题表现。
-            className={cn(actionButtonClassName)}
-            aria-label={intl.formatMessage({ id: "chat.error.feedback" })}
-            title={error.traceId}
-          >
-            {intl.formatMessage({ id: "chat.error.feedback" })}
-          </Button>
-        ) : null}
+        <Button
+          type="button"
+          variant="secondary"
+          size="sm"
+          onClick={() => {
+            void handleOpenFeedback();
+          }}
+          // ChatErrorBanner 这里之前混用了原生 button，导致按钮体系、焦点态和禁用态都绕开了设计系统。
+          // 统一收口到 Button 组件后，错误横幅里的所有操作按钮才能保持同一套交互和主题表现。
+          className={cn(actionButtonClassName)}
+          aria-label={intl.formatMessage({ id: "chat.error.feedback" })}
+          title={error.traceId}
+        >
+          {intl.formatMessage({ id: "chat.error.feedback" })}
+        </Button>
 
         {remoteConnectionFailure && onReconnect ? (
           <Button variant="secondary" size="sm" onClick={onReconnect}>
             {intl.formatMessage({ id: "remote.conversation.reconnect" })}
           </Button>
         ) : null}
-        {!remoteConnectionFailure && !modelConfigMissing && onRetry ? (
+        {!remoteConnectionFailure && onRetry ? (
           <Button variant="secondary" size="sm" onClick={onRetry} disabled={retryDisabled}>
             {retryLabel ?? intl.formatMessage({ id: "chat.error.retry" })}
           </Button>

@@ -1,0 +1,81 @@
+apps/zcode-cli/packages\zcode-site-plugin\skills\site-deploy\templates\static.sh:2:# ZCode Sites start.sh for a static site. Copy static-server.mjs next to this file.
+apps/zcode-cli/packages\zcode-site-plugin\skills\site-deploy\templates\python.sh:2:# ZCode Sites start.sh for a Python web server. Runs in the foreground on 0.0.0.0:3000.
+apps/zcode-cli/packages\zcode-site-plugin\skills\site-deploy\templates\node.sh:2:# ZCode Sites start.sh for a Node.js server. Runs in the foreground on 0.0.0.0:3000.
+scripts\download-glm.sh:29:GLM_RUNTIME_VERSION="$(node -e "const fs=require('fs');const source=fs.readFileSync('$REPO_ROOT/packages/shared/src/zcode-agent-runtime.ts','utf8');const match=source.match(/version:\\s*['\"]([^'\"]+)['\"]/);if(!match){throw new Error('Unab
+scripts\doctor-macos-release-app.sh:6:APP_PATH="${1:-${ZCODE_MACOS_RELEASE_APP_PATH:-/Applications/ZCode.app}}"
+scripts\doctor-macos-release-app.sh:9:# 安装包身份与后端环境分轴：ZCODE_PREVIEW_IDENTITY=1 让生产后端的构建仍是 ZCode Preview。
+scripts\doctor-macos-release-app.sh:24:ZCODE_HOME_HELPER_APP_PATH="${ZCODE_HOME_DIR:+$ZCODE_HOME_DIR/computer-use/${CUA_HELPER_INSTALL_SUBDIR}ZCode Computer Use.app}"
+scripts\doctor-macos-release-app.sh:29:HELPER_EXECUTABLE_NAME="${ZCODE_CUA_HELPER_EXECUTABLE_NAME:-ZCode Computer Use}"
+scripts\doctor-macos-release-app.sh:39:bash scripts/doctor-macos-release-app.sh /Applications/ZCode.app
+scripts\doctor-macos-release-app.sh:40:ZCODE_CUA_REQUIRE_HELPER=1 bash scripts/doctor-macos-release-app.sh /Applications/ZCode.app
+scripts\doctor-macos-release-app.sh:41:ZCODE_CUA_HELPER_APP_PATH=/path/to/ZCode\ Computer\ Use.app ZCODE_CUA_REQUIRE_HELPER=1 bash scripts/doctor-macos-release-app.sh /Applications/ZCode.app
+scripts\doctor-macos-release-app.sh:42:ZCODE_MACOS_RELEASE_APP_PATH=/Applications/ZCode.app pnpm run doctor:macos-release
+scripts\doctor-macos-release-app.sh:53:1. ZCODE_CUA_HELPER_APP_PATH (CI passes the Helper bundled inside ZCode.app)
+scripts\doctor-macos-release-app.sh:54:2. ${ZCODE_HOME:-$HOME/.zcode}/computer-use/<optional variant>/ZCode Computer Use.app
+scripts\doctor-macos-release-app.sh:57:ZCode.app/Contents/Resources/cua-helper/ZCode Computer Use.app. Post-install checks
+scripts\doctor-macos-release-app.sh:147:# CI 显式传入最终 ZCode.app 内的 Helper；安装后验收则默认检查用户级复制品。
+apps/zcode-cli/packages\office-runtime\ui\panel.css:2:* Document viewer panel. Colours come from the host's style variables (ZCode passes its theme
+apps/zcode-cli/packages\office-runtime\ui\panel.css:3:* tokens); the fallbacks are ZCode's own zai-light / zai-dark values. Popover, menu and input
+apps/zcode-cli/packages\office-runtime\ui\panel.css:112:/* Like ZCode, fields show focus by their border only. */
+apps/zcode-cli/packages\office-runtime\ui\panel.css:135:/* ZCode Button: ghost by default, 28 px, radius 6. */
+apps/zcode-cli/packages\office-runtime\ui\panel.css:220:/* Document bar: ZCode PreviewPane header (h-10, surface/30, bottom border). */
+apps/zcode-cli/packages\office-runtime\ui\panel.css:398:/* Popover (selection bar, ask): ZCode popover with an arrow toward the anchor. */
+apps/zcode-cli/packages\office-runtime\ui\panel.css:582:/* Menus: ZCode dropdown. */
+packages\desktop\src\main\desktopHostProcess.ts:296:// code-signing identity is a nested Electron helper (NOT dev.zcode.app). Publish THIS (main
+packages\desktop\src\main\desktopHostProcess.ts:297:// Electron) process's pid — which IS dev.zcode.app — so helperLauncher passes it as
+packages\desktop\src\main\appARMSBootstrap.ts:131:// Linux Preview 使用 zcode-preview。两者都必须精确匹配，不能放宽成前缀以免混入 helper dump。
+packages\ui\src\styles.css:173:* 日文界面例外：汉字先交给下方的 ZCode Han JP / SC 字体，再回到 system-ui，
+packages\ui\src\styles.css:174:* 见下方「ZCode Han」规则与 docs/ui/ja-locale-han-font-pairing.md。
+packages\ui\src\styles.css:200:font-family: "ZCode Han JP";
+packages\ui\src\styles.css:208:font-family: "ZCode Han JP";
+packages\ui\src\styles.css:216:font-family: "ZCode Han SC";
+packages\ui\src\styles.css:224:font-family: "ZCode Han SC";
+packages\ui\src\styles.css:233:"ZCode Han JP", "ZCode Han SC", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
+packages\desktop\build\installer.nsh:5:!define ZCODE_INSTALLER_DEFAULT_LOG_PATH "$TEMP\ZCode-installer.log"
+packages\desktop\build\installer.nsh:8:!define ZCODE_INSTALLER_ELEVATED_LOG_PATH "$WINDIR\Logs\ZCode-installer.log"
+packages\desktop\build\installer.nsh:33:!define ZCODE_UNINSTALLER_LOG_PATH "$TEMP\ZCode-uninstaller.log"
+packages\desktop\build\installer.nsh:44:DetailPrint "ZCode: ${MESSAGE}"
+packages\desktop\build\installer.nsh:422:Abort "无法安全卸载 ZCode：$R1（$R3，Win32 错误 $R2）"
+packages\desktop\build\installer.nsh:424:Abort "ZCode could not uninstall safely: $R1 ($R3, Win32 error $R2)"
+packages\desktop\build\installer.nsh:444:DetailPrint "ZCode: ${MESSAGE}"
+packages\desktop\build\installer.nsh:514:DetailPrint "ZCode: cleanup-log $R1"
+packages\desktop\build\installer.nsh:615:!insertmacro ZCodeCleanupErrorMessage "无法验证或关闭旧版本进程，安装已停止。请关闭 ZCode 后重试。进程信息：$R2" "Cannot verify or close previous-version processes. Setup stopped. Close ZCode and retry. Process details: $R2"
+packages\desktop\build\installer.nsh:880:DetailPrint "ZCode: cleanup-failed exit-code=$R0"
+packages\desktop\build\installer.nsh:1060:IfFileExists "$R9\.zcode\*.*" 0 +2
+packages\desktop\build\installer.nsh:1061:StrCpy $R2 "$R9\.zcode"
+packages\desktop\build\installer.nsh:1063:IfFileExists "$R9\.zcode" 0 zcodeFindNestedDataDirListChildren
+packages\desktop\build\installer.nsh:1064:StrCpy $R2 "$R9\.zcode"
+packages\desktop\build\installer.nsh:1109:; 修复原因：旧阻断只检查最终安装目录直属的 .zcode，漏掉 data\.zcode 等子目录数据。
+packages\desktop\build\installer.nsh:1110:; 安装器覆盖安装时会管理整个安装目录树，递归命中任意 .zcode 都必须阻断。
+packages\desktop\build\installer.nsh:1118:!insertmacro MUI_HEADER_TEXT "需要修改安装目录" "当前安装目录或其子目录包含 ZCode 数据目录"
+packages\desktop\build\installer.nsh:1123:${NSD_CreateLabel} 0u 0u 300u 44u "检测到该安装目录或其子目录中存在 .zcode 数据目录：$\r$\n$R2"
+packages\desktop\build\installer.nsh:1139:MessageBox MB_OK|MB_ICONSTOP "检测到安装目录或其子目录中存在 .zcode 数据目录，安装已停止。请重新运行安装器并选择其他安装目录。"
+packages\desktop\resources\chrome-extension\_locales\zh_CN\messages.json:2:"extensionName": { "message": "ZCode 浏览器连接器" },
+packages\desktop\resources\chrome-extension\_locales\zh_CN\messages.json:4:"message": "让 ZCode 桌面端操作它打开的 Chrome 标签页，并沿用当前 Chrome 用户的登录状态。"
+packages\desktop\resources\chrome-extension\_locales\zh_CN\messages.json:6:"popupTitle": { "message": "ZCode 浏览器连接器" },
+packages\desktop\resources\chrome-extension\_locales\zh_CN\messages.json:7:"statusConnected": { "message": "已连接 ZCode" },
+packages\desktop\resources\chrome-extension\_locales\zh_CN\messages.json:8:"statusDisconnected": { "message": "ZCode 未运行" },
+packages\desktop\resources\chrome-extension\_locales\zh_CN\messages.json:9:"statusConnecting": { "message": "正在寻找 ZCode…" },
+packages\desktop\resources\chrome-extension\_locales\zh_CN\messages.json:11:"message": "ZCode 正在控制的标签页：$COUNT$",
+packages\desktop\resources\chrome-extension\_locales\zh_CN\messages.json:15:"message": "ZCode 把它打开的标签页放进「ZCode」分组。ZCode 控制标签页时，Chrome 会显示调试提示栏；点其中的「取消」即可停止。"
+packages\desktop\resources\chrome-extension\manifest.json:4:"short_name": "ZCode",
+packages\desktop\resources\chrome-extension\_locales\en\messages.json:2:"extensionName": { "message": "ZCode Browser Bridge" },
+packages\desktop\resources\chrome-extension\_locales\en\messages.json:4:"message": "Lets the ZCode desktop app control the Chrome tabs it opens, using this Chrome profile's sign-ins."
+packages\desktop\resources\chrome-extension\_locales\en\messages.json:6:"popupTitle": { "message": "ZCode Browser Bridge" },
+packages\desktop\resources\chrome-extension\_locales\en\messages.json:7:"statusConnected": { "message": "Connected to ZCode" },
+packages\desktop\resources\chrome-extension\_locales\en\messages.json:8:"statusDisconnected": { "message": "ZCode is not running" },
+packages\desktop\resources\chrome-extension\_locales\en\messages.json:9:"statusConnecting": { "message": "Looking for ZCode…" },
+packages\desktop\resources\chrome-extension\_locales\en\messages.json:11:"message": "Tabs controlled by ZCode: $COUNT$",
+packages\desktop\resources\chrome-extension\_locales\en\messages.json:15:"message": "ZCode opens its tabs in a \"ZCode\" tab group. Chrome shows a debugging bar while ZCode controls a tab; click Cancel there to stop it."
+packages\desktop\resources\chrome-extension\service-worker.js:1:// ZCode Browser Bridge (Chrome MV3 service worker).
+packages\desktop\resources\chrome-extension\service-worker.js:4:// 1. Connect to the local ZCode Desktop as a WebSocket client (Desktop main is the server and listens only on 127.0.0.1).
+packages\desktop\resources\chrome-extension\service-worker.js:5:// 2. Manage the tabs ZCode opens: keep them in the "ZCode" group of a dedicated window; create, activate, close, and hand them back.
+packages\desktop\resources\chrome-extension\service-worker.js:6:// 3. Relay chrome.debugger CDP commands and events to ZCode unchanged.
+packages\desktop\resources\chrome-extension\service-worker.js:13:// Keep the same order as CHROME_EXTENSION_BRIDGE_PORTS in Desktop chromeExtensionProtocol.ts. Each ZCode
+packages\desktop\resources\chrome-extension\service-worker.js:26:const GROUP_TITLE = "ZCode";
+packages\desktop\resources\chrome-extension\service-worker.js:48:/** tabId -> the ZCode port that is debugging it. A tab belongs to one ZCode instance at a time. */
+packages\desktop\resources\chrome-extension\service-worker.js:180:// After ZCode disconnects, its tabs must not keep the debugging bar; the tabs themselves stay with the user.
+packages\desktop\resources\chrome-extension\service-worker.js:205:link.appName = typeof message.appName === "string" ? message.appName : "ZCode";
+packages\desktop\resources\chrome-extension\service-worker.js:277:/** The dedicated ZCode window: one per ZCode instance, so the active tab in the user's own windows does not change. */
+packages\desktop\resources\chrome-extension\service-worker.js:338:throw new BridgeError(ERROR_CODES.attachFailed, "Another ZCode window is controlling this tab");
+packages\desktop\resources\chrome-extension\service-worker.js:410:throw new BridgeError(ERROR_CODES.notAttached, `ZCode is not controlling tab ${tabId}`);

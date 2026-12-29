@@ -142,7 +142,7 @@ export type LoginCompleteReason = "oauth" | "apiKey" | "skip";
 export type SingleLoginRegion = "domestic" | "global";
 
 /**
- * 登录页打开时的默认区域，只看操作系统语言，不看 ZCode 界面语言：简体中文系统（含 zh-SG、zh-MY 这类简体地区）默认国内，
+ * 登录页打开时的默认区域，只看操作系统语言，不看 YZCode 界面语言：简体中文系统（含 zh-SG、zh-MY 这类简体地区）默认国内，
  * 其余（含繁体中文：zh-Hant、zh-TW、zh-HK、zh-MO）默认海外。之后只由页面上的区域切换按钮改。
  * 修复：原先按界面语言推算默认区域，日/俄/韩落到国内区，俄语用户只能看到微信和 +86 手机号登录（日表 1203 #5）；
  * 切区域时还会反过来改界面语言。区域和界面语言现在互不影响。
@@ -713,10 +713,10 @@ function LoginPanelLogo() {
     // 登录 logo 壳是固定深色底，边框不能跟随浅色主题 token，否则浅色主题下边框过重。
     <div
       className="relative flex size-16 items-center justify-center rounded-2xl bg-[linear-gradient(180deg,#000000_0%,#151718_100%)] text-[#ffffff] shadow-lg/20 before:pointer-events-none before:absolute before:inset-0 before:rounded-2xl before:border before:border-[rgba(255,255,255,0.1)]"
-      aria-label="ZCode"
+      aria-label="YZCode"
       role="img"
     >
-      <ZCodeAboutLogo className="h-auto w-10" />
+      <ZCodeAboutLogo className="size-full" />
     </div>
   );
 }

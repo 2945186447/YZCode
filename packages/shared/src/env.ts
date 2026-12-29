@@ -20,20 +20,12 @@ export const ZCODE_ENV = normalizeZCodeEnv(
   typeof __ZCODE_ENV__ !== "undefined" ? __ZCODE_ENV__ : undefined,
 );
 
-/**
- * 身份缺省跟随后端环境（test → preview，production → production）。
- * 桌面构建通过 `ZCODE_PREVIEW_IDENTITY=1` 显式注入 preview，得到连接生产后端的 Preview 包；
- * 未注入 define 的 bundle（web、CLI、测试）沿用旧的单轴语义。
- */
+/** YZCode 只有一种产品身份；保留参数以兼容已有调用方。 */
 export function normalizeZCodeProductFlavor(
-  value: string | undefined,
-  zcodeEnv: ZCodeEnv,
+  _value: string | undefined,
+  _zcodeEnv: ZCodeEnv,
 ): ZCodeProductFlavor {
-  const normalized = value?.trim().toLowerCase();
-  if (normalized === "production" || normalized === "preview") {
-    return normalized;
-  }
-  return zcodeEnv === "production" ? "production" : "preview";
+  return "production";
 }
 
 export const ZCODE_PRODUCT_FLAVOR = normalizeZCodeProductFlavor(

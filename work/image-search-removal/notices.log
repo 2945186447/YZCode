@@ -1,0 +1,12 @@
+file:///C:/Users/24531/Desktop/Aias/YZCode_go/YZCode/scripts/third-party-npm.mjs:151
+    throw new Error(
+          ^
+
+Error: Installed dependency snapshot differs from pnpm-lock.yaml. Run pnpm install --frozen-lockfile.
+    at assertInstalledLockfileSnapshot (file:///C:/Users/24531/Desktop/Aias/YZCode_go/YZCode/scripts/third-party-npm.mjs:151:11)
+    at readWorkspaceProductionGraph (file:///C:/Users/24531/Desktop/Aias/YZCode_go/YZCode/scripts/third-party-npm.mjs:207:3)
+    at async collectNpmNotices (file:///C:/Users/24531/Desktop/Aias/YZCode_go/YZCode/scripts/third-party-npm.mjs:268:34)
+    at async generateThirdPartyNotices (file:///C:/Users/24531/Desktop/Aias/YZCode_go/YZCode/scripts/generate-third-party-notices.mjs:30:58)
+    at async file:///C:/Users/24531/Desktop/Aias/YZCode_go/YZCode/[eval1]:1:87
+
+Node.js v24.24.0

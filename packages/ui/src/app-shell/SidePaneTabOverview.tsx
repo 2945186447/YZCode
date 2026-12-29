@@ -71,15 +71,7 @@ export function SidePaneTabOverview({
       }),
     [
       currentTime,
-      labels.browserTitle,
-      labels.codeViewerTitle,
-      labels.relativeTime,
-      labels.reviewTitle,
-      labels.treemappingTitle,
-      labels.whiteboardTitle,
-      labels.developerToolsTitle,
-      labels.terminalTitle,
-      labels.subagentTypeLabel,
+      labels,
       tabs,
     ],
   );
@@ -98,16 +90,7 @@ export function SidePaneTabOverview({
         };
       }),
     [
-      currentTime,
-      labels.browserTitle,
-      labels.codeViewerTitle,
-      labels.relativeTime,
-      labels.reviewTitle,
-      labels.treemappingTitle,
-      labels.whiteboardTitle,
-      labels.developerToolsTitle,
-      labels.terminalTitle,
-      labels.subagentTypeLabel,
+      labels,
       recentClosedTabs,
     ],
   );

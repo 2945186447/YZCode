@@ -4,6 +4,7 @@ import type {
   EnvRecord,
 } from "@zcode/adapters/model";
 import type { ProviderEndpointRoutingPort } from "@zcode/contracts";
+import type {EnterpriseModelPort} from "@zcode/shared/enterprise-auth";
 import {
   resolveRuntimeZCodeEnv,
   resolveRuntimeZCodeEndpointOrigin,
@@ -18,6 +19,7 @@ import {
 export type ModelProviderSourceTitle = "cli" | "electron";
 
 interface RuntimeExecutionConfigOptions {
+  enterpriseModelPort?:EnterpriseModelPort;
   appVersion?: string;
   endpointRoutingPort?: ProviderEndpointRoutingPort;
   network?: AiSdkNetworkConfig;
@@ -30,6 +32,7 @@ export function createRuntimeAiSdkModelExecutionConfig(
 ): AiSdkModelExecutionConfig {
   const network = normalizeAiSdkNetworkConfig(options.network);
   return {
+    enterpriseModelPort:options.enterpriseModelPort,
     defaultHeaders: buildCliZCodeSourceHeaders(env, options),
     env,
     ...(network ? { network } : {}),
@@ -58,13 +61,13 @@ export function buildCliZCodeSourceHeaders(
   const timezone = normalizePrintableHeaderValue(Intl.DateTimeFormat().resolvedOptions().timeZone);
   return {
     "HTTP-Referer": resolveRuntimeZCodeEndpointOrigin(env),
-    "User-Agent": `ZCode/${appVersion ?? "unknown"}`,
-    ...(appVersion ? { "X-ZCode-App-Version": appVersion } : {}),
+    "User-Agent": `YZCode/${appVersion ?? "unknown"}`,
+    ...(appVersion ? { "X-YZCode-App-Version": appVersion } : {}),
     "X-Title": `Z Code@${sourceTitle}`,
     "X-Release-Channel": resolveRuntimeZCodeEnv(env),
     "X-Client-Language": locale ?? "unknown",
     "X-Client-Timezone": timezone ?? "unknown",
-    "X-ZCode-Agent": "glm",
+    "X-YZCode-Agent": "glm",
     ...createRuntimePlatformHeaders(),
   };
 }

@@ -15,35 +15,39 @@ let server, browser, origin;
 
 before(async () => {
   await mkdir(artifacts, { recursive: true });
-  server = await createServer({
-    root,
-    configFile: false,
-    cacheDir: join(root, "node_modules/.vite-update-confirmation"),
-    plugins: [
-      react(),
-      tailwindcss(),
-      {
-        name: "update-confirmation-fixture",
-        configureServer(vite) {
-          vite.middlewares.use(async (req, res, next) => {
-            if (!req.url?.startsWith("/fixture?")) return next();
-            res.setHeader("Content-Type", "text/html");
-            res.end(
-              await vite.transformIndexHtml(
-                req.url,
-                `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1" /></head><body><div id="root"></div><script type="module" src="${entry}"></script></body></html>`,
-              ),
-            );
-          });
+  if (process.env.UI_CONFIRMATION_FIXTURE_URL) {
+    origin = process.env.UI_CONFIRMATION_FIXTURE_URL;
+  } else {
+    server = await createServer({
+      root,
+      configFile: false,
+      cacheDir: join(root, "node_modules/.vite-update-confirmation"),
+      plugins: [
+        react(),
+        tailwindcss(),
+        {
+          name: "update-confirmation-fixture",
+          configureServer(vite) {
+            vite.middlewares.use(async (req, res, next) => {
+              if (!req.url?.startsWith("/fixture?")) return next();
+              res.setHeader("Content-Type", "text/html");
+              res.end(
+                await vite.transformIndexHtml(
+                  req.url,
+                  `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1" /></head><body><div id="root"></div><script type="module" src="${entry}"></script></body></html>`,
+                ),
+              );
+            });
+          },
         },
-      },
-    ],
-    resolve: { alias: { "@": `${root}packages/ui/src` } },
-    optimizeDeps: { entries: [entry.slice(1)] },
-    server: { host: "127.0.0.1", port: 0, hmr: false },
-  });
-  await server.listen();
-  origin = server.resolvedUrls.local[0];
+      ],
+      resolve: { alias: { "@": `${root}packages/ui/src` } },
+      optimizeDeps: { entries: [entry.slice(1)] },
+      server: { host: "127.0.0.1", port: 0, hmr: false },
+    });
+    await server.listen();
+    origin = server.resolvedUrls.local[0];
+  }
   browser = await chromium.launch(
     process.env.CHROME_EXECUTABLE_PATH
       ? { executablePath: process.env.CHROME_EXECUTABLE_PATH }
@@ -91,7 +95,12 @@ for (const width of [390, 512, 1200])
         const errors = [];
         page.on("pageerror", (error) => errors.push(error.message));
         try {
-          await page.goto(`${origin}fixture?theme=${theme}&locale=${locale}`, { timeout: 60_000 });
+          const fixtureUrl = new URL(
+            process.env.UI_CONFIRMATION_FIXTURE_URL ? origin : `${origin}fixture`,
+          );
+          fixtureUrl.searchParams.set("theme", theme);
+          fixtureUrl.searchParams.set("locale", locale);
+          await page.goto(fixtureUrl.href, { timeout: 60_000 });
           await page.getByTestId("open-update").click();
           const dialog = page.getByTestId("confirmation-fixture");
           await dialog.waitFor();
@@ -134,6 +143,11 @@ for (const width of [390, 512, 1200])
           const original = await readLayout(dialog);
           assert.equal(original.titleSize, 16, "默认确认标题不受影响");
           assert.equal(original.descriptionSize, 14, "默认说明不受影响");
+          assert.doesNotMatch(
+            await dialog.locator("[data-slot='dialog-footer']").innerText(),
+            /esc|⏎|↵/i,
+            "默认确认仅显示动作文字",
+          );
           assert.ok(
             original.buttons.every((button) => button.height === 36),
             "默认按钮高度不受影响",
@@ -143,6 +157,31 @@ for (const width of [390, 512, 1200])
               Math.abs(original.buttons[0].top - original.buttons[1].top) > 1,
               "默认窄屏堆叠不受影响",
             );
+          await dialog.locator("[data-slot='dialog-footer'] button").first().click();
+          await dialog.waitFor({ state: "hidden" });
+          assert.equal(await page.getByTestId("choice").textContent(), "cancel");
+          await page.getByTestId("open-delete").click();
+          await dialog.waitFor();
+          const buttons = dialog.locator("[data-slot='dialog-footer'] button");
+          assert.deepEqual(
+            await buttons.allTextContents(),
+            locale === "zh-CN" ? ["取消", "删除"] : ["Cancel", "Delete"],
+          );
+          await buttons.last().click();
+          await dialog.waitFor({ state: "hidden" });
+          assert.equal(await page.getByTestId("choice").textContent(), "confirm");
+          await page.getByTestId("open-alert").click();
+          const alert = page.getByRole("alertdialog");
+          await alert.waitFor();
+          assert.deepEqual(
+            await alert.locator("[data-slot='alert-dialog-footer'] button").allTextContents(),
+            [locale === "zh-CN" ? "确认" : "Confirm"],
+          );
+          // AlertDialog 没有全局 Enter 处理，沿用原有按钮获得焦点后的键盘激活语义。
+          await alert.locator("[data-slot='alert-dialog-footer'] button").focus();
+          await page.keyboard.press("Enter");
+          await alert.waitFor({ state: "hidden" });
+          assert.equal(await page.getByTestId("choice").textContent(), "true");
           assert.deepEqual(errors, []);
         } finally {
           await page.close();

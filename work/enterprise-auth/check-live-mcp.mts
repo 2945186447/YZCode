@@ -1,0 +1,3 @@
+import {join} from 'node:path';import {createEnterpriseStorage} from '../../packages/desktop/src/enterprise-auth/storage.ts';
+const origin='http://127.0.0.1:8787';const storage=createEnterpriseStorage(origin,join(process.env.APPDATA,'YZCode'));const session=await storage.readSession();if(!session){console.log('no saved session');process.exit(0)}
+const r=await fetch(origin+'/api/desktop/bootstrap',{headers:{Authorization:`Bearer ${session.token}`,'X-YZCode-Desktop-Version':'4.3.0'},signal:AbortSignal.timeout(10000)});const body=await r.json();console.log(JSON.stringify({status:r.status,mcp:body.data?.mcpAgents?.map(m=>({name:m.name,connectionType:m.connectionType,executionLocation:m.executionLocation})),modelCount:body.data?.modelCapabilities?.length}));

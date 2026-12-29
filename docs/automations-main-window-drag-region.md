@@ -24,8 +24,8 @@ Workspace 主视图切到 `automations` 时不会渲染 `WorkspaceHeader`。普�
 Windows/Linux 主窗口是 `frame: false`，缺少窗控时用户无法最小化、最大化或关闭窗口。
 
 - 面包屑在左，按钮区在右。按钮区是 `[app-region:no-drag]`，其余部分保持可拖动。
-- 桌面端三个平台都显示问号帮助按钮 `WorkspaceHelpMenuButton`。
-- Windows/Linux 在帮助按钮右侧再显示 `DesktopWindowControls`（最小化、最大化/还原、关闭）。
+- 桌面端仅保留独立更新按钮 `DesktopUpdateButton`；原问号帮助菜单已下线。更新入口仍按 production/Preview 身份规则显示。
+- Windows/Linux 在更新按钮右侧显示 `DesktopWindowControls`（最小化、最大化/还原、关闭）。
   macOS 红绿灯由系统绘制，不显示自绘窗控。平台由 `WorkspaceShellLayout` 的
   `usesInlineWindowControls` 注入，frame 内不判断 UA。
 - 只放这两类按钮，不放终端、侧栏开关、编辑器组和分享：这两页不渲染终端面板和侧栏面板。

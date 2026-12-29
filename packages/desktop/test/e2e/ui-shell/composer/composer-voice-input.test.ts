@@ -606,7 +606,7 @@ describe("Composer 语音输入", () => {
     expect(await byId(TID_V4_COMPOSER_VOICE_PERMISSION_GUIDE).isDisplayed()).toBe(true);
   });
 
-  // 打包版会真实执行 tccutil 重置本机 ZCode 的麦克风记录，只在开发版 Electron 上跑（开发版跳过 tccutil）。
+  // 打包版会真实执行 tccutil 重置本机 YZCode 的麦克风记录，只在开发版 Electron 上跑（开发版跳过 tccutil）。
   describe("macOS 重新授权", () => {
     before(function () {
       if (process.platform !== "darwin" || process.env.ZCODE_E2E_PACKAGED_APP_PATH?.trim()) {
@@ -666,7 +666,7 @@ describe("Composer 语音输入", () => {
     await status.mockReturnValue("denied");
     await openPermissionGuide();
 
-    // 用户在系统设置里打开开关后回到 ZCode。
+    // 用户在系统设置里打开开关后回到 YZCode。
     await status.mockReturnValue("granted");
     // 浮层的 focus 监听在 React effect 中挂上，比浮层出现晚一帧；重复发送 focus，直到浮层关闭。
     await browser.waitUntil(

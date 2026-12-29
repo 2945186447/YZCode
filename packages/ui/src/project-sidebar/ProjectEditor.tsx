@@ -173,11 +173,13 @@ export function ProjectEditor({
   const epoch = useRef(0);
   const alive = useRef(true);
   useEffect(() => {
+    const saveFlightAtMount = saveFlight;
+    const epochAtMount = epoch;
     alive.current = true;
     return () => {
       alive.current = false;
-      epoch.current++;
-      saveFlight.current?.cancelTrust?.();
+      epochAtMount.current++;
+      saveFlightAtMount.current?.cancelTrust?.();
     };
   }, []);
   useEffect(() => {

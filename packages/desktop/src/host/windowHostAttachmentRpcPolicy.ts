@@ -43,9 +43,6 @@ const WEB_REMOTE_REPLAYABLE_ALLOWED_CHANNELS = new Set<string>([
   ServiceChannels.WindowProject,
   ServiceChannels.WindowRemoteProjects,
   ServiceChannels.WindowProjectChanges,
-  // ConversationShare 由 scopeConversationShareServiceForAttachment 按 clientMode 包装：手机只保留
-  // getCapabilities/getPreview 只读透传，publish/import/continuation 一律 feature_disabled。
-  ServiceChannels.ConversationShare,
   ServiceChannels.FileWatcher,
   ServiceChannels.OAuth,
   ServiceChannels.ProviderSettings,
@@ -138,8 +135,6 @@ export function exposeWindowHostAttachmentServices(params: {
   overrides?: ReadonlyMap<string, unknown>;
   attachmentScope?: { kind: "local" | "remote" | "source-settings" };
   windowServices?: ServiceCollection;
-  /** 手机窗口目录与 project 频道同样叠加实时交互，避免远端 scope 下列表缺「待处理」。 */
-  decorateWindowProjectService?: (service: IProjectService) => IProjectService;
 }): void {
   if (params.clientMode === "web-remote-replayable" && params.attachmentScope?.kind === "remote") {
     if (!params.windowServices) throw new Error("window-project-directory.unavailable");
@@ -148,9 +143,7 @@ export function exposeWindowHostAttachmentServices(params: {
     const directory = new ServiceCollection()
       .register(
         IWindowProjectService,
-        (params.decorateWindowProjectService ?? ((service: IProjectService) => service))(
-          params.windowServices.get(IProjectService),
-        ),
+        params.windowServices.get(IProjectService),
       )
       .register(IWindowRemoteProjectService, params.windowServices.get(IRemoteProjectService))
       .register(

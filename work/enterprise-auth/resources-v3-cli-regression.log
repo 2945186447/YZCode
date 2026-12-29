@@ -1,0 +1,52 @@
+
+ RUN  v4.1.7 C:/Users/24531/Desktop/Aias/YZCode_go/YZCode/apps/zcode-cli/packages/core
+
+ ❯ tests/subagent-explore-permission-mode.test.ts (13 tests | 3 failed) 1454ms
+     × asks before fixture-child runs a write command after the parent drops from yolo to build 24ms
+     × asks before Explore runs a write command after the parent drops from yolo to build 4ms
+     × puts the resumed child in Plan after the parent enables Plan 4ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/subagent-explore-permission-mode.test.ts > resumed subagent recomputes its mode from the parent > asks before fixture-child runs a write command after the parent drops from yolo to build
+Error: ENOENT: no such file or directory, mkdir 'C:\Users\24531\AppData\Local\Temp\zcode-subagent-resume-mode-jeeN8f\sess_resume-mode-fixture-child-yolo-{"mode":"build"}\agent_ea8e29d2-ba46-437f-87f6-c3e27da80e1c'
+ ❯ writeTextFile src/subagent/runner.ts:3378:3
+    3376|
+    3377| async function writeTextFile(path: string, content: string): Promise<v…
+    3378|   await mkdir(dirname(path), { recursive: true });
+       |   ^
+    3379|   await writeFile(path, content, "utf8");
+    3380| }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  tests/subagent-explore-permission-mode.test.ts > resumed subagent recomputes its mode from the parent > asks before Explore runs a write command after the parent drops from yolo to build
+Error: ENOENT: no such file or directory, mkdir 'C:\Users\24531\AppData\Local\Temp\zcode-subagent-resume-mode-Da0luH\sess_resume-mode-Explore-yolo-{"mode":"build"}\agent_16b38a5b-5bb2-46a6-bf55-97ada1134e88'
+ ❯ writeTextFile src/subagent/runner.ts:3378:3
+    3376|
+    3377| async function writeTextFile(path: string, content: string): Promise<v…
+    3378|   await mkdir(dirname(path), { recursive: true });
+       |   ^
+    3379|   await writeFile(path, content, "utf8");
+    3380| }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  tests/subagent-explore-permission-mode.test.ts > resumed subagent recomputes its mode from the parent > puts the resumed child in Plan after the parent enables Plan
+Error: ENOENT: no such file or directory, mkdir 'C:\Users\24531\AppData\Local\Temp\zcode-subagent-resume-mode-sc4jfr\sess_resume-mode-fixture-child-build-{"planEnabled":true}\agent_fa1c8aaf-ac01-435a-ba39-c55db65e58da'
+ ❯ writeTextFile src/subagent/runner.ts:3378:3
+    3376|
+    3377| async function writeTextFile(path: string, content: string): Promise<v…
+    3378|   await mkdir(dirname(path), { recursive: true });
+       |   ^
+    3379|   await writeFile(path, content, "utf8");
+    3380| }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  3 failed | 40 passed (43)
+   Start at  11:24:20
+   Duration  103.85s (transform 192.26s, setup 0ms, import 321.34s, tests 3.25s, environment 1ms)
+

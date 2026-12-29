@@ -1,7 +1,7 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import type { BrowserContext, ConsoleMessage, Page, Request } from "playwright-core";
-import { WEB_REMOTE_CONTROL_FIXTURE_CREDENTIALS } from "#e2e/helpers/web-remote-control-session-events-fixture";
+import { MOBILE_FIXTURE_CREDENTIALS } from "#e2e/helpers/mobile-fixture-credentials";
 
 /** Desktop 的合成账号不会自动进入新浏览器上下文；仅为已启用的 loopback fixture 补齐登录前置。 */
 export async function seedMobileFixtureLogin(context: BrowserContext): Promise<void> {
@@ -11,7 +11,7 @@ export async function seedMobileFixtureLogin(context: BrowserContext): Promise<v
   await context.addInitScript((credentials) => {
     if (!location.protocol.startsWith("http")) return;
     for (const [key, value] of Object.entries(credentials)) localStorage.setItem(key, value);
-  }, WEB_REMOTE_CONTROL_FIXTURE_CREDENTIALS);
+  }, MOBILE_FIXTURE_CREDENTIALS);
 }
 
 function publicUrl(value: string): string {

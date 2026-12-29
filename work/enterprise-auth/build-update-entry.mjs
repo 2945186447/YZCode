@@ -1,0 +1,3 @@
+import esbuild from 'esbuild';
+import {resolve} from 'node:path';
+for(const flavor of ['production','preview'])await esbuild.build({entryPoints:['work/enterprise-auth/ui/update-entry.tsx'],bundle:true,platform:'browser',format:'esm',outfile:`dist-release/enterprise-auth/update-${flavor}.js`,alias:{'@':resolve('packages/ui/src')},plugins:[{name:'css',setup(build){build.onResolve({filter:/\.css$/},()=>({path:'/@fs/'+resolve('packages/ui/src/styles.css').replaceAll('\\','/'),external:true}))}}],define:{'process.env.NODE_ENV':'"development"',__ZCODE_PRODUCT_FLAVOR__:JSON.stringify(flavor),__ZCODE_VERSION__:'"4.2.0"',__ZCODE_ENV__:'"test"'},jsx:'automatic'});

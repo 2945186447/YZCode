@@ -381,6 +381,7 @@ function PluginList({
       plugins,
       setEnabled,
       storeItemById,
+      usePluginManagementStore,
     ],
   );
   const handleTrustWorkspacePlugin = useCallback(
@@ -433,7 +434,7 @@ function PluginList({
       }
       toast(intl.formatMessage({ id: "settings.plugins.scope.restored" }, { plugin: pluginLabel }));
     },
-    [intl, locale, pluginManagementService, plugins, resetPluginConfig, storeItemById],
+    [intl, locale, pluginManagementService, plugins, resetPluginConfig, storeItemById, usePluginManagementStore],
   );
   const uninstall = usePluginUninstall({
     store: usePluginManagementStore,
@@ -449,7 +450,7 @@ function PluginList({
       if (usePluginManagementStore.getState().error) return;
       await refreshAfterPluginChange();
     },
-    [pluginManagementService, refreshAfterPluginChange, updatePlugin],
+    [pluginManagementService, refreshAfterPluginChange, updatePlugin, usePluginManagementStore],
   );
   const [updatingAll, setUpdatingAll] = useState(false);
   const updateAllAbortRef = useRef<AbortController | null>(null);
@@ -1133,7 +1134,6 @@ export function PluginsSection({
     setCommandFormScopeKey(null);
   }, [commandEditorWorkspaceMissing]);
 
-  const selectedTargetKey = target ? workspaceKey(target) : "";
   // 选中设备离线或 attachment 未就绪时不渲染任何列表：读写一律失败并提示，不显示旧快照。
   const scopeBlocked = resolveSettingsScopeBlock(scope, selectedScope.kind === "user");
   const blockedNotice = scopeBlocked ? (
@@ -1146,7 +1146,7 @@ export function PluginsSection({
         current.plugins === count ? current : { ...current, plugins: count },
       );
     },
-    [selectedScope.key, selectedTargetKey],
+    [],
   );
   const updateMcpCount = useCallback(
     (count: number) => {
@@ -1154,7 +1154,7 @@ export function PluginsSection({
         current.mcps === count ? current : { ...current, mcps: count },
       );
     },
-    [selectedScope.key, selectedTargetKey],
+    [],
   );
   const updateSkillCount = useCallback(
     (count: number) => {
@@ -1162,7 +1162,7 @@ export function PluginsSection({
         current.skills === count ? current : { ...current, skills: count },
       );
     },
-    [selectedScope.key, selectedTargetKey],
+    [],
   );
   const updateCommandCount = useCallback(
     (count: number) => {
@@ -1170,7 +1170,7 @@ export function PluginsSection({
         current.commands === count ? current : { ...current, commands: count },
       );
     },
-    [selectedScope.key, selectedTargetKey],
+    [],
   );
   const handleMcpEditorOpenChange = useCallback((open: boolean) => {
     setMcpEditorOpen(open);

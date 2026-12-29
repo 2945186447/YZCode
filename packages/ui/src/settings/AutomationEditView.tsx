@@ -520,12 +520,13 @@ function EndDatePicker({
 }) {
   const [open, setOpen] = useState(false);
   const selectedDate = parseDateInputValue(value);
+  const selectedDateTime = selectedDate?.getTime();
   const minDate = parseDateInputValue(min);
   const [visibleMonth, setVisibleMonth] = useState(() => selectedDate ?? minDate ?? new Date());
 
   useEffect(() => {
     if (open && selectedDate) setVisibleMonth(selectedDate);
-  }, [open, selectedDate?.getTime()]);
+  }, [open, selectedDateTime, selectedDate]);
 
   const year = visibleMonth.getFullYear();
   const month = visibleMonth.getMonth();
@@ -1332,7 +1333,7 @@ export function AutomationEditView({
         }),
       );
     }
-  }, [editing, initialDraft, defaultWorkspacePath, defaultWorkspaceIdentity]);
+  }, [editing, initialDraft, defaultWorkspacePath, defaultWorkspaceIdentity, localizedDefaultCreateTitle]);
 
   useEffect(() => {
     const nextTitle = resolveLocalizedAutomationCreateTitle({
@@ -1404,7 +1405,7 @@ export function AutomationEditView({
       onLoadRunsRef.current?.();
     }, 5_000);
     return () => window.clearInterval(timer);
-  }, [tab, editing?.automationId]);
+  }, [tab, editing, editing?.automationId]);
 
   const isSessionCreatedAutomation = resolveIsSessionCreatedAutomation(editing);
   // 会话来源但无法由 UI 安全回显的旧 cron 保持只读；用户显式重设后以持久化标记退出该路径。
@@ -1426,17 +1427,20 @@ export function AutomationEditView({
     () => (cronExpr ? describeCronBuilder(builder, intl) : ""),
     [builder, cronExpr, intl],
   );
-  const selectedWorkspace: AutomationWorkspaceOption | null =
-    findAutomationWorkspaceOptionByKey(workspaceOptions, workspaceKey) ??
-    (editing
-      ? {
-          workspacePath: editing.workspacePath,
-          workspaceIdentity: editing.workspaceIdentity,
-          projectId: editing.projectId,
-          hostId: editing.hostId,
-          label: editingWorkspaceOption?.label ?? workspaceLabelFromPath(editing.workspacePath),
-        }
-      : null);
+  const selectedWorkspace = useMemo<AutomationWorkspaceOption | null>(
+    () =>
+      findAutomationWorkspaceOptionByKey(workspaceOptions, workspaceKey) ??
+      (editing
+        ? {
+            workspacePath: editing.workspacePath,
+            workspaceIdentity: editing.workspaceIdentity,
+            projectId: editing.projectId,
+            hostId: editing.hostId,
+            label: editingWorkspaceOption?.label ?? workspaceLabelFromPath(editing.workspacePath),
+          }
+        : null),
+    [editing, editingWorkspaceOption?.label, workspaceKey, workspaceOptions],
+  );
   // 新建态无有效项目时保留空目标，避免模型配置读取悄悄回退到 conversation/default workspace。
   const selectedWorkspacePath = selectedWorkspace?.workspacePath ?? "";
   const selectedWorkspaceIdentity = selectedWorkspace?.workspaceIdentity;
@@ -1816,9 +1820,7 @@ export function AutomationEditView({
       saving,
       model,
       thoughtLevel,
-      selectedWorkspace?.workspaceIdentity,
-      selectedWorkspace?.workspacePath,
-      selectedWorkspace?.projectId,
+      selectedWorkspace,
     ],
   );
 
@@ -1877,7 +1879,6 @@ export function AutomationEditView({
       }),
       confirmVariant: "destructive",
       showCloseButton: true,
-      showKeyboardHints: false,
       presentation: "automation-confirmation",
     });
     logger.debug("[AutomationEditView] 未保存更改确认结果", {

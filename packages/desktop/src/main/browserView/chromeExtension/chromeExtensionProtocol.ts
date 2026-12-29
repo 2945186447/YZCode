@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /**
- * ZCode Desktop ↔ ZCode Browser Bridge（Chrome 扩展）之间的线协议。
+ * YZCode Desktop ↔ YZCode Browser Bridge（Chrome 扩展）之间的线协议。
  *
  * 传输层是 127.0.0.1 上的 WebSocket，扩展 service worker 是 client，Desktop main 是 server。
  * 扩展只做三件事：tab 生命周期（tabs.*）、chrome.debugger CDP 透传（debugger.*）、把
@@ -17,7 +17,7 @@ export const CHROME_EXTENSION_PROTOCOL_VERSION = 1;
 export const CHROME_EXTENSION_BRIDGE_PATH = `/zcode-browser-bridge/v${CHROME_EXTENSION_PROTOCOL_VERSION}`;
 
 /**
- * 扩展按顺序探测的端口。多个 ZCode 实例（如正式版与开发版）各占一个端口，扩展同时连接全部
+ * 扩展按顺序探测的端口。多个 YZCode 实例（如正式版与开发版）各占一个端口，扩展同时连接全部
  * 可达实例；数组顺序与扩展 service-worker.js 中的常量必须一致。
  */
 export const CHROME_EXTENSION_BRIDGE_PORTS = [47821, 47822, 47823, 47824] as const;
@@ -131,7 +131,7 @@ export interface ChromeExtensionRequestParams {
   /** 激活 tab 并把它所在窗口带到前台；只在需要用户看见时调用。 */
   "tabs.reveal": { tabId: number };
   "tabs.close": { tabId: number };
-  /** 交还给用户：解除调试并把 tab 移出 ZCode 分组，tab 本身保留。 */
+  /** 交还给用户：解除调试并把 tab 移出 YZCode 分组，tab 本身保留。 */
   "tabs.release": { tabId: number };
   "debugger.attach": { tabId: number };
   "debugger.detach": { tabId: number };

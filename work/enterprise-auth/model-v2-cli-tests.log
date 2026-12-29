@@ -1,0 +1,107 @@
+apps/zcode-cli                           |  WARN  Unsupported engine: wanted: {"node":"24.14.0"} (current: {"node":"v24.24.0","pnpm":"10.33.2"})
+
+ RUN  v4.1.7 C:/Users/24531/Desktop/Aias/YZCode_go/YZCode/apps/zcode-cli/packages/adapters
+
+ ❯ tests/provider-endpoint-routing-fetch.test.ts (11 tests | 5 failed) 146ms
+     × preserves request semantics and the streaming response while recalculating Host 31ms
+     × does not derive x-api-key from Authorization 4ms
+     × applies decision headers to a Request input without RequestInit headers 4ms
+     × applies decision headers to a URL input without RequestInit headers 2ms
+     × applies decision headers to a string input without RequestInit headers 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/provider-endpoint-routing-fetch.test.ts > provider endpoint routing fetch > preserves request semantics and the streaming response while recalculating Host
+AssertionError: expected "vi.fn()" to be called with arguments: [ …(2) ]
+
+Received:
+
+  1st vi.fn() call:
+
+@@ -21,10 +21,8 @@
+        Symbol(kHandlers): undefined,
+        Symbol(kAborted): false,
+        Symbol(kReason): undefined,
+        Symbol(kComposite): false,
+      },
+-     "trace": {
+-       "traceId": "trace-1",
+-     },
++     "trace": undefined,
+    },
+  ]
+
+
+Number of calls: 1
+
+ ❯ tests/provider-endpoint-routing-fetch.test.ts:89:33
+     87|
+     88|     expect(response).toBe(sseResponse);
+     89|     expect(routingPort.resolve).toHaveBeenCalledWith(`${SOURCE_ZAI}?or…
+       |                                 ^
+     90|       apiKeyId: "real-key-id",
+     91|       signal: input.signal,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  tests/provider-endpoint-routing-fetch.test.ts > provider endpoint routing fetch > does not derive x-api-key from Authorization
+AssertionError: expected "vi.fn()" to be called with arguments: [ …(2) ]
+
+Received:
+
+  1st vi.fn() call:
+
+  [
+    "https://api.z.ai/api/anthropic/v1/messages",
+    {
+      "signal": undefined,
+-     "trace": {
+-       "traceId": "trace-authorization-only",
+-     },
++     "trace": undefined,
+    },
+  ]
+
+
+Number of calls: 1
+
+ ❯ tests/provider-endpoint-routing-fetch.test.ts:124:33
+    122|     });
+    123|
+    124|     expect(routingPort.resolve).toHaveBeenCalledWith(SOURCE_ZAI, {
+       |                                 ^
+    125|       signal: undefined,
+    126|       trace: { traceId: "trace-authorization-only" },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  tests/provider-endpoint-routing-fetch.test.ts > provider endpoint routing fetch > applies decision headers to a Request input without RequestInit headers
+ FAIL  tests/provider-endpoint-routing-fetch.test.ts > provider endpoint routing fetch > applies decision headers to a URL input without RequestInit headers
+ FAIL  tests/provider-endpoint-routing-fetch.test.ts > provider endpoint routing fetch > applies decision headers to a string input without RequestInit headers
+AssertionError: expected null to be 'Bearer current-jwt' // Object.is equality
+
+- Expected:
+"Bearer current-jwt"
+
++ Received:
+null
+
+ ❯ tests/provider-endpoint-routing-fetch.test.ts:204:60
+    202|     await fetch(input());
+    203|
+    204|     expect(captured?.headers.get("x-zcode-authorization")).toBe("Beare…
+       |                                                            ^
+    205|   });
+    206| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  5 failed | 15 passed (20)
+   Start at  08:55:26
+   Duration  38.75s (transform 21.91s, setup 0ms, import 42.04s, tests 256ms, environment 0ms)
+
+undefined
+C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\packages\adapters:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run tests/provider-endpoint-routing-fetch.test.ts tests/model-option-map-fetch.test.ts

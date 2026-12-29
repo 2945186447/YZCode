@@ -1,4 +1,4 @@
-// ZCode Protocol v4 —— 数据模型草稿。
+// YZCode Protocol v4 —— 数据模型草稿。
 //
 // 本包纪律：只放 schema 类型 + 纯函数
 // （coalesce/conflation/apply），运行时（通道层缓冲、订阅注册表、调度）一律不进本包。
@@ -33,7 +33,6 @@ export * from "./coalesce.js";
 export * from "./profiles.js";
 export * from "./apply.js";
 export * from "./transport.js";
-export * from "./input-prediction/contract.js";
 export * from "./session-data/index.js";
 export * from "./wire.js";
 export * from "./wire-codec.js";

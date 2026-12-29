@@ -145,6 +145,7 @@ async function prepareTasksIndex(
   report("checking");
   await mkdir(dirname(path), { recursive: true });
   const db = new DatabaseSync(path);
+  let failed = false;
   let failure: unknown;
   let migration: DatabaseMigrationFacts | undefined;
   try {
@@ -163,6 +164,7 @@ async function prepareTasksIndex(
     // COMMIT 已成功，先发布事实；后续 close 失败不能把已提交误报为未提交。
     report("maintaining", migration);
   } catch (error) {
+    failed = true;
     failure = error;
     // 失败事实随原异常交给 Worker，不倒退发布 checking/migrating，也不覆盖首因。
     if (migration && error && typeof error === "object") {
@@ -172,38 +174,40 @@ async function prepareTasksIndex(
         /* 不可扩展异常仍保留原错误。 */
       }
     }
-    throw error;
-  } finally {
-    try {
-      db.close();
-    } catch (error) {
-      if (!failure) throw error;
-    }
   }
+  let closeFailure: unknown;
+  try {
+    db.close();
+  } catch (error) {
+    closeFailure = error;
+  }
+  if (failed) throw failure;
+  if (closeFailure) throw closeFailure;
   markTasksStorageMigrated(path);
   const repos = [
     new TaskIndexRepo(settings, undefined, path, LOCK_WAIT_MS),
     new AutomationRepo(path, LOCK_WAIT_MS),
     new OffPeakTaskRepo(path, LOCK_WAIT_MS),
   ];
+  let preparationFailed = false;
   let preparationFailure: unknown;
   try {
     // 这些是原本就在初始化时执行的修复，不创建新的迁移或改变已有事务边界。
     for (const repo of repos) await repo.ensureReady();
   } catch (error) {
+    preparationFailed = true;
     preparationFailure = error;
-    throw error;
-  } finally {
-    let closeFailure: unknown;
-    for (const repo of repos) {
-      try {
-        repo.close({ throwOnError: true });
-      } catch (error) {
-        closeFailure ??= error;
-      }
-    }
-    if (!preparationFailure && closeFailure) throw closeFailure;
   }
+  let repoCloseFailure: unknown;
+  for (const repo of repos) {
+    try {
+      repo.close({ throwOnError: true });
+    } catch (error) {
+      repoCloseFailure ??= error;
+    }
+  }
+  if (preparationFailed) throw preparationFailure;
+  if (repoCloseFailure) throw repoCloseFailure;
   markTasksStoragePrepared(path);
   report("ready", migration);
 }

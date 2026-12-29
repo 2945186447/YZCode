@@ -1,0 +1,10 @@
+apps/zcode-cli                           |  WARN  Unsupported engine: wanted: {"node":"24.14.0"} (current: {"node":"v24.24.0","pnpm":"10.33.2"})
+
+> @zcode/bootstrap@0.1.0 lint C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\packages\bootstrap
+> oxlint src
+
+No files found to lint. Please check your paths and ignore patterns.
+Finished in 28ms on 0 files using 12 threads.
+C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\packages\bootstrap:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @zcode/bootstrap@0.1.0 lint: `oxlint src`
+Exit status 1

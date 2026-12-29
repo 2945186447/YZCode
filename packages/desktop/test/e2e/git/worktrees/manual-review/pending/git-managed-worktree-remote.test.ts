@@ -129,7 +129,7 @@ describe("受管 worktree 远程项目 manual-review E2E", () => {
   let firstTaskId = "";
   let forkTaskId = "";
 
-  const managedRoot = () => join(serverHome, ".zcode", "worktrees");
+  const managedRoot = () => join(serverHome, ".yzcode", "worktrees");
   const projectRow = () => $(`[data-project-name="${PROJECT_NAME}"]`);
   const artifact = (name: string) => join(process.env.ZCODE_E2E_ARTIFACT_DIR!, name);
 
@@ -159,7 +159,7 @@ describe("受管 worktree 远程项目 manual-review E2E", () => {
 
   /** 远端 Core 的 tasks-index（任务事实属于远端设备）。 */
   function readRemoteTasks(): RemoteTaskRow[] {
-    const db = new DatabaseSync(join(serverHome, ".zcode", "v2", "tasks-index.sqlite"), {
+    const db = new DatabaseSync(join(serverHome, ".yzcode", "v2", "tasks-index.sqlite"), {
       readOnly: true,
     });
     try {
@@ -174,7 +174,7 @@ describe("受管 worktree 远程项目 manual-review E2E", () => {
   }
 
   function readCliSessionDirectory(taskId: string): string | undefined {
-    const db = new DatabaseSync(join(serverHome, ".zcode", "cli", "db", "db.sqlite"), {
+    const db = new DatabaseSync(join(serverHome, ".yzcode", "cli", "db", "db.sqlite"), {
       readOnly: true,
     });
     try {
@@ -260,7 +260,7 @@ describe("受管 worktree 远程项目 manual-review E2E", () => {
     )
       throw new Error("isolated E2E HOME required");
     serverHome = join(testHome, "worktree-core");
-    await mkdir(join(serverHome, ".zcode", "v2"), { recursive: true });
+    await mkdir(join(serverHome, ".yzcode", "v2"), { recursive: true });
     const core = spawn(
       process.execPath,
       ["--import", "tsx", "test/e2e/fixtures/managed-worktree/remote-core.ts"],
@@ -304,7 +304,7 @@ describe("受管 worktree 远程项目 manual-review E2E", () => {
     });
 
     // 本机只登记设备入口；项目与任务的事实都在远端 Core。
-    const db = new DatabaseSync(join(testHome, ".zcode", "v2", "tasks-index.sqlite"));
+    const db = new DatabaseSync(join(testHome, ".yzcode", "v2", "tasks-index.sqlite"));
     try {
       db.prepare("INSERT INTO hosts(host_id,kind,target_json,membership_id) VALUES(?,?,?,?)").run(
         ready.hostId,

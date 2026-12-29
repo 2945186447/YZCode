@@ -24,7 +24,7 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-describe("shared ZCode credentials", () => {
+describe("shared YZCode credentials", () => {
   it("clears the associated account when the current global login is cleared", async () => {
     const dir = await mkdtemp(join(tmpdir(), "zcode-auth-clear-associated-"));
     const store = createSharedZCodeCredentialStore({ baseDir: dir, env: TEST_ENV });
@@ -198,7 +198,7 @@ describe("shared ZCode credentials", () => {
       });
 
       const raw = JSON.parse(await readFile(store.filePath, "utf-8")) as Record<string, string>;
-      expect(store.filePath).toBe(join(dir, ".zcode", "v2", "credentials.json"));
+      expect(store.filePath).toBe(join(dir, ".yzcode", "v2", "credentials.json"));
       expect(raw[SHARED_ZCODE_CREDENTIAL_KEYS.zaiAccessToken]?.startsWith("enc:v2:")).toBe(true);
       expect(await store.load(SHARED_ZCODE_CREDENTIAL_KEYS.activeProvider)).toBe("zai");
       expect(await store.load(SHARED_ZCODE_CREDENTIAL_KEYS.zaiAccessToken)).toBe(
@@ -218,7 +218,7 @@ describe("shared ZCode credentials", () => {
 
   it("reads legacy plaintext credential values", async () => {
     const dir = await mkdtemp(join(tmpdir(), "zcode-auth-"));
-    const credentialsDir = join(dir, ".zcode", "v2");
+    const credentialsDir = join(dir, ".yzcode", "v2");
     const credentialsPath = join(credentialsDir, "credentials.json");
 
     try {
@@ -347,11 +347,11 @@ describe("shared ZCode credentials", () => {
 
       await Promise.all(
         Array.from({ length: 8 }, () =>
-          expect(store.load("safe-key")).rejects.toThrow("Shared ZCode credentials are corrupt"),
+          expect(store.load("safe-key")).rejects.toThrow("Shared YZCode credentials are corrupt"),
         ),
       );
       await expect(store.save("safe-key", "safe-value")).rejects.toThrow(
-        "Shared ZCode credentials are corrupt",
+        "Shared YZCode credentials are corrupt",
       );
       await expect(readFile(credentialsPath, "utf-8")).resolves.toBe("{not-json");
       const backups = (await readdir(dir)).filter((file) =>
@@ -387,7 +387,7 @@ describe("shared ZCode credentials", () => {
 
 // ZCT-2120452663971209216：同机 Desktop 把共享库固定为系统库来源时，Source Server Core
 // 改用自有凭据库，并通过 ZCODE_CREDENTIALS_FILE 让其拉起的 Agent 读写同一文件。
-describe("shared ZCode credentials path", () => {
+describe("shared YZCode credentials path", () => {
   const credentialsFileEnv = "ZCODE_CREDENTIALS_FILE";
 
   it("uses the host-assigned credentials file before the data base dir", () => {
@@ -405,7 +405,7 @@ describe("shared ZCode credentials path", () => {
     const filePath = join(tmpdir(), "explicit", "credentials.json");
     const env = { [credentialsFileEnv]: assigned };
     expect(resolveSharedZCodeCredentialsPath({ baseDir, env })).toBe(
-      join(baseDir, ".zcode", "v2", "credentials.json"),
+      join(baseDir, ".yzcode", "v2", "credentials.json"),
     );
     expect(resolveSharedZCodeCredentialsPath({ baseDir, env, filePath })).toBe(filePath);
   });
@@ -416,7 +416,7 @@ describe("shared ZCode credentials path", () => {
       resolveSharedZCodeCredentialsPath({
         env: { [credentialsFileEnv]: "  ", ZCODE_DATA_BASE_DIR: dataBaseDir },
       }),
-    ).toBe(join(dataBaseDir, ".zcode", "v2", "credentials.json"));
+    ).toBe(join(dataBaseDir, ".yzcode", "v2", "credentials.json"));
   });
 
   it("rejects a relative host-assigned file instead of resolving it against cwd", () => {
@@ -441,7 +441,7 @@ describe("shared ZCode credentials path", () => {
       );
       expect(JSON.parse(await readFile(assigned, "utf-8"))).toHaveProperty("zcodejwttoken");
       await expect(
-        stat(join(dataBaseDir, ".zcode", "v2", "credentials.json")),
+        stat(join(dataBaseDir, ".yzcode", "v2", "credentials.json")),
       ).rejects.toMatchObject({ code: "ENOENT" });
     } finally {
       await rm(dir, { force: true, recursive: true });

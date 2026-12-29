@@ -1,5 +1,5 @@
 /**
- * cli-official-command-endpoint 对外契约（ZCode Sites 技术方案 5.8）。
+ * cli-official-command-endpoint 对外契约（YZCode Sites 技术方案 5.8）。
  * 官方插件命令（如 zcode-site）不持有凭证，经 agent 的本地端点调用 zcode-server；
  * 端点按 session token 认出会话，只放行 OFFICIAL_COMMAND_ROUTES，每个请求向 host 现取身份头。
  */
@@ -11,7 +11,7 @@ export const OFFICIAL_COMMAND_ROUTES: readonly { prefix: string; pluginId: strin
 ];
 
 /** 端点自己产生的错误类型（invalid / auth / network），经响应头告诉 CLI，CLI 据此区分网络错误和服务端错误。 */
-export const OFFICIAL_ENDPOINT_ERROR_HEADER = "X-ZCode-Official-Endpoint-Error";
+export const OFFICIAL_ENDPOINT_ERROR_HEADER = "X-YZCode-Official-Endpoint-Error";
 
 /** 发起命令的会话所在的 workspace；与该会话的 MCP 连接用同一对值。 */
 export interface OfficialCommandWorkspace {

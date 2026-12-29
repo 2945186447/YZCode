@@ -1,0 +1,10 @@
+.                                        |  WARN  Unsupported engine: wanted: {"node":"24.14.0"} (current: {"node":"v24.24.0","pnpm":"10.33.2"})
+
+ RUN  v4.1.7 C:/Users/24531/Desktop/Aias/YZCode_go/YZCode/apps/zcode-cli/packages/adapters
+
+
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+   Start at  09:49:09
+   Duration  10.20s (transform 3.28s, setup 0ms, import 9.05s, tests 530ms, environment 0ms)
+

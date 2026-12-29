@@ -32,7 +32,7 @@ async function runParentAgentCall(
     {
       mode: "build",
       workingDirectory: "/workspace/project",
-      // 这些用例按前台 Agent 写成，关闭「Agent 总在后台」开关（07-subagent.md「ZCode 当前实现」）。
+      // 这些用例按前台 Agent 写成，关闭「Agent 总在后台」开关（07-subagent.md「YZCode 当前实现」）。
       subagents: { outputRootDir, alwaysBackground: false, ...subagents },
     },
     {

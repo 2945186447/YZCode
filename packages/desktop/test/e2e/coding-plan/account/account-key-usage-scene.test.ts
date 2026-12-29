@@ -909,7 +909,7 @@ describe("PAT-KEY-E2E: 账号就绪时创建 Coding Plan Key", () => {
       delete (window as any).__associated401Services;
     });
   });
-  it("BigModel 资料补齐不改变 ZCode 主体", async function () {
+  it("BigModel 资料补齐不改变 YZCode 主体", async function () {
     this.timeout(90_000);
     await seedCredentials("e2e-legacy-migration-primary");
     const { credentialsFile } = getE2EAppDataPaths();

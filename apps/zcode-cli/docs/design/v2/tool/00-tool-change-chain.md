@@ -1,5 +1,26 @@
 # Tool Change Chain Spec
 
+## 企业智能体目录 v3
+
+Host 通过 Main 无秘密资源快照投影 enterprise profile，不写 Markdown。运行标识 runtimeName，身份 UUID，冲突与缺依赖禁止启动。Agent 工具输入不变；profile 增加独立 enterprisePolicy，显式表示内置 none/inherit/allowlist 与 MCP none/references。最终工具表必须取父可用表的交集并应用 denied；MCP 原始工具名在 descriptor 边界过滤。企业配置禁止权限提升、技能继承和本地模型回退。启动保留 prompt 快照，执行工具前重新校验当前企业版本/授权；撤销时停止 child。见根 doc/enterprise-resources-v3.md。
+
+## 内置子智能体默认跟随主模型
+
+`general-purpose` 和 `Explore` 未配置具体模型时，直接继承父会话本次实际使用的
+ModelSelection 与 provider options。移除 Coding Plan 的 GLM → Flash 默认改写，
+设置页只保留「默认」和具体模型，旧「跟随主模型」存储标记读入后按默认展示。
+显式 profile 模型、内部执行快照覆盖及错误校验继续走原有单一路径；不修改 Agent 工具输入。
+保存只影响下一父上下文，不切换运行中 child。验收覆盖 GLM/三方父模型及推理档位、
+默认/具体模型切换与冷重开、旧继承标记兼容。
+
+## 移除内置搜图 MCP
+
+移除 `image-search@zcode-plugins-official` 的 definition、默认启用项、源码包、图标及
+Desktop Node bundle / CLI SEA / remote Agent 资产清单。插件 adapter 统一过滤退役官方身份，
+旧目录或安装记录不能重新贡献 MCP 工具；其他来源的同名插件不受影响。
+验收：启动发现与商店均无该插件及 `plugin:image-search:image_search`，四个文档插件仍可独立启停，
+打包不再要求搜图资源，已有会话历史与通用 MCP 认证机制保持原有语义。
+
 工具 schema、顺序与描述是固定字节（tools 段字节进入缓存前缀）：`@zcode/contracts` 里的工具 JSON Schema 都由
 `toToolJsonSchema` 生成，规则见下面「工具 JSON Schema 生成」；core 里的会话控制工具与 ReadTopicResource 直接调用
 zod 的 `toJSONSchema`，ReplyToChannel 的输入 schema 是手写的。属性声明顺序不变；ToolSearch 输入 schema 走同一入口。

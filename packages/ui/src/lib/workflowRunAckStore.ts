@@ -102,5 +102,7 @@ export function useWorkflowRunAcknowledged(): (runId: string) => boolean {
   const store = getWorkflowRunAckStore();
   const version = useSyncExternalStore(store.subscribe, store.getVersion, store.getVersion);
   // 谓词随版本换引用：调用方把它放进 useMemo 依赖，集合一变行选择就重算。
+  // Version intentionally changes the predicate identity so consumer memos recalculate.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   return useMemo(() => (runId: string) => store.isAcknowledged(runId), [store, version]);
 }

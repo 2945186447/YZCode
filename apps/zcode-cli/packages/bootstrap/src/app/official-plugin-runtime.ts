@@ -34,7 +34,7 @@ export function createBundledMcpRuntimeConfig(input: {
     cwd: input.cwd,
     env: {
       ...input.env,
-      // 桌面打包态 process.execPath 是 ZCode Helper；缺少 Node 模式会误进 Electron main。
+      // 桌面打包态 process.execPath 是 YZCode Helper；缺少 Node 模式会误进 Electron main。
       ELECTRON_RUN_AS_NODE: "1",
     },
     timeoutMs: input.timeoutMs,
@@ -71,7 +71,7 @@ export async function writeOfficialPluginRuntimeManifest(
   // 不会进入这个分支，也不会生成独立的 CUA MCP server。
   for (const [serverKey, serverRaw] of Object.entries(mcpServers)) {
     const mcpServer = asRecord(serverRaw);
-    // HTTP/SSE 插件没有本地入口；按 stdio 校验会让 image-search 阻断整个会话初始化。
+    // HTTP/SSE 插件没有本地入口；按 stdio 校验会让远程 MCP 插件阻断整个会话初始化。
     if (mcpServer.type !== undefined && mcpServer.type !== "stdio") continue;
     const mcpServerEnv = isRecord(mcpServer.env) ? mcpServer.env : {};
     const serverArgs =
@@ -93,7 +93,7 @@ export async function writeOfficialPluginRuntimeManifest(
     ];
     mcpServer.env = {
       ...mcpServerEnv,
-      // 桌面打包态的 process.execPath 是 ZCode Helper。
+      // 桌面打包态的 process.execPath 是 YZCode Helper。
       // 官方插件 MCP server 缺少 Node 模式 env 时会误进 Electron main，触发 deep-link 注册等桌面副作用。
       ELECTRON_RUN_AS_NODE: "1",
       // 权威写入插件身份（pluginName@marketplace，来自本地 plugin registry，manifest/user env 不可覆盖）。

@@ -5,6 +5,7 @@ CLI 与 Host 共用的 SQLite 升级基础设施；不理解 session、project �
 - 只由启动 composition 调用，业务服务不能自行触发恢复。调用时数据库不在事务中，连接已设置 busy_timeout。
 - BEGIN IMMEDIATE 先串行化迁移 admission，取得锁后重读版本；备份通过独立连接落盘，读取来源仍在同一快照内，失败回滚不丢备份。
 - 历史 checksum 只由 SQL.trim() 计算。新增 apply 必须以对应 sql 记录不可变版本，声明所有写入表，且加列步骤可在表级恢复后重入。
+- 校验失败的结构化异常携带 `kind=checksum_mismatch` 和冻结 `migrationId`；跨 Worker 映射不依赖错误文案，不退化成通用 SQL 失败。历史账本不被自动重写。
 - 只备份 touchedTables；调用者负责完整声明，fixture 哈希测试机械验证。schema_migration 由 runner 独占。
 - 备份、校验、恢复逐行处理；仅单行数据进入 JS，排序使用有界页缓存的临时 SQLite 文件。新备份 version=2 按排序后的行 SHA-256 摘要增量哈希，保留重复行；恢复兼容 version=1 的原排序/哈希格式。格式与大表验收见 [启动规格](../../../../docs/desktop/database-migration-startup-gate-plan.md)。
 - touchedTables 缺失、为空或含非法表名在任何 SQL 写入前拒绝。Host 可指定 tasks_schema_migration，保留其 time_applied 与无 app_version 的历史形状；备份元数据记录 journal，恢复只清理对应账本。

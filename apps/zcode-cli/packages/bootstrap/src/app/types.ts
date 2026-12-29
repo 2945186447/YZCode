@@ -190,6 +190,7 @@ export interface ZCodeAppOptions {
   /** 同进程嵌入宿主可注入完整的 borrowed 进程级 Owner；Endpoint 配置不得覆盖它。 */
   telemetryOwner?: AgentTelemetryRuntimeOwner;
   providerEndpointRoutingPort?: ProviderEndpointRoutingPort;
+  enterpriseModelPort?:EnterpriseModelPort;
   /**
    * provider runtime headers 端口：主 runtime 每次调用报自己的会话；child runtime 一律向父
    * runtime 取派生实例。
@@ -428,13 +429,6 @@ export interface ZCodeApp {
     messageId?: string;
     attachmentIndex?: number;
   }): Promise<{ bytes: Uint8Array; mediaType: string }>;
-  /** Share 选择阶段只读 userInput 附件元数据；不读取完整内容。 */
-  statPromptAttachment?(input: {
-    ref: string;
-    mime: string;
-    messageId?: string;
-    attachmentIndex?: number;
-  }): Promise<{ totalBytes: number; mediaType: string; mtimeMs?: number }>;
   /** Desktop local 已发送视频：解析 artifact-first 本地播放源；否则保持分片读取。 */
   resolvePromptAttachmentPreviewSource(input: {
     ref: string;
@@ -925,3 +919,4 @@ export interface ListZCodeSessionsOptions {
 }
 
 export type { WorkflowAgentRunner };
+import type {EnterpriseModelPort} from "@zcode/shared/enterprise-auth";

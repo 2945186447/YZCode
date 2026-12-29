@@ -1,0 +1,5 @@
+# Enterprise authentication protocol
+
+Desktop Main owns the employee session and enterprise resource snapshot. Renderer consumes revisioned state and sends login/logout/retry commands through IPlatformService. No command returns an employee Token. Offline permits cached UI entry, never authorizes invocation. A 401 revokes the local session; backend or configuration failures preserve the last valid snapshot for display.
+
+The Desktop bootstrap contract has no schema-version fields or negotiation header. Its MCP and agent directories are separate and validated as one atomic snapshot. Model readiness is projected separately from employee identity; model credentials remain Main-only and are applied only when their config revision matches bootstrap. HTTP MCP uses the published gateway URL with the employee Token injected by Main. stdio MCP requires exact platform matching, per-connection authorization, and Main-owned secrets. Agent profile references are checked against this same authorized snapshot before use.

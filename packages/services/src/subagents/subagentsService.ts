@@ -48,6 +48,7 @@ import {
 import { createServiceLogger } from "#src/logger/serviceLogger.js";
 
 import { createSubagentRuntimeConfigCache } from "./subagentRuntimeConfig.js";
+import { projectEnterpriseAgents, type EnterpriseModelPort } from "@zcode/shared/enterprise-auth";
 
 const subagentLogger = createServiceLogger("subagents");
 
@@ -83,6 +84,7 @@ interface InstalledPluginRecord {
 
 interface SubagentsServiceOptions extends SubagentStorageOptions {
   isDesktopRuntime?: boolean;
+  enterpriseModelPort?: EnterpriseModelPort;
 }
 
 interface PluginAgentDiscovery {
@@ -430,7 +432,7 @@ async function discoverPluginAgents(params: {
 
 async function readPluginConfig(options?: SubagentStorageOptions): Promise<PluginConfigSummary> {
   try {
-    const configPath = join(resolveUserHomeDir(options), ".zcode", "cli", "config.json");
+    const configPath = join(resolveUserHomeDir(options), ".yzcode", "cli", "config.json");
     const raw = await readFile(configPath, "utf-8");
     const parsed = JSON.parse(raw) as unknown;
     if (!isRecord(parsed)) return { enabledPlugins: {}, suppressedBuiltins: [] };
@@ -613,7 +615,16 @@ export function createSubagentsService(options?: SubagentsServiceOptions): ISuba
     });
   }
   const service = {
-    readRuntimeConfig: runtimeConfig.read,
+    async readRuntimeConfig(workspace: { workspacePath: string; workspaceIdentity?: string }) {
+      const local = await runtimeConfig.read(workspace);
+      if (!options?.enterpriseModelPort) return local;
+      const reply = await options.enterpriseModelPort({operation: "snapshot"});
+      if (reply.kind !== "snapshot") throw new Error("Enterprise agent catalog unavailable");
+      const enterprise = projectEnterpriseAgents(reply.snapshot);
+      return local.kind === "ready" ? {...local, profiles: [...local.profiles, ...enterprise]} : {
+        ...local, enterpriseProfiles: enterprise,
+      };
+    },
     disposeAll() {
       disposed = true;
       runtimeConfig.dispose();

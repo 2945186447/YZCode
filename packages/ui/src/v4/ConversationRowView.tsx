@@ -129,7 +129,7 @@ import { useOpenPptxElementReference } from "@/v4/composer/useOpenPptxElementRef
 import { BotGroupSourceLabel } from "@/v4/BotGroupSourceLabel.js";
 import { splitUserInputEpilogue } from "@/v4/ConversationUserInputEpilogue.js";
 import { ConversationHookDetailsAction } from "@/v4/ConversationHookDetailsAction.js";
-import { ConversationTimelineMarkerDivider } from "@/v4/ConversationShareReadonlyTimeline.js";
+import { ConversationTimelineMarkerDivider } from "@/v4/ConversationTimelineMarkerDivider.js";
 import { formatMessageTimeLabel } from "@/v4/messageTimeLabel.js";
 import { parseConversationShareContext } from "@/lib/conversationShareContext.js";
 import { resolveAttachmentPreviewKind } from "@/lib/chatAttachmentMetadata.js";
@@ -253,7 +253,7 @@ const SessionSourceHint = memo(function SessionSourceHint({ source }: { source: 
  * rowId 与 turnId 都保留，所以它就停在原来那条消息的位置上，前后文不会错位。
  *
  * 用中性信息语义而不是 warning 色：会话本身没出错，只是这个 build 认不出其中一行——与
- * ConversationShareReadonlyTimeline 的「部分内容需要更新 ZCode 查看」是同一视觉语言。
+ * ConversationShareReadonlyTimeline 的「部分内容需要更新 YZCode 查看」是同一视觉语言。
  */
 const UnreadableRowView = memo(function UnreadableRowView({
   row,
@@ -502,6 +502,8 @@ const UserInputAttachmentList = memo(function UserInputAttachmentList({
     // 只丢弃读取结果不会停止底层分块传输，消息行卸载后仍可能拉取完整视频。
     // 预取生命周期必须通过 AbortSignal 贯穿 transport，及时释放文件 IO 与 IPC 资源。
     const controller = new AbortController();
+    const thumbnailObjectUrls = thumbnailObjectUrlsRef.current;
+    const thumbnailUrls = thumbnailUrlsRef.current;
     const mediaAttachments = attachments.flatMap((attachment, index) =>
       attachment.mime.startsWith("image/") || attachment.mime.startsWith("video/")
         ? [{ attachment, index }]
@@ -536,16 +538,16 @@ const UserInputAttachmentList = memo(function UserInputAttachmentList({
                   type: result.mediaType,
                 }),
               );
-          if (!isLocalUrl) thumbnailObjectUrlsRef.current.add(url);
+          if (!isLocalUrl) thumbnailObjectUrls.add(url);
           if (cancelled) {
             if (!isLocalUrl) {
-              thumbnailObjectUrlsRef.current.delete(url);
+              thumbnailObjectUrls.delete(url);
               URL.revokeObjectURL(url);
             }
             return;
           }
-          thumbnailUrlsRef.current.set(ref, url);
-          setThumbnailUrls(new Map(thumbnailUrlsRef.current));
+          thumbnailUrls.set(ref, url);
+          setThumbnailUrls(new Map(thumbnailUrls));
         } catch (error) {
           if (cancelled || controller.signal.aborted) return;
           if (!isVideo) setFailedRefs((current) => new Set(current).add(ref));
@@ -562,9 +564,9 @@ const UserInputAttachmentList = memo(function UserInputAttachmentList({
       cancelled = true;
       // Desktop local video 返回自定义协议 URL，不是 renderer 创建的 Blob；
       // 只释放本 effect 创建的 object URL，避免把本地媒体 URL 当成 Blob 生命周期管理。
-      for (const url of thumbnailObjectUrlsRef.current) URL.revokeObjectURL(url);
-      thumbnailObjectUrlsRef.current.clear();
-      thumbnailUrlsRef.current.clear();
+      for (const url of thumbnailObjectUrls) URL.revokeObjectURL(url);
+      thumbnailObjectUrls.clear();
+      thumbnailUrls.clear();
     };
   }, [attachmentIndices, attachmentKind, attachments, entityId, readAttachment, rowId, sessionId]);
 

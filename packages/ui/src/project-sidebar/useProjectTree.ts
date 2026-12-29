@@ -35,7 +35,7 @@ const sameAvailability = (
   [...right].every(([key, value]) => areStabilizedValuesEquivalent(left.get(key), value));
 const zeroRevision = () => 0;
 const EMPTY: ProjectTree = { projects: [], tasks: [] };
-export function useProjectTree(isDesktop = false) {
+export function useProjectTree(_isDesktop = false) {
   const services = useBaseWorkspaceServices();
   // 远端 bridge 的 base 服务属于 Source；侧栏读写与失效流必须整组来自窗口目录。
   const directoryServices = services.windowProjectDirectory ?? services;
@@ -47,7 +47,7 @@ export function useProjectTree(isDesktop = false) {
     () => (controller ? getWindowControllerTaskListRegistry(controller) : null),
     [controller],
   );
-  const revision = useSyncExternalStore(
+  const _revision = useSyncExternalStore(
     registry?.subscribe ?? subscribeToNothing,
     registry?.getRevision ?? zeroRevision,
     registry?.getRevision ?? zeroRevision,
@@ -72,7 +72,7 @@ export function useProjectTree(isDesktop = false) {
   const serial = useRef(0);
   const reads = useMemo(
     () => ({ flight: null as Promise<void> | null, dirty: false }),
-    [service, remoteService],
+    [],
   );
   const pendingCommits = useRef(
     new Set<{
@@ -343,7 +343,7 @@ export function useProjectTree(isDesktop = false) {
       }));
   }, [tree, tabs, registry]);
   const scopeKey = JSON.stringify(scopes);
-  useProjectUnreadSignals(scopes, refresh, isDesktop);
+  useProjectUnreadSignals(scopes, refresh);
   const sourceVersion = JSON.stringify(
     directory.hosts.map((host) => [host.id, host.membershipId, host.connectionStatus]).sort(),
   );
@@ -367,7 +367,7 @@ export function useProjectTree(isDesktop = false) {
         },
       )
       .catch((cause) => logger.warn("[project-sidebar] Controller 活动订阅失败", cause));
-  }, [registry, scopeKey, sourceRevision, sourceVersion]);
+  }, [registry, scopeKey, scopes.length, sourceRevision, sourceVersion]);
   useEffect(() => {
     void observeSources();
   }, [observeSources]);
@@ -395,7 +395,7 @@ export function useProjectTree(isDesktop = false) {
       subscriptions.forEach((subscription) => subscription.dispose());
       broadcast.dispose();
     };
-  }, [scopeKey, services, projectChanges, refresh, registry]);
+  }, [scopeKey, scopes, services, projectChanges, refresh, registry]);
   const activity = useWorkspaceSessionsIndexItems(registry ? [] : scopes);
   const lastDisplay = useRef<ProjectTree>(EMPTY);
   const displayedTree = useMemo(() => {
@@ -419,7 +419,7 @@ export function useProjectTree(isDesktop = false) {
     const next = applyProjectTaskActivities(tree, activities);
     lastDisplay.current = stabilizeProjectTree(lastDisplay.current, next);
     return lastDisplay.current;
-  }, [tree, activity.items, registry, revision]);
+  }, [tree, activity.items, registry]);
   return useMemo(
     () => ({
       tree: displayedTree,

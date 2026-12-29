@@ -62,6 +62,9 @@ export function ModelRowInput({
     resolve: onResolveDraft,
   });
   const { draft } = editor;
+  const resetEditor = editor.reset;
+  const changeEditor = editor.change;
+  const commitEditor = editor.commit;
   const [draftErrorField, setDraftErrorField] = useState<
     | "id"
     | "contextWindow"
@@ -73,11 +76,11 @@ export function ModelRowInput({
   >(null);
 
   const updateDraft = (patch: Parameters<typeof editor.change>[0]) => {
-    editor.change(patch);
+    changeEditor(patch);
     setDraftErrorField(null);
   };
-  const commitDraft = async (): Promise<boolean> => {
-    const result = await editor.commit();
+  const commitDraft = useCallback(async (): Promise<boolean> => {
+    const result = await commitEditor();
     if (result.status === "invalid") {
       setDraftErrorField(result.field);
       return false;
@@ -85,23 +88,23 @@ export function ModelRowInput({
     setDraftErrorField(null);
     await onCommit(result.model, draftBasedOnRevision);
     return true;
-  };
+  }, [commitEditor, draftBasedOnRevision, onCommit]);
 
   const cancelMetadataDialog = useCallback(() => {
-    editor.reset(model);
+    resetEditor(model);
     setDraftErrorField(null);
     setCommitErrorMessage(null);
     setMetadataDialogOpen(false);
-  }, [model]);
+  }, [model, resetEditor]);
 
   const openMetadataDialog = useCallback(() => {
     setEditingModel(model);
-    editor.reset(model);
+    resetEditor(model);
     setDraftErrorField(null);
     setCommitErrorMessage(null);
     setDraftBasedOnRevision(settingsRevision);
     setMetadataDialogOpen(true);
-  }, [model, settingsRevision]);
+  }, [model, resetEditor, settingsRevision]);
 
   const handleMetadataDialogOpenChange = useCallback(
     (open: boolean) => {

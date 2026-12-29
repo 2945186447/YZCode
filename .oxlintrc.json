@@ -7,6 +7,13 @@
   },
   "overrides": [
     {
+      // Lowering golden fixture 必须保留生成器产出的 eval 形态；它不是可执行产品源码。
+      "files": ["**/apps/zcode-cli/packages/dynamic-workflow/tests/lowering/expected/holes.js"],
+      "rules": {
+        "no-eval": "off"
+      }
+    },
+    {
       // 在 override 中只增加 Hooks 规则，保留原插件，避免开启全部 React 默认规则。
       "files": ["**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"],
       "plugins": ["unicorn", "typescript", "oxc", "react"],

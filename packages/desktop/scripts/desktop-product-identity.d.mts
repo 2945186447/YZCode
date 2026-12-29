@@ -1,9 +1,7 @@
 /**
  * 手写声明的原因：`desktop-product-identity.mjs` 是构建脚本与 main 进程共用的 ESM 模块，
  * 仓库未开启 allowJs，缺少本文件时 TS 会把它整体当成隐式 any，main 侧调用点就失去类型校验。
- * 合并冲突原因：本文件曾停留在旧接口（identity 上带 artifactSuffix、只有单轴的
- * resolveWindowsAppUserModelId），而实现已把「产品身份 flavor」和「后端环境 artifactSuffix」拆成两轴，
- * 导致 main/index.ts 导入 resolveWindowsAppUserModelIdForFlavor 时报 TS2724。
+ * YZCode 只使用一种身份；preview 参数/映射作为既有调用方的兼容接口保留，解析结果始终相同。
  * 改 .mjs 导出时必须同步本文件。
  */
 export type DesktopProductFlavor = "production" | "preview";

@@ -11,8 +11,8 @@ describe("protocol slash command surface", () => {
     const tempRoot = await mkdtemp(join(tmpdir(), "zcode-protocol-slash-"));
     const workspace = join(tempRoot, "workspace");
     const home = join(tempRoot, "home");
-    const projectCommands = join(workspace, ".zcode", "commands");
-    const userCommands = join(home, ".zcode", "commands");
+    const projectCommands = join(workspace, ".yzcode", "commands");
+    const userCommands = join(home, ".yzcode", "commands");
 
     try {
       await mkdir(projectCommands, { recursive: true });
@@ -76,7 +76,7 @@ describe("protocol slash command surface", () => {
     const tempRoot = await mkdtemp(join(tmpdir(), "zcode-custom-command-prompt-"));
     const workspace = join(tempRoot, "workspace");
     const home = join(tempRoot, "home");
-    const userCommands = join(home, ".zcode", "commands");
+    const userCommands = join(home, ".yzcode", "commands");
 
     try {
       await mkdir(workspace, { recursive: true });
@@ -120,7 +120,7 @@ describe("protocol slash command surface", () => {
     const tempRoot = await mkdtemp(join(tmpdir(), "zcode-builtin-workflow-"));
     const workspace = join(tempRoot, "workspace");
     const home = join(tempRoot, "home");
-    const userCommands = join(home, ".zcode", "commands");
+    const userCommands = join(home, ".yzcode", "commands");
     try {
       await mkdir(workspace, { recursive: true });
       await mkdir(userCommands, { recursive: true });
@@ -170,7 +170,7 @@ describe("protocol slash command surface", () => {
       expect(prompt).toContain("built-in /init command");
       expect(prompt).toContain("AGENTS.md");
       expect(prompt).toContain(join(workspace, "AGENTS.md"));
-      expect(prompt).toContain(join(workspace, ".zcode", "AGENTS.md"));
+      expect(prompt).toContain(join(workspace, ".yzcode", "AGENTS.md"));
       expect(prompt).toContain(join(workspace, ".agents", "AGENTS.md"));
       expect(prompt).toContain("they already have an instructions file");
       expect(prompt).not.toContain("Do not create CLAUDE.md or AGNENTS.md");
@@ -236,7 +236,7 @@ describe("protocol slash command surface", () => {
       });
 
       expect(prompt).not.toContain("```!");
-      expect(prompt).toContain(`the /ralph-loop command file (user/plugin), not from ZCode.`);
+      expect(prompt).toContain(`the /ralph-loop command file (user/plugin), not from YZCode.`);
       // 命令文本自带 "/scripts/..."，期望值不能用 join() 拼平台分隔符；工作区变量由 Bash 环境提供，保持原文。
       // Windows 上插件路径改写成正斜杠，期望值按同一规则换算；POSIX 路径不受影响。
       expect(prompt).toContain(
@@ -250,7 +250,7 @@ describe("protocol slash command surface", () => {
   it("hands session variables to Bash and reports missing skill context without execution", async () => {
     const tempRoot = await mkdtemp(join(tmpdir(), "zcode-command-runtime-context-"));
     const home = join(tempRoot, "home");
-    const commands = join(home, ".zcode", "commands");
+    const commands = join(home, ".yzcode", "commands");
     try {
       await mkdir(commands, { recursive: true });
       for (const variable of ["CLAUDE_SESSION_ID", "CLAUDE_SKILL_DIR"]) {

@@ -29,7 +29,7 @@ describe("预装工具发布身份隔离（待审核，仅 macOS）", () => {
       }));
       expect(primary.packaged).toBe(false);
       const artifact = join(process.env.ZCODE_E2E_ARTIFACT_DIR!, "lop27-preview");
-      const productName = "ZCode LOP27 Preview";
+      const productName = "YZCode LOP27 Preview";
       const previewApp = join(artifact, "packaged", "mac-arm64", `${productName}.app`);
       const userData = join(artifact, "user-data");
       const infoPath = join(artifact, "startup.json");

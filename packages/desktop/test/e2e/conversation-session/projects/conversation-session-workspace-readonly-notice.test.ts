@@ -13,9 +13,9 @@ const HISTORY_BODY = "E2E_READONLY_NOTICE_HISTORY_BODY";
 const NOTICE = '[data-testid="v4-workspace-readonly-notice"]';
 const COPY = {
   "zh-CN":
-    "工作区目录不存在或无法访问，当前仅可查看历史记录。恢复该目录后重启 ZCode 即可继续使用。",
+    "工作区目录不存在或无法访问，当前仅可查看历史记录。恢复该目录后重启 YZCode 即可继续使用。",
   "en-US":
-    "The workspace directory does not exist or cannot be accessed. You can only view history for now. Restore the directory and restart ZCode to continue.",
+    "The workspace directory does not exist or cannot be accessed. You can only view history for now. Restore the directory and restart YZCode to continue.",
 };
 type TestWindow = Window & {
   __testActions?: { setLocale(locale: string): void; setTheme(theme: string): void };
@@ -199,8 +199,8 @@ function seedHistory(workspacePath: string) {
   // 只写 runner 的隔离 HOME；复用真实 Host/CLI 两库数据合同，不 mock 消息或目录状态。
   const home = process.env.ZCODE_E2E_HOME_DIR;
   if (!home || !DEFAULT_WORKSPACE.startsWith(home)) throw new Error("isolated HOME required");
-  const app = new DatabaseSync(join(home, ".zcode/v2/tasks-index.sqlite"));
-  const cli = new DatabaseSync(join(home, ".zcode/cli/db/db.sqlite"));
+  const app = new DatabaseSync(join(home, ".yzcode/v2/tasks-index.sqlite"));
+  const cli = new DatabaseSync(join(home, ".yzcode/cli/db/db.sqlite"));
   try {
     const projectId = app
       .prepare("SELECT project_id FROM project_roots WHERE root_path=? LIMIT 1")

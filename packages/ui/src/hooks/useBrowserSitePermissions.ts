@@ -50,8 +50,9 @@ export function useBrowserSitePermissions(origin: string, enabled: boolean) {
   useEffect(() => {
     if (!enabled) return;
     void refresh();
+    const currentGeneration = generation;
     return () => {
-      generation.current++;
+      currentGeneration.current++;
     };
   }, [enabled, origin, platform, refresh]);
 

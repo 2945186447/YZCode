@@ -291,7 +291,16 @@ export function useDraftConfigControl(params: {
         ? { migration: { source: "rootDraft" as const, base: saved.modelSelection } }
         : {}),
     };
-  }, [scopeKey]);
+  }, [
+    navigationInitialization,
+    rootScope,
+    scopeId,
+    scopeKey,
+    sessionId,
+    workspaceIdentity,
+    workspaceKey,
+    workspacePath,
+  ]);
   const [storedState, setStoredState] = useState(loadedScope);
   const stagedContentRef = useRef<
     | (ComposerDraftPersistenceTarget & {
@@ -570,7 +579,12 @@ export function useDraftConfigControl(params: {
       pending.baseDraft = currentState.draft;
       pending.persist = draftPersistenceRef.current;
     }
-  }, [currentState.draft, scopeKey, scopePersistenceTarget]);
+  }, [
+    bumpScopeContentRevision,
+    currentState.draft,
+    scopeKey,
+    scopePersistenceTarget,
+  ]);
   useEffect(
     () => () => {
       const pending = stagedContentRef.current;
@@ -583,7 +597,7 @@ export function useDraftConfigControl(params: {
       });
       stagedContentRef.current = null;
     },
-    [scopeKey],
+    [bumpScopeContentRevision, scopeKey, scopePersistenceTarget],
   );
   const lastPersistedDraftRef = useRef<V4ComposerDraft | null>(null);
   useEffect(() => {
@@ -628,7 +642,14 @@ export function useDraftConfigControl(params: {
       persistDraft(next);
       lastPersistedDraftRef.current = next;
     },
-    [isCurrentScope, mergeStagedContent, persistDraft, scopePersistenceTarget],
+    [
+      bumpScopeContentRevision,
+      isCurrentScope,
+      mergeStagedContent,
+      persistDraft,
+      scopeKey,
+      scopePersistenceTarget,
+    ],
   );
   const updateDraftConfig = useCallback(
     (update: (current: Partial<SessionConfigState>) => Partial<SessionConfigState>) => {
@@ -858,7 +879,13 @@ export function useDraftConfigControl(params: {
         setStoredState(nextState);
       }
     },
-    [incarnation, isCurrentScope, scopeKey, scopePersistenceTarget],
+    [
+      bumpScopeContentRevision,
+      incarnation,
+      isCurrentScope,
+      scopeKey,
+      scopePersistenceTarget,
+    ],
   );
   const captureComposerContentLifecycleCommit = useCallback(() => {
     const target = scopePersistenceTarget;
@@ -1075,6 +1102,7 @@ export function useDraftConfigControl(params: {
       workspaceIdentity,
       workspacePath,
       rootScope,
+      createDraftPersistence,
     ],
   );
 

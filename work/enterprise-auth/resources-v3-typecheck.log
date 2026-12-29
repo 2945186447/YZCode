@@ -1,0 +1,18 @@
+
+> zcode@4.3.0 typecheck C:\Users\24531\Desktop\Aias\YZCode_go\YZCode
+> pnpm --filter @zcode/session-control typecheck && tsc -b packages/shared/tsconfig.testing.json packages/rpc packages/provider packages/provider-node packages/shared packages/design-runtime packages/services packages/client packages/server packages/zcode-server-cli packages/ui apps/dev-docs packages/e2e-report packages/desktop/tsconfig.main.json packages/desktop/tsconfig.host.json packages/desktop/tsconfig.renderer-services.json packages/desktop/tsconfig.e2e.json packages/plugin-api && tsc -p packages/zcode-cua --noEmit
+
+apps/zcode-cli                           |  WARN  Unsupported engine: wanted: {"node":"24.14.0"} (current: {"node":"v24.24.0","pnpm":"10.33.2"})
+
+> @zcode/session-control@ typecheck C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\packages\session-control
+> tsc --noEmit -p tsconfig.json
+
+packages/ui/src/enterprise-auth/EnterpriseModelSettings.tsx(121,33): error TS2322: Type '"error" | "connecting" | "connected" | "failed" | "disconnected" | "untrusted" | "unknown"' is not assignable to type 'McpServerStatus | undefined'.
+  Type '"failed"' is not assignable to type 'McpServerStatus | undefined'.
+packages/ui/src/settings/McpSettingsSection.tsx(1206,35): error TS2339: Property 'mcpAgents' does not exist on type '{ configRevision: number; modelCatalogSchemaVersion: 2; modelCapabilities: { id: string; provider: string; model: string; displayName: string; apiTypes: ("openai-chat-completions" | "openai-responses")[]; sortOrder: number; modelConfig: { ...; }; updatedAt: string; modelConfigByApiType?: Partial<...> | undefined; }[...'.
+packages/ui/src/settings/McpSettingsSection.tsx(1206,53): error TS7006: Parameter 'item' implicitly has an 'any' type.
+packages/desktop/src/enterprise-auth/stdioMcp.ts(53,33): error TS2345: Argument of type 'string | number | undefined' is not assignable to parameter of type 'string | number'.
+  Type 'undefined' is not assignable to type 'string | number'.
+packages/desktop/src/enterprise-auth/stdioMcp.ts(55,20): error TS2345: Argument of type 'string | number | undefined' is not assignable to parameter of type 'string | number'.
+  Type 'undefined' is not assignable to type 'string | number'.
+ ELIFECYCLE  Command failed with exit code 2.

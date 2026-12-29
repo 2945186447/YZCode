@@ -84,7 +84,6 @@ import {
   ChatErrorBanner,
   resolveChatErrorBannerDisplayMessage,
   shouldSuppressChatErrorBanner,
-  type ChatErrorBannerModelConfigTarget,
 } from "@/ChatErrorBanner.js";
 import {
   Attachment,
@@ -521,10 +520,6 @@ export interface ConversationComposerProps {
   /** v4 会话级错误（snapshot.control.lastError），展示在输入框上方。 */
   error?: ZCodeUiError | null;
   onDismissError?: () => void;
-  /** 无可用模型横幅的恢复动作；由 SessionPane 注入壳层导航，组件不直接操作 tab。 */
-  onOpenModelSettings?: () => void;
-  onOpenModelUpgrade?: () => void;
-  modelConfigTarget?: ChatErrorBannerModelConfigTarget;
   onOpenCodeViewer?: (source: CodeViewerSource) => void;
   /**
    * 附件预览 tab 入口（docs/ui/chat-file-attachments.md「附件预览落点」）。只在有右侧面板的
@@ -642,9 +637,6 @@ function ConversationComposerImpl({
   modelGuide = null,
   error,
   onDismissError,
-  onOpenModelSettings,
-  onOpenModelUpgrade,
-  modelConfigTarget = "local",
   onOpenCodeViewer,
   onOpenAttachmentPreview,
   listenAddToChatEvents = true,
@@ -878,13 +870,13 @@ function ConversationComposerImpl({
     (event: DragEvent<HTMLElement>) => {
       attachmentsApi.handleDragOverComposer(event);
     },
-    [attachmentsApi.handleDragOverComposer],
+    [attachmentsApi],
   );
   const handleConversationDragLeave = useCallback(
     (event: DragEvent<HTMLElement>) => {
       attachmentsApi.handleDragLeaveComposer(event);
     },
-    [attachmentsApi.handleDragLeaveComposer],
+    [attachmentsApi],
   );
   const handleConversationDrop = useCallback(
     (event: DragEvent<HTMLElement>) => {
@@ -905,7 +897,7 @@ function ConversationComposerImpl({
       }
       attachmentsApi.handleDropComposer(event);
     },
-    [attachmentsApi.handleDropComposer, updateText, workspaceIdentity, workspacePath],
+    [attachmentsApi, updateText, workspaceIdentity, workspacePath],
   );
   const conversationDragKind = workspaceFileDragging
     ? "workspace"
@@ -1126,7 +1118,7 @@ function ConversationComposerImpl({
     if (!draftScopeId.startsWith(V4_DRAFT_SCOPE_ROOT)) return;
     const attachments = consumeV4ComposerDraftAttachments(workspaceKey, draftFocusVersion);
     if (attachments) attachmentsApi.restoreDraftAttachments(attachments);
-  }, [draftFocusVersion, draftScopeId, workspaceKey, attachmentsApi.restoreDraftAttachments]);
+  }, [draftFocusVersion, draftScopeId, workspaceKey, attachmentsApi]);
   const pendingFocusRef = useRef(false);
   // 本次 focus 是否由程序触发（见 flushPendingFocus），供 send_input_focus 过滤非用户动作。
   const programmaticFocusRef = useRef(false);
@@ -1349,6 +1341,8 @@ function ConversationComposerImpl({
     snapshotDraftOfEditor,
     updateText,
     updateComposerContent,
+    composerDraft,
+    workspaceKey,
     workspaceIdentity,
     workspacePath,
     replaceComposerDraft,
@@ -1413,20 +1407,23 @@ function ConversationComposerImpl({
     if (typeof window === "undefined") return;
     const commitLifecycleContent = captureComposerContentLifecycleCommit();
     const flush = () => persistDraftNow(draftScopeRef.current);
+    const activeSubmissionRef = activeSubmissionDraftTransactionRef;
+    const draftPersistTimer = draftPersistTimerRef;
+    const commandResolutionCleanups = commandResolutionCleanupsRef;
     window.addEventListener("pagehide", flush);
     window.addEventListener("blur", flush);
     return () => {
-      if (!activeSubmissionDraftTransactionRef.current?.matchesTarget(composerDraftScopeToken)) {
+      if (!activeSubmissionRef.current?.matchesTarget(composerDraftScopeToken)) {
         commitLifecycleContent(snapshotDraftOfEditor());
       }
       window.removeEventListener("pagehide", flush);
       window.removeEventListener("blur", flush);
-      if (draftPersistTimerRef.current !== null) {
-        window.clearTimeout(draftPersistTimerRef.current);
-        draftPersistTimerRef.current = null;
+      if (draftPersistTimer.current !== null) {
+        window.clearTimeout(draftPersistTimer.current);
+        draftPersistTimer.current = null;
       }
-      for (const cleanup of commandResolutionCleanupsRef.current) cleanup();
-      commandResolutionCleanupsRef.current.clear();
+      for (const cleanup of commandResolutionCleanups.current) cleanup();
+      commandResolutionCleanups.current.clear();
     };
   }, [
     captureComposerContentLifecycleCommit,
@@ -2005,7 +2002,6 @@ function ConversationComposerImpl({
       sessionId,
       snapshotDraftOfEditor,
       updateText,
-      updateComposerContent,
       webElementContexts,
       pptxElementReferences,
       workspaceIdentity,
@@ -2706,6 +2702,7 @@ function ConversationComposerImpl({
     composerMediaPreviewItems,
     orderedComposerAttachments,
     isHiddenWebElementScreenshot,
+    videoAttachmentPreviewTitle,
     intl,
     locale,
     removeCodeCommentContext,
@@ -2714,7 +2711,6 @@ function ConversationComposerImpl({
     removePluginUiContext,
     removePptxElementReference,
     conversationSelectionReferences,
-    pendingShareContext,
     pillWebElementContexts,
     pluginUiContexts,
     pptxElementReferences,
@@ -2877,6 +2873,8 @@ function ConversationComposerImpl({
       canSend,
       activeConfigPicker,
       composerPhase,
+      intl,
+      isMobileTextInputViewport,
       voiceInput.available,
       voiceInput.state,
       voiceInput.toggle,
@@ -2899,7 +2897,6 @@ function ConversationComposerImpl({
       highspeedPresented,
       highspeedSweepActive,
       isWebRemoteControl,
-      mode,
       handleSelectModelTrace,
       modelSelectionReload,
       modelSelectionRefresh,
@@ -2917,8 +2914,6 @@ function ConversationComposerImpl({
       resolvedSendTooltipTitle,
       sendTooltipOpen,
       remoteAvailable,
-      sendShortcut,
-      sendTooltipTitle,
       sessionId,
       pluginUiSessionId,
       showStopControl,
@@ -3057,9 +3052,6 @@ function ConversationComposerImpl({
             }
             onRetry={onRetryError}
             onDismiss={onDismissError}
-            onOpenModelSettings={onOpenModelSettings}
-            onOpenUpgrade={onOpenModelUpgrade}
-            modelConfigTarget={modelConfigTarget}
           />
         </div>
       ) : null}

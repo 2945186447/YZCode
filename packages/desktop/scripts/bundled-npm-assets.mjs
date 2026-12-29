@@ -41,7 +41,7 @@ const NPM_RUN_SCRIPT_HIDDEN_SPAWN_OPTIONS = `  const spawnOpts = {
     stdio,
     cwd: path,
     shell: scriptShell,
-    // ZCode 修改：外层隐藏参数不递归；Electron Node 的 npm 子 shell 需单独隐藏空白窗口。
+    // YZCode 修改：外层隐藏参数不递归；Electron Node 的 npm 子 shell 需单独隐藏空白窗口。
     windowsHide: process.platform === 'win32' && process.versions.electron !== undefined,
   }`;
 // npm help 不受支持；去掉文档与 man 页省下约 3MB。

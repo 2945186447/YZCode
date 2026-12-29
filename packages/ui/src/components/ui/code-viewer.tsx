@@ -20,7 +20,6 @@ import type { CodeCommentPreview, CodeCommentRange } from "@/lib/codeCommentCont
 import { isDarkCodePreviewTheme } from "@/lib/codePreviewPreferences.js";
 import { DIFFS_PREFERRED_HIGHLIGHTER } from "@/lib/diffsHighlighterEngine.js";
 import {
-  formatCommandShortcutLabel,
   isAppleKeyboardPlatform,
   type KeyboardShortcutPlatformInfo,
 } from "@/lib/keyboardShortcuts.js";
@@ -237,14 +236,6 @@ export function isCodeCommentCancelShortcut(
   return event.key === "Escape";
 }
 
-export function formatCodeCommentSubmitShortcutLabel(platformInfo?: KeyboardShortcutPlatformInfo) {
-  return formatCommandShortcutLabel("↵", platformInfo);
-}
-
-export function formatCodeCommentCancelShortcutLabel() {
-  return "Esc";
-}
-
 function patchCodeCommentUtilityButtons(root: ParentNode, label: string) {
   for (const button of root.querySelectorAll<HTMLButtonElement>("button[data-utility-button]")) {
     button.title = label;
@@ -385,10 +376,8 @@ function CommentDraft({
   onCancel: () => void;
 }) {
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
-  const cancelShortcutLabel = formatCodeCommentCancelShortcutLabel();
-  const cancelLabel = `${labels.cancelComment} (${cancelShortcutLabel})`;
-  const submitShortcutLabel = formatCodeCommentSubmitShortcutLabel();
-  const submitLabel = `${labels.submitComment} (${submitShortcutLabel})`;
+  const cancelLabel = labels.cancelComment;
+  const submitLabel = labels.submitComment;
 
   useEffect(() => {
     const frameId = requestAnimationFrame(() => {

@@ -295,7 +295,7 @@ describe("ZCodeProtocolAgentServer", () => {
     });
   });
 
-  it("maps core tool events into typed ZCode session event payloads", () => {
+  it("maps core tool events into typed YZCode session event payloads", () => {
     const mapped = zcodeSessionEventSchema.parse(
       mapSessionEvent({
         id: "evt_tool_1" as SessionEvent["id"],
@@ -1897,7 +1897,7 @@ describe("ZCodeProtocolAgentServer", () => {
               headers: [],
               oauth: {
                 type: "authorization_code",
-                clientName: "ZCode",
+                clientName: "YZCode",
               },
             },
           ],
@@ -1978,7 +1978,7 @@ describe("ZCodeProtocolAgentServer", () => {
               headers: [],
               oauth: {
                 type: "authorization_code",
-                clientName: "ZCode",
+                clientName: "YZCode",
               },
             },
           ],
@@ -2046,7 +2046,7 @@ describe("ZCodeProtocolAgentServer", () => {
               headers: [],
               oauth: {
                 type: "authorization_code",
-                clientName: "ZCode",
+                clientName: "YZCode",
               },
             },
           ],
@@ -3297,7 +3297,7 @@ describe("ZCodeProtocolAgentServer", () => {
         params: { workspace },
       }),
     );
-    expect(created.protocol).toEqual({ name: "ZCode Protocol", version: 1 });
+    expect(created.protocol).toEqual({ name: "YZCode Protocol", version: 1 });
     expect(created.session.workspace.workspaceKey).toBe(workspace.workspaceKey);
 
     const read = zcodeSessionStateSnapshotSchema.parse(
@@ -4197,7 +4197,7 @@ describe("ZCodeProtocolAgentServer", () => {
       expect(logs).toContainEqual(
         expect.objectContaining({
           level: "warn",
-          message: "ZCode Protocol runtime preferences request timed out",
+          message: "YZCode Protocol runtime preferences request timed out",
           context: expect.objectContaining({
             errorCode: -32022,
             scope: "runtime-materialization",
@@ -4334,7 +4334,7 @@ describe("ZCodeProtocolAgentServer", () => {
 
     expect(stopActiveForegroundExecution).toHaveBeenCalledOnce();
     expect(stopActiveForegroundExecution).toHaveBeenCalledWith({
-      reason: "ZCode Protocol owner disconnected",
+      reason: "YZCode Protocol owner disconnected",
     });
     expect(activeAbortController.signal.aborted).toBe(true);
     expect(activeAbortController.signal.reason).toBe(disconnectError);
@@ -5466,7 +5466,7 @@ describe("ZCodeProtocolAgentServer", () => {
             filename: "pasted-text.txt",
             mimeType: "text/plain",
             sizeBytes: 8192,
-            localPath: "/tmp/.zcode/tmp/paste-attachments/2026-06-30/pasted-text.txt",
+            localPath: "/tmp/.yzcode/tmp/paste-attachments/2026-06-30/pasted-text.txt",
             sourceKind: "clipboard-text",
           },
           {
@@ -5485,7 +5485,7 @@ describe("ZCodeProtocolAgentServer", () => {
       attachments: [
         { path: "/tmp/report.pdf", type: "pdf" },
         {
-          path: "/tmp/.zcode/tmp/paste-attachments/2026-06-30/pasted-text.txt",
+          path: "/tmp/.yzcode/tmp/paste-attachments/2026-06-30/pasted-text.txt",
           sourceKind: "clipboard-text",
           type: "file",
         },
@@ -6717,7 +6717,7 @@ describe("ZCodeProtocolAgentServer", () => {
     );
 
     await vi.waitFor(() => {
-      expect(abortReasons).toContain("ZCode Protocol goal paused");
+      expect(abortReasons).toContain("YZCode Protocol goal paused");
     });
     expect(target?.status).toBe("paused");
     expect(pauseResult).toMatchObject({
@@ -6837,7 +6837,7 @@ describe("ZCodeProtocolAgentServer", () => {
     });
 
     await vi.waitFor(() => {
-      expect(abortReasons).toContain("ZCode Protocol session stopped");
+      expect(abortReasons).toContain("YZCode Protocol session stopped");
     });
     expect(goalResult.startedTurn).toBe(true);
     expect(target?.status).toBe("paused");

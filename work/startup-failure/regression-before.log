@@ -1,0 +1,52 @@
+
+> zcode@4.2.0 test:engineering C:\Users\24531\Desktop\Aias\YZCode_go\YZCode
+> vitest run --project engineering "packages/desktop/test/frozenProjectMigration.test.ts"
+
+
+ RUN  v4.1.4 C:/Users/24531/Desktop/Aias/YZCode_go/YZCode
+
+ ❯ |engineering| packages/desktop/test/frozenProjectMigration.test.ts (2 tests | 2 failed) 15ms
+     × 0006 校验值与已发布账本完全一致 11ms
+     × 校验不匹配保留稳定错误类别与迁移 ID 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |engineering| packages/desktop/test/frozenProjectMigration.test.ts > 冻结项目迁移与 YZCode 追加升级 > 0006 校验值与已发布账本完全一致
+AssertionError: expected '9a46b8bddc0b29055f759b1287e400f7603b3…' to be '688bfe3cb7548ffb5ccbade2f5d71c05b1445…' // Object.is equality
+
+Expected: "688bfe3cb7548ffb5ccbade2f5d71c05b14452a2aa32e5ace2e60f313680eaa4"
+Received: "9a46b8bddc0b29055f759b1287e400f7603b3f5f6b1c4969c7759b0bccca0d26"
+
+ ❯ packages/desktop/test/frozenProjectMigration.test.ts:14:67
+     12| describe("冻结项目迁移与 YZCode 追加升级", () => {
+     13|   it("0006 校验值与已发布账本完全一致", () => {
+     14|     expect(createHash("sha256").update(sql.trim()).digest("hex")).toBe…
+       |                                                                   ^
+     15|   });
+     16|   it("校验不匹配保留稳定错误类别与迁移 ID", () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |engineering| packages/desktop/test/frozenProjectMigration.test.ts > 冻结项目迁移与 YZCode 追加升级 > 校验不匹配保留稳定错误类别与迁移 ID
+AssertionError: expected 'sql_failed' to be 'checksum_mismatch' // Object.is equality
+
+Expected: "checksum_mismatch"
+Received: "sql_failed"
+
+ ❯ packages/desktop/test/frozenProjectMigration.test.ts:18:49
+     16|   it("校验不匹配保留稳定错误类别与迁移 ID", () => {
+     17|     const error = new MigrationChecksumError("0006_default_workspace_t…
+     18|     expect(classifyDatabaseStartupError(error)).toBe("checksum_mismatc…
+       |                                                 ^
+     19|     expect(databaseStartupErrorDetails(error)).toEqual({ migrationId: …
+     20|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  16:09:17
+   Duration  6.36s (transform 2.02s, setup 114ms, import 5.80s, tests 15ms, environment 0ms)
+
+ ELIFECYCLE  Command failed with exit code 1.

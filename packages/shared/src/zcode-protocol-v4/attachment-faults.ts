@@ -15,18 +15,6 @@ export const ZCODE_ATTACHMENT_FAULT_CODES = {
   readUnsupported: "fault.attachment.readUnsupported",
   /** ref 指向的路径存在但不是普通文件。 */
   statNotFile: "fault.attachment.statNotFile",
-  /** share stat 的目标行/ref 不在当前会话投影里，拒绝授权。 */
-  shareStatNotAuthorized: "fault.attachment.shareStatNotAuthorized",
-  /** share read 的目标行/ref 不在当前会话投影里，拒绝授权。 */
-  shareReadNotAuthorized: "fault.attachment.shareReadNotAuthorized",
-  /** share stat 所在连接不受信。 */
-  shareStatConnectionUntrusted: "fault.attachment.shareStatConnectionUntrusted",
-  /** share read 所在连接不受信。 */
-  shareReadConnectionUntrusted: "fault.attachment.shareReadConnectionUntrusted",
-  /** 附件已从磁盘消失（ENOENT 等确定性缺失）。 */
-  shareStatNotFound: "fault.attachment.shareStatNotFound",
-  /** 附件真实大小超出 stat 协议能表达的上界。 */
-  shareStatTooLarge: "fault.attachment.shareStatTooLarge",
   /** 附件字节数超出预览/读取通道上限，无法搬运。 */
   previewTooLarge: "fault.attachment.previewTooLarge",
   /** 读取结果不是可预览媒体类型。 */

@@ -154,6 +154,8 @@ export function useWorkspaceSessionsIndexItems(
   const previousItemsRef = useRef<ZCodeTaskMeta[]>([]);
   const previousHydratingRef = useRef<string[]>([]);
   return useMemo(() => {
+    void signature;
+    void tick;
     const metas: ZCodeTaskMeta[] = [];
     const hydratingEndpointKeys = new Set<string>();
     const sourceRevisionByScopeKey: Record<string, string> = {};
@@ -210,7 +212,7 @@ export function useWorkspaceSessionsIndexItems(
       sourceRevisionByScopeKey,
       hydratingEndpointKeys: hydrating,
     };
-  }, [signature, subscriptionSet, tick]);
+  }, [baseAgentService, signature, subscriptionSet, tick]);
 }
 
 function buildSummaryIdentityKey(scope: WorkspaceSessionsIndexScope, sessionId: string): string {

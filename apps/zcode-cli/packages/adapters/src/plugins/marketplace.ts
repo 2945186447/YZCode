@@ -25,7 +25,10 @@ import {
 import { enumeratePluginComponents, type PluginComponentGroup } from "./plugin-components.js";
 import { applyNetworkEgressEnv } from "../network/subprocess-env.js";
 import { createNodeWebFetchHttpClientAdapter } from "../http/index.js";
-import { writeCdnOfficialMarketplacePartition } from "./official-marketplace.js";
+import {
+  isRetiredOfficialPlugin,
+  writeCdnOfficialMarketplacePartition,
+} from "./official-marketplace.js";
 import {
   isZipPluginUrlSource,
   readZipPluginSourceSha256,
@@ -202,7 +205,7 @@ export function buildMarketplaceGitEnv(
 ): Record<string, string> {
   const env = sanitizeZCodeRuntimeEnv(sourceEnv);
   // marketplace 安装会启动 Git 子进程，不能只依赖父进程继承的 shell 代理。
-  // 这里统一从 ZCode 显式网络环境恢复 HTTP(S)/NO_PROXY/CA，避免安装按钮卡到协议超时。
+  // 这里统一从 YZCode 显式网络环境恢复 HTTP(S)/NO_PROXY/CA，避免安装按钮卡到协议超时。
   return applyNetworkEgressEnv(env, { sourceEnv });
 }
 
@@ -786,7 +789,9 @@ export async function saveInstalledPlugins(
 }
 
 export function listInstalledPluginRecords(storageRoot: string): InstalledPluginRecord[] {
-  return loadInstalledPluginsSync(storageRoot).plugins;
+  return loadInstalledPluginsSync(storageRoot).plugins.filter(
+    (record) => !isRetiredOfficialPlugin(record.marketplace, record.name),
+  );
 }
 
 /** 安装记录对应的插件根目录：记录没有 installPath 时按缓存目录规则推出。启动与实时清单共用。 */
@@ -2214,14 +2219,19 @@ function parseMarketplaceManifest(value: unknown): PluginMarketplaceManifest | n
 function normalizeMarketplaceManifest(
   value: PluginMarketplaceManifest | Record<string, unknown>,
 ): PluginMarketplaceManifest {
-  if (isPluginMarketplaceManifest(value)) return value;
+  if (isPluginMarketplaceManifest(value)) {
+    return {
+      ...value,
+      plugins: value.plugins.filter((entry) => !isRetiredOfficialPlugin(value.name, entry.name)),
+    };
+  }
   const metadata = isRecord(value.metadata) ? value.metadata : {};
   const plugins = Array.isArray(value.plugins)
     ? value.plugins
         .filter(isRecord)
         .map((entry): PluginMarketplaceEntry | null => {
           const name = typeof entry.name === "string" ? entry.name.trim() : "";
-          if (name.length === 0) return null;
+          if (name.length === 0 || isRetiredOfficialPlugin(String(value.name), name)) return null;
           const dependencies = Array.isArray(entry.dependencies)
             ? entry.dependencies
                 .map(normalizeDependencyRef)
@@ -2552,7 +2562,7 @@ function pushManifestCompatibilityDiagnostics(input: {
     if (key in input.manifest) {
       input.diagnostics.push({
         code: "plugin_unsupported_component",
-        message: `Plugin component is diagnostic-only in this ZCode runtime: ${key}`,
+        message: `Plugin component is diagnostic-only in this YZCode runtime: ${key}`,
         path: input.manifestPath,
         pluginId: input.pluginId,
         severity: "warning",
@@ -3006,5 +3016,7 @@ export async function listInstalledPluginRecordsAsync(
   } catch {
     parsed = undefined;
   }
-  return normalizeInstalledPluginsState(parsed).plugins;
+  return normalizeInstalledPluginsState(parsed).plugins.filter(
+    (record) => !isRetiredOfficialPlugin(record.marketplace, record.name),
+  );
 }

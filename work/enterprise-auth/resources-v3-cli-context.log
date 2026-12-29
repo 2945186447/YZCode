@@ -1,0 +1,46 @@
+
+> zcode@4.3.0 architecture:context C:\Users\24531\Desktop\Aias\YZCode_go\YZCode
+> node scripts/architecture/architecture-check.mjs context "cli-subagent-config"
+
+# Architecture context: cli-subagent-config
+owner: agent
+managed: true
+requires: shared
+layers: domain
+
+## Files
+- apps/zcode-cli/packages/bootstrap/src/runtime-subagents/module.ts
+- apps/zcode-cli/packages/bootstrap/src/runtime-subagents/contract.example.ts
+- apps/zcode-cli/packages/bootstrap/src/runtime-subagents/contract.ts
+- apps/zcode-cli/packages/bootstrap/tests/runtime-subagents/contract.test.ts
+- public: apps/zcode-cli/packages/bootstrap/src/runtime-subagents/index.ts
+- public: apps/zcode-cli/packages/bootstrap/src/runtime-subagents/contract.ts
+
+## Contract
+### apps/zcode-cli/packages/bootstrap/src/runtime-subagents/CONTRACT.md
+
+# CLI subagent configuration
+
+纯解析模块，独立 CLI loader 注入文本和禁用状态；Host ready 快照直接使用，不重复解析。解析保留来源、namespace 与诊断，fallback 只提供空的动态配置，不能读取磁盘或恢复旧模板。
+
+初始化和每轮读取时序继续由 bootstrap owner 负责；本模块不拥有缓存、子会话或副作用。
+
+
+### apps/zcode-cli/packages/bootstrap/src/runtime-subagents/contract.ts
+
+```ts
+import type { SubagentRuntimeState } from "@zcode/shared";
+/** 文件 IO 由 loader 完成；本模块只解析注入文本，不读取磁盘或补充 Host 快照。 */
+export interface RuntimeSubagentConfiguration {
+  documents: { content: string; path: string; namespace?: string; source: "user" | "project" }[];
+  state: SubagentRuntimeState;
+}
+```
+
+## Direct dependency contracts
+- none discovered
+
+## Boundaries
+- Cross-module imports must use declared requirements and public entrypoints.
+- Add a contract example and document invariants before exposing a new capability.
+- New source files must live inside a managed module (rule: unmanaged-new-file).

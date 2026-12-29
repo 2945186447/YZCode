@@ -1,0 +1,1 @@
+PASS: bootstrap v3 split/atomic empty directories, summary identity, schema gate, Main-only MCP auth, GET405, URL binding, full response/request limits, offline display, 401 revocation.

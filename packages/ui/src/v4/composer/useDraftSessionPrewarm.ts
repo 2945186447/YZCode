@@ -484,7 +484,7 @@ class DraftSessionPrewarmCoordinator {
     this.clearRetryTimer();
     current.retiring = true;
     current.binding = null;
-    for (const invalidate of [...current.retainers]) invalidate();
+    for (const invalidate of Array.from(current.retainers)) invalidate();
     current.retainers.clear();
     current.controller.dispose();
     this.emitBindings();
@@ -602,7 +602,10 @@ export function useDraftSessionPrewarm(params: {
     () => ({ workspaceKey, paneId, transportIdentity }),
     [paneId, transportIdentity, workspaceKey],
   );
-  const generation = useMemo(() => ({ owner }), [enabled, invalidationVersion, owner]);
+  const generation = useMemo(
+    () => ({ owner, enabled, invalidationVersion }),
+    [enabled, invalidationVersion, owner],
+  );
   const acquired = useRef<AcquiredDraftPrewarm | null>(null);
   useLayoutEffect(() => {
     if (acquired.current?.generation === generation) {
@@ -641,7 +644,7 @@ export function useDraftSessionPrewarm(params: {
       acquired.current = null;
       release();
     };
-  }, [enabled, generation, invalidationVersion, owner]);
+  }, [dispatchCommand, enabled, generation, invalidationVersion, owner, resolveInitialConfig]);
 
   const waitForSession = useMemo(
     () => createWaitForDraftSession(acquired, enabled, generation, invalidationVersion),

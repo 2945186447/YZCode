@@ -2,7 +2,7 @@
 /*
  * 本地自测用的 fake 官方 Server MCP（Streamable HTTP）。
  *
- * 用途：验证运行中的 ZCode 实际发出的官方 MCP 身份头是否正确——包括当前登录身份的 JWT、
+ * 用途：验证运行中的 YZCode 实际发出的官方 MCP 身份头是否正确——包括当前登录身份的 JWT、
  * 选中 Coding Plan 的 key、Bigmodel-Target-Type，以及 Team 场景的 organization/project。
  * 同时跟踪协议生命周期（initialize / initialized / tools/list / tools/call），把每一步是否
  * 成功、失败原因、以及工具调用的入参与结果都打印出来。
@@ -11,7 +11,7 @@
  *   node scripts/dev-official-mcp-server.mjs [--port 3999]
  *        [--mode ok|401|403|redirect|tool-quota|tool-plan-required]
  *        [--fail-on all|initialize|tools/call]
- *        [--mcp-path /api/v1/mcp/server/image_search]
+ *        [--mcp-path /api/v1/mcp/server/test_service]
  *
  * 路由形态刻意与 zcode-server 对齐（`POST /api/v1/mcp/server/:mcp_group`，gin）：非匹配路径回
  * 404、路径带尾斜杠回 307。这样把线上那两个易错点（漏 group 段、多写尾斜杠）在本地就能复现。
@@ -24,9 +24,8 @@ import { parseArgs } from "node:util";
 const { values } = parseArgs({
   options: {
     port: { default: "3999", short: "p", type: "string" },
-    // 与线上真实端点同形：/api/v1/mcp/server/:mcp_group。image_search 是服务端目前唯一注册的
-    // group（zcode-server internal/domain/servermcp/service.go 的 MCPGroupTools）。
-    "mcp-path": { default: "/api/v1/mcp/server/image_search", type: "string" },
+    // 使用独立测试 group，保留通用官方 MCP 认证故障注入入口。
+    "mcp-path": { default: "/api/v1/mcp/server/test_service", type: "string" },
     // 故障注入：验证 spec §6.3.3 的失败分类。
     //   ok          正常
     //   401         凭证被拒        -> official_auth_rejected（可观察"至多重试一次"）
@@ -425,7 +424,7 @@ server.listen(port, "127.0.0.1", () => {
   // installedPlugins 里有记录的、或 source === "official" 的插件，
   // 因此经 plugins.dirs 挂进来的 inline 插件在那里不可见（agent 侧照常加载）。
   const pluginId = `${PLUGIN_NAME}@${marketplace}`;
-  const marketRoot = `${process.env.HOME ?? "~"}/.zcode-dev-plugins/${marketplace}`;
+  const marketRoot = `${process.env.HOME ?? "~"}/.yzcode-dev-plugins/${marketplace}`;
 
   console.log(`fake 官方 MCP 已监听 ${origin}${MCP_PATH}`);
   console.log("  （路径与线上 POST /api/v1/mcp/server/:mcp_group 同形；其它路径回 404）");
@@ -460,14 +459,14 @@ JSON
   console.log("2) 在设置页「添加 marketplace」里填这个目录（注意是 marketplace 根目录，");
   console.log(`   不是插件目录）：${marketRoot}`);
   console.log("   然后在插件列表里找到 " + PLUGIN_NAME + " 并「安装」。");
-  console.log("   若之前用 plugins.dirs 挂过同名插件，先从 ~/.zcode/cli/config.json 的");
+  console.log("   若之前用 plugins.dirs 挂过同名插件，先从 ~/.yzcode/cli/config.json 的");
   console.log("   plugins.dirs 里移除，避免两个来源的同名插件互相干扰。\n");
   console.log("3) 安装后**启用**它——marketplace 安装的插件默认不启用，未启用时其 MCP 不会被解析：");
   console.log("   设置页直接打开开关即可；或写配置：");
   console.log(`
 node -e '
 const fs=require("fs"),os=require("os"),path=require("path");
-const f=path.join(os.homedir(),".zcode/cli/config.json");
+const f=path.join(os.homedir(),".yzcode/cli/config.json");
 const c=JSON.parse(fs.readFileSync(f,"utf8"));
 c.plugins=c.plugins||{};
 c.plugins.enabled=true;
@@ -485,7 +484,7 @@ pnpm dev:desktop
 `);
   console.log("   该开关只接受 http loopback，无法把凭证导向远端；不设置时一切 fail closed。");
   console.log(
-    "   正式规则是「官方 marketplace 的 plugin + origin 等于当前 ZCode API origin」。\n" +
+    "   正式规则是「官方 marketplace 的 plugin + origin 等于当前 YZCode API origin」。\n" +
       `   本地 marketplace 叫 ${marketplace}（非官方），且 origin 是 loopback，\n` +
       "   因此自测必须依赖该开关。\n",
   );

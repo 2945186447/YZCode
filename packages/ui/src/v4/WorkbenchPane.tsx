@@ -340,7 +340,7 @@ export function WorkbenchLeafPane({
       return;
     }
     handleClosePane();
-  }, [handleClosePane, isGroupPrimary, isPrimary, shell.onSessionDeleted]);
+  }, [handleClosePane, isGroupPrimary, isPrimary, shell]);
   const handleBindSession = useCallback(
     (createdSessionId: string, origin?: "draft-promotion") => {
       const shouldSyncShellActive = onBindSession(paneId, createdSessionId) !== false;
@@ -362,7 +362,7 @@ export function WorkbenchLeafPane({
       }
       handleBindSession(createdSessionId, origin);
     },
-    [handleBindSession, isPrimary, onBindSession, paneId, primaryBinding, shell.onSessionCreated],
+    [handleBindSession, isPrimary, onBindSession, paneId, primaryBinding, shell],
   );
   if (!isPrimary && !binding) {
     // sanitize/迁移保证非 primary 叶子必有绑定；此处是转移瞬间的防御渲染。

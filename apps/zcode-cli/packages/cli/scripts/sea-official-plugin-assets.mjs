@@ -26,7 +26,7 @@ const officeInvocationPaths = [
   "scripts/libreoffice-profile/user/basic/dialog.xlc",
   "scripts/libreoffice-profile/user/basic/Standard/script.xlb",
   "scripts/libreoffice-profile/user/basic/Standard/dialog.xlb",
-  "scripts/libreoffice-profile/user/basic/Standard/ZCode.xba",
+  "scripts/libreoffice-profile/user/basic/Standard/YZCode.xba",
 ];
 
 const officeViewerRuntimePaths = ["dist/server.mjs", "dist/ui/assets.json", "dist/ui/panel.html"];
@@ -101,16 +101,6 @@ export const officialSeaPlugins = [
     rootPath: join("packages", "documents-plugin"),
     // 修复原因：SEA manifest 必须与 package、plugin manifest 和官方 definition 同步，避免发布产物嵌入旧版本。
     version: "0.2.10",
-  },
-  {
-    marketplace: "zcode-plugins-official",
-    name: "image-search",
-    packageName: "@zcode/image-search-plugin",
-    requiresRuntime: false,
-    requiredSeedPaths: [".mcp.json"],
-    rootPath: join("packages", "image-search-plugin"),
-    // 修复原因：SEA manifest 必须与 package、plugin manifest 和官方 definition 同步，避免发布产物嵌入旧版本。
-    version: "0.1.1",
   },
   {
     marketplace: "zcode-plugins-official",

@@ -39,7 +39,7 @@ const TOOL_NAME = "mcp__node_repl__js";
 const OPEN_TOOL_CALL_ID = "toolu_e2e_worktree_browser_use_open";
 const CASE_TIMEOUT_MS = 300_000;
 const MAX_WARMUP_TURNS = 5;
-const MANAGED_ROOT = join(dirname(DEFAULT_WORKSPACE), ".zcode", "worktrees");
+const MANAGED_ROOT = join(dirname(DEFAULT_WORKSPACE), ".yzcode", "worktrees");
 const BASELINE_FILE = join(".zcode-e2e", "browser-use-worktree", "baseline.md");
 
 let fixtureServer: Server | null = null;
@@ -55,7 +55,7 @@ async function prepareSourceRepository(): Promise<void> {
   await mkdir(dirname(join(DEFAULT_WORKSPACE, BASELINE_FILE)), { recursive: true });
   await git(DEFAULT_WORKSPACE, "init", "-q", "-b", "main");
   await git(DEFAULT_WORKSPACE, "config", "user.email", "zcode-e2e@example.invalid");
-  await git(DEFAULT_WORKSPACE, "config", "user.name", "ZCode E2E");
+  await git(DEFAULT_WORKSPACE, "config", "user.name", "YZCode E2E");
   await writeFile(join(DEFAULT_WORKSPACE, BASELINE_FILE), "baseline\n", "utf8");
   await git(DEFAULT_WORKSPACE, "add", BASELINE_FILE);
   await git(DEFAULT_WORKSPACE, "commit", "-qm", "test: browser use worktree baseline");

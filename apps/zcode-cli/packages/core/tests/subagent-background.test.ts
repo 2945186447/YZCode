@@ -186,7 +186,7 @@ describe("subagent background notifications", () => {
       [
         ...header,
         "<status>killed</status>",
-        '<summary>Agent "Review "auth" changes" was stopped by ZCode</summary>',
+        '<summary>Agent "Review "auth" changes" was stopped by YZCode</summary>',
         note,
         "</task-notification>",
       ].join("\n"),
@@ -2171,7 +2171,7 @@ describe("subagent background notifications", () => {
   });
 
   // Agent 总在后台时每个调用都“请求后台”。禁止后台的执行若沿用上面两条的报错，每个 Agent 调用都会失败，
-  // 所以总在后台时改为前台运行，不报错（07-subagent.md「ZCode 当前实现」）。
+  // 所以总在后台时改为前台运行，不报错（07-subagent.md「YZCode 当前实现」）。
   it.each([
     ["the default agent", undefined],
     ["a profile that asks for background", "Background Reviewer"],

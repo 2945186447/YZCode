@@ -142,10 +142,10 @@ describe("CommandInbox ACK 裁决", () => {
     );
     const inbox = new CommandInbox(makeHost({ validateRowTarget }));
     const targetCwd = {
-      cwd: "/Users/dev/.zcode/worktrees/3f2a/project",
+      cwd: "/Users/dev/.yzcode/worktrees/3f2a/project",
       childSessionId: "sess_child",
       worktreeCreation: {
-        path: "/Users/dev/.zcode/worktrees/3f2a/project",
+        path: "/Users/dev/.yzcode/worktrees/3f2a/project",
         sha: "9e6d2f7",
         ref: null,
         output: "",

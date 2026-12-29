@@ -192,7 +192,7 @@ describe("MCP OAuth client credentials e2e", () => {
         url: mcpUrl,
         oauth: {
           type: "authorization_code",
-          clientName: "ZCode Test",
+          clientName: "YZCode Test",
           scope: MCP_SCOPE,
         },
       });
@@ -210,7 +210,7 @@ describe("MCP OAuth client credentials e2e", () => {
       ]);
       expect(registrationRequests).toHaveLength(1);
       expect(registrationRequests[0]).toMatchObject({
-        client_name: "ZCode Test",
+        client_name: "YZCode Test",
         grant_types: ["authorization_code", "refresh_token"],
         response_types: ["code"],
         scope: MCP_SCOPE,
@@ -317,7 +317,7 @@ describe("MCP OAuth client credentials e2e", () => {
       url: mcpUrl,
       oauth: {
         type: "authorization_code" as const,
-        clientName: "ZCode Concurrent Test",
+        clientName: "YZCode Concurrent Test",
         scope: MCP_SCOPE,
       },
     };
@@ -402,7 +402,7 @@ describe("MCP OAuth client credentials e2e", () => {
     });
     const oauthConfig = {
       type: "authorization_code" as const,
-      clientName: "ZCode exa",
+      clientName: "YZCode exa",
       scope: MCP_SCOPE,
     };
     const keyPrefix = createCredentialKeyPrefix("exa", mcpUrl, oauthConfig);
@@ -1426,7 +1426,7 @@ describe("MCP OAuth client credentials e2e", () => {
       ]);
       expect(registrationRequests).toHaveLength(1);
       expect(registrationRequests[0]).toMatchObject({
-        client_name: "ZCode notion",
+        client_name: "YZCode notion",
         grant_types: ["authorization_code", "refresh_token"],
         response_types: ["code"],
         scope: MCP_SCOPE,
@@ -1465,12 +1465,12 @@ describe("MCP OAuth client credentials e2e", () => {
     const serverUrl = "https://mcp.example.test/mcp";
     const keyPrefixA = createCredentialKeyPrefix(serverName, serverUrl, {
       type: "authorization_code",
-      clientName: "ZCode Test",
+      clientName: "YZCode Test",
       scope: MCP_SCOPE,
     });
     const keyPrefixB = createCredentialKeyPrefix(serverName, serverUrl, {
       type: "authorization_code",
-      clientName: "ZCode Test",
+      clientName: "YZCode Test",
       scope: "mcp:tools:readonly",
     });
 
@@ -1757,7 +1757,7 @@ async function handleProtectedMcpRequest(
     sendJson(res, 200, {
       authorization_servers: [options.authBaseUrl],
       resource: options.mcpUrl,
-      resource_name: "ZCode OAuth E2E MCP",
+      resource_name: "YZCode OAuth E2E MCP",
       scopes_supported: [MCP_SCOPE],
     });
     return;
@@ -1900,7 +1900,7 @@ async function createTestOAuthSession(
 function testAuthorizationCodeConfig() {
   return {
     type: "authorization_code" as const,
-    clientName: "ZCode Credential Pair Test",
+    clientName: "YZCode Credential Pair Test",
     scope: MCP_SCOPE,
   };
 }

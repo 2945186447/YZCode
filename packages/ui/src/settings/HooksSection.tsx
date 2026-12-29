@@ -257,7 +257,7 @@ export function HooksSection({
   const hooksService = useMemo<IHooksService>(() => {
     if (activeScope !== "user") return targetHooksService;
     // Bug 原因：User scope 需要一个路径作 RPC 锚点（本机项目或设备 home），但该路径不是 project。
-    // 强制 user-only 合同，避免把锚点误当 workspace 并覆盖其 .zcode/config.json。
+    // 强制 user-only 合同，避免把锚点误当 workspace 并覆盖其 .yzcode/config.json。
     return {
       loadHooks: (params) => targetHooksService.loadHooks({ ...params, scope: "user" }),
       saveHooks: (params) => targetHooksService.saveHooks({ ...params, scope: "user" }),
@@ -366,7 +366,7 @@ export function HooksSection({
   }, [
     hooksService,
     cacheAuthorityKey,
-    hooksState.initialize,
+    hooksState,
     hooksTarget.workspaceIdentity,
     hooksTarget.workspacePath,
     targetServiceResolution.rpcReady,
@@ -410,7 +410,7 @@ export function HooksSection({
   }, [
     hooksService,
     cacheAuthorityKey,
-    hooksState.initialize,
+    hooksState,
     hooksTarget.workspaceIdentity,
     hooksTarget.workspacePath,
     initializePlugins,
@@ -444,7 +444,7 @@ export function HooksSection({
     if (latestReviewScopeTarget.scopeKey !== selectedScopeKey) {
       setSelectedScopeKey(latestReviewScopeTarget.scopeKey);
     }
-  }, [latestReviewScopeTarget, selectedScopeKey, worktreeReview]);
+  }, [latestReviewScopeTarget, selectedScopeKey, setSelectedScopeKey, worktreeReview]);
 
   const invalidateDraft = useCallback(
     async (reason: string) => {
@@ -477,8 +477,7 @@ export function HooksSection({
       closeForm,
       editingHook,
       hooksService,
-      hooksState.addHook,
-      hooksState.updateHook,
+      hooksState,
       invalidateDraft,
     ],
   );
@@ -506,7 +505,7 @@ export function HooksSection({
         toast(error instanceof Error ? error.message : String(error));
       }
     },
-    [closeForm, confirmDialog, hooksService, hooksState.deleteHook, intl, invalidateDraft],
+    [closeForm, confirmDialog, hooksService, hooksState, intl, invalidateDraft],
   );
 
   const handleToggle = useCallback(
@@ -518,7 +517,7 @@ export function HooksSection({
         toast(error instanceof Error ? error.message : String(error));
       }
     },
-    [hooksService, hooksState.toggleHook, invalidateDraft],
+    [hooksService, hooksState, invalidateDraft],
   );
 
   const handleImport = useCallback(
@@ -531,7 +530,7 @@ export function HooksSection({
         toast(error instanceof Error ? error.message : String(error));
       }
     },
-    [hooksService, hooksState.importHook, intl, invalidateDraft],
+    [hooksService, hooksState, intl, invalidateDraft],
   );
 
   if (form && targetServiceResolution.rpcReady) {

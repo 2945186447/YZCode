@@ -9,6 +9,7 @@
     "types": ["node", "electron"]
   },
   "include": [
+    "src/enterprise-auth",
     "src/main",
     "src/shared",
     "src/scheduler",

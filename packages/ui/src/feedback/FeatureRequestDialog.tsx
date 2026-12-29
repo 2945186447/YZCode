@@ -164,7 +164,7 @@ export const FeatureRequestDialog = memo(function FeatureRequestDialogComponent(
       setError(getErrorMessage(submitError));
       setSubmitting(false);
     }
-  }, [contact, copy, description, feedbackService, formatMessage, locale, openTickets, solution]);
+  }, [contact, copy, description, feedbackService, formatMessage, intl.formatMessage, locale, openTickets, solution]);
 
   return (
     <Dialog

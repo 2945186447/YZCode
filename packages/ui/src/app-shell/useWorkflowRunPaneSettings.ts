@@ -78,15 +78,7 @@ export function useWorkflowRunPaneSettings({
           }),
         ),
     }),
-    [
-      sendCommand,
-      sessionModel,
-      tab.parentSessionId,
-      tab.remoteSessionId,
-      tab.runId,
-      tab.workspaceIdentity,
-      tab.workspacePath,
-    ],
+    [sendCommand, sessionModel, tab],
   );
 
   // 跟随：被接受的那一刻新 run 未必已在投影里（run-started 随后才到），所以先记下，等它出现再换 tab。
@@ -116,12 +108,7 @@ export function useWorkflowRunPaneSettings({
     follow,
     onOpenWorkflowRun,
     successorArrived,
-    tab.parentSessionId,
-    tab.remoteSessionId,
-    tab.runId,
-    tab.workflowName,
-    tab.workspaceIdentity,
-    tab.workspacePath,
+    tab,
   ]);
 
   return {

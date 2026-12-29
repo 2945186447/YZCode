@@ -1,0 +1,14 @@
+
+> zcode@4.3.0 architecture:context C:\Users\24531\Desktop\Aias\YZCode_go\YZCode
+> node scripts/architecture/architecture-check.mjs context "services-subagents"
+
+file:///C:/Users/24531/Desktop/Aias/YZCode_go/YZCode/scripts/architecture/context.mjs:9
+  if (!module) throw new Error(`未知模块: ${moduleId}`);
+                     ^
+
+Error: 未知模块: services-subagents
+    at generateContext (file:///C:/Users/24531/Desktop/Aias/YZCode_go/YZCode/scripts/architecture/context.mjs:9:22)
+    at async file:///C:/Users/24531/Desktop/Aias/YZCode_go/YZCode/scripts/architecture/architecture-check.mjs:30:15
+
+Node.js v24.24.0
+ ELIFECYCLE  Command failed with exit code 1.

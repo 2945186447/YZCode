@@ -88,7 +88,9 @@ export function ImagePreviewSurface({
     viewport.width / (natural.width || 1),
     viewport.height / (natural.height || 1),
   );
-  const size = { width: natural.width * fit, height: natural.height * fit };
+  const sizeWidth = natural.width * fit;
+  const sizeHeight = natural.height * fit;
+  const size = { width: sizeWidth, height: sizeHeight };
   const canPan =
     size.width * transform.scale > viewport.width + 1 ||
     size.height * transform.scale > viewport.height + 1;
@@ -153,11 +155,12 @@ export function ImagePreviewSurface({
     return () => observer.disconnect();
   }, []);
   useEffect(() => {
+    const imageSize = { width: sizeWidth, height: sizeHeight };
     setTransform((current) => ({
       ...current,
-      offset: clampOffset(current.offset, current.scale, size, viewport),
+      offset: clampOffset(current.offset, current.scale, imageSize, viewport),
     }));
-  }, [size.width, size.height, viewport.width, viewport.height]);
+  }, [sizeWidth, sizeHeight, viewport]);
   const wheel = useEffectEvent((event: WheelEvent) => {
     if (saving || actionBusy || pendingExit || gestureRef.current || !natural.width) return;
     event.preventDefault();

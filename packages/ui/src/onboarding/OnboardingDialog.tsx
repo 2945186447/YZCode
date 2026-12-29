@@ -205,6 +205,7 @@ export function OnboardingDialog(props: {
     void sessionMigration.scan();
   }, [
     sessionMigration.candidates.length,
+    sessionMigration,
     sessionMigration.isScanning,
     sessionMigration.scan,
     sessionMigration.scanError,
@@ -312,7 +313,7 @@ export function OnboardingDialog(props: {
           { id: "onboarding.agentsFile.confirmDescription" },
           {
             source: agentsFileMigration.status?.sourcePath ?? "~/.claude/CLAUDE.md",
-            target: agentsFileMigration.status?.targetPath ?? "~/.zcode/AGENTS.md",
+            target: agentsFileMigration.status?.targetPath ?? "~/.yzcode/AGENTS.md",
           },
         ),
         confirmLabel: intl.formatMessage({ id: "onboarding.agentsFile.confirmAction" }),

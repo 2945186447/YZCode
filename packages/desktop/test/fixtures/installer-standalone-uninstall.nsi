@@ -1,5 +1,5 @@
 Unicode true
-Name "ZCode standalone uninstall smoke"
+Name "YZCode standalone uninstall smoke"
 OutFile "${OUTPUT_FILE}"
 RequestExecutionLevel user
 SilentInstall silent

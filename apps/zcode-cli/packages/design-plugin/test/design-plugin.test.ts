@@ -25,7 +25,7 @@ const ruleFiles = () => [join(skillRoot, "SKILL.md"), ...listMarkdown(join(skill
 
 describe("design 插件结构", () => {
   // 原用例与另一份设计包逐项对照，对照对象不在本仓库；
-  // 内置到 ZCode 后改成直接钉住随包内容，断言不变。
+  // 内置到 YZCode 后改成直接钉住随包内容，断言不变。
   it("随包子技能：四个方法型子技能齐全；第三方技能合集只带 SKILL.md、不带上游宣传页", () => {
     const skills = join(pluginRoot, "skills", "design", "design-resources", "skills");
     for (const kept of ["design-review", "plan-design-review", "design-consultation", "brand-guidelines"]) {

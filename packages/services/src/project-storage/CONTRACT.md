@@ -32,6 +32,8 @@ App 控制创建与普通创建共用 `reserveCreatedTask` 的创建回执：会
 
 0006_default_workspace_tasks 一次性纠正系统 default 目录误迁移：只处理旧迁移时已创建且未编辑、未改名、单 root 的自动项目，任务 project_id 清空且容器软删；CLI 事实、执行目录、归档/置顶/未读及定时定义不变。只触及 tasks/projects，旧 checksum 不变；后续手建/恢复不会重复纠正。
 
+0006 的 `.zcode` SQL 属于冻结历史，产品更名不可修改。0012_yzcode_default_workspace_tasks 为新 `.yzcode/workspace/default` 追加同等范围的组织归属纠正；只查询当前库，不扫描旧目录，不改写旧账本，重复启动不重跑。显式编辑/改名/新增或多 root 项目不适用。
+
 ## 2026-10-10 远程单目录合同
 
 本地仍允许 0..n roots；可信 ownerHostId 非 local 的持库宿主只允许恰好一个固定 root。远程创建必须有项目，prepareSession、reserveCreatedTask 与 moveTask 不得产生无归属或附加目录；根路径更新和缺 root 拖动在写事务中拒绝。客户端 hostId 不能改变持库身份。历史迁移数据不被裁剪，失败不得部分写入。

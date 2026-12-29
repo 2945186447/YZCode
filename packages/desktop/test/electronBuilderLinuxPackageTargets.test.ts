@@ -19,9 +19,8 @@ describe("electron-builder Linux 打包目标", () => {
     expect(targets).toContain("pacman");
   });
 
-  it("rpm 与 deb 的 packageName 按 flavor 拆分且保持一致", () => {
-    // 生产版与 Preview 必须是两个独立系统包：rpm 若复用默认包名，
-    // dnf 会把另一 flavor 的安装当成升级替换，与 deb 的 packageName 约束对齐。
+  it("rpm、deb 与 pacman 统一使用 yzcode 包名", () => {
+    // 各种分发格式属于同一个 YZCode 产品。
     const identity = resolveDesktopProductIdentity();
 
     expect(desktopBuilderConfig.rpm?.packageName).toBe(identity.linuxPackageName);

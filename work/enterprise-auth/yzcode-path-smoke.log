@@ -1,0 +1,1 @@
+PASS: isolated Main settings, services/Host, Agent instructions, CLI, Server and storage roots use .yzcode; legacy MCP ignored, old files unchanged, no eager creation or fallback.

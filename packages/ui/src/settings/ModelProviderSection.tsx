@@ -72,6 +72,14 @@ import {
   type SettingsModelProviderTarget,
 } from "@/lib/settingsNavigation.js";
 import { useEnterpriseCodingPlanProducts } from "@/settings/model-provider-section/useEnterpriseCodingPlanProducts.js";
+import { EnterpriseModelSettings } from "@/enterprise-auth/index.js";
+
+export function ModelProviderSection(props: Parameters<typeof LegacyModelProviderSection>[0] = {}) {
+  const platform = usePlatform();
+  return platform.enterpriseAuth
+    ? <EnterpriseModelSettings />
+    : <LegacyModelProviderSection {...props} />;
+}
 
 export {
   fuzzyMatch,
@@ -83,6 +91,8 @@ type CodingPlanConnectionNavItem = Extract<
   ModelProviderNavGroup["items"][number],
   { type: "codingPlan" | "teamPlan" }
 >;
+
+const EMPTY_PROVIDER_FAMILY_CONNECTION_SELECTIONS: ProviderFamilyConnectionSelectionSettings = {};
 
 export function resolveCodingPlanProviderSyncAttemptKey({
   accountAvailability,
@@ -239,7 +249,7 @@ export function resolveModelProviderSideSelectionKey(
  * 模型 Provider 设置只由 SettingsPage 注入 Local Host；这里不接收 workspaceIdentity，
  * 防止远程 workspace 误将 Provider Settings 的读写路由到远端 Environment。
  */
-export function ModelProviderSection({
+function LegacyModelProviderSection({
   workspacePath = "",
   connectivityWorkspacePath,
   connectivityWorkspaceRequired = false,
@@ -255,7 +265,7 @@ export function ModelProviderSection({
   const { intl, locale } = useZCodeIntl();
   const confirmDialog = useConfirmDialog();
   const platform = usePlatform();
-  const { modelSelectionService, oauthService } = useServices();
+  const { oauthService } = useServices();
   const {
     modelProviders,
     providerTemplates,
@@ -444,13 +454,12 @@ export function ModelProviderSection({
       authenticatedZaiEnterpriseProducts.snapshot?.productList,
     ],
   );
-  const connectionSelections = sharedSettings?.providerFamilyConnectionSelections ?? {};
+  const connectionSelections =
+    sharedSettings?.providerFamilyConnectionSelections ??
+    EMPTY_PROVIDER_FAMILY_CONNECTION_SELECTIONS;
   const familyConnectionSettingsFailed = sharedSettingsError !== null && sharedSettings === null;
   const effectiveConnectionSelections = useMemo(
-    () => ({
-      ...connectionSelections,
-      ...pendingConnectionSelections,
-    }),
+    () => ({ ...connectionSelections, ...pendingConnectionSelections }),
     [connectionSelections, pendingConnectionSelections],
   );
   // 原仅检查 bigmodel selectedKey 是否为 team plan，zai team key
@@ -487,7 +496,7 @@ export function ModelProviderSection({
       }
       return next;
     });
-  }, [connectionSelections]);
+  }, [connectionSelections, pendingConnectionSelections]);
 
   const refreshCodingPlanProducts = useCallback(() => {
     setCodingPlanProductsRefreshToken((current) => current + 1);
@@ -536,13 +545,12 @@ export function ModelProviderSection({
       });
     },
     [
-      refresh,
-      refreshAuthenticatedEnterpriseProducts,
-      refreshCodingPlanEntitlements,
-      refreshCodingPlanProducts,
-      refreshCodingPlanPurchaseTokenState,
-      refreshModelProviderPanelAfterAuthChange,
-    ],
+	refresh,
+	refreshAuthenticatedEnterpriseProducts,
+	refreshCodingPlanEntitlements,
+	refreshCodingPlanProducts,
+	refreshCodingPlanPurchaseTokenState
+],
   );
 
   const syncCodingPlanProviderOnce = useCallback(
@@ -890,9 +898,7 @@ export function ModelProviderSection({
       platform,
       updateSharedSettings,
       sharedSettings?.providerFamilyDomain,
-      modelSelectionService,
       refresh,
-      refreshCodingPlanEntitlements,
       refreshCodingPlanProducts,
       refreshCodingPlanPurchaseTokenState,
     ],

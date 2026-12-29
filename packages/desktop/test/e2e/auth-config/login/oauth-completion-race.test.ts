@@ -818,7 +818,7 @@ describe("OAuth 双路径完成竞态", () => {
       expect(failed).toBe(true);
       expect(await readCredentials()).toEqual(credentials);
     }
-    // 只损坏附属凭据。恢复应清理该键，不得丢弃仍有效的 ZCode 身份。
+    // 只损坏附属凭据。恢复应清理该键，不得丢弃仍有效的 YZCode 身份。
     const stored = JSON.parse(await readFile(getE2EAppDataPaths().credentialsFile, "utf8"));
     stored["oauth:linked_bigmodel"] = "enc:v1:broken-associated-token";
     await writeFile(getE2EAppDataPaths().credentialsFile, JSON.stringify(stored));
@@ -930,7 +930,7 @@ describe("OAuth 双路径完成竞态", () => {
 });
 
 describe("Global 主体恢复边界", () => {
-  it("Global显式恢复只补展示，不把上游sub写成ZCode主ID", async function () {
+  it("Global显式恢复只补展示，不把上游sub写成YZCode主ID", async function () {
     this.timeout(90_000);
     const baseUrl = process.env.ZCODE_E2E_OAUTH_RACE_URL!;
     await fetch(`${baseUrl}/__e2e/global-subject-probe?enabled=true`, { method: "POST" });

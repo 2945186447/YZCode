@@ -8,7 +8,7 @@ import { test } from "node:test";
 import { resolveRuntimeHostBuild, verifyRuntimeHostPe } from "../build-windows-runtime-host.mjs";
 
 const source = resolve(import.meta.dirname, "../windows-runtime-host");
-const logName = "ZCode-process-cleanup.log";
+const logName = "YZCode-process-cleanup.log";
 const sentinel = "existing log must survive\r\n";
 
 function launch(executable, args, options = {}) {

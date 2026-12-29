@@ -679,7 +679,7 @@ export class OAuthService implements IOAuthService {
 
       const cachedProfile = this.repo.profileFromSnapshot(snapshot, activeProvider);
       // 显式恢复和后台资料迁移共用边界：上游userinfo只能更新展示，不能替换主身份。
-      // 缺少可信缓存时必须重新完成ZCode登录，不从customerNumber或sub构造主用户。
+      // 缺少可信缓存时必须重新完成YZCode登录，不从customerNumber或sub构造主用户。
       if (
         (activeProvider === BIGMODEL_PROVIDER_ID || activeProvider === ZAI_PROVIDER_ID) &&
         (!cachedProfile || cachedProfile.id === "unknown")

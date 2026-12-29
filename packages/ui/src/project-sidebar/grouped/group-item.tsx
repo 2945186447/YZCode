@@ -189,14 +189,14 @@ export function GroupItem({
       groupDraggable.setNodeRef(element);
       expandedGroupHeaderDroppable.setNodeRef(element);
     },
-    [expandedGroupHeaderDroppable.setNodeRef, groupDraggable.setNodeRef],
+    [expandedGroupHeaderDroppable, groupDraggable],
   );
   const setGroupItemNodeRef = useCallback(
     (element: HTMLDivElement | null) => {
       collapsedGroupDroppable.setNodeRef(element);
       groupOverDroppable.setNodeRef(element);
     },
-    [collapsedGroupDroppable.setNodeRef, groupOverDroppable.setNodeRef],
+    [collapsedGroupDroppable, groupOverDroppable],
   );
   useLayoutEffect(() => {
     if (!renaming) {

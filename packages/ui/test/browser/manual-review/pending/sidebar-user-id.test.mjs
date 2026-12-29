@@ -172,6 +172,13 @@ test("长 ID 截断、英文和键盘复制", async () => {
     assert.ok(
       await page.getByTestId("profile-menu-id").evaluate((el) => el.scrollWidth > el.clientWidth),
     );
+    assert.equal(
+      await page
+        .getByTestId("profile-menu-header")
+        .evaluate((el) => parseFloat(getComputedStyle(el.parentElement).width)),
+      240,
+      "长 ID 不应撑宽账号菜单",
+    );
     await item.focus();
     await page.keyboard.press("Enter");
     await page.getByText("User ID copied", { exact: true }).waitFor();

@@ -116,7 +116,7 @@ function stubRunPort(options: StubPortOptions = {}): {
                 return {
                   ok: true,
                   phasesAdded: ["判定"],
-                  scriptPath: "/repo/.zcode/workflow-drafts/triage.dwf.ts",
+                  scriptPath: "/repo/.yzcode/workflow-drafts/triage.dwf.ts",
                   scriptText: EFFECTIVE_SCRIPT,
                 };
               }
@@ -264,7 +264,7 @@ describe("FillWorkflowHole — resolveInput", () => {
     const { port } = stubRunPort({
       snapshot: {
         parentSessionId: sessionOf(name),
-        scriptPath: "/repo/.zcode/workflow-drafts/triage.dwf.ts",
+        scriptPath: "/repo/.yzcode/workflow-drafts/triage.dwf.ts",
         holes: [WAITING_HOLE],
       },
     });
@@ -286,7 +286,7 @@ describe("FillWorkflowHole — resolveInput", () => {
         hole: {
           name: "决定分组",
           type: "Verdict",
-          draft_path: "/repo/.zcode/workflow-drafts/triage.dwf.ts",
+          draft_path: "/repo/.yzcode/workflow-drafts/triage.dwf.ts",
           line: 12,
           owned_by_this_session: true,
         },
@@ -550,7 +550,7 @@ describe("FillWorkflowHole — handler", () => {
     );
     expect(output.diagnostics).toEqual([]);
     expect(output.response).toContain("joined run dwfrun-1");
-    // main 没有 TaskOutput（07-subagent.md「ZCode 当前实现」）：只劝阻轮询，不点名它。
+    // main 没有 TaskOutput（07-subagent.md「YZCode 当前实现」）：只劝阻轮询，不点名它。
     expect(output.response).toContain("Do not poll the run");
     expect(output.response).not.toContain("TaskOutput");
     expect(output.response).toContain("决定分组");

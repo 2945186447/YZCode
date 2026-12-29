@@ -54,7 +54,7 @@ export class ChromeExtensionBridgeServer {
     return this.#port;
   }
 
-  /** 依次尝试候选端口；全部被占用时返回 undefined（例如已有三个以上 ZCode 实例在运行）。 */
+  /** 依次尝试候选端口；全部被占用时返回 undefined（例如已有三个以上 YZCode 实例在运行）。 */
   async start(): Promise<number | undefined> {
     if (this.#server) return this.#port;
     for (const port of this.#options.ports ?? CHROME_EXTENSION_BRIDGE_PORTS) {

@@ -1,0 +1,1 @@
+PASS: real Electron startup uses YZCode and fresh userData, reaches usable enterprise login, stays signed out, old data unchanged, no renderer page errors.

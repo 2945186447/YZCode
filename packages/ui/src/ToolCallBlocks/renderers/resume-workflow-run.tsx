@@ -65,6 +65,52 @@ export function ResumeWorkflowRunToolCallBlock(context: ToolCallBlockRenderConte
 
   const onOpenWorkflowRun = context.onOpenWorkflowRun;
 
+  // Keep hook order stable across the run-linked and fallback render paths.
+  const runId = runDisplay?.runId;
+  const primaryText = useMemo(
+    () =>
+      runId === undefined ? undefined : (
+        <span className="min-w-0 truncate font-mono text-foreground-subtlest" title={runId}>
+          {runId}
+        </span>
+      ),
+    [runId],
+  );
+  const statusLabel = useMemo(
+    () =>
+      runDisplay === undefined ? undefined : (
+        <span className="flex shrink-0 items-center gap-1.5">
+          <span
+            aria-hidden="true"
+            className={cn("size-1.5 rounded-full", RUN_STATUS_DOT.running)}
+          />
+          <span className={cn("text-ui-sm", RUN_STATUS_TEXT.running)}>{backgroundLabel}</span>
+        </span>
+      ),
+    [backgroundLabel, runDisplay],
+  );
+  const renderContent = useCallback(() => {
+    if (runDisplay === undefined) {
+      const fallbackText =
+        typeof toolCall.output === "string" && toolCall.output.trim().length > 0
+          ? toolCall.output
+          : undefined;
+      if (fallbackText === undefined) return null;
+      return (
+        <pre
+          className={`${FALLBACK_OUTPUT_MAX_HEIGHT_CLASS} mb-2 overflow-auto whitespace-pre-wrap break-words rounded-lg border border-border bg-panel px-4 py-3 font-mono text-ui-base text-foreground-subtle`}
+        >
+          {fallbackText}
+        </pre>
+      );
+    }
+    return (
+      <p className="mb-2 rounded-lg border border-border bg-panel px-4 py-3 text-ui-sm leading-5 text-foreground-subtle">
+        {hintLabel}
+      </p>
+    );
+  }, [hintLabel, runDisplay, toolCall.output]);
+
   // —— run 态：紧凑可点卡（与 CreateWorkflow 共享组件，语义见组件头注释）——
   if (context.workflowRun !== undefined) {
     const runStatusLabel = intl.formatMessage({
@@ -92,58 +138,6 @@ export function ResumeWorkflowRunToolCallBlock(context: ToolCallBlockRenderConte
   }
 
   // —— 折叠态：ToolLayout + 状态点词 + 展开说明 ——
-  const runId = runDisplay?.runId;
-
-  const primaryText = useMemo(
-    () =>
-      runId === undefined ? undefined : (
-        <span className="min-w-0 truncate font-mono text-foreground-subtlest" title={runId}>
-          {runId}
-        </span>
-      ),
-    [runId],
-  );
-
-  // 状态词永远在圆点旁边：状态绝不只靠颜色或动画表达（DESIGN.md 可访问性规则）。
-  // display 只在成功输出上构造，失败路径走 showFailureStatus + 文本面板。
-  const statusLabel = useMemo(
-    () =>
-      runDisplay === undefined ? undefined : (
-        <span className="flex shrink-0 items-center gap-1.5">
-          <span
-            aria-hidden="true"
-            className={cn("size-1.5 rounded-full", RUN_STATUS_DOT.running)}
-          />
-          <span className={cn("text-ui-sm", RUN_STATUS_TEXT.running)}>{backgroundLabel}</span>
-        </span>
-      ),
-    [backgroundLabel, runDisplay],
-  );
-
-  const renderContent = useCallback(() => {
-    if (runDisplay === undefined) {
-      // 无 display 的老会话 / 失败路径：formatModelContent 的文本投影也是有界信息，直接给
-      // 面板，不做 JSON dump。
-      const fallbackText =
-        typeof toolCall.output === "string" && toolCall.output.trim().length > 0
-          ? toolCall.output
-          : undefined;
-      if (fallbackText === undefined) return null;
-      return (
-        <pre
-          className={`${FALLBACK_OUTPUT_MAX_HEIGHT_CLASS} mb-2 overflow-auto whitespace-pre-wrap break-words rounded-lg border border-border bg-panel px-4 py-3 font-mono text-ui-base text-foreground-subtle`}
-        >
-          {fallbackText}
-        </pre>
-      );
-    }
-    return (
-      <p className="mb-2 rounded-lg border border-border bg-panel px-4 py-3 text-ui-sm leading-5 text-foreground-subtle">
-        {hintLabel}
-      </p>
-    );
-  }, [hintLabel, runDisplay, toolCall.output]);
-
   const hasDetails =
     runDisplay !== undefined ||
     (typeof toolCall.output === "string" && toolCall.output.trim().length > 0);

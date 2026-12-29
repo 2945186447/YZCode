@@ -1,4 +1,3 @@
-import { useServices } from "@/hooks/useServices.js";
 import { useWorkspaceServices } from "@/hooks/useWorkspaceServices.js";
 import type { IZCodeTaskService } from "@zcode/services";
 import type { ZCodeTaskSnapshot } from "@zcode/shared";
@@ -299,16 +298,14 @@ function createZCodeTaskServiceProxy(service: IZCodeTaskService): IZCodeTaskServ
   });
 }
 
-/** 获取 ZCode task wrapper 服务实例 */
+/** 获取 YZCode task wrapper 服务实例 */
 export function useZCodeTaskService(
   workspacePath?: string,
   preferredRemoteSessionId?: string | null,
   workspaceIdentity?: string | null,
 ): IZCodeTaskService {
-  // ZCode task 服务按 workspace 身份解析，保证所有 task RPC 都落到对应的 host。
-  const services = workspacePath
-    ? useWorkspaceServices(workspacePath, preferredRemoteSessionId, workspaceIdentity)
-    : useServices();
+  // YZCode task 服务按 workspace 身份解析，保证所有 task RPC 都落到对应的 host。
+  const services = useWorkspaceServices(workspacePath, preferredRemoteSessionId, workspaceIdentity);
   const rawService = services.zcodeTaskService;
   if (!rawService || typeof rawService !== "object") {
     return rawService;

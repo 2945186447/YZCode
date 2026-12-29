@@ -23,7 +23,7 @@ export function useModelConfigResolution({
   const [resolving, setResolving] = useState(false);
   const [defaultsLoaded, setDefaultsLoaded] = useState(false);
   const generationRef = useRef(0);
-  const identity = useMemo(() => ({}), [open, modelId, resolve]);
+  const identity = useMemo(() => ({ open, modelId, resolve }), [open, modelId, resolve]);
   const identityRef = useRef(identity);
   identityRef.current = identity;
   const enabledRef = useRef(enabled);
@@ -108,6 +108,7 @@ export function useModelConfigResolution({
     identity,
     idle.cancel,
     idle.schedule,
+    idle,
     modelId,
     open,
     originalModelId,

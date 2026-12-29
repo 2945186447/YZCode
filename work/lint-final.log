@@ -1,0 +1,1975 @@
+
+> zcode@4.2.0 lint C:\Users\24531\Desktop\Aias\YZCode_go\YZCode
+> oxlint && node scripts/architecture/session-control-boundary.mjs && node scripts/check-document-libreoffice.mjs && node scripts/check-document-python.mjs
+
+
+  ! eslint-plugin-react-hooks(exhaustive-deps): React Hook useMemo has unnecessary dependency: requestKey
+     ,-[packages/ui/src/hooks/usePluginReferenceCatalog.ts:127:5]
+ 126 |     () => ({}),
+ 127 |     [requestKey],
+     :     ^^^^^^^^^^^^
+ 128 |   );
+     `----
+  help: Either include it or remove the dependency array.
+
+  ! eslint(no-unused-vars): Identifier 'setPendingSettingsSection' is imported but never used.
+    ,-[packages/ui/src/App.tsx:54:3]
+ 53 |   setPendingSettingsPluginIntent,
+ 54 |   setPendingSettingsSection,
+    :   ^^^^^^^^^^^^|^^^^^^^^^^^^
+    :               `-- 'setPendingSettingsSection' is imported here
+ 55 |   type SettingsSectionId,
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Type 'SettingsSectionId' is imported but never used.
+    ,-[packages/ui/src/App.tsx:55:8]
+ 54 |   setPendingSettingsSection,
+ 55 |   type SettingsSectionId,
+    :        ^^^^^^^^|^^^^^^^^
+    :                `-- 'SettingsSectionId' is imported here
+ 56 | } from "@/lib/settingsNavigation.js";
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-eval): eval can be harmful.
+   ,-[apps/zcode-cli/packages/dynamic-workflow/tests/lowering/expected/holes.js:2:108]
+ 1 | const survey = await __host.ask("ask#1", __host.createActor("actor#1", "勘察员"), "列出最慢的测试文件");
+ 2 | const plan = await __host.hole("hole#21b40fca", "决定分组", `最慢的是 ${survey.slowest}`, __src => eval(__src), async () => {
+   :                                                                                                    ^^^^
+ 3 |     __host.enterPhase("\u5206\u7EC4");
+   `----
+  help: Avoid eval(). For JSON parsing use JSON.parse(); for dynamic property access use bracket notation (obj[key]); for other cases refactor to avoid evaluating strings as code.
+
+  ! eslint(no-eval): eval can be harmful.
+   ,-[apps/zcode-cli/packages/dynamic-workflow/tests/lowering/expected/holes.js:8:83]
+ 7 | });
+ 8 | const order = await __host.hole("hole#7c7fc07b", "决定顺序", void 0, __src => eval(__src));
+   :                                                                               ^^^^
+ 9 | const done = await __host.ask("ask#2", __host.createActor("actor#2", "执行者"), `按 ${plan.groups.length} 组执行，先跑 ${order}`);
+   `----
+  help: Avoid eval(). For JSON parsing use JSON.parse(); for dynamic property access use bracket notation (obj[key]); for other cases refactor to avoid evaluating strings as code.
+
+  ! eslint(no-eval): eval can be harmful.
+    ,-[apps/zcode-cli/packages/dynamic-workflow/tests/lowering/expected/holes.js:10:88]
+  9 | const done = await __host.ask("ask#2", __host.createActor("actor#2", "执行者"), `按 ${plan.groups.length} 组执行，先跑 ${order}`);
+ 10 | return await __host.hole("hole#cd7e8315", "评判", `执行结果：${done}`, __src => eval(__src));
+    :                                                                                 ^^^^
+    `----
+  help: Avoid eval(). For JSON parsing use JSON.parse(); for dynamic property access use bracket notation (obj[key]); for other cases refactor to avoid evaluating strings as code.
+
+  ! eslint-plugin-react-hooks(exhaustive-deps): React Hook useEffect has missing dependencies: 'intl', 'openWorkspace', 'setWorkspaceActionError', 'activateTabByPath', 'openWorkspacePath', and 'allowOpenWorkspace'
+     ,-[packages/ui/src/root/useRootPlatformEffects.ts:282:6]
+ 172 |           // 跨窗口打开由目标窗口完成项目接纳，避免只激活目录后留下未归类草稿。
+ 173 |           void openWorkspacePath(path, false);
+     :                ^^^^^^^^^^^^^^^^^
+ 174 |         });
+ 175 |         const disposeNewTab = platform.onNewTab(() => {
+ 176 |           logger.info("[Root] onNewTab");
+ 177 |           setWorkspaceActionError(null);
+     :           ^^^^^^^^^^^^^^^^^^^^^^^
+ 178 |           // 新标签过去会打开工作区中间页，导致启动/快捷键都可能进入中间页。
+ 179 |           // 现在新标签语义收敛为“打开工作区”动作，由 Root 决定目录选择或默认 workspace 兜底。
+ 180 |           openWorkspace();
+     :           ^^^^^^^^^^^^^
+ 181 |         });
+ 182 |         // 新建回调包含当前语言；同步更新订阅，避免快捷键展示切换语言前的错误提示。
+ 183 |         const disposeNewTask = platform.onNewTask(() => {
+ 184 |           startNewTaskFromActiveWorkspace("onNewTask");
+ 185 |         });
+ 186 |         const disposeOpenWorkspace = platform.onOpenWorkspace(() => {
+ 187 |           logger.info("[Root] onOpenWorkspace");
+ 188 |           openWorkspace();
+ 189 |         });
+ 190 |         const disposeOpenWorkspacePath = platform.onOpenWorkspacePath
+ 191 |           ? platform.onOpenWorkspacePath((path: string) => {
+ 192 |               if (!allowOpenWorkspace) {
+     :                    ^^^^^^^^^^^^^^^^^^
+ 193 |                 logger.info("[Root] 当前模式不支持通过 deep link 打开文件夹，已忽略请求");
+ 194 |                 return;
+ 195 |               }
+ 196 |     
+ 197 |               logger.info("[Root] onOpenWorkspacePath:", path);
+ 198 |               // 系统服务 deep link 对应输入框上方 Open folder 语义。
+ 199 |               // 这里复用 handleSelectProject，而不是把路径作为聊天附件，才能保留 tab 去重、
+ 200 |               // 跨窗口激活和 recentProjects 更新这些手动打开文件夹的既有行为。
+ 201 |               openWorkspacePath(path);
+ 202 |             })
+ 203 |           : () => {};
+ 204 |         const disposeNotificationClick = platform.onTaskNotificationClick((taskId: string) => {
+ 205 |           logger.info("[Root] onTaskNotificationClick:", taskId);
+ 206 |           // 遍历所有 workspace 找到 taskId 所属的 workspace，然后激活对应 tab 并切换任务
+ 207 |           const workspaces = useZCodeSessionStore.getState().workspaces;
+ 208 |           for (const [workspacePath, workspaceState] of Object.entries(workspaces)) {
+ 209 |             const taskMeta = workspaceState.taskListCache?.find((task) => task.taskId === taskId);
+ 210 |             const hasTask = workspaceState.activeTaskId === taskId || Boolean(taskMeta);
+ 211 |             if (hasTask) {
+ 212 |               const targetWorkspacePath = taskMeta?.workspacePath ?? workspacePath;
+ 213 |               const targetWorkspaceIdentity = taskMeta?.workspaceIdentity;
+ 214 |               // 通知点击会从全局 workspace store 反查 task。
+ 215 |               // 远端任务必须用 task meta 自带的 workspaceIdentity 激活和选中，否则会落到 path-only 桶。
+ 216 |               activateTabByPath(
+     :               ^^^^^^^^^^^^^^^^^
+ 217 |                 targetWorkspacePath,
+ 218 |                 targetWorkspaceIdentity ? { workspaceIdentity: targetWorkspaceIdentity } : undefined,
+ 219 |               );
+ 220 |               useZCodeSessionStore
+ 221 |                 .getState()
+ 222 |                 .setActiveTaskId(targetWorkspacePath, taskId, targetWorkspaceIdentity);
+ 223 |               return;
+ 224 |             }
+ 225 |           }
+ 226 |           logger.warn("[Root] onTaskNotificationClick: task not found in any workspace:", taskId);
+ 227 |         });
+ 228 |         const disposeUpdateCheckResult = platform.onUpdateCheckResult
+ 229 |           ? platform.onUpdateCheckResult((payload) => {
+ 230 |               logger.info("[Root] onUpdateCheckResult:", payload.kind);
+ 231 |               switch (payload.kind) {
+ 232 |                 case "up-to-date":
+ 233 |                   toast(
+ 234 |                     intl.formatMessage(
+     :                     ^^^^
+ 235 |                       { id: "update.toast.upToDate" },
+ 236 |                       { version: payload.currentVersion },
+ 237 |                     ),
+ 238 |                   );
+ 239 |                   return;
+ 240 |                 case "downloading":
+ 241 |                   toast(
+ 242 |                     intl.formatMessage(
+ 243 |                       { id: "update.toast.downloading" },
+ 244 |                       { version: payload.version },
+ 245 |                     ),
+ 246 |                   );
+ 247 |                   return;
+ 248 |                 case "available":
+ 249 |                   toast(
+ 250 |                     intl.formatMessage({ id: "update.toast.available" }, { version: payload.version }),
+ 251 |                   );
+ 252 |                   return;
+ 253 |                 case "already-downloading":
+ 254 |                   toast(
+ 255 |                     intl.formatMessage(
+ 256 |                       { id: "update.toast.alreadyDownloading" },
+ 257 |                       { progress: payload.progress },
+ 258 |                     ),
+ 259 |                   );
+ 260 |                   return;
+ 261 |                 case "ready":
+ 262 |                   toast(intl.formatMessage({ id: "update.toast.ready" }, { version: payload.version }));
+ 263 |                   return;
+ 264 |                 case "dev-skipped":
+ 265 |                   toast(intl.formatMessage({ id: "update.toast.devSkipped" }));
+ 266 |                   return;
+ 267 |                 case "error":
+ 268 |                   toast(intl.formatMessage({ id: "update.toast.error" }, { error: payload.message }));
+ 269 |                   return;
+ 270 |               }
+ 271 |             })
+ 272 |           : () => {};
+ 273 |         return () => {
+ 274 |           disposeFocusTab();
+ 275 |           disposeNewTab();
+ 276 |           disposeNewTask();
+ 277 |           disposeOpenWorkspace();
+ 278 |           disposeOpenWorkspacePath();
+ 279 |           disposeNotificationClick();
+ 280 |           disposeUpdateCheckResult();
+ 281 |         };
+ 282 | ,->   }, [
+ 283 | |       platform,
+ 284 | |       startNewTaskFromActiveWorkspace,
+ 285 | `->   ]);
+ 286 |     
+     `----
+  help: Either include it or remove the dependency array.
+
+  ! eslint-plugin-react-hooks(exhaustive-deps): React Hook useEffect has missing dependencies: 'remoteWorkspaceReconnectRendererState.currentRendererDisconnectedSourceServerIds', 'remoteWorkspaceReconnectRendererState.attemptedWorkspaceKeys', 'remoteWorkspaceReconnectRendererState', and 'remoteWorkspaceReconnectRendererState.pendingTerminallyDisconnectedSourceServerIds'
+      ,-[packages/ui/src/root/useRemoteWorkspaceHistory.ts:1775:6]
+ 1588 |           const onlineSourceServerIds = collectOnlineSourceServerIds();
+ 1589 |           const reconnectState = remoteWorkspaceReconnectRendererState;
+      :                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 1590 |           reconnectState.observedOnlineSourceServerIds = onlineSourceServerIds;
+ 1591 |           for (const sourceServerId of reconnectState.pendingTerminallyDisconnectedSourceServerIds) {
+ 1592 |             if (onlineSourceServerIds.has(sourceServerId)) continue;
+ 1593 |             reconnectState.pendingTerminallyDisconnectedSourceServerIds.delete(sourceServerId);
+ 1594 |             reconnectState.currentRendererDisconnectedSourceServerIds.add(sourceServerId);
+ 1595 |           }
+ 1596 |         };
+ 1597 |         const applyDirectoryWorkspaceIdentityProjection = (settings: {
+ 1598 |           sourceServerWorkspaceHistory: SourceServerManagementSnapshot["workspaceHistory"];
+ 1599 |           connectionProfiles: SourceServerManagementSnapshot["profiles"];
+ 1600 |           remoteConversationWorkspaceBySourceServerId?: AppSettings["remoteConversationWorkspaceBySourceServerId"];
+ 1601 |         }) => {
+ 1602 |           const projection = projectRemoteWorkspaceSessionIdentityAliases(
+ 1603 |             remoteWorkspaceSessionsRef.current,
+ 1604 |             settings,
+ 1605 |           );
+ 1606 |           if (projection.identityRekeys.length === 0) return;
+ 1607 |     
+ 1608 |           // Bug 根因：同一 Renderer 生命周期内完成首次识别/版本升级后，Directory 已把
+ 1609 |           // history 改成 stable identity，但内存 session/tab 仍停在 legacy route identity。
+ 1610 |           // online 恢复门禁因此无法归属 Source，必须在重连判定前先原地重投影控制端状态。
+ 1611 |           remoteWorkspaceSessionsRef.current = projection.remoteSessions;
+ 1612 |           setRemoteWorkspaceSessions(projection.remoteSessions);
+ 1613 |           const ensureWorkspaceTab = tabStoreApi.getState().ensureWorkspaceTab;
+ 1614 |           for (const rekey of projection.identityRekeys) {
+ 1615 |             const matchingTab = tabStoreApi
+ 1616 |               .getState()
+ 1617 |               .tabs.find(
+ 1618 |                 (tab) =>
+ 1619 |                   isWorkspaceTab(tab) &&
+ 1620 |                   tab.workspacePath === rekey.workspacePath &&
+ 1621 |                   tab.workspaceIdentity === rekey.previousWorkspaceIdentity,
+ 1622 |               );
+ 1623 |             if (!matchingTab) continue;
+ 1624 |             // Bug 原因：首次识别时 project/conversation attachment 可能已经 ready；过去只
+ 1625 |             // rekey 断连 tab，live tab 继续持有 legacy identity，随后 canonical purpose
+ 1626 |             // 自愈按 stable workspaceKey 精确匹配时必然漏掉它。原地 rekey 会保留 remoteSessionId。
+ 1627 |             ensureWorkspaceTab(rekey.workspacePath, {
+ 1628 |               previousWorkspaceIdentity: rekey.previousWorkspaceIdentity,
+ 1629 |               workspaceIdentity: rekey.workspaceIdentity,
+ 1630 |             });
+ 1631 |           }
+ 1632 |         };
+ 1633 |         const attemptReconnect = () => {
+ 1634 |           const attemptedWorkspaceKeys = remoteWorkspaceReconnectRendererState.attemptedWorkspaceKeys;
+      :                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 1635 |           const groups = collectStartupRemoteWorkspaceReconnectGroups({
+ 1636 |             manuallyOpeningWorkspaceTabId: manuallyOpeningWorkspaceTabIdRef.current,
+ 1637 |             sessions: remoteWorkspaceSessionsRef.current,
+ 1638 |             tabs: tabStoreApi.getState().tabs,
+ 1639 |             attemptedWorkspaceKeys,
+ 1640 |             onlineSourceServerIds: collectOnlineSourceServerIds(),
+ 1641 |             currentRendererDisconnectedSourceServerIds:
+ 1642 |               remoteWorkspaceReconnectRendererState.currentRendererDisconnectedSourceServerIds,
+      :               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 1643 |             pendingTerminallyDisconnectedSourceServerIds:
+ 1644 |               remoteWorkspaceReconnectRendererState.pendingTerminallyDisconnectedSourceServerIds,
+      :               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 1645 |           });
+ 1646 |           if (groups.length === 0) return;
+ 1647 |           for (const group of groups) {
+ 1648 |             remoteWorkspaceReconnectRendererState.currentRendererDisconnectedSourceServerIds.delete(
+ 1649 |               group.sourceServerId,
+ 1650 |             );
+ 1651 |             for (const entry of group.entries) {
+ 1652 |               attemptedWorkspaceKeys.add(buildWorkspaceSessionKey(entry));
+ 1653 |             }
+ 1654 |           }
+ 1655 |     
+ 1656 |           // Bug 原因：R3 Host 冷启动只恢复 physical Source，Renderer 仍沿用 R1 的“全部断连占位”
+ 1657 |           // 旧语义，导致 online Source 下 A/B 永远没有新 remoteSessionId。按 Source 并发、组内串行恢复
+ 1658 |           // logical attachments；physical Source 已 online，不再让某个 workspace 充当 Host gate。
+ 1659 |           void Promise.all(
+ 1660 |             groups.map(async (group) => {
+ 1661 |               const groupWorkspaceKeys = new Set(
+ 1662 |                 group.entries.map((entry) => buildWorkspaceSessionKey(entry)),
+ 1663 |               );
+ 1664 |               await restoreSourceRemoteWorkspaceGroup({
+ 1665 |                 entries: remoteWorkspaceSessionsRef.current.filter((entry) =>
+ 1666 |                   groupWorkspaceKeys.has(buildWorkspaceSessionKey(entry)),
+ 1667 |                 ),
+ 1668 |                 reconnectEntry: runReconnectRemoteWorkspaceEntry,
+ 1669 |                 options: {
+ 1670 |                   activateWorkspaceAfterReconnect: false,
+ 1671 |                   showErrorToast: false,
+ 1672 |                   recoveryMode: "automatic",
+ 1673 |                 },
+ 1674 |               });
+ 1675 |             }),
+ 1676 |           );
+ 1677 |         };
+ 1678 |     
+ 1679 |         let refreshInFlight: Promise<void> | null = null;
+ 1680 |         let refreshQueued = false;
+ 1681 |         let refreshQueuedReconnect = false;
+ 1682 |         const refreshSnapshot = (shouldAttemptReconnect: boolean) => {
+ 1683 |           if (refreshInFlight) {
+ 1684 |             refreshQueued = true;
+ 1685 |             refreshQueuedReconnect ||= shouldAttemptReconnect;
+ 1686 |             return;
+ 1687 |           }
+ 1688 |           refreshInFlight = sourceManagement
+ 1689 |             .getSnapshot()
+ 1690 |             .then(async (snapshot) => {
+ 1691 |               if (disposed || snapshot.generation < observedManagementGeneration) return;
+ 1692 |               observedManagementGeneration = snapshot.generation;
+ 1693 |               let settings: Pick<AppSettings, "remoteConversationWorkspaceBySourceServerId"> = {};
+ 1694 |               try {
+ 1695 |                 settings = await services.settingService.get();
+ 1696 |               } catch (error) {
+ 1697 |                 // alias 读取失败不能阻断 Source 状态刷新；没有 map 时继续保持原有 fail-closed 行为。
+ 1698 |                 logger.warn("[Root] 读取 conversation workspace alias 失败", {
+ 1699 |                   error: error instanceof Error ? error.message : String(error),
+ 1700 |                 });
+ 1701 |               }
+ 1702 |               // 读取设置期间向导意图可能变化；已清理的订阅不能继续提交旧投影/恢复候选。
+ 1703 |               if (disposed) return;
+ 1704 |               applyDirectoryWorkspaceIdentityProjection({
+ 1705 |                 sourceServerWorkspaceHistory: snapshot.workspaceHistory,
+ 1706 |                 connectionProfiles: snapshot.profiles,
+ 1707 |                 remoteConversationWorkspaceBySourceServerId:
+ 1708 |                   settings.remoteConversationWorkspaceBySourceServerId,
+ 1709 |               });
+ 1710 |               sourceStateByProfileId.clear();
+ 1711 |               for (const state of snapshot.states) sourceStateByProfileId.set(state.profileId, state);
+ 1712 |               updateObservedSourceAvailability();
+ 1713 |               if (shouldAttemptReconnect) attemptReconnect();
+ 1714 |             })
+ 1715 |             .catch((error) => {
+ 1716 |               if (!disposed) {
+ 1717 |                 logger.warn("[Root] 读取 Source 启动恢复状态失败", {
+ 1718 |                   error: error instanceof Error ? error.message : String(error),
+ 1719 |                 });
+ 1720 |               }
+ 1721 |             })
+ 1722 |             .finally(() => {
+ 1723 |               refreshInFlight = null;
+ 1724 |               if (!disposed && refreshQueued) {
+ 1725 |                 const queuedReconnect = refreshQueuedReconnect;
+ 1726 |                 refreshQueued = false;
+ 1727 |                 refreshQueuedReconnect = false;
+ 1728 |                 refreshSnapshot(queuedReconnect);
+ 1729 |               }
+ 1730 |             });
+ 1731 |         };
+ 1732 |     
+ 1733 |         // Bug 原因：Renderer 过去在 Host 的 10 秒 startup flight 仍进行时就主动 connectProfile，
+ 1734 |         // 既把“Host 只试一次”扩成第二条恢复入口，也会 join 同一超时 flight 后制造迟到连接。
+ 1735 |         // logical workspace 只消费 Host 权威 online 状态；failed/offline 保持手动入口。
+ 1736 |         const managementSubscription = sourceManagement.onDidChangeState((delta) => {
+ 1737 |           if (disposed || delta.generation < observedManagementGeneration) return;
+ 1738 |           observedManagementGeneration = delta.generation;
+ 1739 |           sourceStateByProfileId.set(delta.state.profileId, delta.state);
+ 1740 |           updateObservedSourceAvailability();
+ 1741 |           // Bug 根因：主动断开会先发布 retrying/offline；这些状态不是启动恢复信号，
+ 1742 |           // 只有 Source 真正进入 online 才允许重算历史 workspace 候选。
+ 1743 |           if (shouldAttemptStartupReconnectForSourceState(delta.state.state)) {
+ 1744 |             attemptReconnect();
+ 1745 |           }
+ 1746 |           updateStartupRemoteWorkspaceReconnectAttemptsForSourceState({
+ 1747 |             state: delta.state,
+ 1748 |             onlineSourceServerIds: collectOnlineSourceServerIds(),
+ 1749 |             sessions: remoteWorkspaceSessionsRef.current,
+ 1750 |             attemptedWorkspaceKeys: remoteWorkspaceReconnectRendererState.attemptedWorkspaceKeys,
+ 1751 |           });
+ 1752 |         });
+ 1753 |         const directorySubscription = sourceManagement.onDidChangeDirectory?.(() => {
+ 1754 |           // Directory 变更只刷新权威投影，不触发自动重连；重命名/删线路/打开项目不能被误判为连接信号。
+ 1755 |           refreshSnapshot(false);
+ 1756 |         });
+ 1757 |         refreshSnapshot(true);
+ 1758 |         // Desktop active-first 会在首帧后才补齐 inactive tabs；订阅 tabs 才能在 A/B 真正进入
+ 1759 |         // TabStore 后重新计算一次候选。attempted workspace set 阻止其它 tab 变化重复连接已处理项，
+ 1760 |         // 同时允许迟到的同 Source sibling 补上 logical session。
+ 1761 |         const tabSubscription = tabStoreApi.subscribe((state, previousState) => {
+ 1762 |           // Bug 根因：主动断开先清除已有 tab 的 remoteSessionId，再异步发布 Source offline；
+ 1763 |           // 任意 tab 变化都会在这段窗口内误触发 startup reconnect。只对 active-first 新增的
+ 1764 |           // 断连 tab 重算候选，已有 tab 的 live -> disconnected 变化保持手动重连语义。
+ 1765 |           if (shouldAttemptStartupReconnectForTabChange(state.tabs, previousState.tabs)) {
+ 1766 |             attemptReconnect();
+ 1767 |           }
+ 1768 |         });
+ 1769 |         return () => {
+ 1770 |           disposed = true;
+ 1771 |           managementSubscription.dispose();
+ 1772 |           directorySubscription?.dispose();
+ 1773 |           tabSubscription();
+ 1774 |         };
+ 1775 | ,->   }, [
+ 1776 | |       canUseRemoteWorkspace,
+ 1777 | |       manuallyOpeningWorkspaceTabId,
+ 1778 | |       remoteWorkspaceSessions,
+ 1779 | |       runReconnectRemoteWorkspaceEntry,
+ 1780 | |       services.settingService,
+ 1781 | |       services.sourceServerManagementService,
+ 1782 | |       syncPersistedWorkspaceSession,
+ 1783 | |       tabStoreApi,
+ 1784 | `->   ]);
+ 1785 |     
+      `----
+  help: Either include it or remove the dependency array.
+
+  ! eslint-plugin-react-hooks(exhaustive-deps): React Hook useCallback has missing dependencies: 'remoteWorkspaceReconnectRendererState.currentRendererDisconnectedSourceServerIds', 'remoteWorkspaceReconnectRendererState.observedOnlineSourceServerIds', and 'remoteWorkspaceReconnectRendererState.pendingTerminallyDisconnectedSourceServerIds'
+      ,-[packages/ui/src/root/useRemoteWorkspaceHistory.ts:2267:5]
+ 2162 |           if (
+ 2163 |             remoteWorkspaceReconnectRendererState.observedOnlineSourceServerIds.has(
+      :             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 2164 |               identity.sourceServerId,
+ 2165 |             )
+ 2166 |           ) {
+ 2167 |             remoteWorkspaceReconnectRendererState.pendingTerminallyDisconnectedSourceServerIds.add(
+      :             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 2168 |               identity.sourceServerId,
+ 2169 |             );
+ 2170 |           } else {
+ 2171 |             remoteWorkspaceReconnectRendererState.currentRendererDisconnectedSourceServerIds.add(
+      :             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 2172 |               identity.sourceServerId,
+ 2173 |             );
+ 2174 |           }
+ 2175 |         }
+ 2176 |       }
+ 2177 | 
+ 2178 |       // Bugfix: 远端 host 退出后，tab 上的 remoteSessionId 之前不会被清空。
+ 2179 |       // UI 因此持续显示“已连接”，并继续把请求路由到失效 session。
+ 2180 |       // 这里在收到 main 进程的 session-close 事件时立即降级为断连态，后续只走用户手动重连。
+ 2181 |       tabStoreApi.setState((state) => ({
+ 2182 |         tabs: state.tabs.map((tab) =>
+ 2183 |           isWorkspaceTab(tab) && tab.remoteSessionId === sessionId
+ 2184 |             ? { ...tab, remoteSessionId: undefined }
+ 2185 |             : tab,
+ 2186 |         ),
+ 2187 |       }));
+ 2188 |       unregisterRemoteWorkspaceSession(sessionId);
+ 2189 | 
+ 2190 |       const matchedWorkspaceKeys = [
+ 2191 |         ...new Set(matchedTabs.map((tab) => buildWorkspaceSessionKey(tab))),
+ 2192 |       ];
+ 2193 |       const reason = formatRemoteConnectionError({
+ 2194 |         fallback: resolveRemoteWorkspaceClosedFallback({
+ 2195 |           event,
+ 2196 |           formatMessage: intl.formatMessage,
+ 2197 |           defaultFallback: [
+ 2198 |             intl.formatMessage({ id: "remote.error.connectionClosed" }),
+ 2199 |             event.exitCode != null ? `exitCode=${event.exitCode}` : null,
+ 2200 |             event.signal ? `signal=${event.signal}` : null,
+ 2201 |           ]
+ 2202 |             .filter(Boolean)
+ 2203 |             .join(" "),
+ 2204 |         }),
+ 2205 |         reasonCode: event.reasonCode,
+ 2206 |         retryable: event.retryable,
+ 2207 |         recoveryAttempt: event.recoveryAttempt,
+ 2208 |         recoveryLimit: event.recoveryLimit,
+ 2209 |         formatMessage: intl.formatMessage,
+ 2210 |       });
+ 2211 |       for (const workspaceKey of matchedWorkspaceKeys) {
+ 2212 |         // 连接事实与远端 task terminal 状态分离：断连只更新 renderer overlay，
+ 2213 |         // 不能把远端仍可能运行的 task 写成本地 failed。
+ 2214 |         setRemoteWorkspaceConnectionState(workspaceKey, "disconnected");
+ 2215 |       }
+ 2216 | 
+ 2217 |       logger.warn("[Root] 远程 workspace session 已关闭", {
+ 2218 |         sessionId,
+ 2219 |         reason: event.reason,
+ 2220 |         exitCode: event.exitCode,
+ 2221 |         signal: event.signal,
+ 2222 |         matchedWorkspaceKeys,
+ 2223 |       });
+ 2224 | 
+ 2225 |       for (const workspaceKey of matchedWorkspaceKeys) {
+ 2226 |         const sessionEntry = remoteWorkspaceSessionsRef.current.find(
+ 2227 |           (entry) => buildWorkspaceSessionKey(entry) === workspaceKey,
+ 2228 |         );
+ 2229 |         if (!sessionEntry) {
+ 2230 |           continue;
+ 2231 |         }
+ 2232 | 
+ 2233 |         const pendingReconnectRequestId = pendingReconnectRequestIdsRef.current.get(workspaceKey);
+ 2234 |         if (
+ 2235 |           !shouldPersistRemoteWorkspaceFailure({
+ 2236 |             pendingReconnectRequestIds: pendingReconnectRequestIdsRef.current,
+ 2237 |             sessionEntry,
+ 2238 |             workspaceKey,
+ 2239 |           })
+ 2240 |         ) {
+ 2241 |           logger.info("[Root] WSL workspace session 关闭时跳过失败落盘，等待重连结果", {
+ 2242 |             pendingReconnectRequestId,
+ 2243 |             sessionId,
+ 2244 |             workspaceIdentity: sessionEntry.workspaceIdentity ?? null,
+ 2245 |             workspacePath: sessionEntry.workspacePath,
+ 2246 |             workspaceKey,
+ 2247 |           });
+ 2248 |           continue;
+ 2249 |         }
+ 2250 | 
+ 2251 |         await commitRemoteWorkspaceSessionMutation(
+ 2252 |           buildRemoteWorkspaceSessionMutation({
+ 2253 |             remoteSessions: remoteWorkspaceSessionsRef.current,
+ 2254 |             workspacePath: sessionEntry.workspacePath,
+ 2255 |             workspaceIdentity: sessionEntry.workspaceIdentity,
+ 2256 |             target: createRemoteTargetFromSnapshot(sessionEntry.target, {
+ 2257 |               password: null,
+ 2258 |               privateKeyPassphrase: null,
+ 2259 |             }),
+ 2260 |             lastConnectionStatus: "failed",
+ 2261 |             lastConnectionError: isRemoteWorkspaceCloseFailure(event) ? reason : "",
+ 2262 |             touchOpenedAt: false,
+ 2263 |           }),
+ 2264 |         );
+ 2265 |       }
+ 2266 |     },
+ 2267 |     [commitRemoteWorkspaceSessionMutation, intl, tabStoreApi],
+      :     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 2268 |   );
+      `----
+  help: Either include it or remove the dependency array.
+
+  ! eslint(max-lines): File has too many lines (2271).
+      ,-[packages/ui/src/remote-connection-flow/index.ts:2453:2]
+ 2452 |   };
+ 2453 | }
+      :   ^
+      `----
+  help: Maximum allowed is 800.
+
+  ! eslint-plugin-react-hooks(exhaustive-deps): React Hook useEffect has a missing dependency: 'applyOpenState'
+     ,-[packages/ui/src/remote-connection-flow/index.ts:157:6]
+ 151 |         setCurrentStep("connecting");
+ 152 |         applyOpenState(true);
+     :         ^^^^^^^|^^^^^^
+     :                `-- useEffect uses `applyOpenState` here
+ 153 |       })
+ 154 |       .finally(() => {
+ 155 |         if (entryEpochRef.current === epoch) setCompletionRunning(false);
+ 156 |       });
+ 157 |   }, [confirmationPending, discardPending, blockedCompletion]);
+     :      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 158 |   const pendingBackgroundCompletion = useRef<(() => Promise<void>) | null>(null);
+     `----
+  help: Either include it or remove the dependency array.
+
+  ! eslint-plugin-react-hooks(exhaustive-deps): React Hook useCallback has missing dependencies: 'resetDraft', 'resetConnectionLogs', 'setConnectedSessionId', and 'applyOpenState'
+     ,-[packages/ui/src/remote-connection-flow/index.ts:603:5]
+ 565 |           setRefreshingIntent(false);
+ 566 |           resetDraft();
+     :           ^^^^^^^^^^
+ 567 |           setDirectoryPath("");
+ 568 |           consumedKindPreferenceRef.current = null;
+ 569 |           consumedPreferredSourceServerIdRef.current = null;
+ 570 |           consumedPreferredProfileIdRef.current = null;
+ 571 |           consumedPreferredTargetRef.current = null;
+ 572 |           setAliasCredentialsPending(false);
+ 573 |           setFocusCredentials(false);
+ 574 |           // 关闭确认可能早于连接完成，异步确认后必须释放当前 attachment，不能读旧闭包。
+ 575 |           const sessionId = connectedSessionIdRef.current;
+ 576 |           if (!options?.preserveSession && sessionId && ownsConnectedSessionRef.current) {
+ 577 |             void handleCancelSession(sessionId);
+ 578 |           } else if (!options?.preserveSession && loading && currentStep === "connecting") {
+ 579 |             // Bugfix: 连接过程里 sessionId 尚未返回时，关闭弹窗会只重置 UI；这里补上显式取消，确保后台下载同步停止。
+ 580 |             void cancelPendingRemoteConnection(connectingRequestId ?? undefined);
+ 581 |           }
+ 582 |           resetFeedback();
+ 583 |           setLoading(false);
+ 584 |           resetDirectorySelectionState();
+ 585 |           resetConnectionLogs();
+     :           ^^^^^^^^^^^^^^^^^^^
+ 586 |           setCurrentStep(addingDevice ? "settings" : "device");
+ 587 |           setConnectedSessionId(null);
+     :           ^^^^^^^^^^^^^^^^^^^^^
+ 588 |           ownsConnectedSessionRef.current = false;
+ 589 |           updatePendingRemoteTarget(null);
+ 590 |           setPendingInstallConfirmation(null);
+ 591 |           setUpgradeProfileId(null);
+ 592 |           setDowngradeProfileId(null);
+ 593 |           setUpgradeLoading(false);
+ 594 |           setRecognizedDeviceName(undefined);
+ 595 |           setRecognizedSourceServerId(undefined);
+ 596 |           setActiveProfileName(undefined);
+ 597 |           pendingCompletionIntentRef.current = {};
+ 598 |           // Bug 原因：SSHDialog 常驻挂载，关闭时不清空会让下一次连接沿用上一次的“打开项目目录”这一步。
+ 599 |           setWorkspaceStepPath(undefined);
+ 600 |           updateConnectingRequestId(null);
+ 601 |           if (!options?.keepOpen) applyOpenState(false);
+     :                                   ^^^^^^^^^^^^^^
+ 602 |         },
+ 603 | ,->     [
+ 604 | |         addingDevice,
+ 605 | |         cancelActiveTrace,
+ 606 | |         cancelPendingRemoteConnection,
+ 607 | |         connectedSessionId,
+ 608 | |         connectingRequestId,
+ 609 | |         currentStep,
+ 610 | |         handleCancelSession,
+ 611 | |         loading,
+ 612 | |         resetDirectorySelectionState,
+ 613 | |         updateConnectingRequestId,
+ 614 | |         updatePendingRemoteTarget,
+ 615 | `->     ],
+ 616 |       );
+     `----
+  help: Either include it or remove the dependency array.
+
+  ! eslint-plugin-react-hooks(exhaustive-deps): React Hook useCallback has unnecessary dependency: connectedSessionId
+     ,-[packages/ui/src/remote-connection-flow/index.ts:603:5]
+ 602 |         },
+ 603 | ,->     [
+ 604 | |         addingDevice,
+ 605 | |         cancelActiveTrace,
+ 606 | |         cancelPendingRemoteConnection,
+ 607 | |         connectedSessionId,
+ 608 | |         connectingRequestId,
+ 609 | |         currentStep,
+ 610 | |         handleCancelSession,
+ 611 | |         loading,
+ 612 | |         resetDirectorySelectionState,
+ 613 | |         updateConnectingRequestId,
+ 614 | |         updatePendingRemoteTarget,
+ 615 | `->     ],
+ 616 |       );
+     `----
+  help: Either include it or remove the dependency array.
+
+  ! eslint-plugin-react-hooks(exhaustive-deps): React Hook useCallback has unnecessary dependency: confirmDialog
+     ,-[packages/ui/src/remote-connection-flow/index.ts:741:5]
+ 740 |     },
+ 741 |     [applySourceManagementSnapshot, confirmDialog, intl, sourceManagement, upgradeLoading],
+     :     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 742 |   );
+     `----
+  help: Either include it or remove the dependency array.
+
+  ! eslint-plugin-react-hooks(exhaustive-deps): React hook useCallback depends on `startRemoteConnection`, which changes every render
+      ,-[packages/ui/src/remote-connection-flow/index.ts:1226:35]
+  743 | 
+  744 |   const startRemoteConnection = async (
+      :         ^^^^^^^^^^|^^^^^^^^^^
+      :                   `-- `startRemoteConnection` is declared here
+  745 |     target: RemoteTarget,
+  746 |     confirmSourceServerInstall = false,
+  747 |     preferredDirectoryPath?: string,
+  748 |     options?: RemoteConnectionCompletionIntent["options"],
+  749 |     automaticServerUpdateAttempted = false,
+  750 |   ) => {
+  751 |     const nextTarget = withDefaultRemoteResourcePackages(target);
+  752 | 
+  753 |     if (activeRequestIdRef.current) {
+  754 |       // Bugfix: React 还没来得及把按钮置 disabled 时，快速重复点击会启动多个 SSH host process。
+  755 |       // 这里在事件入口再做一次并发保护，避免同一个 dialog 产生多条部署流并把上传进度混在一起。
+  756 |       return;
+  757 |     }
+  758 | 
+  759 |     const operationEpoch = ++entryEpochRef.current;
+  760 |     setDirectoryPath("");
+  761 |     pendingCompletionIntentRef.current = {
+  762 |       preferredDirectoryPath,
+  763 |       options,
+  764 |     };
+  765 |     setWorkspaceStepPath(resolveWorkspaceStepPath(preferredDirectoryPath));
+  766 | 
+  767 |     updatePendingRemoteTarget(nextTarget);
+  768 |     setLoading(true);
+  769 |     const sessionsAtStart = new Set(
+  770 |       Object.keys(useRemoteWorkspaceSessionStore.getState().sessionsById),
+  771 |     );
+  772 |     const requestId = createUuid();
+  773 |     updateConnectingRequestId(requestId);
+  774 |     resetFeedback();
+  775 |     resetConnectionLogs();
+  776 |     setUpgradeProfileId(null);
+  777 |     setDowngradeProfileId(null);
+  778 |     setCurrentStep("connecting");
+  779 |     const trace = startUserAction({
+  780 |       featureId: "workspace.remote.lifecycle",
+  781 |       action: "connect",
+  782 |       trigger: "button",
+  783 |       workspaceKind: "remote",
+  784 |       remoteKind: nextTarget.kind,
+  785 |     });
+  786 |     activeTraceRef.current = { requestId, trace };
+  787 |     const finishTrace = (finish: (action: UserActionHandle) => void) => {
+  788 |       if (activeTraceRef.current?.requestId !== requestId) return;
+  789 |       activeTraceRef.current = null;
+  790 |       finish(trace);
+  791 |     };
+  792 |     try {
+  793 |       let sessionId: string;
+  794 |       try {
+  795 |         const context = confirmSourceServerInstall
+  796 |           ? { confirmSourceServerInstall: true }
+  797 |           : undefined;
+  798 |         sessionId = options?.announceReusedConnection
+  799 |           ? await onConnect(nextTarget, requestId, context, { announceReusedConnection: true })
+  800 |           : await onConnect(nextTarget, requestId, context);
+  801 |       } catch (error) {
+  802 |         if (activeRequestIdRef.current !== requestId) return;
+  803 |         const reasonCode =
+  804 |           error && typeof error === "object" && "code" in error ? String(error.code) : "";
+  805 |         if (reasonCode !== "source-server-install-required") throw error;
+  806 |         if (!confirmSourceServerInstall) {
+  807 |           // 安装确认内联在连接阶段，避免在远程弹窗里再套一个确认弹窗，且能让用户看到真实目标。
+  808 |           const snapshot = await sourceManagement?.getSnapshot().catch(() => undefined);
+  809 |           if (activeRequestIdRef.current !== requestId) return;
+  810 |           if (snapshot) applySourceManagementSnapshot(snapshot);
+  811 |           const failure = error as {
+  812 |             resolvedWslTarget?: Required<Extract<RemoteTarget, { kind: "wsl" }>>;
+  813 |           };
+  814 |           const installTarget =
+  815 |             nextTarget.kind === "wsl" ? (failure.resolvedWslTarget ?? nextTarget) : nextTarget;
+  816 |           updatePendingRemoteTarget(installTarget);
+  817 |           setPendingInstallConfirmation(installTarget);
+  818 |           finishTrace((action) => action.cancel());
+  819 |           return;
+  820 |         }
+  821 |         throw error;
+  822 |       }
+  823 |       // 取消/关闭先撤销请求归属；迟到结果只释放临时 session，不能复活旧流程。
+  824 |       const discardStaleResult = () => {
+  825 |         if (activeRequestIdRef.current === requestId) return false;
+  826 |         if (!sessionsAtStart.has(sessionId)) void handleCancelSession(sessionId);
+  827 |         return true;
+  828 |       };
+  829 |       if (discardStaleResult()) return;
+  830 |       const connectedSourceServerId =
+  831 |         useRemoteWorkspaceSessionStore.getState().sessionsById[sessionId]?.sourceServerId;
+  832 |       // 识别时刻由连接结果驱动：directory-record 完成后 session 才携带 sourceServerId，
+  833 |       // 此时展示「已识别为现有设备」并刷新快照，确保新识别设备的名称与目录历史立即可用。
+  834 |       if (connectedSourceServerId) {
+  835 |         setRecognizedSourceServerId(connectedSourceServerId);
+  836 |         try {
+  837 |           const nextSnapshot = await sourceManagement?.getSnapshot();
+  838 |           if (discardStaleResult()) return;
+  839 |           if (nextSnapshot) {
+  840 |             // 经统一 hook 的 generation 判序入口写入，防止旧快照后至覆盖新内容。
+  841 |             applySourceManagementSnapshot(nextSnapshot);
+  842 |             setRecognizedDeviceName(
+  843 |               nextSnapshot.servers.find(
+  844 |                 (server) => server.sourceServerId === connectedSourceServerId,
+  845 |               )?.displayName,
+  846 |             );
+  847 |           }
+  848 |         } catch {
+  849 |           // 设备名仅用于展示；快照读取失败时保留连接结果，不打断流程。
+  850 |         }
+  851 |       }
+  852 |       if (discardStaleResult()) return;
+  853 |       // 后台只保留本次意图的完成动作；不能在网络结果到达时恢复旧页面。
+  854 |       // 设备管理只需 Source 身份，立即释放本次独占 attachment。
+  855 |       ownsConnectedSessionRef.current =
+  856 |         completion !== "device-management" && !sessionsAtStart.has(sessionId);
+  857 |       if (completion === "device-management" && !sessionsAtStart.has(sessionId)) {
+  858 |         await handleCancelSession(sessionId);
+  859 |         if (discardStaleResult()) return;
+  860 |       }
+  861 |       setConnectedSessionId(completion === "device-management" ? null : sessionId);
+  862 |       const finishConnection = async () => {
+  863 |         const isCurrent = () => entryEpochRef.current === operationEpoch;
+  864 |         if (!isCurrent()) return;
+  865 |         if (minimizedRef.current) {
+  866 |           deferCompletion();
+  867 |           return;
+  868 |         }
+  869 |         // 读取/保存介绍也会跨过收起事件；前台权限必须与 epoch 一起在 await 后重验。
+  870 |         const acknowledged =
+  871 |           !connectedSourceServerId ||
+  872 |           (await acknowledgeBoundary(
+  873 |             () => isCurrent() && !minimizedRef.current,
+  874 |             () => setBlockedCompletion(() => finishConnection),
+  875 |           ));
+  876 |         if (!isCurrent()) return;
+  877 |         if (minimizedRef.current) {
+  878 |           deferCompletion();
+  879 |           return;
+  880 |         }
+  881 |         if (!acknowledged) return;
+  882 |         if (completion === "device-management") {
+  883 |           // 设备管理没有目录/项目副作用；只回收本次独占的临时 attachment，物理连接仍由 Source owner 保持。
+  884 |           // 聊天返回仍需校验成员资格；必须等完成方确认，失败沿用本 flow 的错误和重试边界。
+  885 |           await onDeviceConnected?.(
+  886 |             connectedSourceServerId,
+  887 |             () => isCurrent() && !minimizedRef.current,
+  888 |           );
+  889 |           if (!isCurrent()) return;
+  890 |           if (minimizedRef.current) {
+  891 |             deferCompletion();
+  892 |             return;
+  893 |           }
+  894 |           finishTrace((action) => action.complete({ resultSource: "platform_result" }));
+  895 |           closeDialog({ preserveSession: true });
+  896 |           return;
+  897 |         }
+  898 |         if (onConnectionReady) {
+  899 |           await onConnectionReady(sessionId);
+  900 |           if (entryEpochRef.current !== operationEpoch) return;
+  901 |           finishTrace((action) => action.complete({ resultSource: "platform_result" }));
+  902 |           return;
+  903 |         }
+  904 |         if (preferredDirectoryPath?.trim()) {
+  905 |           // 目录提交开始后由项目 owner 接管 attachment；取消 UI 不能回收可能已提交成功的会话。
+  906 |           // 失败仍由下面的 catch 回收或恢复目录选择，介绍等待阶段的取消则由 flow 负责。
+  907 |           setConnectedSessionId(null);
+  908 |           // bind 不带连接日志；由 flow 记下“打开项目目录”这一步，连接屏据此显示进行中与失败。
+  909 |           appendConnectionLog(
+  910 |             "info",
+  911 |             `[source-server:workspace] Preparing ${preferredDirectoryPath}`,
+  912 |           );
+  913 |           try {
+  914 |             await onSelectProject(
+  915 |               sessionId,
+  916 |               preferredDirectoryPath,
+  917 |               options?.localWorkspacePath ?? localWorkspacePath,
+  918 |             );
+  919 |             if (entryEpochRef.current !== operationEpoch) return;
+  920 |             pendingCompletionIntentRef.current = {};
+  921 |             minimizedRef.current = false;
+  922 |             setDirectoryPath("");
+  923 |             resetConnectionLogs();
+  924 |             setCurrentStep("device");
+  925 |             setConnectedSessionId(null);
+  926 |             updatePendingRemoteTarget(null);
+  927 |             setRecognizedDeviceName(undefined);
+  928 |             updateConnectingRequestId(null);
+  929 |             applyOpenState(false);
+  930 |             finishTrace((action) => action.complete({ resultSource: "platform_result" }));
+  931 |             return;
+  932 |           } catch (selectionError) {
+  933 |             if (entryEpochRef.current !== operationEpoch) {
+  934 |               if (!sessionsAtStart.has(sessionId)) void handleCancelSession(sessionId);
+  935 |               return;
+  936 |             }
+  937 |             if (
+  938 |               selectionError &&
+  939 |               typeof selectionError === "object" &&
+  940 |               "code" in selectionError &&
+  941 |               selectionError.code === "remote-connection-canceled"
+  942 |             ) {
+  943 |               // 成员移除属于意图取消，不是可改目录的 IO 错误；只回收本次新建的 attachment。
+  944 |               if (!sessionsAtStart.has(sessionId)) await handleCancelSession(sessionId);
+  945 |               if (entryEpochRef.current !== operationEpoch) return;
+  946 |               pendingCompletionIntentRef.current = {};
+  947 |               onProjectIntentCleared?.();
+  948 |               resetFeedback();
+  949 |               setCancelled(true);
+  950 |               finishTrace((action) => action.cancel());
+  951 |               return;
+  952 |             }
+  953 |             const selectionCode =
+  954 |               selectionError && typeof selectionError === "object" && "code" in selectionError
+  955 |                 ? String(selectionError.code)
+  956 |                 : undefined;
+  957 |             if (selectionCode === REMOTE_WORKSPACE_DIRECTORY_UNRESPONSIVE_ERROR_CODE) {
+  958 |               // Bug 原因（R8）：远端读目录卡住时，目录浏览器也会读同一台机器的目录，退回浏览器只会
+  959 |               // 换个地方继续卡。留在连接屏，把“打开项目目录”标为失败并提供重试；本次临时
+  960 |               // attachment 交还，重试会重新连接并再次打开同一目录。
+  961 |               appendConnectionLog(
+  962 |                 "error",
+  963 |                 `[source-server:workspace] ${getErrorMessage(selectionError)}`,
+  964 |               );
+  965 |               if (!sessionsAtStart.has(sessionId)) await handleCancelSession(sessionId);
+  966 |               if (entryEpochRef.current !== operationEpoch) return;
+  967 |               setErrorCode(selectionCode);
+  968 |               setRawError(getErrorMessage(selectionError));
+  969 |               setError(
+  970 |                 formatRemoteConnectionError({
+  971 |                   fallback: getErrorMessage(selectionError),
+  972 |                   reasonCode: selectionCode,
+  973 |                   formatMessage: intl.formatMessage,
+  974 |                 }),
+  975 |               );
+  976 |               finishTrace((action) => action.fail({ failureStage: "remote_connect" }));
+  977 |               return;
+  978 |             }
+  979 |             // 历史目录可能已被删除或权限变化；保留连接并回退目录浏览器，不能把快速入口变成死路。
+  980 |             setError(formatRemoteWorkspaceActionError(selectionError, intl.formatMessage));
+  981 |           }
+  982 |         }
+  983 |         const completionState = getRemoteConnectionCompletionDialogState("success", {
+  984 |           directToDirectory: true,
+  985 |         });
+  986 |         setConnectedSessionId(sessionId);
+  987 |         setCurrentStep(completionState.step);
+  988 |         minimizedRef.current = false;
+  989 |         applyOpenState(completionState.open);
+  990 |         finishTrace((action) => action.complete({ resultSource: "platform_result" }));
+  991 |       };
+  992 |       const deferCompletion = () => {
+  993 |         setConnectedSessionId(completion === "device-management" ? null : sessionId);
+  994 |         const continueConnection = async () => {
+  995 |           if (connectedSourceServerId && sourceManagement) {
+  996 |             const latest = await sourceManagement.getSnapshot();
+  997 |             if (entryEpochRef.current !== operationEpoch) return;
+  998 |             applySourceManagementSnapshot(latest);
+  999 |             if (
+ 1000 |               !latest.servers.some((server) => server.sourceServerId === connectedSourceServerId) ||
+ 1001 |               !latest.states.some(
+ 1002 |                 (state) =>
+ 1003 |                   state.sourceServerId === connectedSourceServerId && state.state === "online",
+ 1004 |               )
+ 1005 |             ) {
+ 1006 |               if (completion !== "device-management" && !sessionsAtStart.has(sessionId))
+ 1007 |                 await handleCancelSession(sessionId);
+ 1008 |               if (entryEpochRef.current !== operationEpoch) return;
+ 1009 |               setConnectedSessionId(null);
+ 1010 |               minimizedRef.current = true;
+ 1011 |               setError(intl.formatMessage({ id: "project.connectionUnavailable" }));
+ 1012 |               return;
+ 1013 |             }
+ 1014 |           }
+ 1015 |           await finishConnection();
+ 1016 |         };
+ 1017 |         pendingBackgroundCompletion.current = continueConnection;
+ 1018 |         setBackgroundReady(true);
+ 1019 |         toast(intl.formatMessage({ id: "remote.background.ready" }), {
+ 1020 |           variant: "info",
+ 1021 |           dismissible: true,
+ 1022 |           dismissLabel: intl.formatMessage({ id: "common.close" }),
+ 1023 |           dedupeKey: `remote-connection:${openIntentId ?? 0}:${operationEpoch}`,
+ 1024 |           actionLabel: intl.formatMessage({ id: "remote.background.continue" }),
+ 1025 |           onAction: () => {
+ 1026 |             if (
+ 1027 |               entryEpochRef.current !== operationEpoch ||
+ 1028 |               pendingBackgroundCompletion.current !== continueConnection
+ 1029 |             )
+ 1030 |               return;
+ 1031 |             resumeBackground();
+ 1032 |           },
+ 1033 |         });
+ 1034 |         finishTrace((action) => action.complete({ resultSource: "platform_result" }));
+ 1035 |       };
+ 1036 |       await finishConnection();
+ 1037 |     } catch (connectError) {
+ 1038 |       if (activeRequestIdRef.current !== requestId) return;
+ 1039 |       if (
+ 1040 |         connectError &&
+ 1041 |         typeof connectError === "object" &&
+ 1042 |         "code" in connectError &&
+ 1043 |         connectError.code === "remote-connection-canceled"
+ 1044 |       ) {
+ 1045 |         resetFeedback();
+ 1046 |         setCancelled(true);
+ 1047 |         finishTrace((action) => action.cancel());
+ 1048 |         return;
+ 1049 |       }
+ 1050 |       const completionState = getRemoteConnectionCompletionDialogState("error");
+ 1051 |       const failure = connectError as {
+ 1052 |         code?: unknown;
+ 1053 |         retryable?: unknown;
+ 1054 |         profileId?: unknown;
+ 1055 |         resolvedWslTarget?: Required<Extract<RemoteTarget, { kind: "wsl" }>>;
+ 1056 |       };
+ 1057 |       const reasonCode = typeof failure.code === "string" ? failure.code : undefined;
+ 1058 |       const errorMessage = formatRemoteConnectionError({
+ 1059 |         fallback: getErrorMessage(connectError),
+ 1060 |         reasonCode,
+ 1061 |         retryable: typeof failure.retryable === "boolean" ? failure.retryable : undefined,
+ 1062 |         formatMessage: intl.formatMessage,
+ 1063 |       });
+ 1064 |       setErrorCode(reasonCode);
+ 1065 |       setRawError(getErrorMessage(connectError));
+ 1066 |       setError(errorMessage);
+ 1067 |       setCurrentStep(completionState.step);
+ 1068 |       if (!minimizedRef.current) applyOpenState(completionState.open);
+ 1069 |       finishTrace((action) => action.fail({ failureStage: "remote_connect" }));
+ 1070 |       if (reasonCode === "source-server-upgrade-required" && nextTarget.kind !== "server") {
+ 1071 |         const failedTarget =
+ 1072 |           nextTarget.kind === "wsl" ? (failure.resolvedWslTarget ?? nextTarget) : nextTarget;
+ 1073 |         updatePendingRemoteTarget(failedTarget);
+ 1074 |         await resumeRequiredServerUpdate(
+ 1075 |           failedTarget,
+ 1076 |           { preferredDirectoryPath, options },
+ 1077 |           operationEpoch,
+ 1078 |           automaticServerUpdateAttempted,
+ 1079 |           typeof failure.profileId === "string" ? failure.profileId : undefined,
+ 1080 |         );
+ 1081 |       }
+ 1082 |     } finally {
+ 1083 |       // 所有失去归属的返回都结束旁路遥测；显式取消已在撤销请求前同步结算。
+ 1084 |       finishTrace((action) => action.cancel());
+ 1085 |       // 成功恢复原目录会先清空 requestId；仍属同一流程时必须结束 busy，取消/重试则由新 epoch 接管。
+ 1086 |       if (entryEpochRef.current === operationEpoch) {
+ 1087 |         activeRequestIdRef.current = null;
+ 1088 |         setLoading(false);
+ 1089 |       }
+ 1090 |     }
+ 1091 |   };
+ 1092 | 
+ 1093 |   const resumeRequiredServerUpdate = async (
+ 1094 |     target: Exclude<RemoteTarget, { kind: "server" }>,
+ 1095 |     intent: RemoteConnectionCompletionIntent,
+ 1096 |     epoch: number,
+ 1097 |     automaticServerUpdateAttempted = false,
+ 1098 |     failedProfileId?: string,
+ 1099 |   ): Promise<void> => {
+ 1100 |     if (!sourceManagement) return;
+ 1101 |     const isCurrent = () => entryEpochRef.current === epoch;
+ 1102 |     try {
+ 1103 |       const snapshot = await sourceManagement.getSnapshot();
+ 1104 |       if (!isCurrent()) return;
+ 1105 |       applySourceManagementSnapshot(snapshot);
+ 1106 |       // Profile ID 标识可编辑记录，不能先覆盖失败目标再匹配；WSL 使用失败响应的实际身份。
+ 1107 |       if (target.kind === "wsl" && (!target.distro?.trim() || !target.user?.trim())) {
+ 1108 |         throw new Error(intl.formatMessage({ id: "project.connectionUnavailable" }));
+ 1109 |       }
+ 1110 |       const failedProfile = failedProfileId
+ 1111 |         ? snapshot.profiles.find(
+ 1112 |             (profile) =>
+ 1113 |               profile.profileId === failedProfileId && profile.lifecycleState !== "retired",
+ 1114 |           )
+ 1115 |         : undefined;
+ 1116 |       if (
+ 1117 |         failedProfileId &&
+ 1118 |         (!failedProfile || !isSameSourceServerUpdateTarget(failedProfile.target, target))
+ 1119 |       ) {
+ 1120 |         throw new Error(intl.formatMessage({ id: "project.connectionUnavailable" }));
+ 1121 |       }
+ 1122 |       const profileId = findSourceServerUpgradeProfileId(snapshot, target, failedProfileId);
+ 1123 |       setUpgradeProfileId(profileId);
+ 1124 |       if (!profileId) {
+ 1125 |         const controllerProfileId = findSourceServerUpgradeProfileId(
+ 1126 |           snapshot,
+ 1127 |           target,
+ 1128 |           failedProfileId,
+ 1129 |           "controller",
+ 1130 |         );
+ 1131 |         setDowngradeProfileId(controllerProfileId);
+ 1132 |         if (controllerProfileId) return;
+ 1133 |         throw new Error(intl.formatMessage({ id: "project.connectionUnavailable" }));
+ 1134 |       }
+ 1135 |       if (automaticServerUpdateAttempted) return;
+ 1136 |       // 远端被旧版 Desktop 显式切回时，自动升级会直接推翻对方的选择；改由用户点击「更新远端」确认。
+ 1137 |       if (snapshot.states.find((state) => state.profileId === profileId)?.downgradedFrom) return;
+ 1138 |       // 原项目交接曾只展示 initialFailure，绕过普通连接的自动更新。两种入口共用同一受保护
+ 1139 |       // 更新链与意图 epoch：取消后不得恢复旧项目，更新后的连接也不得形成自动更新循环。
+ 1140 |       if (!(await updateRequiredServer(profileId, target)) || !isCurrent()) return;
+ 1141 |       updateConnectingRequestId(null);
+ 1142 |       await startRemoteConnection(
+ 1143 |         target,
+ 1144 |         false,
+ 1145 |         intent.preferredDirectoryPath,
+ 1146 |         intent.options,
+ 1147 |         true,
+ 1148 |       );
+ 1149 |     } catch (cause) {
+ 1150 |       if (!isCurrent()) return;
+ 1151 |       // 快照失败后只清空 Profile 会留下无效的“更新远端”按钮；清除旧升级错误，
+ 1152 |       // 展示真实失败并沿用显式重试，重新连接后再由 Host 快照确认是否需要更新。
+ 1153 |       setUpgradeProfileId(null);
+ 1154 |       setDowngradeProfileId(null);
+ 1155 |       setErrorCode(undefined);
+ 1156 |       setRawError(getErrorMessage(cause));
+ 1157 |       setError(getErrorMessage(cause));
+ 1158 |       logger.warn("[SSHDialog] 读取或核验升级目标失败", cause);
+ 1159 |     }
+ 1160 |   };
+ 1161 | 
+ 1162 |   const formSnapshot = {
+ 1163 |     kind,
+ 1164 |     host,
+ 1165 |     port,
+ 1166 |     username,
+ 1167 |     sshAuthMethod,
+ 1168 |     assetInstallMode,
+ 1169 |     password,
+ 1170 |     privateKeyPath,
+ 1171 |     privateKeyPassphrase,
+ 1172 |     selectedSshConfigAlias,
+ 1173 |     wslDistro,
+ 1174 |     wslUser,
+ 1175 |     dockerContainer,
+ 1176 |     manualDockerContainer,
+ 1177 |     serverUrl,
+ 1178 |     serverName,
+ 1179 |     serverToken,
+ 1180 |     serverWorkspacePath,
+ 1181 |   };
+ 1182 | 
+ 1183 |   const handleConnect = async () => {
+ 1184 |     if (loading) {
+ 1185 |       // Bugfix: React 还没来得及把按钮置 disabled 时，快速重复点击会启动多个 SSH host process。
+ 1186 |       // 这里在事件入口再做一次并发保护，避免同一个 dialog 产生多条部署流并把上传进度混在一起。
+ 1187 |       return;
+ 1188 |     }
+ 1189 | 
+ 1190 |     const { target: nextTarget } = buildRemoteTarget(intl, formSnapshot);
+ 1191 |     if (!nextTarget) {
+ 1192 |       // Bugfix: 必填项缺失属于表单校验，不应该和真实连接失败共用顶部错误条。
+ 1193 |       // 错误改为显示在对应字段下方（RDUX-27），这里只记录一次失败提交。
+ 1194 |       setValidationAttempt((attempt) => attempt + 1);
+ 1195 |       return;
+ 1196 |     }
+ 1197 | 
+ 1198 |     resetFeedback();
+ 1199 |     setAliasCredentialsPending(false);
+ 1200 |     updatePendingRemoteTarget(nextTarget);
+ 1201 |     setActiveProfileName(selectedSshConfigAlias?.trim() || undefined);
+ 1202 |     // 手动设备连接完成后统一选目录；已有项目保持原来的明确目录意图。
+ 1203 |     await startRemoteConnection(
+ 1204 |       nextTarget,
+ 1205 |       false,
+ 1206 |       // 外部偏好只在入口初始化；重新读取 props 会让「新建连接」复活旧设备目录。
+ 1207 |       pendingCompletionIntentRef.current.preferredDirectoryPath,
+ 1208 |       {
+ 1209 |         ...pendingCompletionIntentRef.current.options,
+ 1210 |         directToDirectory: true,
+ 1211 |       },
+ 1212 |     );
+ 1213 |   };
+ 1214 | 
+ 1215 |   const handleConfirmInstall = useCallback(() => {
+ 1216 |     logger.lifecycle.info("[remote-connection] 用户确认安装", {
+ 1217 |       hasTarget: Boolean(pendingInstallConfirmation),
+ 1218 |       activeRequestId: activeRequestIdRef.current,
+ 1219 |       loading,
+ 1220 |     });
+ 1221 |     if (!pendingInstallConfirmation) return;
+ 1222 |     const target = pendingInstallConfirmation;
+ 1223 |     const intent = pendingCompletionIntentRef.current;
+ 1224 |     setPendingInstallConfirmation(null);
+ 1225 |     void startRemoteConnection(target, true, intent.preferredDirectoryPath, intent.options);
+ 1226 |   }, [pendingInstallConfirmation, startRemoteConnection, loading]);
+      :                                   ^^^^^^^^^^|^^^^^^^^^^
+      :                                             `-- it will always cause this hook to re-evaluate
+ 1227 | 
+      `----
+  help: Try memoizing this variable with `useRef` or `useCallback`.
+
+  ! eslint-plugin-react-hooks(exhaustive-deps): React Hook useCallback has missing dependencies: 'handleCancelSession', and 'setConnectedSessionId'
+      ,-[packages/ui/src/remote-connection-flow/index.ts:1280:6]
+ 1268 |         const sessionId = connectedSessionIdRef.current;
+ 1269 |         if (sessionId && ownsConnectedSessionRef.current) void handleCancelSession(sessionId);
+      :                                                                ^^^^^^^^^^^^^^^^^^^
+ 1270 |         setConnectedSessionId(null);
+      :         ^^^^^^^^^^^^^^^^^^^^^
+ 1271 |         updateConnectingRequestId(null);
+ 1272 |         setLoading(false);
+ 1273 |         // 取消先撤销 epoch，旧更新的 finally 不再有权清理 busy；在 owner 的取消入口同步收口。
+ 1274 |         setUpgradeLoading(false);
+ 1275 |         setPendingInstallConfirmation(null);
+ 1276 |         setAliasCredentialsPending(false);
+ 1277 |         resetFeedback();
+ 1278 |         setCancelled(true);
+ 1279 |         if (requestId) void cancelPendingRemoteConnection(requestId);
+ 1280 | ,->   }, [
+ 1281 | |       cancelActiveTrace,
+ 1282 | |       cancelPendingRemoteConnection,
+ 1283 | |       closeDialog,
+ 1284 | |       completion,
+ 1285 | |       onCancelled,
+ 1286 | |       updateConnectingRequestId,
+ 1287 | `->   ]);
+ 1288 |     
+      `----
+  help: Either include it or remove the dependency array.
+
+  ! eslint-plugin-react-hooks(exhaustive-deps): React hook useCallback depends on `handleConnect`, which changes every render
+      ,-[packages/ui/src/remote-connection-flow/index.ts:1327:6]
+ 1182 | 
+ 1183 |   const handleConnect = async () => {
+      :         ^^^^^^|^^^^^^
+      :               `-- `handleConnect` is declared here
+ 1184 |     if (loading) {
+ 1185 |       // Bugfix: React 还没来得及把按钮置 disabled 时，快速重复点击会启动多个 SSH host process。
+ 1186 |       // 这里在事件入口再做一次并发保护，避免同一个 dialog 产生多条部署流并把上传进度混在一起。
+ 1187 |       return;
+ 1188 |     }
+ 1189 | 
+ 1190 |     const { target: nextTarget } = buildRemoteTarget(intl, formSnapshot);
+ 1191 |     if (!nextTarget) {
+ 1192 |       // Bugfix: 必填项缺失属于表单校验，不应该和真实连接失败共用顶部错误条。
+ 1193 |       // 错误改为显示在对应字段下方（RDUX-27），这里只记录一次失败提交。
+ 1194 |       setValidationAttempt((attempt) => attempt + 1);
+ 1195 |       return;
+ 1196 |     }
+ 1197 | 
+ 1198 |     resetFeedback();
+ 1199 |     setAliasCredentialsPending(false);
+ 1200 |     updatePendingRemoteTarget(nextTarget);
+ 1201 |     setActiveProfileName(selectedSshConfigAlias?.trim() || undefined);
+ 1202 |     // 手动设备连接完成后统一选目录；已有项目保持原来的明确目录意图。
+ 1203 |     await startRemoteConnection(
+ 1204 |       nextTarget,
+ 1205 |       false,
+ 1206 |       // 外部偏好只在入口初始化；重新读取 props 会让「新建连接」复活旧设备目录。
+ 1207 |       pendingCompletionIntentRef.current.preferredDirectoryPath,
+ 1208 |       {
+ 1209 |         ...pendingCompletionIntentRef.current.options,
+ 1210 |         directToDirectory: true,
+ 1211 |       },
+ 1212 |     );
+ 1213 |   };
+ 1214 | 
+ 1215 |   const handleConfirmInstall = useCallback(() => {
+ 1216 |     logger.lifecycle.info("[remote-connection] 用户确认安装", {
+ 1217 |       hasTarget: Boolean(pendingInstallConfirmation),
+ 1218 |       activeRequestId: activeRequestIdRef.current,
+ 1219 |       loading,
+ 1220 |     });
+ 1221 |     if (!pendingInstallConfirmation) return;
+ 1222 |     const target = pendingInstallConfirmation;
+ 1223 |     const intent = pendingCompletionIntentRef.current;
+ 1224 |     setPendingInstallConfirmation(null);
+ 1225 |     void startRemoteConnection(target, true, intent.preferredDirectoryPath, intent.options);
+ 1226 |   }, [pendingInstallConfirmation, startRemoteConnection, loading]);
+ 1227 | 
+ 1228 |   const handleCancelInstall = useCallback(() => {
+ 1229 |     if (completion === "device-management" && onCancelled) {
+ 1230 |       const background = minimizedRef.current;
+ 1231 |       closeDialog();
+ 1232 |       onCancelled(background);
+ 1233 |       return;
+ 1234 |     }
+ 1235 |     // 安装确认可能已排入事件队列；取消先撤销归属，旧确认不能重新发起连接。
+ 1236 |     entryEpochRef.current += 1;
+ 1237 |     setPendingInstallConfirmation(null);
+ 1238 |     resetFeedback();
+ 1239 |     setCancelled(true);
+ 1240 |   }, [closeDialog, completion, onCancelled]);
+ 1241 | 
+ 1242 |   // 向导持有的更新在本机阶段可取消（R3 §6.3），是否取消以 Host 返回为准；远端阶段 Host 不取消。
+ 1243 |   // 必须在撤销 epoch 之前调用：归属按当前 epoch 判断，其他入口发起的更新不受向导取消影响。
+ 1244 |   const cancelOwnedSourceUpdate = useCallback(async (): Promise<boolean> => {
+ 1245 |     if (!sourceManagement || !updateProfileId) return false;
+ 1246 |     if (ownedUpdateEpochRef.current !== entryEpochRef.current) return false;
+ 1247 |     try {
+ 1248 |       return (await sourceManagement.cancelSourceUpdate(updateProfileId)).canceled;
+ 1249 |     } catch (error) {
+ 1250 |       logger.warn("[remote-connection] 取消远端服务更新失败", error);
+ 1251 |       return false;
+ 1252 |     }
+ 1253 |   }, [sourceManagement, updateProfileId]);
+ 1254 | 
+ 1255 |   const abandonConnection = useCallback(() => {
+ 1256 |     if (completion === "device-management" && onCancelled) {
+ 1257 |       const background = minimizedRef.current;
+ 1258 |       closeDialog();
+ 1259 |       onCancelled(background);
+ 1260 |       return;
+ 1261 |     }
+ 1262 |     settleForceUpdate(false);
+ 1263 |     cancelActiveTrace();
+ 1264 |     const requestId = activeRequestIdRef.current;
+ 1265 |     entryEpochRef.current += 1;
+ 1266 |     setBlockedCompletion(null);
+ 1267 |     setCompletionRunning(false);
+ 1268 |     const sessionId = connectedSessionIdRef.current;
+ 1269 |     if (sessionId && ownsConnectedSessionRef.current) void handleCancelSession(sessionId);
+ 1270 |     setConnectedSessionId(null);
+ 1271 |     updateConnectingRequestId(null);
+ 1272 |     setLoading(false);
+ 1273 |     // 取消先撤销 epoch，旧更新的 finally 不再有权清理 busy；在 owner 的取消入口同步收口。
+ 1274 |     setUpgradeLoading(false);
+ 1275 |     setPendingInstallConfirmation(null);
+ 1276 |     setAliasCredentialsPending(false);
+ 1277 |     resetFeedback();
+ 1278 |     setCancelled(true);
+ 1279 |     if (requestId) void cancelPendingRemoteConnection(requestId);
+ 1280 |   }, [
+ 1281 |     cancelActiveTrace,
+ 1282 |     cancelPendingRemoteConnection,
+ 1283 |     closeDialog,
+ 1284 |     completion,
+ 1285 |     onCancelled,
+ 1286 |     updateConnectingRequestId,
+ 1287 |   ]);
+ 1288 | 
+ 1289 |   const handleCancelConnection = useCallback(() => {
+ 1290 |     if (!updateCancelable) {
+ 1291 |       abandonConnection();
+ 1292 |       return;
+ 1293 |     }
+ 1294 |     // Host 进入远端阶段时同步去掉可取消标记，快照稍后才到。以 Host 的取消结果为准：未取消就保持
+ 1295 |     // 更新中，更新完成后照常继续原意图，按钮随下一份快照禁用。
+ 1296 |     const epoch = entryEpochRef.current;
+ 1297 |     void cancelOwnedSourceUpdate().then((canceled) => {
+ 1298 |       if (canceled && entryEpochRef.current === epoch) abandonConnection();
+ 1299 |     });
+ 1300 |   }, [abandonConnection, cancelOwnedSourceUpdate, updateCancelable]);
+ 1301 | 
+ 1302 |   const handleStartPendingRemoteConnection = useCallback(
+ 1303 |     (automaticServerUpdateAttempted = false) => {
+ 1304 |       if (!pendingRemoteTarget) {
+ 1305 |         void handleConnect();
+ 1306 |         return;
+ 1307 |       }
+ 1308 | 
+ 1309 |       if (
+ 1310 |         pendingRemoteTarget.kind === "ssh" &&
+ 1311 |         !pendingRemoteTarget.password &&
+ 1312 |         !pendingRemoteTarget.privateKeyPath
+ 1313 |       ) {
+ 1314 |         resetFeedback();
+ 1315 |         setAliasCredentialsPending(true);
+ 1316 |         return;
+ 1317 |       }
+ 1318 |       const intent = pendingCompletionIntentRef.current;
+ 1319 |       void startRemoteConnection(
+ 1320 |         pendingRemoteTarget,
+ 1321 |         false,
+ 1322 |         intent.preferredDirectoryPath,
+ 1323 |         intent.options,
+ 1324 |         automaticServerUpdateAttempted,
+ 1325 |       );
+ 1326 |     },
+ 1327 |     [handleConnect, pendingRemoteTarget, startRemoteConnection],
+      :      ^^^^^^|^^^^^^
+      :            `-- it will always cause this hook to re-evaluate
+ 1328 |   );
+      `----
+  help: Try memoizing this variable with `useRef` or `useCallback`.
+
+  ! eslint-plugin-react-hooks(exhaustive-deps): React hook useCallback depends on `startRemoteConnection`, which changes every render
+      ,-[packages/ui/src/remote-connection-flow/index.ts:1327:42]
+  743 | 
+  744 |   const startRemoteConnection = async (
+      :         ^^^^^^^^^^|^^^^^^^^^^
+      :                   `-- `startRemoteConnection` is declared here
+  745 |     target: RemoteTarget,
+  746 |     confirmSourceServerInstall = false,
+  747 |     preferredDirectoryPath?: string,
+  748 |     options?: RemoteConnectionCompletionIntent["options"],
+  749 |     automaticServerUpdateAttempted = false,
+  750 |   ) => {
+  751 |     const nextTarget = withDefaultRemoteResourcePackages(target);
+  752 | 
+  753 |     if (activeRequestIdRef.current) {
+  754 |       // Bugfix: React 还没来得及把按钮置 disabled 时，快速重复点击会启动多个 SSH host process。
+  755 |       // 这里在事件入口再做一次并发保护，避免同一个 dialog 产生多条部署流并把上传进度混在一起。
+  756 |       return;
+  757 |     }
+  758 | 
+  759 |     const operationEpoch = ++entryEpochRef.current;
+  760 |     setDirectoryPath("");
+  761 |     pendingCompletionIntentRef.current = {
+  762 |       preferredDirectoryPath,
+  763 |       options,
+  764 |     };
+  765 |     setWorkspaceStepPath(resolveWorkspaceStepPath(preferredDirectoryPath));
+  766 | 
+  767 |     updatePendingRemoteTarget(nextTarget);
+  768 |     setLoading(true);
+  769 |     const sessionsAtStart = new Set(
+  770 |       Object.keys(useRemoteWorkspaceSessionStore.getState().sessionsById),
+  771 |     );
+  772 |     const requestId = createUuid();
+  773 |     updateConnectingRequestId(requestId);
+  774 |     resetFeedback();
+  775 |     resetConnectionLogs();
+  776 |     setUpgradeProfileId(null);
+  777 |     setDowngradeProfileId(null);
+  778 |     setCurrentStep("connecting");
+  779 |     const trace = startUserAction({
+  780 |       featureId: "workspace.remote.lifecycle",
+  781 |       action: "connect",
+  782 |       trigger: "button",
+  783 |       workspaceKind: "remote",
+  784 |       remoteKind: nextTarget.kind,
+  785 |     });
+  786 |     activeTraceRef.current = { requestId, trace };
+  787 |     const finishTrace = (finish: (action: UserActionHandle) => void) => {
+  788 |       if (activeTraceRef.current?.requestId !== requestId) return;
+  789 |       activeTraceRef.current = null;
+  790 |       finish(trace);
+  791 |     };
+  792 |     try {
+  793 |       let sessionId: string;
+  794 |       try {
+  795 |         const context = confirmSourceServerInstall
+  796 |           ? { confirmSourceServerInstall: true }
+  797 |           : undefined;
+  798 |         sessionId = options?.announceReusedConnection
+  799 |           ? await onConnect(nextTarget, requestId, context, { announceReusedConnection: true })
+  800 |           : await onConnect(nextTarget, requestId, context);
+  801 |       } catch (error) {
+  802 |         if (activeRequestIdRef.current !== requestId) return;
+  803 |         const reasonCode =
+  804 |           error && typeof error === "object" && "code" in error ? String(error.code) : "";
+  805 |         if (reasonCode !== "source-server-install-required") throw error;
+  806 |         if (!confirmSourceServerInstall) {
+  807 |           // 安装确认内联在连接阶段，避免在远程弹窗里再套一个确认弹窗，且能让用户看到真实目标。
+  808 |           const snapshot = await sourceManagement?.getSnapshot().catch(() => undefined);
+  809 |           if (activeRequestIdRef.current !== requestId) return;
+  810 |           if (snapshot) applySourceManagementSnapshot(snapshot);
+  811 |           const failure = error as {
+  812 |             resolvedWslTarget?: Required<Extract<RemoteTarget, { kind: "wsl" }>>;
+  813 |           };
+  814 |           const installTarget =
+  815 |             nextTarget.kind === "wsl" ? (failure.resolvedWslTarget ?? nextTarget) : nextTarget;
+  816 |           updatePendingRemoteTarget(installTarget);
+  817 |           setPendingInstallConfirmation(installTarget);
+  818 |           finishTrace((action) => action.cancel());
+  819 |           return;
+  820 |         }
+  821 |         throw error;
+  822 |       }
+  823 |       // 取消/关闭先撤销请求归属；迟到结果只释放临时 session，不能复活旧流程。
+  824 |       const discardStaleResult = () => {
+  825 |         if (activeRequestIdRef.current === requestId) return false;
+  826 |         if (!sessionsAtStart.has(sessionId)) void handleCancelSession(sessionId);
+  827 |         return true;
+  828 |       };
+  829 |       if (discardStaleResult()) return;
+  830 |       const connectedSourceServerId =
+  831 |         useRemoteWorkspaceSessionStore.getState().sessionsById[sessionId]?.sourceServerId;
+  832 |       // 识别时刻由连接结果驱动：directory-record 完成后 session 才携带 sourceServerId，
+  833 |       // 此时展示「已识别为现有设备」并刷新快照，确保新识别设备的名称与目录历史立即可用。
+  834 |       if (connectedSourceServerId) {
+  835 |         setRecognizedSourceServerId(connectedSourceServerId);
+  836 |         try {
+  837 |           const nextSnapshot = await sourceManagement?.getSnapshot();
+  838 |           if (discardStaleResult()) return;
+  839 |           if (nextSnapshot) {
+  840 |             // 经统一 hook 的 generation 判序入口写入，防止旧快照后至覆盖新内容。
+  841 |             applySourceManagementSnapshot(nextSnapshot);
+  842 |             setRecognizedDeviceName(
+  843 |               nextSnapshot.servers.find(
+  844 |                 (server) => server.sourceServerId === connectedSourceServerId,
+  845 |               )?.displayName,
+  846 |             );
+  847 |           }
+  848 |         } catch {
+  849 |           // 设备名仅用于展示；快照读取失败时保留连接结果，不打断流程。
+  850 |         }
+  851 |       }
+  852 |       if (discardStaleResult()) return;
+  853 |       // 后台只保留本次意图的完成动作；不能在网络结果到达时恢复旧页面。
+  854 |       // 设备管理只需 Source 身份，立即释放本次独占 attachment。
+  855 |       ownsConnectedSessionRef.current =
+  856 |         completion !== "device-management" && !sessionsAtStart.has(sessionId);
+  857 |       if (completion === "device-management" && !sessionsAtStart.has(sessionId)) {
+  858 |         await handleCancelSession(sessionId);
+  859 |         if (discardStaleResult()) return;
+  860 |       }
+  861 |       setConnectedSessionId(completion === "device-management" ? null : sessionId);
+  862 |       const finishConnection = async () => {
+  863 |         const isCurrent = () => entryEpochRef.current === operationEpoch;
+  864 |         if (!isCurrent()) return;
+  865 |         if (minimizedRef.current) {
+  866 |           deferCompletion();
+  867 |           return;
+  868 |         }
+  869 |         // 读取/保存介绍也会跨过收起事件；前台权限必须与 epoch 一起在 await 后重验。
+  870 |         const acknowledged =
+  871 |           !connectedSourceServerId ||
+  872 |           (await acknowledgeBoundary(
+  873 |             () => isCurrent() && !minimizedRef.current,
+  874 |             () => setBlockedCompletion(() => finishConnection),
+  875 |           ));
+  876 |         if (!isCurrent()) return;
+  877 |         if (minimizedRef.current) {
+  878 |           deferCompletion();
+  879 |           return;
+  880 |         }
+  881 |         if (!acknowledged) return;
+  882 |         if (completion === "device-management") {
+  883 |           // 设备管理没有目录/项目副作用；只回收本次独占的临时 attachment，物理连接仍由 Source owner 保持。
+  884 |           // 聊天返回仍需校验成员资格；必须等完成方确认，失败沿用本 flow 的错误和重试边界。
+  885 |           await onDeviceConnected?.(
+  886 |             connectedSourceServerId,
+  887 |             () => isCurrent() && !minimizedRef.current,
+  888 |           );
+  889 |           if (!isCurrent()) return;
+  890 |           if (minimizedRef.current) {
+  891 |             deferCompletion();
+  892 |             return;
+  893 |           }
+  894 |           finishTrace((action) => action.complete({ resultSource: "platform_result" }));
+  895 |           closeDialog({ preserveSession: true });
+  896 |           return;
+  897 |         }
+  898 |         if (onConnectionReady) {
+  899 |           await onConnectionReady(sessionId);
+  900 |           if (entryEpochRef.current !== operationEpoch) return;
+  901 |           finishTrace((action) => action.complete({ resultSource: "platform_result" }));
+  902 |           return;
+  903 |         }
+  904 |         if (preferredDirectoryPath?.trim()) {
+  905 |           // 目录提交开始后由项目 owner 接管 attachment；取消 UI 不能回收可能已提交成功的会话。
+  906 |           // 失败仍由下面的 catch 回收或恢复目录选择，介绍等待阶段的取消则由 flow 负责。
+  907 |           setConnectedSessionId(null);
+  908 |           // bind 不带连接日志；由 flow 记下“打开项目目录”这一步，连接屏据此显示进行中与失败。
+  909 |           appendConnectionLog(
+  910 |             "info",
+  911 |             `[source-server:workspace] Preparing ${preferredDirectoryPath}`,
+  912 |           );
+  913 |           try {
+  914 |             await onSelectProject(
+  915 |               sessionId,
+  916 |               preferredDirectoryPath,
+  917 |               options?.localWorkspacePath ?? localWorkspacePath,
+  918 |             );
+  919 |             if (entryEpochRef.current !== operationEpoch) return;
+  920 |             pendingCompletionIntentRef.current = {};
+  921 |             minimizedRef.current = false;
+  922 |             setDirectoryPath("");
+  923 |             resetConnectionLogs();
+  924 |             setCurrentStep("device");
+  925 |             setConnectedSessionId(null);
+  926 |             updatePendingRemoteTarget(null);
+  927 |             setRecognizedDeviceName(undefined);
+  928 |             updateConnectingRequestId(null);
+  929 |             applyOpenState(false);
+  930 |             finishTrace((action) => action.complete({ resultSource: "platform_result" }));
+  931 |             return;
+  932 |           } catch (selectionError) {
+  933 |             if (entryEpochRef.current !== operationEpoch) {
+  934 |               if (!sessionsAtStart.has(sessionId)) void handleCancelSession(sessionId);
+  935 |               return;
+  936 |             }
+  937 |             if (
+  938 |               selectionError &&
+  939 |               typeof selectionError === "object" &&
+  940 |               "code" in selectionError &&
+  941 |               selectionError.code === "remote-connection-canceled"
+  942 |             ) {
+  943 |               // 成员移除属于意图取消，不是可改目录的 IO 错误；只回收本次新建的 attachment。
+  944 |               if (!sessionsAtStart.has(sessionId)) await handleCancelSession(sessionId);
+  945 |               if (entryEpochRef.current !== operationEpoch) return;
+  946 |               pendingCompletionIntentRef.current = {};
+  947 |               onProjectIntentCleared?.();
+  948 |               resetFeedback();
+  949 |               setCancelled(true);
+  950 |               finishTrace((action) => action.cancel());
+  951 |               return;
+  952 |             }
+  953 |             const selectionCode =
+  954 |               selectionError && typeof selectionError === "object" && "code" in selectionError
+  955 |                 ? String(selectionError.code)
+  956 |                 : undefined;
+  957 |             if (selectionCode === REMOTE_WORKSPACE_DIRECTORY_UNRESPONSIVE_ERROR_CODE) {
+  958 |               // Bug 原因（R8）：远端读目录卡住时，目录浏览器也会读同一台机器的目录，退回浏览器只会
+  959 |               // 换个地方继续卡。留在连接屏，把“打开项目目录”标为失败并提供重试；本次临时
+  960 |               // attachment 交还，重试会重新连接并再次打开同一目录。
+  961 |               appendConnectionLog(
+  962 |                 "error",
+  963 |                 `[source-server:workspace] ${getErrorMessage(selectionError)}`,
+  964 |               );
+  965 |               if (!sessionsAtStart.has(sessionId)) await handleCancelSession(sessionId);
+  966 |               if (entryEpochRef.current !== operationEpoch) return;
+  967 |               setErrorCode(selectionCode);
+  968 |               setRawError(getErrorMessage(selectionError));
+  969 |               setError(
+  970 |                 formatRemoteConnectionError({
+  971 |                   fallback: getErrorMessage(selectionError),
+  972 |                   reasonCode: selectionCode,
+  973 |                   formatMessage: intl.formatMessage,
+  974 |                 }),
+  975 |               );
+  976 |               finishTrace((action) => action.fail({ failureStage: "remote_connect" }));
+  977 |               return;
+  978 |             }
+  979 |             // 历史目录可能已被删除或权限变化；保留连接并回退目录浏览器，不能把快速入口变成死路。
+  980 |             setError(formatRemoteWorkspaceActionError(selectionError, intl.formatMessage));
+  981 |           }
+  982 |         }
+  983 |         const completionState = getRemoteConnectionCompletionDialogState("success", {
+  984 |           directToDirectory: true,
+  985 |         });
+  986 |         setConnectedSessionId(sessionId);
+  987 |         setCurrentStep(completionState.step);
+  988 |         minimizedRef.current = false;
+  989 |         applyOpenState(completionState.open);
+  990 |         finishTrace((action) => action.complete({ resultSource: "platform_result" }));
+  991 |       };
+  992 |       const deferCompletion = () => {
+  993 |         setConnectedSessionId(completion === "device-management" ? null : sessionId);
+  994 |         const continueConnection = async () => {
+  995 |           if (connectedSourceServerId && sourceManagement) {
+  996 |             const latest = await sourceManagement.getSnapshot();
+  997 |             if (entryEpochRef.current !== operationEpoch) return;
+  998 |             applySourceManagementSnapshot(latest);
+  999 |             if (
+ 1000 |               !latest.servers.some((server) => server.sourceServerId === connectedSourceServerId) ||
+ 1001 |               !latest.states.some(
+ 1002 |                 (state) =>
+ 1003 |                   state.sourceServerId === connectedSourceServerId && state.state === "online",
+ 1004 |               )
+ 1005 |             ) {
+ 1006 |               if (completion !== "device-management" && !sessionsAtStart.has(sessionId))
+ 1007 |                 await handleCancelSession(sessionId);
+ 1008 |               if (entryEpochRef.current !== operationEpoch) return;
+ 1009 |               setConnectedSessionId(null);
+ 1010 |               minimizedRef.current = true;
+ 1011 |               setError(intl.formatMessage({ id: "project.connectionUnavailable" }));
+ 1012 |               return;
+ 1013 |             }
+ 1014 |           }
+ 1015 |           await finishConnection();
+ 1016 |         };
+ 1017 |         pendingBackgroundCompletion.current = continueConnection;
+ 1018 |         setBackgroundReady(true);
+ 1019 |         toast(intl.formatMessage({ id: "remote.background.ready" }), {
+ 1020 |           variant: "info",
+ 1021 |           dismissible: true,
+ 1022 |           dismissLabel: intl.formatMessage({ id: "common.close" }),
+ 1023 |           dedupeKey: `remote-connection:${openIntentId ?? 0}:${operationEpoch}`,
+ 1024 |           actionLabel: intl.formatMessage({ id: "remote.background.continue" }),
+ 1025 |           onAction: () => {
+ 1026 |             if (
+ 1027 |               entryEpochRef.current !== operationEpoch ||
+ 1028 |               pendingBackgroundCompletion.current !== continueConnection
+ 1029 |             )
+ 1030 |               return;
+ 1031 |             resumeBackground();
+ 1032 |           },
+ 1033 |         });
+ 1034 |         finishTrace((action) => action.complete({ resultSource: "platform_result" }));
+ 1035 |       };
+ 1036 |       await finishConnection();
+ 1037 |     } catch (connectError) {
+ 1038 |       if (activeRequestIdRef.current !== requestId) return;
+ 1039 |       if (
+ 1040 |         connectError &&
+ 1041 |         typeof connectError === "object" &&
+ 1042 |         "code" in connectError &&
+ 1043 |         connectError.code === "remote-connection-canceled"
+ 1044 |       ) {
+ 1045 |         resetFeedback();
+ 1046 |         setCancelled(true);
+ 1047 |         finishTrace((action) => action.cancel());
+ 1048 |         return;
+ 1049 |       }
+ 1050 |       const completionState = getRemoteConnectionCompletionDialogState("error");
+ 1051 |       const failure = connectError as {
+ 1052 |         code?: unknown;
+ 1053 |         retryable?: unknown;
+ 1054 |         profileId?: unknown;
+ 1055 |         resolvedWslTarget?: Required<Extract<RemoteTarget, { kind: "wsl" }>>;
+ 1056 |       };
+ 1057 |       const reasonCode = typeof failure.code === "string" ? failure.code : undefined;
+ 1058 |       const errorMessage = formatRemoteConnectionError({
+ 1059 |         fallback: getErrorMessage(connectError),
+ 1060 |         reasonCode,
+ 1061 |         retryable: typeof failure.retryable === "boolean" ? failure.retryable : undefined,
+ 1062 |         formatMessage: intl.formatMessage,
+ 1063 |       });
+ 1064 |       setErrorCode(reasonCode);
+ 1065 |       setRawError(getErrorMessage(connectError));
+ 1066 |       setError(errorMessage);
+ 1067 |       setCurrentStep(completionState.step);
+ 1068 |       if (!minimizedRef.current) applyOpenState(completionState.open);
+ 1069 |       finishTrace((action) => action.fail({ failureStage: "remote_connect" }));
+ 1070 |       if (reasonCode === "source-server-upgrade-required" && nextTarget.kind !== "server") {
+ 1071 |         const failedTarget =
+ 1072 |           nextTarget.kind === "wsl" ? (failure.resolvedWslTarget ?? nextTarget) : nextTarget;
+ 1073 |         updatePendingRemoteTarget(failedTarget);
+ 1074 |         await resumeRequiredServerUpdate(
+ 1075 |           failedTarget,
+ 1076 |           { preferredDirectoryPath, options },
+ 1077 |           operationEpoch,
+ 1078 |           automaticServerUpdateAttempted,
+ 1079 |           typeof failure.profileId === "string" ? failure.profileId : undefined,
+ 1080 |         );
+ 1081 |       }
+ 1082 |     } finally {
+ 1083 |       // 所有失去归属的返回都结束旁路遥测；显式取消已在撤销请求前同步结算。
+ 1084 |       finishTrace((action) => action.cancel());
+ 1085 |       // 成功恢复原目录会先清空 requestId；仍属同一流程时必须结束 busy，取消/重试则由新 epoch 接管。
+ 1086 |       if (entryEpochRef.current === operationEpoch) {
+ 1087 |         activeRequestIdRef.current = null;
+ 1088 |         setLoading(false);
+ 1089 |       }
+ 1090 |     }
+ 1091 |   };
+ 1092 | 
+ 1093 |   const resumeRequiredServerUpdate = async (
+ 1094 |     target: Exclude<RemoteTarget, { kind: "server" }>,
+ 1095 |     intent: RemoteConnectionCompletionIntent,
+ 1096 |     epoch: number,
+ 1097 |     automaticServerUpdateAttempted = false,
+ 1098 |     failedProfileId?: string,
+ 1099 |   ): Promise<void> => {
+ 1100 |     if (!sourceManagement) return;
+ 1101 |     const isCurrent = () => entryEpochRef.current === epoch;
+ 1102 |     try {
+ 1103 |       const snapshot = await sourceManagement.getSnapshot();
+ 1104 |       if (!isCurrent()) return;
+ 1105 |       applySourceManagementSnapshot(snapshot);
+ 1106 |       // Profile ID 标识可编辑记录，不能先覆盖失败目标再匹配；WSL 使用失败响应的实际身份。
+ 1107 |       if (target.kind === "wsl" && (!target.distro?.trim() || !target.user?.trim())) {
+ 1108 |         throw new Error(intl.formatMessage({ id: "project.connectionUnavailable" }));
+ 1109 |       }
+ 1110 |       const failedProfile = failedProfileId
+ 1111 |         ? snapshot.profiles.find(
+ 1112 |             (profile) =>
+ 1113 |               profile.profileId === failedProfileId && profile.lifecycleState !== "retired",
+ 1114 |           )
+ 1115 |         : undefined;
+ 1116 |       if (
+ 1117 |         failedProfileId &&
+ 1118 |         (!failedProfile || !isSameSourceServerUpdateTarget(failedProfile.target, target))
+ 1119 |       ) {
+ 1120 |         throw new Error(intl.formatMessage({ id: "project.connectionUnavailable" }));
+ 1121 |       }
+ 1122 |       const profileId = findSourceServerUpgradeProfileId(snapshot, target, failedProfileId);
+ 1123 |       setUpgradeProfileId(profileId);
+ 1124 |       if (!profileId) {
+ 1125 |         const controllerProfileId = findSourceServerUpgradeProfileId(
+ 1126 |           snapshot,
+ 1127 |           target,
+ 1128 |           failedProfileId,
+ 1129 |           "controller",
+ 1130 |         );
+ 1131 |         setDowngradeProfileId(controllerProfileId);
+ 1132 |         if (controllerProfileId) return;
+ 1133 |         throw new Error(intl.formatMessage({ id: "project.connectionUnavailable" }));
+ 1134 |       }
+ 1135 |       if (automaticServerUpdateAttempted) return;
+ 1136 |       // 远端被旧版 Desktop 显式切回时，自动升级会直接推翻对方的选择；改由用户点击「更新远端」确认。
+ 1137 |       if (snapshot.states.find((state) => state.profileId === profileId)?.downgradedFrom) return;
+ 1138 |       // 原项目交接曾只展示 initialFailure，绕过普通连接的自动更新。两种入口共用同一受保护
+ 1139 |       // 更新链与意图 epoch：取消后不得恢复旧项目，更新后的连接也不得形成自动更新循环。
+ 1140 |       if (!(await updateRequiredServer(profileId, target)) || !isCurrent()) return;
+ 1141 |       updateConnectingRequestId(null);
+ 1142 |       await startRemoteConnection(
+ 1143 |         target,
+ 1144 |         false,
+ 1145 |         intent.preferredDirectoryPath,
+ 1146 |         intent.options,
+ 1147 |         true,
+ 1148 |       );
+ 1149 |     } catch (cause) {
+ 1150 |       if (!isCurrent()) return;
+ 1151 |       // 快照失败后只清空 Profile 会留下无效的“更新远端”按钮；清除旧升级错误，
+ 1152 |       // 展示真实失败并沿用显式重试，重新连接后再由 Host 快照确认是否需要更新。
+ 1153 |       setUpgradeProfileId(null);
+ 1154 |       setDowngradeProfileId(null);
+ 1155 |       setErrorCode(undefined);
+ 1156 |       setRawError(getErrorMessage(cause));
+ 1157 |       setError(getErrorMessage(cause));
+ 1158 |       logger.warn("[SSHDialog] 读取或核验升级目标失败", cause);
+ 1159 |     }
+ 1160 |   };
+ 1161 | 
+ 1162 |   const formSnapshot = {
+ 1163 |     kind,
+ 1164 |     host,
+ 1165 |     port,
+ 1166 |     username,
+ 1167 |     sshAuthMethod,
+ 1168 |     assetInstallMode,
+ 1169 |     password,
+ 1170 |     privateKeyPath,
+ 1171 |     privateKeyPassphrase,
+ 1172 |     selectedSshConfigAlias,
+ 1173 |     wslDistro,
+ 1174 |     wslUser,
+ 1175 |     dockerContainer,
+ 1176 |     manualDockerContainer,
+ 1177 |     serverUrl,
+ 1178 |     serverName,
+ 1179 |     serverToken,
+ 1180 |     serverWorkspacePath,
+ 1181 |   };
+ 1182 | 
+ 1183 |   const handleConnect = async () => {
+ 1184 |     if (loading) {
+ 1185 |       // Bugfix: React 还没来得及把按钮置 disabled 时，快速重复点击会启动多个 SSH host process。
+ 1186 |       // 这里在事件入口再做一次并发保护，避免同一个 dialog 产生多条部署流并把上传进度混在一起。
+ 1187 |       return;
+ 1188 |     }
+ 1189 | 
+ 1190 |     const { target: nextTarget } = buildRemoteTarget(intl, formSnapshot);
+ 1191 |     if (!nextTarget) {
+ 1192 |       // Bugfix: 必填项缺失属于表单校验，不应该和真实连接失败共用顶部错误条。
+ 1193 |       // 错误改为显示在对应字段下方（RDUX-27），这里只记录一次失败提交。
+ 1194 |       setValidationAttempt((attempt) => attempt + 1);
+ 1195 |       return;
+ 1196 |     }
+ 1197 | 
+ 1198 |     resetFeedback();
+ 1199 |     setAliasCredentialsPending(false);
+ 1200 |     updatePendingRemoteTarget(nextTarget);
+ 1201 |     setActiveProfileName(selectedSshConfigAlias?.trim() || undefined);
+ 1202 |     // 手动设备连接完成后统一选目录；已有项目保持原来的明确目录意图。
+ 1203 |     await startRemoteConnection(
+ 1204 |       nextTarget,
+ 1205 |       false,
+ 1206 |       // 外部偏好只在入口初始化；重新读取 props 会让「新建连接」复活旧设备目录。
+ 1207 |       pendingCompletionIntentRef.current.preferredDirectoryPath,
+ 1208 |       {
+ 1209 |         ...pendingCompletionIntentRef.current.options,
+ 1210 |         directToDirectory: true,
+ 1211 |       },
+ 1212 |     );
+ 1213 |   };
+ 1214 | 
+ 1215 |   const handleConfirmInstall = useCallback(() => {
+ 1216 |     logger.lifecycle.info("[remote-connection] 用户确认安装", {
+ 1217 |       hasTarget: Boolean(pendingInstallConfirmation),
+ 1218 |       activeRequestId: activeRequestIdRef.current,
+ 1219 |       loading,
+ 1220 |     });
+ 1221 |     if (!pendingInstallConfirmation) return;
+ 1222 |     const target = pendingInstallConfirmation;
+ 1223 |     const intent = pendingCompletionIntentRef.current;
+ 1224 |     setPendingInstallConfirmation(null);
+ 1225 |     void startRemoteConnection(target, true, intent.preferredDirectoryPath, intent.options);
+ 1226 |   }, [pendingInstallConfirmation, startRemoteConnection, loading]);
+ 1227 | 
+ 1228 |   const handleCancelInstall = useCallback(() => {
+ 1229 |     if (completion === "device-management" && onCancelled) {
+ 1230 |       const background = minimizedRef.current;
+ 1231 |       closeDialog();
+ 1232 |       onCancelled(background);
+ 1233 |       return;
+ 1234 |     }
+ 1235 |     // 安装确认可能已排入事件队列；取消先撤销归属，旧确认不能重新发起连接。
+ 1236 |     entryEpochRef.current += 1;
+ 1237 |     setPendingInstallConfirmation(null);
+ 1238 |     resetFeedback();
+ 1239 |     setCancelled(true);
+ 1240 |   }, [closeDialog, completion, onCancelled]);
+ 1241 | 
+ 1242 |   // 向导持有的更新在本机阶段可取消（R3 §6.3），是否取消以 Host 返回为准；远端阶段 Host 不取消。
+ 1243 |   // 必须在撤销 epoch 之前调用：归属按当前 epoch 判断，其他入口发起的更新不受向导取消影响。
+ 1244 |   const cancelOwnedSourceUpdate = useCallback(async (): Promise<boolean> => {
+ 1245 |     if (!sourceManagement || !updateProfileId) return false;
+ 1246 |     if (ownedUpdateEpochRef.current !== entryEpochRef.current) return false;
+ 1247 |     try {
+ 1248 |       return (await sourceManagement.cancelSourceUpdate(updateProfileId)).canceled;
+ 1249 |     } catch (error) {
+ 1250 |       logger.warn("[remote-connection] 取消远端服务更新失败", error);
+ 1251 |       return false;
+ 1252 |     }
+ 1253 |   }, [sourceManagement, updateProfileId]);
+ 1254 | 
+ 1255 |   const abandonConnection = useCallback(() => {
+ 1256 |     if (completion === "device-management" && onCancelled) {
+ 1257 |       const background = minimizedRef.current;
+ 1258 |       closeDialog();
+ 1259 |       onCancelled(background);
+ 1260 |       return;
+ 1261 |     }
+ 1262 |     settleForceUpdate(false);
+ 1263 |     cancelActiveTrace();
+ 1264 |     const requestId = activeRequestIdRef.current;
+ 1265 |     entryEpochRef.current += 1;
+ 1266 |     setBlockedCompletion(null);
+ 1267 |     setCompletionRunning(false);
+ 1268 |     const sessionId = connectedSessionIdRef.current;
+ 1269 |     if (sessionId && ownsConnectedSessionRef.current) void handleCancelSession(sessionId);
+ 1270 |     setConnectedSessionId(null);
+ 1271 |     updateConnectingRequestId(null);
+ 1272 |     setLoading(false);
+ 1273 |     // 取消先撤销 epoch，旧更新的 finally 不再有权清理 busy；在 owner 的取消入口同步收口。
+ 1274 |     setUpgradeLoading(false);
+ 1275 |     setPendingInstallConfirmation(null);
+ 1276 |     setAliasCredentialsPending(false);
+ 1277 |     resetFeedback();
+ 1278 |     setCancelled(true);
+ 1279 |     if (requestId) void cancelPendingRemoteConnection(requestId);
+ 1280 |   }, [
+ 1281 |     cancelActiveTrace,
+ 1282 |     cancelPendingRemoteConnection,
+ 1283 |     closeDialog,
+ 1284 |     completion,
+ 1285 |     onCancelled,
+ 1286 |     updateConnectingRequestId,
+ 1287 |   ]);
+ 1288 | 
+ 1289 |   const handleCancelConnection = useCallback(() => {
+ 1290 |     if (!updateCancelable) {
+ 1291 |       abandonConnection();
+ 1292 |       return;
+ 1293 |     }
+ 1294 |     // Host 进入远端阶段时同步去掉可取消标记，快照稍后才到。以 Host 的取消结果为准：未取消就保持
+ 1295 |     // 更新中，更新完成后照常继续原意图，按钮随下一份快照禁用。
+ 1296 |     const epoch = entryEpochRef.current;
+ 1297 |     void cancelOwnedSourceUpdate().then((canceled) => {
+ 1298 |       if (canceled && entryEpochRef.current === epoch) abandonConnection();
+ 1299 |     });
+ 1300 |   }, [abandonConnection, cancelOwnedSourceUpdate, updateCancelable]);
+ 1301 | 
+ 1302 |   const handleStartPendingRemoteConnection = useCallback(
+ 1303 |     (automaticServerUpdateAttempted = false) => {
+ 1304 |       if (!pendingRemoteTarget) {
+ 1305 |         void handleConnect();
+ 1306 |         return;
+ 1307 |       }
+ 1308 | 
+ 1309 |       if (
+ 1310 |         pendingRemoteTarget.kind === "ssh" &&
+ 1311 |         !pendingRemoteTarget.password &&
+ 1312 |         !pendingRemoteTarget.privateKeyPath
+ 1313 |       ) {
+ 1314 |         resetFeedback();
+ 1315 |         setAliasCredentialsPending(true);
+ 1316 |         return;
+ 1317 |       }
+ 1318 |       const intent = pendingCompletionIntentRef.current;
+ 1319 |       void startRemoteConnection(
+ 1320 |         pendingRemoteTarget,
+ 1321 |         false,
+ 1322 |         intent.preferredDirectoryPath,
+ 1323 |         intent.options,
+ 1324 |         automaticServerUpdateAttempted,
+ 1325 |       );
+ 1326 |     },
+ 1327 |     [handleConnect, pendingRemoteTarget, startRemoteConnection],
+      :                                          ^^^^^^^^^^|^^^^^^^^^^
+      :                                                    `-- it will always cause this hook to re-evaluate
+ 1328 |   );
+      `----
+  help: Try memoizing this variable with `useRef` or `useCallback`.
+
+  ! eslint-plugin-react-hooks(exhaustive-deps): React Hook useCallback has missing dependencies: 'setConnectedSessionId', and 'resetConnectionLogs'
+      ,-[packages/ui/src/remote-connection-flow/index.ts:1444:6]
+ 1436 |       await onCancelSession(connectedSessionId);
+ 1437 |       setConnectedSessionId(null);
+      :       ^^^^^^^^^^^^^^^^^^^^^
+ 1438 |       updateConnectingRequestId(null);
+ 1439 |       resetConnectionLogs();
+      :       ^^^^^^^^^^^^^^^^^^^
+ 1440 |       setCurrentStep("settings");
+ 1441 |     } catch (sessionError) {
+ 1442 |       setError(getErrorMessage(sessionError));
+ 1443 |     }
+ 1444 |   }, [connectedSessionId, onCancelSession, updateConnectingRequestId]);
+      :      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 1445 | 
+      `----
+  help: Either include it or remove the dependency array.
+
+  ! eslint-plugin-react-hooks(exhaustive-deps): React Hook useCallback has missing dependencies: 'resetConnectionLogs', 'applyOpenState', and 'setConnectedSessionId'
+      ,-[packages/ui/src/remote-connection-flow/index.ts:1489:5]
+ 1463 |             setDirectoryPath("");
+ 1464 |             resetConnectionLogs();
+      :             ^^^^^^^^^^^^^^^^^^^
+ 1465 |             setCurrentStep("device");
+ 1466 |             setConnectedSessionId(null);
+      :             ^^^^^^^^^^^^^^^^^^^^^
+ 1467 |             updatePendingRemoteTarget(null);
+ 1468 |             updateConnectingRequestId(null);
+ 1469 |             applyOpenState(false);
+      :             ^^^^^^^^^^^^^^
+ 1470 |           } catch (selectionError) {
+ 1471 |             if (entryEpochRef.current !== epoch) return;
+ 1472 |             const failureState = getRemoteConnectionDirectoryFailureState({
+ 1473 |               connectedSessionId,
+ 1474 |               // 事件处理器只在失败时读取一次最新 snapshot，避免为了回调判断新增重复 Zustand 订阅。
+ 1475 |               sessionStillRegistered: Boolean(
+ 1476 |                 useRemoteWorkspaceSessionStore.getState().sessionsById[connectedSessionId],
+ 1477 |               ),
+ 1478 |             });
+ 1479 |             if (!failureState.connectedSessionId) {
+ 1480 |               setConnectedSessionId(null);
+ 1481 |               setCurrentStep(failureState.step);
+ 1482 |               updateConnectingRequestId(null);
+ 1483 |             }
+ 1484 |             setError(formatRemoteWorkspaceActionError(selectionError, intl.formatMessage));
+ 1485 |           } finally {
+ 1486 |             if (entryEpochRef.current === epoch) resetDirectorySelectionState();
+ 1487 |           }
+ 1488 |         },
+ 1489 | ,->     [
+ 1490 | |         connectedSessionId,
+ 1491 | |         intl,
+ 1492 | |         localWorkspacePath,
+ 1493 | |         onSelectProject,
+ 1494 | |         resetDirectorySelectionState,
+ 1495 | |         updateConnectingRequestId,
+ 1496 | |         updatePendingRemoteTarget,
+ 1497 | `->     ],
+ 1498 |       );
+      `----
+  help: Either include it or remove the dependency array.
+
+  ! eslint-plugin-react-hooks(exhaustive-deps): React Hook useEffect has missing dependencies: 'upgradeLoading', and 'flowSnapshot'
+      ,-[packages/ui/src/remote-connection-flow/index.ts:1718:6]
+ 1715 |     // Root 用 flowActive 拒绝新增意图；显式替换已有 openIntentId 仍需撤销等待中的完成动作。
+ 1716 |     if (isRemoteConnectionFlowActive(flowSnapshot) || upgradeLoading) return;
+      :                                      ^^^^^^^^^^^^     ^^^^^^^^^^^^^^
+ 1717 |     acceptOpenIntent();
+ 1718 |   }, [open, openIntentId, flowActive]);
+      :      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 1719 | 
+      `----
+  help: Either include it or remove the dependency array.
+
+Found 21 warnings and 0 errors.
+Finished in 886ms on 5618 files using 12 threads.
+session-control: isolated core dependency checks passed
+Document LibreOffice launchers and profiles are identical.
+Document Python commands use the selected interpreter.

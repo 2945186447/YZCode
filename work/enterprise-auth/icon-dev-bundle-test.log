@@ -1,0 +1,13 @@
+
+> zcode@4.2.0 test:engineering C:\Users\24531\Desktop\Aias\YZCode_go\YZCode
+> vitest run --project engineering "packages/desktop/test/devElectronAppBundle.test.ts"
+
+
+ RUN  v4.1.4 C:/Users/24531/Desktop/Aias/YZCode_go/YZCode
+
+
+ Test Files  1 passed (1)
+      Tests  9 passed | 1 skipped (10)
+   Start at  16:57:35
+   Duration  2.22s (transform 155ms, setup 101ms, import 141ms, tests 1.13s, environment 0ms)
+

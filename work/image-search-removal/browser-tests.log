@@ -1,0 +1,264 @@
+09:37:04 [vite] (client) Re-optimizing dependencies because lockfile has changed
+✖ installed actions 1200/en-US/light (278.1148ms)
+✖ PLM-UI-GROUP inline collapse 1200/en-US/light (1.5033ms)
+✖ installed actions 1200/zh-CN/dark (0.2175ms)
+✖ PLM-UI-GROUP inline collapse 1200/zh-CN/dark (0.0993ms)
+✖ installed actions 390/zh-CN/light (0.1049ms)
+✖ PLM-UI-GROUP inline collapse 390/zh-CN/light (0.0774ms)
+✖ installed actions 390/en-US/dark (0.0781ms)
+✖ PLM-UI-GROUP inline collapse 390/en-US/dark (0.1088ms)
+✖ PSO-01/04/06/07/09 1200/en-US/light (0.1211ms)
+✖ PSO-01/04/06/07/09 390/zh-CN/dark (0.1635ms)
+✖ PLM-MISSING-CONFIG 1200/en-US/light (0.0681ms)
+✖ PLM-MISSING-CONFIG 1200/en-US/dark (0.0643ms)
+✖ PLM-MISSING-CONFIG 1200/zh-CN/light (0.0396ms)
+✖ PLM-MISSING-CONFIG 1200/zh-CN/dark (0.0334ms)
+✖ PLM-MISSING-CONFIG 390/en-US/light (0.032ms)
+✖ PLM-MISSING-CONFIG 390/en-US/dark (0.041ms)
+✖ PLM-MISSING-CONFIG 390/zh-CN/light (0.0417ms)
+✖ PLM-MISSING-CONFIG 390/zh-CN/dark (0.0371ms)
+✖ PLM-DOCUMENT-ORDER 1200/en-US/light (0.0318ms)
+✖ PLM-DOCUMENT-ORDER 1200/en-US/dark (0.0325ms)
+✖ PLM-DOCUMENT-ORDER 1200/zh-CN/light (0.029ms)
+✖ PLM-DOCUMENT-ORDER 1200/zh-CN/dark (0.0262ms)
+✖ PLM-DOCUMENT-ORDER 390/en-US/light (0.023ms)
+✖ PLM-DOCUMENT-ORDER 390/en-US/dark (0.0223ms)
+✖ PLM-DOCUMENT-ORDER 390/zh-CN/light (0.0223ms)
+✖ PLM-DOCUMENT-ORDER 390/zh-CN/dark (0.0257ms)
+(!) Failed to run dependency scan. Skipping dependency pre-bundling. Error:   Failed to scan for dependencies from entries:
+  C:/Users/24531/Desktop/Aias/YZCode_go/YZCode/packages/ui/test/browser/manual-review/pending/plugin-store-mode-order.fixture.tsx
+
+  Build failed with 1 error:
+
+[plugin vite:dep-scan:resolve]
+Error: The server is being restarted or closed. Request is outdated
+    at throwClosedServerError (file:///C:/Users/24531/Desktop/Aias/YZCode_go/YZCode/node_modules/vite/dist/node/chunks/node.js:29900:30)
+    at EnvironmentPluginContainer.resolveId (file:///C:/Users/24531/Desktop/Aias/YZCode_go/YZCode/node_modules/vite/dist/node/chunks/node.js:30032:65)
+    at async resolve (file:///C:/Users/24531/Desktop/Aias/YZCode_go/YZCode/node_modules/vite/dist/node/chunks/node.js:30745:16)
+    at async PluginContextImpl.resolveId (file:///C:/Users/24531/Desktop/Aias/YZCode_go/YZCode/node_modules/vite/dist/node/chunks/node.js:30892:22)
+    at async plugin (file:///C:/Users/24531/Desktop/Aias/YZCode_go/YZCode/node_modules/rolldown/dist/shared/bindingify-input-options-DYpBf1OG.mjs:1079:16)
+    at async plugin.<computed> (file:///C:/Users/24531/Desktop/Aias/YZCode_go/YZCode/node_modules/rolldown/dist/shared/bindingify-input-options-DYpBf1OG.mjs:1636:12)
+    at aggregateBindingErrorsIntoJsError (file:///C:/Users/24531/Desktop/Aias/YZCode_go/YZCode/node_modules/rolldown/dist/shared/error-w0u7biK-.mjs:48:18)
+    at unwrapBindingResult (file:///C:/Users/24531/Desktop/Aias/YZCode_go/YZCode/node_modules/rolldown/dist/shared/error-w0u7biK-.mjs:18:128)
+    at scan (file:///C:/Users/24531/Desktop/Aias/YZCode_go/YZCode/node_modules/rolldown/dist/experimental-index.mjs:176:3)
+    at async Object.build (file:///C:/Users/24531/Desktop/Aias/YZCode_go/YZCode/node_modules/vite/dist/node/chunks/node.js:30693:3)
+    at async scan (file:///C:/Users/24531/Desktop/Aias/YZCode_go/YZCode/node_modules/vite/dist/node/chunks/node.js:30638:4)
+    at async file:///C:/Users/24531/Desktop/Aias/YZCode_go/YZCode/node_modules/vite/dist/node/chunks/node.js:23178:15
+ℹ tests 26
+ℹ suites 0
+ℹ pass 0
+ℹ fail 26
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9490.9492
+
+✖ failing tests:
+
+test at packages\ui\test\browser\manual-review\pending\plugin-store-mode-order.test.mjs:77:3
+✖ installed actions 1200/en-US/light (278.1148ms)
+  browserType.launch: Chromium distribution 'chrome' is not found at C:\Users\24531\AppData\Local\Google\Chrome\Application\chrome.exe
+  Run "npx playwright install chrome"
+      at TestContext.<anonymous> (C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\packages\ui\test\browser\manual-review\pending\plugin-store-mode-order.test.mjs:47:28) {
+    name: 'Error'
+  }
+
+test at packages\ui\test\browser\manual-review\pending\plugin-store-mode-order.test.mjs:109:3
+✖ PLM-UI-GROUP inline collapse 1200/en-US/light (1.5033ms)
+  browserType.launch: Chromium distribution 'chrome' is not found at C:\Users\24531\AppData\Local\Google\Chrome\Application\chrome.exe
+  Run "npx playwright install chrome"
+      at TestContext.<anonymous> (C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\packages\ui\test\browser\manual-review\pending\plugin-store-mode-order.test.mjs:47:28) {
+    name: 'Error'
+  }
+
+test at packages\ui\test\browser\manual-review\pending\plugin-store-mode-order.test.mjs:77:3
+✖ installed actions 1200/zh-CN/dark (0.2175ms)
+  browserType.launch: Chromium distribution 'chrome' is not found at C:\Users\24531\AppData\Local\Google\Chrome\Application\chrome.exe
+  Run "npx playwright install chrome"
+      at TestContext.<anonymous> (C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\packages\ui\test\browser\manual-review\pending\plugin-store-mode-order.test.mjs:47:28) {
+    name: 'Error'
+  }
+
+test at packages\ui\test\browser\manual-review\pending\plugin-store-mode-order.test.mjs:109:3
+✖ PLM-UI-GROUP inline collapse 1200/zh-CN/dark (0.0993ms)
+  browserType.launch: Chromium distribution 'chrome' is not found at C:\Users\24531\AppData\Local\Google\Chrome\Application\chrome.exe
+  Run "npx playwright install chrome"
+      at TestContext.<anonymous> (C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\packages\ui\test\browser\manual-review\pending\plugin-store-mode-order.test.mjs:47:28) {
+    name: 'Error'
+  }
+
+test at packages\ui\test\browser\manual-review\pending\plugin-store-mode-order.test.mjs:77:3
+✖ installed actions 390/zh-CN/light (0.1049ms)
+  browserType.launch: Chromium distribution 'chrome' is not found at C:\Users\24531\AppData\Local\Google\Chrome\Application\chrome.exe
+  Run "npx playwright install chrome"
+      at TestContext.<anonymous> (C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\packages\ui\test\browser\manual-review\pending\plugin-store-mode-order.test.mjs:47:28) {
+    name: 'Error'
+  }
+
+test at packages\ui\test\browser\manual-review\pending\plugin-store-mode-order.test.mjs:109:3
+✖ PLM-UI-GROUP inline collapse 390/zh-CN/light (0.0774ms)
+  browserType.launch: Chromium distribution 'chrome' is not found at C:\Users\24531\AppData\Local\Google\Chrome\Application\chrome.exe
+  Run "npx playwright install chrome"
+      at TestContext.<anonymous> (C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\packages\ui\test\browser\manual-review\pending\plugin-store-mode-order.test.mjs:47:28) {
+    name: 'Error'
+  }
+
+test at packages\ui\test\browser\manual-review\pending\plugin-store-mode-order.test.mjs:77:3
+✖ installed actions 390/en-US/dark (0.0781ms)
+  browserType.launch: Chromium distribution 'chrome' is not found at C:\Users\24531\AppData\Local\Google\Chrome\Application\chrome.exe
+  Run "npx playwright install chrome"
+      at TestContext.<anonymous> (C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\packages\ui\test\browser\manual-review\pending\plugin-store-mode-order.test.mjs:47:28) {
+    name: 'Error'
+  }
+
+test at packages\ui\test\browser\manual-review\pending\plugin-store-mode-order.test.mjs:109:3
+✖ PLM-UI-GROUP inline collapse 390/en-US/dark (0.1088ms)
+  browserType.launch: Chromium distribution 'chrome' is not found at C:\Users\24531\AppData\Local\Google\Chrome\Application\chrome.exe
+  Run "npx playwright install chrome"
+      at TestContext.<anonymous> (C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\packages\ui\test\browser\manual-review\pending\plugin-store-mode-order.test.mjs:47:28) {
+    name: 'Error'
+  }
+
+test at packages\ui\test\browser\manual-review\pending\plugin-store-mode-order.test.mjs:168:3
+✖ PSO-01/04/06/07/09 1200/en-US/light (0.1211ms)
+  browserType.launch: Chromium distribution 'chrome' is not found at C:\Users\24531\AppData\Local\Google\Chrome\Application\chrome.exe
+  Run "npx playwright install chrome"
+      at TestContext.<anonymous> (C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\packages\ui\test\browser\manual-review\pending\plugin-store-mode-order.test.mjs:47:28) {
+    name: 'Error'
+  }
+
+test at packages\ui\test\browser\manual-review\pending\plugin-store-mode-order.test.mjs:168:3
+✖ PSO-01/04/06/07/09 390/zh-CN/dark (0.1635ms)
+  browserType.launch: Chromium distribution 'chrome' is not found at C:\Users\24531\AppData\Local\Google\Chrome\Application\chrome.exe
+  Run "npx playwright install chrome"
+      at TestContext.<anonymous> (C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\packages\ui\test\browser\manual-review\pending\plugin-store-mode-order.test.mjs:47:28) {
+    name: 'Error'
+  }
+
+test at packages\ui\test\browser\manual-review\pending\plugin-store-mode-order.test.mjs:377:7
+✖ PLM-MISSING-CONFIG 1200/en-US/light (0.0681ms)
+  browserType.launch: Chromium distribution 'chrome' is not found at C:\Users\24531\AppData\Local\Google\Chrome\Application\chrome.exe
+  Run "npx playwright install chrome"
+      at TestContext.<anonymous> (C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\packages\ui\test\browser\manual-review\pending\plugin-store-mode-order.test.mjs:47:28) {
+    name: 'Error'
+  }
+
+test at packages\ui\test\browser\manual-review\pending\plugin-store-mode-order.test.mjs:377:7
+✖ PLM-MISSING-CONFIG 1200/en-US/dark (0.0643ms)
+  browserType.launch: Chromium distribution 'chrome' is not found at C:\Users\24531\AppData\Local\Google\Chrome\Application\chrome.exe
+  Run "npx playwright install chrome"
+      at TestContext.<anonymous> (C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\packages\ui\test\browser\manual-review\pending\plugin-store-mode-order.test.mjs:47:28) {
+    name: 'Error'
+  }
+
+test at packages\ui\test\browser\manual-review\pending\plugin-store-mode-order.test.mjs:377:7
+✖ PLM-MISSING-CONFIG 1200/zh-CN/light (0.0396ms)
+  browserType.launch: Chromium distribution 'chrome' is not found at C:\Users\24531\AppData\Local\Google\Chrome\Application\chrome.exe
+  Run "npx playwright install chrome"
+      at TestContext.<anonymous> (C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\packages\ui\test\browser\manual-review\pending\plugin-store-mode-order.test.mjs:47:28) {
+    name: 'Error'
+  }
+
+test at packages\ui\test\browser\manual-review\pending\plugin-store-mode-order.test.mjs:377:7
+✖ PLM-MISSING-CONFIG 1200/zh-CN/dark (0.0334ms)
+  browserType.launch: Chromium distribution 'chrome' is not found at C:\Users\24531\AppData\Local\Google\Chrome\Application\chrome.exe
+  Run "npx playwright install chrome"
+      at TestContext.<anonymous> (C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\packages\ui\test\browser\manual-review\pending\plugin-store-mode-order.test.mjs:47:28) {
+    name: 'Error'
+  }
+
+test at packages\ui\test\browser\manual-review\pending\plugin-store-mode-order.test.mjs:377:7
+✖ PLM-MISSING-CONFIG 390/en-US/light (0.032ms)
+  browserType.launch: Chromium distribution 'chrome' is not found at C:\Users\24531\AppData\Local\Google\Chrome\Application\chrome.exe
+  Run "npx playwright install chrome"
+      at TestContext.<anonymous> (C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\packages\ui\test\browser\manual-review\pending\plugin-store-mode-order.test.mjs:47:28) {
+    name: 'Error'
+  }
+
+test at packages\ui\test\browser\manual-review\pending\plugin-store-mode-order.test.mjs:377:7
+✖ PLM-MISSING-CONFIG 390/en-US/dark (0.041ms)
+  browserType.launch: Chromium distribution 'chrome' is not found at C:\Users\24531\AppData\Local\Google\Chrome\Application\chrome.exe
+  Run "npx playwright install chrome"
+      at TestContext.<anonymous> (C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\packages\ui\test\browser\manual-review\pending\plugin-store-mode-order.test.mjs:47:28) {
+    name: 'Error'
+  }
+
+test at packages\ui\test\browser\manual-review\pending\plugin-store-mode-order.test.mjs:377:7
+✖ PLM-MISSING-CONFIG 390/zh-CN/light (0.0417ms)
+  browserType.launch: Chromium distribution 'chrome' is not found at C:\Users\24531\AppData\Local\Google\Chrome\Application\chrome.exe
+  Run "npx playwright install chrome"
+      at TestContext.<anonymous> (C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\packages\ui\test\browser\manual-review\pending\plugin-store-mode-order.test.mjs:47:28) {
+    name: 'Error'
+  }
+
+test at packages\ui\test\browser\manual-review\pending\plugin-store-mode-order.test.mjs:377:7
+✖ PLM-MISSING-CONFIG 390/zh-CN/dark (0.0371ms)
+  browserType.launch: Chromium distribution 'chrome' is not found at C:\Users\24531\AppData\Local\Google\Chrome\Application\chrome.exe
+  Run "npx playwright install chrome"
+      at TestContext.<anonymous> (C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\packages\ui\test\browser\manual-review\pending\plugin-store-mode-order.test.mjs:47:28) {
+    name: 'Error'
+  }
+
+test at packages\ui\test\browser\manual-review\pending\plugin-store-mode-order.test.mjs:433:7
+✖ PLM-DOCUMENT-ORDER 1200/en-US/light (0.0318ms)
+  browserType.launch: Chromium distribution 'chrome' is not found at C:\Users\24531\AppData\Local\Google\Chrome\Application\chrome.exe
+  Run "npx playwright install chrome"
+      at TestContext.<anonymous> (C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\packages\ui\test\browser\manual-review\pending\plugin-store-mode-order.test.mjs:47:28) {
+    name: 'Error'
+  }
+
+test at packages\ui\test\browser\manual-review\pending\plugin-store-mode-order.test.mjs:433:7
+✖ PLM-DOCUMENT-ORDER 1200/en-US/dark (0.0325ms)
+  browserType.launch: Chromium distribution 'chrome' is not found at C:\Users\24531\AppData\Local\Google\Chrome\Application\chrome.exe
+  Run "npx playwright install chrome"
+      at TestContext.<anonymous> (C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\packages\ui\test\browser\manual-review\pending\plugin-store-mode-order.test.mjs:47:28) {
+    name: 'Error'
+  }
+
+test at packages\ui\test\browser\manual-review\pending\plugin-store-mode-order.test.mjs:433:7
+✖ PLM-DOCUMENT-ORDER 1200/zh-CN/light (0.029ms)
+  browserType.launch: Chromium distribution 'chrome' is not found at C:\Users\24531\AppData\Local\Google\Chrome\Application\chrome.exe
+  Run "npx playwright install chrome"
+      at TestContext.<anonymous> (C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\packages\ui\test\browser\manual-review\pending\plugin-store-mode-order.test.mjs:47:28) {
+    name: 'Error'
+  }
+
+test at packages\ui\test\browser\manual-review\pending\plugin-store-mode-order.test.mjs:433:7
+✖ PLM-DOCUMENT-ORDER 1200/zh-CN/dark (0.0262ms)
+  browserType.launch: Chromium distribution 'chrome' is not found at C:\Users\24531\AppData\Local\Google\Chrome\Application\chrome.exe
+  Run "npx playwright install chrome"
+      at TestContext.<anonymous> (C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\packages\ui\test\browser\manual-review\pending\plugin-store-mode-order.test.mjs:47:28) {
+    name: 'Error'
+  }
+
+test at packages\ui\test\browser\manual-review\pending\plugin-store-mode-order.test.mjs:433:7
+✖ PLM-DOCUMENT-ORDER 390/en-US/light (0.023ms)
+  browserType.launch: Chromium distribution 'chrome' is not found at C:\Users\24531\AppData\Local\Google\Chrome\Application\chrome.exe
+  Run "npx playwright install chrome"
+      at TestContext.<anonymous> (C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\packages\ui\test\browser\manual-review\pending\plugin-store-mode-order.test.mjs:47:28) {
+    name: 'Error'
+  }
+
+test at packages\ui\test\browser\manual-review\pending\plugin-store-mode-order.test.mjs:433:7
+✖ PLM-DOCUMENT-ORDER 390/en-US/dark (0.0223ms)
+  browserType.launch: Chromium distribution 'chrome' is not found at C:\Users\24531\AppData\Local\Google\Chrome\Application\chrome.exe
+  Run "npx playwright install chrome"
+      at TestContext.<anonymous> (C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\packages\ui\test\browser\manual-review\pending\plugin-store-mode-order.test.mjs:47:28) {
+    name: 'Error'
+  }
+
+test at packages\ui\test\browser\manual-review\pending\plugin-store-mode-order.test.mjs:433:7
+✖ PLM-DOCUMENT-ORDER 390/zh-CN/light (0.0223ms)
+  browserType.launch: Chromium distribution 'chrome' is not found at C:\Users\24531\AppData\Local\Google\Chrome\Application\chrome.exe
+  Run "npx playwright install chrome"
+      at TestContext.<anonymous> (C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\packages\ui\test\browser\manual-review\pending\plugin-store-mode-order.test.mjs:47:28) {
+    name: 'Error'
+  }
+
+test at packages\ui\test\browser\manual-review\pending\plugin-store-mode-order.test.mjs:433:7
+✖ PLM-DOCUMENT-ORDER 390/zh-CN/dark (0.0257ms)
+  browserType.launch: Chromium distribution 'chrome' is not found at C:\Users\24531\AppData\Local\Google\Chrome\Application\chrome.exe
+  Run "npx playwright install chrome"
+      at TestContext.<anonymous> (C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\packages\ui\test\browser\manual-review\pending\plugin-store-mode-order.test.mjs:47:28) {
+    name: 'Error'
+  }

@@ -54,7 +54,7 @@ export function resolveZaiUserinfoUrl(env: NodeJS.ProcessEnv): string {
   );
 }
 
-/** 中国区授权信息由 ZCode init 提供，不猜测中国区业务端点或使用全球区换证。 */
+/** 中国区授权信息由 YZCode init 提供，不猜测中国区业务端点或使用全球区换证。 */
 export function createZaiCnProviderRuntimeConfig(
   env: NodeJS.ProcessEnv,
 ): OAuthProviderRuntimeConfig {

@@ -79,7 +79,7 @@ async function expectPersistedLocale(locale: Locale) {
   expect(last).toEqual(expected);
 }
 
-describe("ZCode endpoint X-Client-Language 跟随界面语言", () => {
+describe("YZCode endpoint X-Client-Language 跟随界面语言", () => {
   let external: Awaited<ReturnType<typeof browser.electron.mock>>;
   const servers: HelpServer[] = [];
 

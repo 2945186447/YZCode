@@ -1,0 +1,1297 @@
+
+> zcode@4.3.0 lint C:\Users\24531\Desktop\Aias\YZCode_go\YZCode
+> oxlint && node scripts/architecture/session-control-boundary.mjs && node scripts/check-document-libreoffice.mjs && node scripts/check-document-python.mjs
+
+
+  ! eslint(no-unused-vars): Identifier 'randomUUID' is imported but never used.
+   ,-[work/enterprise-auth/live-staged-mcp.mts:1:180]
+ 1 | import {spawn} from 'node:child_process';import {mkdtemp,rm,mkdir,writeFile} from 'node:fs/promises';import {tmpdir} from 'node:os';import {join,resolve} from 'node:path';import {randomUUID} from 'node:crypto';import {createInterface} from 'node:readline';
+   :                                                                                                                                                                                    ^^^^^|^^^^
+   :                                                                                                                                                                                         `-- 'randomUUID' is imported here
+ 2 | import {EnterpriseSession} from '../../packages/desktop/src/enterprise-auth/session.ts';import {createEnterpriseStorage} from '../../packages/desktop/src/enterprise-auth/storage.ts';import {createEnterpriseModelGateway} from '../../packages/desktop/src/enterprise-auth/modelGateway.ts';import {createEnterpriseModelHostBridge} from '../../packages/desktop/src/enterprise-auth/hostBridge.ts';import {serializeZCodeBuiltinRelease,encodeProviderConfigFile} from '../../packages/provider-node/src/index.ts';import {ProviderConfigMap,ProviderTemplateMap,ModelConfigRules} from '../../packages/provider/src/index.ts';
+   `----
+  help: Consider removing this import.
+
+  ! File is too long to fit on the screen
+  help: work/enterprise-auth/live-staged-mcp.mts seems like a minified file
+
+  ! eslint(no-unused-vars): Parameter 'key' is declared but never used. Unused parameters should start with a '_'.
+   ,-[work/enterprise-auth/diagnose-live-mcp.mjs:1:830]
+ 1 | import {createRequire} from 'node:module';const require=createRequire(process.cwd()+'/packages/desktop/package.json');const {chromium}=require('playwright-core');const b=await chromium.connectOverCDP('http://127.0.0.1:9229');try{const p=b.contexts().flatMap(c=>c.pages()).find(p=>p.url().startsWith('http://localhost:5174'));const data=await p.evaluate(async()=>{const auth=await window.zcode.enterpriseAuth.getState();const {useMcpStore}=await import('/@fs/C:/Users/24531/Desktop/Aias/YZCode_go/YZCode/packages/ui/src/store/mcpStore.ts');const s=useMcpStore.getState();return {authStatus:auth.status,hasNewMain:!!auth.models,modelStatus:auth.models?.status,enterpriseServers:s.enterpriseServers?.map(v=>({name:v.name,type:v.type})),statuses:Object.entries(s.statusSnapshots).filter(([key])=>key.startsWith('enterprise:')).map(([key,v])=>({status:v.status,failureKind:v.failureKind,error:typeof v.error==='string'?v.error.replace(/Bearer\s+[^\s]+/gi,'Bearer [redacted]').slice(0,300):null,toolCount:v.toolCount})),workspaceBound:!!s.currentProjectPath};});console.log(JSON.stringify(data));}finally{await b.close()}
+   :                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              ^|^
+   :                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               `-- 'key' is declared here
+   `----
+  help: Consider removing this parameter.
+
+  ! eslint(no-unused-vars): Parameter 'k' is declared but never used. Unused parameters should start with a '_'.
+   ,-[work/enterprise-auth/diagnose-live-mcp-exact.mjs:1:819]
+ 1 | import {createRequire} from 'node:module';const require=createRequire(process.cwd()+'/packages/desktop/package.json');const {chromium}=require('playwright-core');const b=await chromium.connectOverCDP('http://127.0.0.1:9229');try{const p=b.contexts().flatMap(c=>c.pages()).find(p=>p.url().startsWith('http://localhost:5174'));console.log(JSON.stringify(await p.evaluate(async()=>{const urls=performance.getEntriesByType('resource').map(v=>v.name).filter(v=>v.includes('/store/mcpStore.ts'));const url=urls.at(-1);if(!url)return {storeResourceFound:false};const mod=await import(url);const s=mod.useMcpStore.getState();return {storeResourceFound:true,moduleSuffix:new URL(url).search,enterpriseCount:s.enterpriseServers?.length,statuses:Object.entries(s.statusSnapshots).filter(([k])=>k.startsWith('enterprise:')).map(([k,v])=>({status:v.status,failureKind:v.failureKind,error:typeof v.error==='string'?v.error.slice(0,240):null})),currentWorkspace:!!s.currentProjectPath};})));}finally{await b.close()}
+   :                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+   :                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   `-- 'k' is declared here
+   `----
+  help: Consider removing this parameter.
+
+  ! eslint-plugin-unicorn(no-new-array): Do not use `new Array(singleArgument)`.
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:4084:25]
+ 4083 |     }
+ 4084 |     const itemResults = new Array(items.length);
+      :                         ^^^^^^^^^^^^^^^^^^^^^^^
+ 4085 |     const abortEarly = def.rest ? ctx?.abortEarly : void 0;
+      `----
+  help: It's not clear whether the argument is meant to be the length of the array or the only element. If the argument is the array's length, consider using `Array.from({ length: n })`. If the argument is the only element, use `[element]`.
+
+  ! eslint-plugin-unicorn(no-useless-fallback-in-spread): Empty fallbacks in spreads are unnecessary
+       ,-[work/enterprise-auth/probe-electron-gateway.mjs:12897:20]
+ 12896 |     if (p) {
+ 12897 |       const pm = { ...this.get(p) ?? {} };
+       :                    ^^^^^^^^^^^^^^^^^^^^
+ 12898 |       delete pm.id;
+       `----
+  help: Spreading falsy values in object literals won't add any unexpected properties, so it's unnecessary to add an empty object as fallback.
+
+  ! eslint-plugin-unicorn(no-useless-fallback-in-spread): Empty fallbacks in spreads are unnecessary
+       ,-[work/enterprise-auth/probe-electron-gateway.mjs:16099:35]
+ 16098 |   const { libraryOptions, target: target2 } = params ?? {};
+ 16099 |   const ctx = initializeContext({ ...libraryOptions ?? {}, target: target2, io, processors });
+       :                                   ^^^^^^^^^^^^^^^^^^^^^^^
+ 16100 |   processSchema(schema, ctx);
+       `----
+  help: Spreading falsy values in object literals won't add any unexpected properties, so it's unnecessary to add an empty object as fallback.
+
+  x eslint(max-lines): File has too many lines (21066).
+       ,-[work/enterprise-auth/probe-electron-gateway.mjs:21499:2]
+ 21498 |   app.exit();
+ 21499 | }
+       :  ^
+       `----
+  help: Maximum allowed is 800.
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+     ,-[work/enterprise-auth/probe-electron-gateway.mjs:997:7]
+ 996 |     get(_, prop, receiver) {
+ 997 |       target2 ?? (target2 = getter());
+     :       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 998 |       return Reflect.get(target2, prop, receiver);
+     `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:1001:7]
+ 1000 |     set(_, prop, value2, receiver) {
+ 1001 |       target2 ?? (target2 = getter());
+      :       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 1002 |       return Reflect.set(target2, prop, value2, receiver);
+      `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:1005:7]
+ 1004 |     has(_, prop) {
+ 1005 |       target2 ?? (target2 = getter());
+      :       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 1006 |       return Reflect.has(target2, prop);
+      `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:1009:7]
+ 1008 |     deleteProperty(_, prop) {
+ 1009 |       target2 ?? (target2 = getter());
+      :       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 1010 |       return Reflect.deleteProperty(target2, prop);
+      `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:1013:7]
+ 1012 |     ownKeys(_) {
+ 1013 |       target2 ?? (target2 = getter());
+      :       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 1014 |       return Reflect.ownKeys(target2);
+      `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:1017:7]
+ 1016 |     getOwnPropertyDescriptor(_, prop) {
+ 1017 |       target2 ?? (target2 = getter());
+      :       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 1018 |       return Reflect.getOwnPropertyDescriptor(target2, prop);
+      `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:1021:7]
+ 1020 |     defineProperty(_, prop, descriptor) {
+ 1021 |       target2 ?? (target2 = getter());
+      :       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 1022 |       return Reflect.defineProperty(target2, prop, descriptor);
+      `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:1175:5]
+ 1174 |     var _a3;
+ 1175 |     (_a3 = iss).path ?? (_a3.path = []);
+      :     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 1176 |     iss.path.unshift(path);
+      `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:1186:5]
+ 1185 |   for (let i = start; i < issues.length; i++) {
+ 1186 |     (_a3 = issues[i]).schema ?? (_a3.schema = inst);
+      :     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 1187 |   }
+      `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:1194:7]
+ 1193 |     if (traits.has("$ZodCheck"))
+ 1194 |       (_a3 = iss).schema ?? (_a3.schema = iss.inst);
+      :       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 1195 |     else
+      `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:1206:3]
+ 1205 |   }
+ 1206 |   full.path ?? (full.path = []);
+      :   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 1207 |   full.message = message;
+      `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:1550:1]
+ 1549 | };
+ 1550 | (_a = globalThis).__zod_globalConfig ?? (_a.__zod_globalConfig = {});
+      : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 1551 | var globalConfig = globalThis.__zod_globalConfig;
+      `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:1561:3]
+ 1560 |   const internals = this._zod;
+ 1561 |   internals.message ?? (internals.message = JSON.stringify(internals.def, jsonStringifyReplacer, 2));
+      :   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 1562 |   return internals.message;
+      `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:1695:13]
+ 1694 |           if (typeof el === "string") {
+ 1695 |             curr.properties ?? (curr.properties = {});
+      :             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 1696 |             if (!Object.prototype.hasOwnProperty.call(curr.properties, el)) {
+      `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:1706:13]
+ 1705 |           } else {
+ 1706 |             curr.items ?? (curr.items = []);
+      :             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 1707 |             (_a3 = curr.items)[el] ?? (_a3[el] = { errors: [] });
+      `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:1707:13]
+ 1706 |             curr.items ?? (curr.items = []);
+ 1707 |             (_a3 = curr.items)[el] ?? (_a3[el] = { errors: [] });
+      :             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 1708 |             curr = curr.items[el];
+      `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:2085:3]
+ 2084 |   var _a3;
+ 2085 |   inst._zod ?? (inst._zod = {});
+      :   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 2086 |   inst._zod.def = def;
+      `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:2087:3]
+ 2086 |   inst._zod.def = def;
+ 2087 |   (_a3 = inst._zod).onattach ?? (_a3.onattach = []);
+      :   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 2088 | });
+      `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:2262:3]
+ 2261 |   $ZodCheck.init(inst, def);
+ 2262 |   (_a3 = inst._zod.def).when ?? (_a3.when = _whenHasSize);
+      :   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 2263 |   inst._zod.check = (payload) => {
+      `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:2282:3]
+ 2281 |   $ZodCheck.init(inst, def);
+ 2282 |   (_a3 = inst._zod.def).when ?? (_a3.when = _whenHasSize);
+      :   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 2283 |   inst._zod.check = (payload) => {
+      `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:2302:3]
+ 2301 |   $ZodCheck.init(inst, def);
+ 2302 |   (_a3 = inst._zod.def).when ?? (_a3.when = _whenHasSize);
+      :   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 2303 |   inst._zod.check = (payload) => {
+      `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:2323:3]
+ 2322 |   $ZodCheck.init(inst, def);
+ 2323 |   (_a3 = inst._zod.def).when ?? (_a3.when = _whenHasLength);
+      :   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 2324 |   inst._zod.check = (payload) => {
+      `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:2345:3]
+ 2344 |   $ZodCheck.init(inst, def);
+ 2345 |   (_a3 = inst._zod.def).when ?? (_a3.when = _whenHasLength);
+      :   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 2346 |   inst._zod.check = (payload) => {
+      `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:2367:3]
+ 2366 |   $ZodCheck.init(inst, def);
+ 2367 |   (_a3 = inst._zod.def).when ?? (_a3.when = _whenHasLength);
+      :   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 2368 |   inst._zod.check = (payload) => {
+      `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:2391:5]
+ 2390 |       if (def.pattern)
+ 2391 | ,->     (_a3 = inst._zod).check ?? (_a3.check = (payload) => {
+ 2392 | |         def.pattern.lastIndex = 0;
+ 2393 | |         if (def.pattern.test(payload.value))
+ 2394 | |           return;
+ 2395 | |         payload.issues.push({
+ 2396 | |           origin: "string",
+ 2397 | |           code: "invalid_format",
+ 2398 | |           format: def.format,
+ 2399 | |           input: payload.value,
+ 2400 | |           ...def.pattern ? { pattern: def.pattern.toString() } : {},
+ 2401 | |           inst,
+ 2402 | |           continue: !def.abort
+ 2403 | |         });
+ 2404 | `->     });
+ 2405 |       else
+      `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:2406:5]
+ 2405 |       else
+ 2406 | ,->     (_b = inst._zod).check ?? (_b.check = () => {
+ 2407 | `->     });
+ 2408 |     });
+      `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:2427:3]
+ 2426 | var $ZodCheckLowerCase = /* @__PURE__ */ $constructor("$ZodCheckLowerCase", (inst, def) => {
+ 2427 |   def.pattern ?? (def.pattern = lowercase);
+      :   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 2428 |   $ZodCheckStringFormat.init(inst, def);
+      `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:2431:3]
+ 2430 | var $ZodCheckUpperCase = /* @__PURE__ */ $constructor("$ZodCheckUpperCase", (inst, def) => {
+ 2431 |   def.pattern ?? (def.pattern = uppercase);
+      :   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 2432 |   $ZodCheckStringFormat.init(inst, def);
+      `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:2456:3]
+ 2455 |   const pattern = new RegExp(`^${escapeRegex(def.prefix)}.*`);
+ 2456 |   def.pattern ?? (def.pattern = pattern);
+      :   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 2457 |   inst._zod.check = (payload) => {
+      `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:2474:3]
+ 2473 |   const pattern = new RegExp(`.*${escapeRegex(def.suffix)}$`);
+ 2474 |   def.pattern ?? (def.pattern = pattern);
+      :   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 2475 |   inst._zod.check = (payload) => {
+      `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:2519:5]
+ 2518 |     }
+ 2519 |     entries ?? (entries = Reflect.ownKeys(def.shape).map((key) => [key, def.shape[key]]));
+      :     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 2520 |     const input2 = payload.value;
+      `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:2525:9]
+ 2524 |       if (result instanceof Promise) {
+ 2525 |         proms ?? (proms = []);
+      :         ^^^^^^^^^^^^^^^^^^^^^^
+ 2526 |         proms.push(result.then((result2) => handleCheckPropertyResult(result2, payload, key)));
+      `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:2609:3]
+ 2608 |   var _a3;
+ 2609 |   inst ?? (inst = {});
+      :   ^^^^^^^^^^^^^^^^^^^^
+ 2610 |   inst._zod.def = def;
+      `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:2621:5]
+ 2620 |   if (checks.length === 0) {
+ 2621 |     (_a3 = inst._zod).deferred ?? (_a3.deferred = []);
+      :     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 2622 |     inst._zod.deferred?.push(() => {
+      `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:2762:3]
+ 2761 | var $ZodGUID = /* @__PURE__ */ $constructor("$ZodGUID", (inst, def) => {
+ 2762 |   def.pattern ?? (def.pattern = guid);
+      :   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 2763 |   $ZodStringFormat.init(inst, def);
+      `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:2780:5]
+ 2779 |       throw new Error(`Invalid UUID version: "${def.version}"`);
+ 2780 |     def.pattern ?? (def.pattern = uuid(v));
+      :     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 2781 |   } else
+      `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:2782:5]
+ 2781 |   } else
+ 2782 |     def.pattern ?? (def.pattern = uuid());
+      :     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 2783 |   $ZodStringFormat.init(inst, def);
+      `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:2786:3]
+ 2785 | var $ZodEmail = /* @__PURE__ */ $constructor("$ZodEmail", (inst, def) => {
+ 2786 |   def.pattern ?? (def.pattern = email);
+      :   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 2787 |   $ZodStringFormat.init(inst, def);
+      `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:2901:3]
+ 2900 | var $ZodEmoji = /* @__PURE__ */ $constructor("$ZodEmoji", (inst, def) => {
+ 2901 |   def.pattern ?? (def.pattern = emoji());
+      :   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 2902 |   $ZodStringFormat.init(inst, def);
+      `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:2907:3]
+ 2906 |     throw new Error(`Invalid nanoid length: ${def.length}`);
+ 2907 |   def.pattern ?? (def.pattern = def.length === void 0 ? nanoid : nanoidOfLength(def.length));
+      :   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 2908 |   $ZodStringFormat.init(inst, def);
+      `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:2911:3]
+ 2910 | var $ZodCUID = /* @__PURE__ */ $constructor("$ZodCUID", (inst, def) => {
+ 2911 |   def.pattern ?? (def.pattern = cuid);
+      :   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 2912 |   $ZodStringFormat.init(inst, def);
+      `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:2915:3]
+ 2914 | var $ZodCUID2 = /* @__PURE__ */ $constructor("$ZodCUID2", (inst, def) => {
+ 2915 |   def.pattern ?? (def.pattern = cuid2);
+      :   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 2916 |   $ZodStringFormat.init(inst, def);
+      `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:2919:3]
+ 2918 | var $ZodULID = /* @__PURE__ */ $constructor("$ZodULID", (inst, def) => {
+ 2919 |   def.pattern ?? (def.pattern = ulid);
+      :   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 2920 |   $ZodStringFormat.init(inst, def);
+      `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:2923:3]
+ 2922 | var $ZodXID = /* @__PURE__ */ $constructor("$ZodXID", (inst, def) => {
+ 2923 |   def.pattern ?? (def.pattern = xid);
+      :   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 2924 |   $ZodStringFormat.init(inst, def);
+      `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:2927:3]
+ 2926 | var $ZodKSUID = /* @__PURE__ */ $constructor("$ZodKSUID", (inst, def) => {
+ 2927 |   def.pattern ?? (def.pattern = ksuid);
+      :   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 2928 |   $ZodStringFormat.init(inst, def);
+      `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:2931:3]
+ 2930 | var $ZodISODateTime = /* @__PURE__ */ $constructor("$ZodISODateTime", (inst, def) => {
+ 2931 |   def.pattern ?? (def.pattern = datetime(def));
+      :   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 2932 |   $ZodStringFormat.init(inst, def);
+      `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:2935:3]
+ 2934 | var $ZodISODate = /* @__PURE__ */ $constructor("$ZodISODate", (inst, def) => {
+ 2935 |   def.pattern ?? (def.pattern = date);
+      :   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 2936 |   $ZodStringFormat.init(inst, def);
+      `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:2939:3]
+ 2938 | var $ZodISOTime = /* @__PURE__ */ $constructor("$ZodISOTime", (inst, def) => {
+ 2939 |   def.pattern ?? (def.pattern = time(def));
+      :   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 2940 |   $ZodStringFormat.init(inst, def);
+      `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:2943:3]
+ 2942 | var $ZodISODuration = /* @__PURE__ */ $constructor("$ZodISODuration", (inst, def) => {
+ 2943 |   def.pattern ?? (def.pattern = duration);
+      :   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 2944 |   $ZodStringFormat.init(inst, def);
+      `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:2947:3]
+ 2946 | var $ZodIPv4 = /* @__PURE__ */ $constructor("$ZodIPv4", (inst, def) => {
+ 2947 |   def.pattern ?? (def.pattern = ipv4);
+      :   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 2948 |   $ZodStringFormat.init(inst, def);
+      `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:2957:3]
+ 2956 | var $ZodIPv6 = /* @__PURE__ */ $constructor("$ZodIPv6", (inst, def) => {
+ 2957 |   def.pattern ?? (def.pattern = ipv6);
+      :   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 2958 |   $ZodStringFormat.init(inst, def);
+      `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:2972:3]
+ 2971 | var $ZodMAC = /* @__PURE__ */ $constructor("$ZodMAC", (inst, def) => {
+ 2972 |   def.pattern ?? (def.pattern = mac(def.delimiter));
+      :   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 2973 |   $ZodStringFormat.init(inst, def);
+      `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:2976:3]
+ 2975 | var $ZodCIDRv4 = /* @__PURE__ */ $constructor("$ZodCIDRv4", (inst, def) => {
+ 2976 |   def.pattern ?? (def.pattern = cidrv4);
+      :   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 2977 |   $ZodStringFormat.init(inst, def);
+      `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:2994:3]
+ 2993 | var $ZodCIDRv6 = /* @__PURE__ */ $constructor("$ZodCIDRv6", (inst, def) => {
+ 2994 |   def.pattern ?? (def.pattern = cidrv6);
+      :   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 2995 |   $ZodStringFormat.init(inst, def);
+      `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:3024:3]
+ 3023 | var $ZodBase64 = /* @__PURE__ */ $constructor("$ZodBase64", (inst, def) => {
+ 3024 |   def.pattern ?? (def.pattern = base64Charset);
+      :   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 3025 |   $ZodStringFormat.init(inst, def);
+      `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:3047:3]
+ 3046 | var $ZodBase64URL = /* @__PURE__ */ $constructor("$ZodBase64URL", (inst, def) => {
+ 3047 |   def.pattern ?? (def.pattern = base64urlCharset);
+      :   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 3048 |   $ZodStringFormat.init(inst, def);
+      `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:3062:3]
+ 3061 | var $ZodE164 = /* @__PURE__ */ $constructor("$ZodE164", (inst, def) => {
+ 3062 |   def.pattern ?? (def.pattern = e164);
+      :   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 3063 |   $ZodStringFormat.init(inst, def);
+      `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:3083:3]
+ 3082 | var $ZodCreditCard = /* @__PURE__ */ $constructor("$ZodCreditCard", (inst, def) => {
+ 3083 |   def.pattern ?? (def.pattern = creditCard);
+      :   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 3084 |   $ZodStringFormat.init(inst, def);
+      `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:3116:3]
+ 3115 | var $ZodIBAN = /* @__PURE__ */ $constructor("$ZodIBAN", (inst, def) => {
+ 3116 |   def.pattern ?? (def.pattern = iban);
+      :   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 3117 |   $ZodStringFormat.init(inst, def);
+      `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:3542:5]
+ 3541 |   inst._zod.parse = (payload, ctx) => {
+ 3542 |     value2 ?? (value2 = _normalized.value);
+      :     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 3543 |     const input2 = payload.value;
+      `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:3687:5]
+ 3686 |   inst._zod.parse = (payload, ctx) => {
+ 3687 |     value2 ?? (value2 = _normalized.value);
+      :     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 3688 |     const input2 = payload.value;
+      `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:3997:7]
+ 3996 |     if (iss.code === "unrecognized_keys" && !iss.path?.length) {
+ 3997 |       unrecIssue ?? (unrecIssue = iss);
+      :       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 3998 |       keys = iss.keys;
+      `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:4809:5]
+ 4808 |       pattern = d.pattern;
+ 4809 |     isInt || (isInt = !!d.format?.includes("int"));
+      :     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 4810 |     const lo = d.minimum ?? d.length;
+      `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:5152:7]
+ 5151 |     default: {
+ 5152 |       kind;
+      :       ^^^^^
+ 5153 |       for (const key in def) {
+      `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:5202:5]
+ 5201 |     var _a3;
+ 5202 |     (_a3 = inst._zod).deferred ?? (_a3.deferred = []);
+      :     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 5203 |     inst._zod.deferred.push(() => {
+      `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:5221:5]
+ 5220 |     let lastBucket;
+ 5221 |     (_a3 = inst._zod).deferred ?? (_a3.deferred = []);
+      :     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 5222 |     inst._zod.deferred.push(() => {
+      `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:5262:13]
+ 5261 |             payload.memo = true;
+ 5262 |             state.backEdges ?? (state.backEdges = /* @__PURE__ */ new WeakSet());
+      :             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 5263 |             state.backEdges.add(hit.value);
+      `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+       ,-[work/enterprise-auth/probe-electron-gateway.mjs:12911:1]
+ 12910 | }
+ 12911 | (_a2 = globalThis).__zod_globalRegistry ?? (_a2.__zod_globalRegistry = registry());
+       : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 12912 | var globalRegistry = globalThis.__zod_globalRegistry;
+       `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+       ,-[work/enterprise-auth/probe-electron-gateway.mjs:15428:3]
+ 15427 |   const norm = normalizeParams(_params);
+ 15428 |   norm.abort ?? (norm.abort = true);
+       :   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 15429 |   const schema = new Class2({
+       `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+       ,-[work/enterprise-auth/probe-electron-gateway.mjs:15457:9]
+ 15456 |           _issue.continue = false;
+ 15457 |         _issue.code ?? (_issue.code = "custom");
+       :         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 15458 |         if (!("input" in _issue))
+       `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+       ,-[work/enterprise-auth/probe-electron-gateway.mjs:15460:9]
+ 15459 |           _issue.input = payload.value;
+ 15460 |         _issue.inst ?? (_issue.inst = ch);
+       :         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 15461 |         _issue.continue ?? (_issue.continue = !ch._zod.def.abort);
+       `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+       ,-[work/enterprise-auth/probe-electron-gateway.mjs:15461:9]
+ 15460 |         _issue.inst ?? (_issue.inst = ch);
+ 15461 |         _issue.continue ?? (_issue.continue = !ch._zod.def.abort);
+       :         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 15462 |         payload.issues.push(issue(_issue));
+       `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+       ,-[work/enterprise-auth/probe-electron-gateway.mjs:15671:5]
+ 15670 |   if (ctx.io === "input" && "_prefault" in result.schema)
+ 15671 |     (_a3 = result.schema).default ?? (_a3.default = result.schema._prefault);
+       :     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 15672 |   delete result.schema._prefault;
+       `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+       ,-[work/enterprise-auth/probe-electron-gateway.mjs:16119:3]
+ 16118 | var addDivisor = (agg, value2) => {
+ 16119 |   agg.multipleOf ?? (agg.multipleOf = []);
+       :   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 16120 |   if (!agg.multipleOf.includes(value2))
+       `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+       ,-[work/enterprise-auth/probe-electron-gateway.mjs:16124:3]
+ 16123 | var addPattern = (agg, pattern) => {
+ 16124 |   agg.patterns ?? (agg.patterns = /* @__PURE__ */ new Set());
+       :   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 16125 |   agg.patterns.add(pattern);
+       `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+       ,-[work/enterprise-auth/probe-electron-gateway.mjs:16184:5]
+ 16183 |   if (bag.format !== void 0) {
+ 16184 |     agg.format ?? (agg.format = bag.format);
+       :     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 16185 |     if (bag.format.includes("int"))
+       `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+       ,-[work/enterprise-auth/probe-electron-gateway.mjs:18360:9]
+ 18359 |           _issue.continue = false;
+ 18360 |         _issue.code ?? (_issue.code = "custom");
+       :         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 18361 |         if (!("input" in _issue))
+       `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+       ,-[work/enterprise-auth/probe-electron-gateway.mjs:18363:9]
+ 18362 |           _issue.input = payload.value;
+ 18363 |         _issue.inst ?? (_issue.inst = inst);
+       :         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 18364 |         payload.issues.push(util_exports.issue(_issue));
+       `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+       ,-[work/enterprise-auth/probe-electron-gateway.mjs:19606:9]
+ 19605 |       default: {
+ 19606 |         kind;
+       :         ^^^^^
+ 19607 |         return s;
+       `----
+  help: Consider using this expression or removing it
+
+  ! eslint-plugin-unicorn(no-useless-spread): Using a spread operator here creates a new array unnecessarily.
+       ,-[work/enterprise-auth/probe-electron-gateway.mjs:16231:9]
+ 16230 |       json2.allOf = [
+ 16231 |         ...patternList.map((regex) => ({
+       :         ^^^
+ 16232 |           ...ctx.target === "draft-07" || ctx.target === "draft-04" || ctx.target === "openapi-3.0" ? { type: "string" } : {},
+       `----
+  help: `patternList.map` returns a new array. Spreading it into an array expression to create a new array is redundant.
+
+  ! eslint(no-useless-escape): Unnecessary escape character '-'
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:1998:31]
+ 1997 | var uuid7 = /* @__PURE__ */ uuid(7);
+ 1998 | var email = /^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$/;
+      :                               ^^
+ 1999 | var html5Email = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/;
+      `----
+  help: Replace `\-` with `-`.
+
+  ! eslint(no-useless-escape): Unnecessary escape character '-'
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:1998:52]
+ 1997 | var uuid7 = /* @__PURE__ */ uuid(7);
+ 1998 | var email = /^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$/;
+      :                                                    ^^
+ 1999 | var html5Email = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/;
+      `----
+  help: Replace `\-` with `-`.
+
+  ! eslint(no-useless-escape): Unnecessary escape character '-'
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:1998:95]
+ 1997 | var uuid7 = /* @__PURE__ */ uuid(7);
+ 1998 | var email = /^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$/;
+      :                                                                                               ^^
+ 1999 | var html5Email = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/;
+      `----
+  help: Replace `\-` with `-`.
+
+  ! eslint(no-useless-escape): Unnecessary escape character '['
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:2000:30]
+ 1999 | var html5Email = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/;
+ 2000 | var rfc5322Email = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
+      :                              ^^
+ 2001 | var unicodeEmail = /^[^\s@"]{1,64}@[^\s@]{1,255}$/u;
+      `----
+  help: Replace `\[` with `[`.
+
+  ! eslint(no-useless-escape): Unnecessary escape character '['
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:2000:55]
+ 1999 | var html5Email = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/;
+ 2000 | var rfc5322Email = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
+      :                                                       ^^
+ 2001 | var unicodeEmail = /^[^\s@"]{1,64}@[^\s@]{1,255}$/u;
+      `----
+  help: Replace `\[` with `[`.
+
+  ! eslint(no-unused-vars): Variable 'require' is declared but never used. Unused variables should start with a '_'.
+   ,-[work/enterprise-auth/probe-electron-gateway.mjs:1:49]
+ 1 | import {createRequire} from "node:module";const require=createRequire(import.meta.url);
+   :                                                 ^^^|^^^
+   :                                                    `-- 'require' is declared here
+ 2 | var __defProp = Object.defineProperty;
+   `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Catch parameter '_' is caught but never used.
+     ,-[work/enterprise-auth/probe-electron-gateway.mjs:875:12]
+ 874 |     return true;
+ 875 |   } catch (_) {
+     :            |
+     :            `-- '_' is declared here
+ 876 |     return false;
+     `----
+  help: Consider handling this error.
+
+  ! eslint(no-unused-vars): Catch parameter '_' is caught but never used.
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:2729:16]
+ 2728 |           return toStandardResult(r, ctx);
+ 2729 |       } catch (_) {
+      :                |
+      :                `-- '_' is declared here
+ 2730 |       }
+      `----
+  help: Consider handling this error.
+
+  ! eslint(no-unused-vars): Catch parameter '_2' is caught but never used.
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:2744:16]
+ 2743 |         payload.value = String(payload.value);
+ 2744 |       } catch (_2) {
+      :                ^|
+      :                 `-- '_2' is declared here
+ 2745 |       }
+      `----
+  help: Consider handling this error.
+
+  ! eslint(no-unused-vars): Catch parameter '_' is caught but never used.
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:2889:14]
+ 2888 |       return;
+ 2889 |     } catch (_) {
+      :              |
+      :              `-- '_' is declared here
+ 2890 |       payload.issues.push({
+      `----
+  help: Consider handling this error.
+
+  ! eslint(no-unused-vars): Catch parameter '_' is caught but never used.
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:3185:16]
+ 3184 |         payload.value = Number(payload.value);
+ 3185 |       } catch (_) {
+      :                |
+      :                `-- '_' is declared here
+ 3186 |       }
+      `----
+  help: Consider handling this error.
+
+  ! eslint(no-unused-vars): Catch parameter '_' is caught but never used.
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:3213:16]
+ 3212 |         payload.value = Boolean(payload.value);
+ 3213 |       } catch (_) {
+      :                |
+      :                `-- '_' is declared here
+ 3214 |       }
+      `----
+  help: Consider handling this error.
+
+  ! eslint(no-unused-vars): Catch parameter '_' is caught but never used.
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:3234:16]
+ 3233 |         payload.value = BigInt(payload.value);
+ 3234 |       } catch (_) {
+      :                |
+      :                `-- '_' is declared here
+ 3235 |       }
+      `----
+  help: Consider handling this error.
+
+  ! eslint(no-unused-vars): Catch parameter '_err' is caught but never used.
+      ,-[work/enterprise-auth/probe-electron-gateway.mjs:3341:16]
+ 3340 |         payload.value = new Date(payload.value);
+ 3341 |       } catch (_err) {
+      :                ^^|^
+      :                  `-- '_err' is declared here
+ 3342 |       }
+      `----
+  help: Consider handling this error.
+
+  ! eslint(no-unused-vars): Catch parameter '_err' is caught but never used.
+       ,-[work/enterprise-auth/probe-electron-gateway.mjs:16034:12]
+ 16033 |     return finalized;
+ 16034 |   } catch (_err) {
+       :            ^^|^
+       :              `-- '_err' is declared here
+ 16035 |     throw new Error("Error converting schema to JSON.");
+       `----
+  help: Consider handling this error.
+
+  ! eslint(no-unused-vars): Variable 'minimum' is declared but never used. Unused variables should start with a '_'.
+       ,-[work/enterprise-auth/probe-electron-gateway.mjs:16597:11]
+ 16596 |     return json2;
+ 16597 |   const { minimum, maximum, exclusiveMinimum, exclusiveMaximum, multipleOf, format, id, ...rest } = json2;
+       :           ^^^|^^^
+       :              `-- 'minimum' is declared here
+ 16598 |   if (rest.enum)
+       `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'maximum' is declared but never used. Unused variables should start with a '_'.
+       ,-[work/enterprise-auth/probe-electron-gateway.mjs:16597:20]
+ 16596 |     return json2;
+ 16597 |   const { minimum, maximum, exclusiveMinimum, exclusiveMaximum, multipleOf, format, id, ...rest } = json2;
+       :                    ^^^|^^^
+       :                       `-- 'maximum' is declared here
+ 16598 |   if (rest.enum)
+       `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'exclusiveMinimum' is declared but never used. Unused variables should start with a '_'.
+       ,-[work/enterprise-auth/probe-electron-gateway.mjs:16597:29]
+ 16596 |     return json2;
+ 16597 |   const { minimum, maximum, exclusiveMinimum, exclusiveMaximum, multipleOf, format, id, ...rest } = json2;
+       :                             ^^^^^^^^|^^^^^^^
+       :                                     `-- 'exclusiveMinimum' is declared here
+ 16598 |   if (rest.enum)
+       `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'exclusiveMaximum' is declared but never used. Unused variables should start with a '_'.
+       ,-[work/enterprise-auth/probe-electron-gateway.mjs:16597:47]
+ 16596 |     return json2;
+ 16597 |   const { minimum, maximum, exclusiveMinimum, exclusiveMaximum, multipleOf, format, id, ...rest } = json2;
+       :                                               ^^^^^^^^|^^^^^^^
+       :                                                       `-- 'exclusiveMaximum' is declared here
+ 16598 |   if (rest.enum)
+       `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'multipleOf' is declared but never used. Unused variables should start with a '_'.
+       ,-[work/enterprise-auth/probe-electron-gateway.mjs:16597:65]
+ 16596 |     return json2;
+ 16597 |   const { minimum, maximum, exclusiveMinimum, exclusiveMaximum, multipleOf, format, id, ...rest } = json2;
+       :                                                                 ^^^^^|^^^^
+       :                                                                      `-- 'multipleOf' is declared here
+ 16598 |   if (rest.enum)
+       `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'format' is declared but never used. Unused variables should start with a '_'.
+       ,-[work/enterprise-auth/probe-electron-gateway.mjs:16597:77]
+ 16596 |     return json2;
+ 16597 |   const { minimum, maximum, exclusiveMinimum, exclusiveMaximum, multipleOf, format, id, ...rest } = json2;
+       :                                                                             ^^^|^^
+       :                                                                                `-- 'format' is declared here
+ 16598 |   if (rest.enum)
+       `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'id' is declared but never used. Unused variables should start with a '_'.
+       ,-[work/enterprise-auth/probe-electron-gateway.mjs:16597:85]
+ 16596 |     return json2;
+ 16597 |   const { minimum, maximum, exclusiveMinimum, exclusiveMaximum, multipleOf, format, id, ...rest } = json2;
+       :                                                                                     ^|
+       :                                                                                      `-- 'id' is declared here
+ 16598 |   if (rest.enum)
+       `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Parameter 'ZodFirstPartyTypeKind2' is declared but never used. Unused parameters should start with a '_'.
+       ,-[work/enterprise-auth/probe-electron-gateway.mjs:18698:27]
+ 18697 | var ZodFirstPartyTypeKind;
+ 18698 | /* @__PURE__ */ (function(ZodFirstPartyTypeKind2) {
+       :                           ^^^^^^^^^^^|^^^^^^^^^^
+       :                                      `-- 'ZodFirstPartyTypeKind2' is declared here
+ 18699 | })(ZodFirstPartyTypeKind || (ZodFirstPartyTypeKind = {}));
+       `----
+  help: Consider removing this parameter.
+
+  ! eslint(no-unused-vars): Variable 'modelDraftSchema' is declared but never used. Unused variables should start with a '_'.
+       ,-[work/enterprise-auth/probe-electron-gateway.mjs:20263:5]
+ 20262 | var overridesSchema = external_exports.partialRecord(apiTypeSchema, completeModelConfigDataSchema);
+ 20263 | var modelDraftSchema = external_exports.object({
+       :     ^^^^^^^^|^^^^^^^
+       :             `-- 'modelDraftSchema' is declared here
+ 20264 |   provider: external_exports.string().trim().min(1).max(50),
+       `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'enterpriseModelBridgeRequestSchema' is declared but never used. Unused variables should start with a '_'.
+       ,-[work/enterprise-auth/probe-electron-gateway.mjs:20490:5]
+ 20489 | ]);
+ 20490 | var enterpriseModelBridgeRequestSchema = external_exports.object({
+       :     ^^^^^^^^^^^^^^^^^|^^^^^^^^^^^^^^^^
+       :                      `-- 'enterpriseModelBridgeRequestSchema' is declared here
+ 20491 |   type: external_exports.literal("enterprise-model-request"),
+       `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'enterpriseModelBridgeResponseSchema' is declared but never used. Unused variables should start with a '_'.
+       ,-[work/enterprise-auth/probe-electron-gateway.mjs:20495:5]
+ 20494 | }).strict();
+ 20495 | var enterpriseModelBridgeResponseSchema = external_exports.object({
+       :     ^^^^^^^^^^^^^^^^^|^^^^^^^^^^^^^^^^^
+       :                      `-- 'enterpriseModelBridgeResponseSchema' is declared here
+ 20496 |   type: external_exports.literal("enterprise-model-response"),
+       `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'OFFICIAL_OAUTH_CREDENTIAL_KEYS' is declared but never used. Unused variables should start with a '_'.
+       ,-[work/enterprise-auth/probe-electron-gateway.mjs:20504:5]
+ 20503 | }).strict();
+ 20504 | var OFFICIAL_OAUTH_CREDENTIAL_KEYS = [
+       :     ^^^^^^^^^^^^^^^|^^^^^^^^^^^^^^
+       :                    `-- 'OFFICIAL_OAUTH_CREDENTIAL_KEYS' is declared here
+ 20505 |   "oauth:active_provider",
+       `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'execFileAsync' is declared but never used. Unused variables should start with a '_'.
+       ,-[work/enterprise-auth/probe-electron-gateway.mjs:21072:5]
+ 21071 | import { promisify } from "node:util";
+ 21072 | var execFileAsync = promisify(execFile);
+       :     ^^^^^^|^^^^^^
+       :           `-- 'execFileAsync' is declared here
+ 21073 | var MAX_INSTALL_RECORD_BYTES = 64 * 1024;
+       `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'MAX_INSTALL_RECORD_BYTES' is declared but never used. Unused variables should start with a '_'.
+       ,-[work/enterprise-auth/probe-electron-gateway.mjs:21073:5]
+ 21072 | var execFileAsync = promisify(execFile);
+ 21073 | var MAX_INSTALL_RECORD_BYTES = 64 * 1024;
+       :     ^^^^^^^^^^^^|^^^^^^^^^^^
+       :                 `-- 'MAX_INSTALL_RECORD_BYTES' is declared here
+ 21074 | 
+       `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'MAX_LOCK_METADATA_CLOCK_SKEW_MS' is declared but never used. Unused variables should start with a '_'.
+       ,-[work/enterprise-auth/probe-electron-gateway.mjs:21076:5]
+ 21075 | // packages/shared/src/node/atomicFileLock.ts
+ 21076 | var MAX_LOCK_METADATA_CLOCK_SKEW_MS = 5 * 6e4;
+       :     ^^^^^^^^^^^^^^^|^^^^^^^^^^^^^^^
+       :                    `-- 'MAX_LOCK_METADATA_CLOCK_SKEW_MS' is declared here
+ 21077 | 
+       `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'networkCaptureControlSchema' is declared but never used. Unused variables should start with a '_'.
+       ,-[work/enterprise-auth/probe-electron-gateway.mjs:21082:5]
+ 21081 | // packages/shared/src/networkCapture.ts
+ 21082 | var networkCaptureControlSchema = external_exports.object({
+       :     ^^^^^^^^^^^^^|^^^^^^^^^^^^^
+       :                  `-- 'networkCaptureControlSchema' is declared here
+ 21083 |   captureId: external_exports.string().min(1).max(100).nullable()
+       `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'networkCaptureBatchSchema' is declared but never used. Unused variables should start with a '_'.
+       ,-[work/enterprise-auth/probe-electron-gateway.mjs:21092:5]
+ 21091 | }).strict();
+ 21092 | var networkCaptureBatchSchema = external_exports.object({
+       :     ^^^^^^^^^^^^|^^^^^^^^^^^^
+       :                 `-- 'networkCaptureBatchSchema' is declared here
+ 21093 |   captureId: external_exports.string().min(1).max(100),
+       `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'excluded' is declared but never used. Unused variables should start with a '_'.
+       ,-[work/enterprise-auth/probe-electron-gateway.mjs:21099:5]
+ 21098 | // packages/shared/src/node/networkCapture.ts
+ 21099 | var excluded = new AsyncLocalStorage();
+       :     ^^^^|^^^
+       :         `-- 'excluded' is declared here
+ 21100 | 
+       `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'genUiTweakMessageSchema' is declared but never used. Unused variables should start with a '_'.
+       ,-[work/enterprise-auth/probe-electron-gateway.mjs:21168:5]
+ 21167 | };
+ 21168 | var genUiTweakMessageSchema = external_exports.discriminatedUnion("type", [
+       :     ^^^^^^^^^^^|^^^^^^^^^^^
+       :                `-- 'genUiTweakMessageSchema' is declared here
+ 21169 |   external_exports.object({ type: external_exports.literal("register"), ...registration }).strict(),
+       `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'genUiTweakResultSchema' is declared but never used. Unused variables should start with a '_'.
+       ,-[work/enterprise-auth/probe-electron-gateway.mjs:21179:5]
+ 21178 | ]);
+ 21179 | var genUiTweakResultSchema = external_exports.object({ annotationControls: annotationControls.optional() }).strict();
+       :     ^^^^^^^^^^^|^^^^^^^^^^
+       :                `-- 'genUiTweakResultSchema' is declared here
+ 21180 | var genUiTweakAnnotationSchema = external_exports.object({
+       `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'genUiTweakAnnotationSchema' is declared but never used. Unused variables should start with a '_'.
+       ,-[work/enterprise-auth/probe-electron-gateway.mjs:21180:5]
+ 21179 | var genUiTweakResultSchema = external_exports.object({ annotationControls: annotationControls.optional() }).strict();
+ 21180 | var genUiTweakAnnotationSchema = external_exports.object({
+       :     ^^^^^^^^^^^^^|^^^^^^^^^^^^
+       :                  `-- 'genUiTweakAnnotationSchema' is declared here
+ 21181 |   active: external_exports.boolean(),
+       `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'genUiStyleVariablesSchema' is declared but never used. Unused variables should start with a '_'.
+       ,-[work/enterprise-auth/probe-electron-gateway.mjs:21196:5]
+ 21195 | var GEN_UI_CONTEXT_MAX_BYTES = 64 * 1024;
+ 21196 | var genUiStyleVariablesSchema = external_exports.record(
+       :     ^^^^^^^^^^^^|^^^^^^^^^^^^
+       :                 `-- 'genUiStyleVariablesSchema' is declared here
+ 21197 |   external_exports.string().regex(/^--gen-ui-[a-z-]+$/),
+       `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'genUiReferenceSchema' is declared but never used. Unused variables should start with a '_'.
+       ,-[work/enterprise-auth/probe-electron-gateway.mjs:21205:5]
+ 21204 | }, "Expected an absolute executor path to a lowercase-hyphenated HTML file");
+ 21205 | var genUiReferenceSchema = external_exports.object({
+       :     ^^^^^^^^^^|^^^^^^^^^
+       :               `-- 'genUiReferenceSchema' is declared here
+ 21206 |   path: genUiPathSchema,
+       `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'genUiStateTargetSchema' is declared but never used. Unused variables should start with a '_'.
+       ,-[work/enterprise-auth/probe-electron-gateway.mjs:21215:5]
+ 21214 | }).strict();
+ 21215 | var genUiStateTargetSchema = genUiScopeSchema.extend({ path: genUiPathSchema });
+       :     ^^^^^^^^^^^|^^^^^^^^^^
+       :                `-- 'genUiStateTargetSchema' is declared here
+ 21216 | function serializeJson(value2) {
+       `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'genUiWidgetStateSchema' is declared but never used. Unused variables should start with a '_'.
+       ,-[work/enterprise-auth/probe-electron-gateway.mjs:21224:5]
+ 21223 | }
+ 21224 | var genUiWidgetStateSchema = external_exports.object({
+       :     ^^^^^^^^^^^|^^^^^^^^^^
+       :                `-- 'genUiWidgetStateSchema' is declared here
+ 21225 |   modelContent: external_exports.unknown().default(null),
+       `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'genUiFollowUpSchema' is declared but never used. Unused variables should start with a '_'.
+       ,-[work/enterprise-auth/probe-electron-gateway.mjs:21242:5]
+ 21241 | });
+ 21242 | var genUiFollowUpSchema = external_exports.object({
+       :     ^^^^^^^^^|^^^^^^^^^
+       :              `-- 'genUiFollowUpSchema' is declared here
+ 21243 |   prompt: external_exports.string().trim().min(1).max(64 * 1024),
+       `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'genUiTweakSchema' is declared but never used. Unused variables should start with a '_'.
+       ,-[work/enterprise-auth/probe-electron-gateway.mjs:21279:5]
+ 21278 | ]);
+ 21279 | var genUiTweakSchema = external_exports.object({
+       :     ^^^^^^^^|^^^^^^^
+       :             `-- 'genUiTweakSchema' is declared here
+ 21280 |   title: external_exports.string().min(1).max(120),
+       `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'genUiModelContextSchema' is declared but never used. Unused variables should start with a '_'.
+       ,-[work/enterprise-auth/probe-electron-gateway.mjs:21292:5]
+ 21291 | });
+ 21292 | var genUiModelContextSchema = external_exports.array(external_exports.object({ path: genUiPathSchema, state: external_exports.unknown() }).strict()).max(GEN_UI_STATE_MAX_ENTRIES).transform((entries, context) => {
+       :     ^^^^^^^^^^^|^^^^^^^^^^^
+       :                `-- 'genUiModelContextSchema' is declared here
+ 21293 |   try {
+       `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'OFFICIAL_PROVIDER_TEMPLATE_IDS' is declared but never used. Unused variables should start with a '_'.
+       ,-[work/enterprise-auth/probe-electron-gateway.mjs:21315:5]
+ 21314 | };
+ 21315 | var OFFICIAL_PROVIDER_TEMPLATE_IDS = [
+       :     ^^^^^^^^^^^^^^^|^^^^^^^^^^^^^^
+       :                    `-- 'OFFICIAL_PROVIDER_TEMPLATE_IDS' is declared here
+ 21316 |   BUILTIN_PROVIDER_TEMPLATE_IDS.bigmodel,
+       `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'byLowercase' is declared but never used. Unused variables should start with a '_'.
+       ,-[work/enterprise-auth/probe-electron-gateway.mjs:21348:5]
+ 21347 | ];
+ 21348 | var byLowercase = new Map(canonicalIds.map((id) => [id.toLowerCase(), id]));
+       :     ^^^^^|^^^^^
+       :          `-- 'byLowercase' is declared here
+ 21349 | 
+       `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'modelSelectionSchema' is declared but never used. Unused variables should start with a '_'.
+       ,-[work/enterprise-auth/probe-electron-gateway.mjs:21351:5]
+ 21350 | // packages/shared/src/model-selection.ts
+ 21351 | var modelSelectionSchema = external_exports.object({
+       :     ^^^^^^^^^^|^^^^^^^^^
+       :               `-- 'modelSelectionSchema' is declared here
+ 21352 |   providerId: external_exports.string().trim().min(1),
+       `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Identifier 'chmod' is imported but never used.
+       ,-[work/enterprise-auth/probe-electron-gateway.mjs:21361:10]
+ 21360 | import { AsyncLocalStorage as AsyncLocalStorage2 } from "node:async_hooks";
+ 21361 | import { chmod, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
+       :          ^^|^^
+       :            `-- 'chmod' is imported here
+ 21362 | import { basename, dirname, join } from "node:path";
+       `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'readFile' is imported but never used.
+       ,-[work/enterprise-auth/probe-electron-gateway.mjs:21361:24]
+ 21360 | import { AsyncLocalStorage as AsyncLocalStorage2 } from "node:async_hooks";
+ 21361 | import { chmod, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
+       :                        ^^^^|^^^
+       :                            `-- 'readFile' is imported here
+ 21362 | import { basename, dirname, join } from "node:path";
+       `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Variable 'credentialOperationScope' is declared but never used. Unused variables should start with a '_'.
+       ,-[work/enterprise-auth/probe-electron-gateway.mjs:21365:5]
+ 21364 | var DEFAULT_RENAME_RETRY_DELAYS_MS = [50, 100, 200, 400, 800];
+ 21365 | var credentialOperationScope = new AsyncLocalStorage2();
+       :     ^^^^^^^^^^^^|^^^^^^^^^^^
+       :                 `-- 'credentialOperationScope' is declared here
+ 21366 | function getErrorCode(error62) {
+       `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'CLI_MEMORY_MAX_FILE_BYTES' is declared but never used. Unused variables should start with a '_'.
+       ,-[work/enterprise-auth/probe-electron-gateway.mjs:21408:5]
+ 21407 | // packages/shared/src/memoryDiagnostics.ts
+ 21408 | var CLI_MEMORY_MAX_FILE_BYTES = 64 * 1024;
+       :     ^^^^^^^^^^^^|^^^^^^^^^^^^
+       :                 `-- 'CLI_MEMORY_MAX_FILE_BYTES' is declared here
+ 21409 | 
+       `----
+  help: Consider removing this declaration.
+
+Found 137 warnings and 1 error.
+Finished in 1.4s on 5706 files using 12 threads.
+ ELIFECYCLE  Command failed with exit code 1.

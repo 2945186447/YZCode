@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
+import { projectEnterpriseModelView, useEnterpriseSession } from "@/enterprise-auth/index.js";
 import type {
   IModelSelectionService,
   ModelSelectionView,
@@ -84,10 +85,17 @@ export function useModelSelectionServiceView(
   unavailableReason: "remote-waiting" | "missing-target" = "remote-waiting",
   input?: ModelSelectionViewInput,
 ): ModelSelectionRead {
+  const enterprise = useEnterpriseSession();
   const normalizedService = service ?? null;
   // 调用方可每次 render 创建参数对象；所有权按选择内容绑定，不按对象引用反复订阅。
   const inputKey = input === undefined ? undefined : JSON.stringify(input);
-  const stableInput = useMemo(() => input, [inputKey]);
+  const stableInputRef = useRef<
+    { key: string | undefined; value: ModelSelectionViewInput | undefined } | undefined
+  >(undefined);
+  if (!stableInputRef.current || stableInputRef.current.key !== inputKey) {
+    stableInputRef.current = { key: inputKey, value: input };
+  }
+  const stableInput = stableInputRef.current.value;
   const [reloadVersion, reload] = useReducer((value: number) => value + 1, 0);
   const [owned, setOwned] = useState<OwnedModelSelectionState>(() => ({
     service: normalizedService,
@@ -226,16 +234,22 @@ export function useModelSelectionServiceView(
     };
   }, [enabled, normalizedService, reloadVersion, unavailableReason, inputKey, stableInput]);
 
+  const projectedState = useMemo((): ModelSelectionState => {
+    if (!enterprise) return visibleState;
+    if (visibleState.status === "loading") return { status: "loading" };
+    if (visibleState.status !== "ready") return visibleState;
+    return { ...visibleState, view: projectEnterpriseModelView(visibleState.view, enterprise) };
+  }, [enterprise, visibleState]);
   return {
-    state: visibleState,
+    state: projectedState,
     reload: useCallback(() => reload(), []),
-    refresh: useCallback(
-      () =>
-        readRef.current
-          ? readRef.current()
-          : Promise.reject(new Error("Model selection owner unavailable")),
-      [],
-    ),
+    refresh: useCallback(async () => {
+      if (!readRef.current) throw new Error("Model selection owner unavailable");
+      const result = await readRef.current();
+      return enterprise && result.kind === "ready"
+        ? { ...result, view: projectEnterpriseModelView(result.view, enterprise) }
+        : result;
+    }, [enterprise]),
   };
 }
 

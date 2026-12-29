@@ -252,7 +252,7 @@ describe("background subagent stall reminders", () => {
     expect(text).toContain("do nothing and end your turn");
     expect(text).toContain("the next report comes in about 30 minutes");
     expect(text).toContain("Stop it with TaskStop only if you have a concrete reason");
-    // main 没有 TaskOutput（07-subagent.md「ZCode 当前实现」），提醒不能把它指向一个不存在的工具。
+    // main 没有 TaskOutput（07-subagent.md「YZCode 当前实现」），提醒不能把它指向一个不存在的工具。
     expect(text).not.toContain("TaskOutput");
     // App 把带 tool-use-id 的 <task-notification> 读成 Agent 终态；提醒不能用它。
     expect(text).not.toContain("<task-notification>");

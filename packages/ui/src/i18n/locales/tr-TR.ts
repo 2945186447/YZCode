@@ -16,7 +16,7 @@ const trTR: Record<string, string> = {
   "preinstalledTools.deleteDescription": "Yaklaşık {size} GB disk alanı boşalacak.",
   "preinstalledTools.deleteNotice.python": "Ajanın eklediği Python paketleri de silinecek.",
   "preinstalledTools.deleteAutoNotice":
-    "Otomatik ön kurulum açıksa ZCode bir sonraki başlatılışında bu aracı yeniden indirir.",
+    "Otomatik ön kurulum açıksa YZCode bir sonraki başlatılışında bu aracı yeniden indirir.",
   "preinstalledTools.deleteCancel": "İptal",
   "preinstalledTools.deletionBlocked":
     "Ajan şu anda {name} aracını kullanıyor. Daha sonra tekrar deneyin.",
@@ -30,7 +30,7 @@ const trTR: Record<string, string> = {
   "preinstalledTools.agentEnabledDescription":
     "Ajanın {name} aracının bu bilgisayarda zaten yüklü olan sürümünü kullanması için bu ayarı kapatın.",
   "preinstalledTools.autoInstallDescription":
-    "ZCode başlatıldığında araçlar arka planda hazırlanır. Bu ayarı kapatırsanız bundan sonraki otomatik indirmeler durur. Yüklü araçları kullanmaya devam edebilirsiniz.",
+    "YZCode başlatıldığında araçlar arka planda hazırlanır. Bu ayarı kapatırsanız bundan sonraki otomatik indirmeler durur. Yüklü araçları kullanmaya devam edebilirsiniz.",
   "preinstalledTools.remoteNotice":
     "Uzak bir çalışma alanı açık. Bu pencere bu bilgisayardaki araçları yönetir. Uzak cihaza araç yüklemez.",
   "preinstalledTools.download": "İndir",
@@ -43,7 +43,7 @@ const trTR: Record<string, string> = {
     "Belgeleri PDF biçimine dönüştürür, sunumları dönüştürür ve elektronik tablo formüllerini yeniden hesaplar",
   "preinstalledTools.loading": "Yükleniyor...",
   "preinstalledTools.loadFailed":
-    "Önceden yüklenmiş araçlar başlatılamadı. ZCode’u yeniden başlatıp tekrar deneyin. Sorun sürerse Yardım → Günlükleri dışa aktar seçeneğini kullanarak sorunu bildirin.",
+    "Önceden yüklenmiş araçlar başlatılamadı. YZCode’u yeniden başlatıp tekrar deneyin. Sorun sürerse Yardım → Günlükleri dışa aktar seçeneğini kullanarak sorunu bildirin.",
   "preinstalledTools.unavailable": "Bu araç henüz bu sürümde sunulmuyor.",
   "preinstalledTools.readyInfo": "Sürüm {version} · Kullanılan alan: {size} GB",
   "preinstalledTools.downloadInfo": "İndiriliyor: {loaded} / {total} MB",
@@ -111,59 +111,6 @@ const trTR: Record<string, string> = {
   "preview.image.copyFailed":
     "Görüntü kopyalanamadı. Pano erişim iznini kontrol edip tekrar deneyin.",
   "archives.nav": "Arşiv yönetimi",
-  "conversationShare.manage.nav": "Paylaşımlar",
-  "conversationShare.manage.loginTitle": "Paylaşımlarınızı yönetmek için oturum açın",
-  "conversationShare.manage.loginDescription":
-    "Paylaşımları oluştururken kullandığınız hesapla oturum açın.",
-  "conversationShare.manage.login": "Oturum aç",
-  "conversationShare.manage.loading": "Yükleniyor...",
-  "conversationShare.manage.loadFailed": "Paylaşımlarınız yüklenemedi.",
-  "conversationShare.manage.retry": "Tekrar dene",
-  "conversationShare.manage.emptyTitle": "Etkin paylaşım yok",
-  "conversationShare.manage.emptyDescription":
-    "Paylaştığınız sohbetler burada görünür. Süresi dolan paylaşımlar gösterilmez.",
-  "conversationShare.manage.statusActive": "Etkin",
-  "conversationShare.manage.statusRevoked": "Durduruldu",
-  "conversationShare.manage.visibilityPrivate": "Yalnızca ben",
-  "conversationShare.manage.visibilityLink": "Bağlantıya sahip herkes",
-  "conversationShare.manage.importReadonly": "Yalnızca görüntüleme",
-  "conversationShare.manage.importImportable": "İçe aktarılabilir",
-  "conversationShare.manage.remainingDay": "1 gün kaldı",
-  "conversationShare.manage.remainingDays": "{count} gün kaldı",
-  "conversationShare.manage.remainingHour": "1 saat kaldı",
-  "conversationShare.manage.remainingHours": "{count} saat kaldı",
-  "conversationShare.manage.remainingLessThanHour": "1 saatten az kaldı",
-  "conversationShare.manage.createdAt": "Oluşturulma zamanı: {time}",
-  "conversationShare.manage.expiresAt": "Bitiş zamanı: {time}",
-  "conversationShare.manage.openConversation": "Sohbete git",
-  "conversationShare.manage.copyLink": "Bağlantıyı kopyala",
-  "conversationShare.manage.copied": "Kopyalandı",
-  "conversationShare.manage.open": "Paylaşım sayfasını aç",
-  "conversationShare.manage.more": "Diğer işlemler",
-  "conversationShare.manage.revoke": "Paylaşımı durdur",
-  "conversationShare.manage.restore": "Paylaşımı sürdür",
-  "conversationShare.manage.remove": "Sil",
-  "conversationShare.manage.loadMore": "Daha fazla yükle",
-  "conversationShare.manage.loadingMore": "Yükleniyor...",
-  "conversationShare.manage.loadMoreFailed": "Daha fazla paylaşım yüklenemedi. Tekrar deneyin.",
-  "conversationShare.manage.cancel": "İptal",
-  "conversationShare.manage.revokeTitle": "Bu paylaşım durdurulsun mu?",
-  "conversationShare.manage.revokeDescription":
-    "Bağlantı hemen devre dışı kalır. Paylaşımı daha sonra sürdürebilirsiniz. Zaten açık olan sayfalardaki indirme bağlantılarının süresi kısa süre içinde dolar. İçe aktarılan kopyalar etkilenmez.",
-  "conversationShare.manage.revokeDescriptionNoArtifactAccess":
-    "Bağlantı hemen devre dışı kalır. Paylaşımı daha sonra sürdürebilirsiniz. İçe aktarılan kopyalar etkilenmez.",
-  "conversationShare.manage.revokeDescriptionWithArtifactTtl":
-    "Bağlantı hemen devre dışı kalır. Paylaşımı daha sonra sürdürebilirsiniz. Bu paylaşımı daha önce açmış olanlar ekleri en fazla {minutes} dakika boyunca indirebilir. İçe aktarılan kopyalar etkilenmez.",
-  "conversationShare.manage.removeTitle": "Bu paylaşım silinsin mi?",
-  "conversationShare.manage.removeDescription":
-    "Bağlantı kalıcı olarak devre dışı kalır ve paylaşılan içerik kaldırılır. Bu işlemi geri alamazsınız.",
-  "conversationShare.manage.removeDescriptionWithArtifactTtl":
-    "Bağlantı kalıcı olarak devre dışı kalır ve paylaşılan içerik kaldırılır. Bu işlemi geri alamazsınız. Bu paylaşımı daha önce açmış olanlar ekleri en fazla {minutes} dakika boyunca indirebilir.",
-  "conversationShare.manage.rowFailed": "İşlem başarısız oldu. Tekrar deneyin.",
-  "conversationShare.manage.rowRateLimited":
-    "Çok fazla istek gönderildi. Daha sonra tekrar deneyin.",
-  "conversationShare.manage.rowRemovedNotice":
-    "Artık erişilemeyen bir paylaşım listeden kaldırıldı.",
   "archives.checking": "Kontrol ediliyor...",
   "archives.checkingProgress": "Oturumlar kontrol ediliyor: {completed}/{total}...",
   "archives.checkingDescription":
@@ -290,8 +237,8 @@ const trTR: Record<string, string> = {
     "Bu bilgisayardaki projeleri daha sonra bu sayfadaki Kaldırılmış projeler bölümünden geri yükleyebilirsiniz.",
   "projectManagement.confirm.restoreRemote":
     "Uzak bir projeyi geri getirmek için daha sonra bulunduğu cihazdan yeniden ekleyin.",
-  "projectManagement.confirm.data.option": "Projelerin ZCode verilerini de sil",
-  "projectManagement.confirm.data.optionOne": "Projenin ZCode verilerini de sil",
+  "projectManagement.confirm.data.option": "Projelerin YZCode verilerini de sil",
+  "projectManagement.confirm.data.optionOne": "Projenin YZCode verilerini de sil",
   "projectManagement.confirm.data.note":
     "Bu bilgisayardaki {count} projeye ait oturumlar, oturum dosyaları, denetim noktaları ve bellek.",
   "projectManagement.confirm.data.noteOne":
@@ -372,8 +319,8 @@ const trTR: Record<string, string> = {
   "project.hasUnread": "Projede okunmamış görevler var",
   "project.projectOrder": "Proje sırası",
   "project.taskOrder": "Görev sırası",
-  "project.browseHint": "ZCode bu klasörleri okuyabilir ve düzenleyebilir",
-  "project.connectAndBrowseHint": "Cihaz durumu: {status}. ZCode önce cihaza bağlanır.",
+  "project.browseHint": "YZCode bu klasörleri okuyabilir ve düzenleyebilir",
+  "project.connectAndBrowseHint": "Cihaz durumu: {status}. YZCode önce cihaza bağlanır.",
   "project.selectHost": "Uzak bağlantı seç",
   "project.back": "Geri",
   "project.next": "İleri",
@@ -386,7 +333,7 @@ const trTR: Record<string, string> = {
   "project.trustFolderTitle": "Bu klasöre güveniyor musunuz?",
   "project.trustFoldersTitle": "Bu klasörlere güveniyor musunuz?",
   "project.trustFoldersDescription":
-    "ZCode, geçerli izin ayarlarınız kapsamında bu klasörlerdeki dosyaları okuyabilir, düzenleyebilir ve komut çalıştırabilir. Yalnızca listedeki tüm klasörlere güveniyorsanız devam edin.",
+    "YZCode, geçerli izin ayarlarınız kapsamında bu klasörlerdeki dosyaları okuyabilir, düzenleyebilir ve komut çalıştırabilir. Yalnızca listedeki tüm klasörlere güveniyorsanız devam edin.",
   "project.trustFoldersAndCreate": "Klasörlere güven ve projeyi oluştur",
   "project.trustFoldersAndRestore": "Klasörlere güven ve projeyi geri yükle",
   "project.existingOnDeviceHint": "Bu cihazda zaten projeleriniz var mı?",
@@ -470,7 +417,7 @@ const trTR: Record<string, string> = {
   "git.managedWorktree.error.worktree-dirty": "Çalışma ağacında henüz işlenmemiş değişiklikler var",
   "git.managedWorktree.error.worktree-in-use": "Bir görev bu çalışma ağacını kullanıyor",
   "git.managedWorktree.error.not-managed":
-    "Bu klasör ZCode tarafından yönetilen bir çalışma ağacı değil",
+    "Bu klasör YZCode tarafından yönetilen bir çalışma ağacı değil",
   "git.managedWorktree.error.source-offline":
     "Projenin bulunduğu cihaz bağlı değil. Cihaza bağlanıp yeniden deneyin.",
   "git.managedWorktree.error.git-failed": "Git işlemi başarısız oldu",
@@ -511,7 +458,7 @@ const trTR: Record<string, string> = {
     "Görevin başlayıp başlamadığı doğrulanamadı. Hiçbir şey silinmedi. Daha sonra yeniden deneyin.",
   "git.managedWorktree.error.removing": "Bu çalışma ağacı siliniyor. Daha sonra yeniden deneyin.",
   "git.managedWorktree.manage.unsupportedDevice":
-    "Bu cihazdaki ZCode sürümü çalışma ağaçlarını yönetemiyor. Önce uzak hizmeti güncelleyin.",
+    "Bu cihazdaki YZCode sürümü çalışma ağaçlarını yönetemiyor. Önce uzak hizmeti güncelleyin.",
   "git.managedWorktree.manage.summary.one": "{count} çalışma ağacı · yaklaşık {size}",
   "git.managedWorktree.manage.summaryCount.one": "{count} çalışma ağacı",
   "git.managedWorktree.manage.nav": "Çalışma ağaçları",
@@ -553,7 +500,7 @@ const trTR: Record<string, string> = {
   "git.managedWorktree.manage.confirm.tasks":
     "Bu çalışma ağacını kullanan görevler korunacak ancak salt okunur hâle gelecek.",
   "git.managedWorktree.manage.confirm.discardChanges":
-    "Commit edilmemiş değişiklikler ve izlenmeyen dosyalar kalıcı olarak silinecek. ZCode bunları geri yükleyemez.",
+    "Commit edilmemiş değişiklikler ve izlenmeyen dosyalar kalıcı olarak silinecek. YZCode bunları geri yükleyemez.",
   "git.managedWorktree.manage.confirm.sourceMissing":
     "Kaynak depo artık mevcut olmadığı için işlenmemiş değişiklikler denetlenemiyor. Bu işlemi geri alamazsınız.",
   "git.managedWorktree.manage.confirm.removalLeftover":
@@ -635,7 +582,7 @@ const trTR: Record<string, string> = {
   "remote.action.downgrade-server": "Uzak cihazı {version} sürümüne geçir",
   "remote.downgradeConfirmTitle": "Uzak cihaz {version} sürümüne geçirilsin mi?",
   "remote.downgradeConfirmDescription":
-    "Uzak cihazdaki ZCode hizmeti, {current} sürümünden bu masaüstü uygulamasıyla aynı sürüme ({version}) geçecek. Masaüstü uygulamasının daha yeni sürümünü kullanmaya devam eden cihazların, bağlandıklarında uzak cihazı yeniden güncellemesi gerekecek. Eski sürüm, yeni sürümün yazdığı içeriği eksiksiz gösteremeyebilir.",
+    "Uzak cihazdaki YZCode hizmeti, {current} sürümünden bu masaüstü uygulamasıyla aynı sürüme ({version}) geçecek. Masaüstü uygulamasının daha yeni sürümünü kullanmaya devam eden cihazların, bağlandıklarında uzak cihazı yeniden güncellemesi gerekecek. Eski sürüm, yeni sürümün yazdığı içeriği eksiksiz gösteremeyebilir.",
   "remote.downgradeConfirm": "Sürümü değiştir",
   "remote.downgradedHint":
     "Daha eski bir masaüstü uygulaması bu uzak cihazı {from} sürümünden geçerli sürüme geçirdi. Uzak cihaz ancak onayınızdan sonra güncellenir.",
@@ -664,7 +611,7 @@ const trTR: Record<string, string> = {
     "Cihazın kimliği kayıtlı kimlikle eşleşmiyor. Bilinen ana makine kayıtlarını güncellemeden önce cihaz kimliğini yöneticinizle doğrulayın.",
   "remote.error.sourceServerReleaseDnsFailed": "Uzak hizmetin indirme adresi çözümlenemedi",
   "remote.error.sourceServerReleaseDnsFailed.reason":
-    "Bu cihazın ağını veya ZCode proxy ayarlarını kontrol edin.",
+    "Bu cihazın ağını veya YZCode proxy ayarlarını kontrol edin.",
   "remote.error.downloadFailed.reason":
     "Kurulum paketi indirilemedi. Bağlantınızı kontrol edip yeniden deneyin.",
   "remote.error.uploadFailed.reason":
@@ -804,7 +751,7 @@ const trTR: Record<string, string> = {
   "startPlan.recommendation.dismiss": "Bir daha gösterme",
   "occupationOnboarding.stepMode": "Arayüz modu",
   "occupationOnboarding.modeTitle": "Arayüz modunuzu seçin",
-  "occupationOnboarding.modeDescription": "ZCode yaptığı işleri nasıl göstersin?",
+  "occupationOnboarding.modeDescription": "YZCode yaptığı işleri nasıl göstersin?",
   "occupationOnboarding.coding": "Kodlama modu",
   "occupationOnboarding.codingDescription":
     "Geliştirme süreci boyunca kodu, komut çıktılarını ve değişikliklerin ayrıntılarını görmek istiyorum.",
@@ -856,13 +803,13 @@ const trTR: Record<string, string> = {
   "occupationOnboarding.migrationDescription": "Claude Code’daki sohbet geçmişini taşı",
   "occupationOnboarding.memory": "Çalışma alanı belleğini etkinleştir",
   "occupationOnboarding.memoryDescription":
-    "ZCode tercihlerinizi ve çalışma bağlamınızı hatırlasın.",
+    "YZCode tercihlerinizi ve çalışma bağlamınızı hatırlasın.",
   "occupationOnboarding.suggestions": "Proaktif görev önerilerini etkinleştir",
   "occupationOnboarding.suggestionsDescription":
     "Yeni sohbetlerde öneriler gösterilir. Bir öneriye tıklayarak mesaj alanını doldurabilirsiniz.",
   "occupationOnboarding.close": "Başlangıç rehberinden çık",
   "plugin.discovery.confirmTitle": "Resmî eklenti önerisi",
-  "plugin.discovery.official": "ZCode resmî eklenti mağazası",
+  "plugin.discovery.official": "YZCode resmî eklenti mağazası",
   "plugin.discovery.workspaceEnable": "Bu eklentiyi geçerli çalışma alanında etkinleştirin.",
   "plugin.discovery.userInstall":
     "Kurulan eklentiler bu kullanıcı için kaydedilir. Yine de yapılandırma veya yetkilendirme gerekebilir.",
@@ -870,22 +817,22 @@ const trTR: Record<string, string> = {
   "plugin.discovery.skip": "Atla",
   "plugin.discovery.install": "Kur",
   "plugin.discovery.enable": "Etkinleştir",
-  "startup.global.silent": "ZCode başlatılıyor",
+  "startup.global.silent": "YZCode başlatılıyor",
   "startup.global.upgrading": "Yerel veriler yeni sürüme geçiriliyor",
   "startup.global.initializing": "Yerel veriler ilk kullanıma hazırlanıyor",
   "startup.global.waiting": "Veritabanının hazırlanması bekleniyor",
   "startup.global.saving": "Güncellemeler kaydediliyor",
   "startup.global.finishing": "Başlatma tamamlanıyor",
   "startup.global.servicesFailed":
-    "Yerel veriler hazır ancak uygulama hizmetleri başlatılamadı. Tanılama bilgilerini kopyalayın, ardından ZCode’u kapatıp yeniden açın.",
+    "Yerel veriler hazır ancak uygulama hizmetleri başlatılamadı. Tanılama bilgilerini kopyalayın, ardından YZCode’u kapatıp yeniden açın.",
   "startup.global.starting": "Yerel veriler hazırlanıyor",
   "startup.global.preparing_host_storage": "Görev dizini hazırlanıyor",
   "startup.global.preparing_session_storage": "Sohbet geçmişi hazırlanıyor",
-  "startup.global.starting_services": "ZCode başlatılıyor",
+  "startup.global.starting_services": "YZCode başlatılıyor",
   "startup.global.ready": "Yerel veriler hazır",
   "startup.global.failed": "Başlatma hazırlığı başarısız oldu",
   "startup.global.help":
-    "Hazırlık tamamlandığında ZCode açılacak. Geçmişiniz kapsamlıysa hazırlık daha uzun sürebilir. Lütfen uygulamayı açık tutun.",
+    "Hazırlık tamamlandığında YZCode açılacak. Geçmişiniz kapsamlıysa hazırlık daha uzun sürebilir. Lütfen uygulamayı açık tutun.",
   "startup.global.diagnostic": "Tanılama kimliği",
   "startup.global.copy": "Tanılama bilgilerini kopyala",
   "startup.global.exportLogs": "Günlükleri dışa aktar",
@@ -910,15 +857,15 @@ const trTR: Record<string, string> = {
   "startup.global.error.open_failed":
     "Veritabanı açılamadı. Veri dizininin mevcut ve erişilebilir olduğunu kontrol edip yeniden deneyin.",
   "startup.global.error.lock_timeout":
-    "Veritabanı yazma kilidi beklenirken zaman aşımına uğrandı. Başka bir ZCode veya CLI işlemi verileri güncelliyor olabilir. İşlem bitince yeniden deneyin.",
+    "Veritabanı yazma kilidi beklenirken zaman aşımına uğrandı. Başka bir YZCode veya CLI işlemi verileri güncelliyor olabilir. İşlem bitince yeniden deneyin.",
   "startup.global.error.sql_failed":
     "Hazırlık tamamlanamadı. Tanılama bilgilerini kopyalayıp günlükleri kontrol edin. Sorunu giderdikten sonra elle yeniden deneyin. Uygulama otomatik olarak yeniden denemeyecek.",
   "startup.global.error.startup_status_timeout":
-    "Başlatma durumuna ilişkin bilgi alınamadı. ZCode'u kapatıp yeniden açın. Başlatma yine başarısız olursa tanılama bilgilerini destek ekibine iletin.",
+    "Başlatma durumuna ilişkin bilgi alınamadı. YZCode'u kapatıp yeniden açın. Başlatma yine başarısız olursa tanılama bilgilerini destek ekibine iletin.",
   "startup.global.error.transport_closed":
-    "Hazırlık işlemi sonlandı veya bağlantısı kesildi. Geçiş kayıtlarının yeniden kontrol edilmesi için ZCode'u kapatıp yeniden açın.",
+    "Hazırlık işlemi sonlandı veya bağlantısı kesildi. Geçiş kayıtlarının yeniden kontrol edilmesi için YZCode'u kapatıp yeniden açın.",
   "startup.global.error.unsupported_runtime":
-    "Yapılandırılan ajan, depolama alanının hazırlanmasını desteklemiyor. Uygulamayla birlikte gelen ajanı geri yükleyip ZCode'u yeniden açın.",
+    "Yapılandırılan ajan, depolama alanının hazırlanmasını desteklemiyor. Uygulamayla birlikte gelen ajanı geri yükleyip YZCode'u yeniden açın.",
   "startup.database.checking": "Geçmiş verileri kontrol ediliyor",
   "startup.database.waiting_for_lock": "Başka bir pencerenin verileri hazırlaması bekleniyor",
   "startup.database.migrating": "Geçmiş verileri yükseltiliyor",
@@ -974,7 +921,7 @@ const trTR: Record<string, string> = {
   "offPeak.chatCreated.queuedAt": "Sıradaki konum: {position}",
   "offPeak.chatCreated.open": "Yoğun saat dışı görevlere git",
   "settings.computerUse.disabledToast":
-    "Computer Use devre dışı. Değişikliğin mevcut sohbetlerde geçerli olması için ZCode'u yeniden başlatın.",
+    "Computer Use devre dışı. Değişikliğin mevcut sohbetlerde geçerli olması için YZCode'u yeniden başlatın.",
   "settings.modelProvider.connectionUnavailableNotice": "Mevcut plan kullanılamıyor.",
   "settings.modelProvider.switchConnection": "“{connection}” bağlantısına geç",
   "settings.modelProvider.connectionSuggestionStale":
@@ -1093,7 +1040,7 @@ const trTR: Record<string, string> = {
   "manualClaimPlan.claim.share.copyImageSucceeded": "Görsel kopyalandı",
   "manualClaimPlan.claim.share.actionFailed": "Paylaşım başarısız oldu. Lütfen tekrar deneyin.",
   "manualClaimPlan.claim.share.twitterText":
-    "ZCode'da {subtitle} aldım. Siz de almak için ZCode'u indirip kurun. https://zcode.z.ai",
+    "YZCode'da {subtitle} aldım. Siz de almak için YZCode'u indirip kurun. https://zcode.z.ai",
   "manualClaimPlan.claim.share.twitterTextLabel": "Twitter/X gönderi metni",
   "common.loading": "Yükleniyor...",
   "common.listSeparator": ", ",
@@ -1112,349 +1059,8 @@ const trTR: Record<string, string> = {
   "common.saveChanges": "Değişiklikleri kaydet",
   "common.saving": "Kaydediliyor...",
   "common.delete": "Sil",
-  "conversationShare.popover.title": "Sohbeti paylaş",
-  "conversationShare.range.label": "Paylaşılan içerik",
-  "conversationShare.range.all": "Tamamlanan tüm turlar · {count}",
-  "conversationShare.range.selected": "{count} tur seçildi",
-  "conversationShare.range.exceeded": "Sınır {count} satır aşıldı",
-  "conversationShare.range.locate": "Sohbette göster",
-  "conversationShare.range.adjust": "Seçimi düzenle",
-  "conversationShare.range.confirm": "Onayla",
-  "conversationShare.trigger": "Paylaş",
-  "conversationShare.artifact.notIncluded": "Bu çıktı paylaşıma dahil edilmedi",
-  "conversationShare.artifact.sourceUnavailable": "Kaynağa erişilemiyor",
-  "conversationShare.artifact.unsupported": "Bu paylaşımda bu tür desteklenmiyor",
-  "conversationShare.artifact.limitExceeded": "Paylaşım boyutu sınırı aşıldı",
-  "conversationShare.artifact.dashboardUnavailable": "Panoya erişilemiyor",
-  "conversationShare.artifact.dashboardInvalid": "Pano görüntülenemiyor",
-  "conversationShare.artifact.openDownload": "Aç / indir",
-  "conversationShare.artifact.openFile": "Dosyayı aç",
-  "conversationShare.artifact.resourceUnavailable": "Kaynağa erişilemiyor",
-  "conversationShare.artifact.previewFailed": "Önizleme yüklenemedi. Dosyayı açmayı deneyin.",
-  "conversationShare.artifact.loading": "Yükleniyor…",
-  "conversationShare.workflowUnavailable": "İş akışının anlık görüntüsüne erişilemiyor",
-  "conversationShare.workflowPartial": "Bu anlık görüntüde bazı iş akışı verilerine erişilemiyor",
-  "conversationShare.capturedSnapshot": "Paylaşım anındaki görüntü",
-  "conversationShare.readonly.computerUse": "Computer Use",
-  "conversationShare.readonly.explore": "Keşif",
-  "conversationShare.readonly.execute": "Çalıştırma",
-  "conversationShare.readonly.changes": "Değişiklikler",
-  "conversationShare.readonly.artifactPreview": "Dosyayı indir",
-  "conversation.row.unreadable": "Bu mesajı görüntülemek için daha yeni bir ZCode sürümü gerekiyor",
-  "conversationShare.readonly.unsupportedRows":
-    "Bazı içerikleri görüntülemek için daha yeni bir ZCode sürümü gerekiyor",
-  "conversationShare.workflowSnapshot":
-    "Bu anlık görüntü araç çalıştırıldığında alındı. Gerçek zamanlı olarak güncellenmez.",
-  "conversationShare.shareTitle": "Paylaşım başlığı",
-  "conversationShare.permissionLabel": "Erişim",
-  "conversationShare.permission.private": "Yalnızca ben",
-  "conversationShare.permission.linkViewer": "Bağlantıyla yalnızca görüntüleme",
-  "conversationShare.permission.linkViewerSummary": "Bağlantıyla yalnızca görüntüleme",
-  "conversationShare.permission.linkEditor": "Bağlantıyla içe aktarma ve devam etme",
-  "conversationShare.permission.linkEditorSummary": "Bağlantıyla içe aktarma ve devam etme",
-  "conversationShare.permission.privateSummary": "Yalnızca ben",
-  "conversationShare.ttlLabel": "Geçerlilik süresi",
-  "conversationShare.ttl.hour": "1 saat",
-  "conversationShare.ttl.hours": "{count} saat",
-  "conversationShare.ttl.day": "1 gün",
-  "conversationShare.ttl.days": "{count} gün",
-  "conversationShare.error.shareRevoked": "Bu paylaşım iptal edildi. Yeni bir bağlantı oluşturun.",
-  "conversationShare.openLink": "Paylaşım sayfasını aç",
-  "conversationShare.result.title": "Paylaşım oluşturuldu",
-  "conversationShare.result.openInBrowser": "Tarayıcıda görüntüle",
-  "conversationShare.result.dismiss": "Paylaşım sonucunu kapat",
-  "conversationShare.generatingLink": "Paylaşım bağlantısı oluşturuluyor",
-  "conversationShare.copyLink": "Bağlantıyı kopyala",
-  "conversationShare.copySucceeded": "Paylaşım bağlantısı kopyalandı",
-  "conversationShare.publishSucceeded": "Paylaşım bağlantısı oluşturuldu",
-  "conversationShare.publishSucceededWithSkips":
-    "Paylaşım bağlantısı oluşturuldu; bazı içerikler tam olarak dahil edilmedi",
-  "conversationShare.copyFailed": "Paylaşım bağlantısı kopyalanamadı",
-  "conversationShare.error.serviceUnavailable":
-    "Paylaşım hizmeti geçici olarak kullanılamıyor. Daha sonra tekrar deneyin.",
-  "conversationShare.error.safetyCheckRejected":
-    "İçerik güvenlik denetiminden geçemedi. Seçtiğiniz sohbeti veya dosyaları değiştirin.",
-  "conversationShare.error.safetyCheckUnavailable":
-    "Güvenlik denetimi hizmeti kullanılamıyor. Daha sonra tekrar deneyin.",
-  "conversationShare.error.preparationNotFound":
-    "Paylaşım için hazırlanan kayda artık erişilemiyor. Yeni bir bağlantı oluşturun.",
-  "conversationShare.error.preparationExpired":
-    "Paylaşım hazırlığının süresi doldu. Yeni bir bağlantı oluşturun.",
-  "conversationShare.import.notAllowed":
-    "Bu paylaşım yalnızca görüntülenebilir. Paylaşan kişiden içe aktarmaya izin vermesini isteyin.",
-  "conversationShare.import.unsupportedVersion":
-    "Bu paylaşım biçimi desteklenmiyor. ZCode'u güncelleyin.",
-  "conversationShare.issue.ruleLabel": "Doğrulama kuralı",
-  "conversationShare.issue.pathLabel": "Alan yolu",
-  "conversationShare.issue.fieldLabel": "Alan",
-  "conversationShare.issue.rowLabel": "İçerik satırı (1'den başlar)",
-  "conversationShare.issue.rowKindLabel": "İçerik türü",
-  "conversationShare.publishFailed": "Paylaşım bağlantısı oluşturulamadı. Tekrar deneyin.",
-  "conversationShare.error.authenticationRequired":
-    "Paylaşmadan önce ZCode'da oturum açın. Oturumunuz zaten açıksa yeniden oturum açıp tekrar deneyin.",
-  "conversationShare.error.featureDisabled":
-    "Paylaşım şu anda kullanılamıyor. Daha sonra tekrar deneyin.",
-  "conversationShare.error.artifactNotAllowed":
-    "Önizlenen dosyalardan birinin türü paylaşım için desteklenmiyor. İlgili sohbeti seçimden çıkarıp tekrar deneyin.",
-  "conversationShare.error.limitExceeded":
-    "Seçili sohbet veya dosyaları paylaşım sınırını aşıyor. Daha az sohbet seçin.",
-  "conversationShare.error.rateLimited":
-    "Çok fazla paylaşım denemesi yapıldı. Biraz bekleyip tekrar deneyin.",
-  "conversationShare.error.rateLimitedWait":
-    "Çok fazla paylaşım denemesi yapıldı. {seconds} saniye sonra tekrar deneyin.",
-  "conversationShare.error.invalidContractHttp":
-    "Paylaşım hizmeti HTTP {status} yanıtını verdi. Tekrar deneyin. Sorun devam ederse hata ayrıntılarını iletin.",
-  "conversationShare.error.invalidContract":
-    "ZCode, paylaşım hizmetinin yanıtını okuyamadığı için paylaşım tamamlanamadı. Daha sonra tekrar deneyin. Sorun devam ederse Hata ayrıntıları bölümünden istek kimliğini kopyalayıp destek ekibiyle iletişime geçin.",
-  "conversationShare.issue.clientRequestIdLabel": "İstemci istek kimliği",
-  "conversationShare.issue.codeLabel": "Hata kodu",
-  "conversationShare.error.network":
-    "Paylaşım bağlantısı kesildi veya zaman aşımına uğradı. Ağ bağlantınızı kontrol edip tekrar deneyin.",
-  "conversationShare.error.safetyCheckTimeout":
-    "Paylaşımın güvenlik denetimi zaman aşımına uğradı. Daha sonra tekrar deneyin.",
-  "conversationShare.error.invalidSelection":
-    "Seçili sohbet değişti. Paylaşım panelini yeniden açıp sohbeti tekrar seçin.",
-  "conversationShare.error.invalidConversation":
-    "Seçili sohbet yayımlanamıyor. Son turları seçimden çıkarıp tekrar deneyin. Sorun devam ederse hata ayrıntılarından istek kimliğini kopyalayıp sorunu bu kimlikle bildirin.",
-  "conversationShare.error.runningTurn":
-    "Seçili turlardan biri hâlâ sürüyor. Bu turu seçimden çıkarın ve paylaşmadan önce tamamlanmasını bekleyin.",
-  "conversationShare.error.streamingRow":
-    "Seçili yanıtlardan biri hâlâ aktarılıyor. Paylaşmadan önce turun tamamlanmasını bekleyin.",
-  "conversationShare.error.activeToolCall":
-    "Seçili araç çağrılarından biri hâlâ etkin. Paylaşmadan önce tamamlanmasını bekleyin.",
-  "conversationShare.error.activeSubagent":
-    "Seçili alt görevlerden biri hâlâ çalışıyor. Paylaşmadan önce tamamlanmasını bekleyin.",
-  "conversationShare.error.inputAttachment":
-    "Kullanıcı mesajındaki bir ek paylaşılamadı. Ekin hâlâ mevcut olduğunu kontrol edip tekrar deneyin.",
-  "conversationShare.error.inlineToolImage":
-    "Seçili turlardan birinde, aracın yanıtına gömülü bir görsel desteklenmiyor. Bu turu seçimden çıkarıp tekrar deneyin.",
-  "conversationShare.error.unsupportedTimeline":
-    "Seçili turlardan biri desteklenmeyen bir dallanma veya geri yükleme kaydı içeriyor. Bu turu seçimden çıkarıp tekrar deneyin.",
-  "conversationShare.error.unsafeUrl":
-    "Seçili içerikte yerel veya gömülü bir dosya URL'si var. Paylaşmadan önce bu URL'yi kaldırın.",
-  "conversationShare.error.missingProductTurn":
-    "Seçili sohbet eksik. Paylaşım panelini yeniden açıp turu tekrar seçin.",
-  "conversationShare.error.artifactTypeNotAllowed":
-    "Önizlenen dosyalardan birinin türü paylaşıma uygun değil. İlgili turu seçimden çıkarıp tekrar deneyin.",
-  "conversationShare.error.artifactExtensionMissing":
-    "Önizlenen dosyalardan birinin geçerli bir uzantısı yok. Dosyayı kontrol edip tekrar deneyin.",
-  "conversationShare.error.artifactOutsideWorkspace":
-    "Önizlenen dosyalardan biri geçerli çalışma alanının dışında. Dosyayı yeniden oluşturun veya çalışma alanına taşıyıp tekrar deneyin.",
-  "conversationShare.error.artifactChanged":
-    "Önizlenen dosyalardan biri paylaşımdan önce değişti. Önizleme dosyasını yeniden oluşturup tekrar deneyin.",
-  "conversationShare.error.artifactReadFailed":
-    "Önizlenen dosyalardan biri okunamadı. Dosyanın hâlâ mevcut ve erişilebilir olduğunu kontrol edip tekrar deneyin.",
-  "conversationShare.error.artifactSizeLimit":
-    "Bir dosya, dosya başına boyut sınırını aşıyor. İlgili turu seçimden çıkarın veya daha küçük bir dosya kullanın, ardından tekrar deneyin.",
-  "conversationShare.error.artifactManifest":
-    "Önizleme dosyası listesi eksik. Dosyayı yeniden oluşturup paylaşım panelini yenileyin.",
-  "conversationShare.error.payloadLimit":
-    "Seçili sohbet veya dosyalar paylaşım sınırını aşıyor. Daha az içerik seçip tekrar deneyin.",
-  "conversationShare.error.disclosureRequired":
-    "Bağlantıyı oluşturmadan önce paylaşılacak içeriği gözden geçirip onaylayın.",
-  "conversationShare.error.uploadFailed":
-    "Yükleme tamamlanmadı veya paylaşımın durumu değişti. Tekrar deneyin.",
-  "conversationShare.error.connectionUnavailable":
-    "Masaüstü bağlantısı henüz hazır değil. Paylaşım panelini yeniden açıp tekrar deneyin.",
-  "conversationShare.error.noShareableContent":
-    "Seçiminizde paylaşılabilir içerik yok. Başka turlar seçin.",
-  "conversationShare.error.summary":
-    "Paylaşım başarısız oldu. {count} sorun bulundu. Ayrıntılar için paylaşım paneline bakın.",
-  "conversationShare.issue.artifactTypeNotAllowed":
-    "{turnOrdinal}. tur: {artifactDisplayName} ({artifactType}) paylaşılamıyor ve atlanacak. Desteklenen türler: {allowedFormats}.",
-  "conversationShare.issue.artifactExtensionMissing":
-    "{turnOrdinal}. tur: Önizleme dosyasının geçerli bir uzantısı yok. Dosya adını kontrol edip tekrar deneyin.",
-  "conversationShare.issue.artifactOutsideWorkspace":
-    "{turnOrdinal}. tur: Önizleme dosyası geçerli çalışma alanının dışında. Dosyayı çalışma alanına taşıyın veya yeniden oluşturun, ardından tekrar deneyin.",
-  "conversationShare.issue.artifactChanged":
-    "{turnOrdinal}. tur: {artifactDisplayName} okunurken değişti. Dosyayı yeniden oluşturup tekrar deneyin.",
-  "conversationShare.issue.contentUnavailable":
-    "İş akışındaki bazı içerikler özet olarak paylaşılıyor. Hangi içeriklere erişilebildiğini görmek için paylaşımdaki notlara bakın.",
-  "conversationShare.issue.artifactReadFailed":
-    "{turnOrdinal}. tur: {artifactDisplayName} okunamadı. Dosyanın hâlâ mevcut ve erişilebilir olduğunu kontrol edin.",
-  "conversationShare.issue.inputAttachment":
-    "{turnOrdinal}. turda kullanıcı mesajına eklenmiş bir dosya var. Bu sürüm bu tür ekleri desteklemiyor. Bu turu seçimden çıkarın.",
-  "conversationShare.issue.inputAttachmentUnavailable":
-    "{turnOrdinal}. turda kullanıcı mesajına eklenmiş bir dosya var. Dosya artık mevcut değil veya okunamıyor.",
-  "conversationShare.issue.inlineToolImage":
-    "{turnOrdinal}. turda aracın yanıtına gömülü bir görsel var. Bu görsel herkese açık bir paylaşıma dahil edilemiyor.",
-  "conversationShare.issue.runningTurn":
-    "{turnOrdinal}. tur hâlâ sürüyor. Tamamlanmasını bekleyin veya turu seçimden çıkarın.",
-  "conversationShare.issue.streamingRow":
-    "{turnOrdinal}. turda yanıt hâlâ oluşturuluyor. Tamamlanmasını bekleyin veya turu seçimden çıkarın.",
-  "conversationShare.issue.activeToolCall":
-    "{turnOrdinal}. turda tamamlanmamış bir araç çağrısı var. Bu turu seçimden çıkarın.",
-  "conversationShare.issue.activeSubagent":
-    "{turnOrdinal}. turda bir alt görev hâlâ çalışıyor. Tamamlanmasını bekleyin veya turu seçimden çıkarın.",
-  "conversationShare.issue.unsupportedTimeline":
-    "{turnOrdinal}. turda herkese açık bir paylaşıma dahil edilemeyen bir zaman çizelgesi kaydı var.",
-  "conversationShare.issue.noShareableContent":
-    "Seçiminizde paylaşılabilir içerik yok. Başka turlar seçin.",
-  "conversationShare.issue.unsafeUrl":
-    "{turnOrdinal}. turda yerel veya gömülü bir dosya adresi var. Bu tür adresler desteklenmiyor. Adresi kaldırıp tekrar deneyin.",
-  "conversationShare.issue.missingProductTurn": "Seçimde tur kimliği eksik. Sohbeti yeniden seçin.",
-  "conversationShare.issue.invalidSelection":
-    "Seçili turlar değişti. Seçim ekranına dönüp turları tekrar seçin.",
-  "conversationShare.issue.invalidConversation":
-    "Seçili sohbet eksik. Etkilenen turları seçimden çıkarıp tekrar deneyin.",
-  "conversationShare.issue.staleConversation":
-    "Paylaşım hazırlanırken sohbet değişti. Seçim ekranına dönüp tekrar deneyin.",
-  "conversationShare.issue.rowsLimit":
-    "Sohbette {actual} satır var. En fazla {limit} satır paylaşılabilir. Daha az tur seçin.",
-  "conversationShare.issue.artifactCountLimit":
-    "Sohbette {actual} çıktı var. En fazla {limit} çıktı paylaşılabilir. Daha az tur seçin.",
-  "conversationShare.issue.artifactSizeLimit":
-    "{artifactDisplayName} dosyasının boyutu {actual}. Bu boyut, dosya başına {limit} sınırını aşıyor. Turu seçimden çıkarın veya dosyayı daha küçük boyutta yeniden oluşturun.",
-  "conversationShare.issue.artifactTotalSizeLimit":
-    "Çıktıların toplam boyutu ({actual}) izin verilen sınırı ({limit}) aşıyor. Çıktıları azaltın veya ilgili turları seçimden çıkarın.",
-  "conversationShare.issue.payloadSizeLimit":
-    "Paylaşım isteğinin boyutu ({actual}) izin verilen sınırı ({limit}) aşıyor. Daha az tur veya çıktı seçin.",
-  "conversationShare.issue.artifactManifest":
-    "Önizleme dosyaları listesinde yinelenen veya eksik kayıtlar var. Dosyaları yeniden oluşturup paylaşım panelini yenileyin.",
-  "conversationShare.issue.uploadIncomplete":
-    "{artifactDisplayName} için alınan yükleme onayı dosyayla eşleşmiyor. Dosyanın değişmediğinden emin olup yeniden deneyin.",
-  "conversationShare.issue.invalidServiceResponse":
-    "Paylaşım hizmetinden okunamayan bir yanıt geldi. Daha sonra yeniden deneyin.",
-  "conversationShare.issue.unknown":
-    "Paylaşım başarısız oldu. Nedeni belirlenemedi. Yeniden deneyin. Sorun sürerse hata ayrıntılarını iletin.",
-  "conversationShare.issue.unsupportedContent":
-    "{turnOrdinal}. turdaki bazı içeriklerin biçimini paylaşım hizmeti desteklemiyor. ZCode'u güncelleyin veya turu seçimden çıkarıp yeniden paylaşın.",
-  "conversationShare.issue.artifactTypeRejected":
-    "{turnOrdinal}. turdaki {artifactDisplayName} ({artifactType}) paylaşılamıyor. Turu seçimden çıkarıp yeniden deneyin.",
-  "conversationShare.issue.artifactFormatMismatch":
-    "{turnOrdinal}. turdaki {artifactDisplayName} dosyasının uzantısı gerçek biçimiyle eşleşmiyor. Uzantıyı düzeltin, dosyayı yeniden dışa aktarın veya turu seçimden çıkarın.",
-  "conversationShare.issue.artifactDimensionsExceeded":
-    "{turnOrdinal}. turdaki {artifactDisplayName} çok büyük (her kenar en fazla 8192 piksel olabilir). Boyutlarını küçültüp yeniden deneyin veya turu seçimden çıkarın.",
-  "conversationShare.issue.artifactCorrupted":
-    "{turnOrdinal}. turdaki {artifactDisplayName} hasarlı veya eksik. Dosyayı yeniden dışa aktarıp tekrar deneyin veya turu seçimden çıkarın.",
-  "conversationShare.issue.artifactEncodingInvalid":
-    "{turnOrdinal}. turdaki {artifactDisplayName} UTF-8 ile kodlanmamış. Dosyayı UTF-8'e dönüştürüp yeniden deneyin veya turu seçimden çıkarın.",
-  "conversationShare.issue.artifactUploadRejected":
-    "{turnOrdinal}. turdaki {artifactDisplayName} yüklenemiyor. Turu seçimden çıkarıp yeniden deneyin. Sorun sürerse hata ayrıntılarındaki istek kimliğini kopyalayıp bildirin.",
-  "conversationShare.issue.artifactUploadMissing":
-    "{artifactDisplayName} dosyasının yüklenmesi tamamlanmadı. Yeniden deneyin.",
-  "conversationShare.issue.artifactUploadMissingAny":
-    "Bazı dosyaların yüklenmesi tamamlanmadı. Yeniden deneyin.",
-  "conversationShare.issue.contentBlocksLimit":
-    "Seçimdeki içerik bloğu sayısı ({actual}) izin verilen sınırı ({limit}) aşıyor. Daha az tur seçin.",
-  "conversationShare.issue.preparationStale":
-    "Bu paylaşım denemesi artık geçerli değil. Bağlantıyı yeniden oluşturun.",
-  "conversationShare.issue.conversationSafetyRejected":
-    "Sohbet metni güvenlik denetiminden geçemedi. Daha az tur seçin veya seçiminizi değiştirin, ardından yeniden deneyin.",
-  "conversationShare.issue.artifactSafetyRejected":
-    "{turnOrdinal}. turdaki {artifactDisplayName} güvenlik denetiminden geçemedi. Turu seçimden çıkarın veya dosyayı kaldırın, ardından yeniden deneyin.",
-  "conversationShare.issue.details": "Hata ayrıntıları",
-  "conversationShare.issue.requestIdLabel": "Sunucu istek kimliği",
-  "conversationShare.issue.requestId": "Sunucu istek kimliği: {requestId}",
-  "conversationShare.issue.requestIdMissing": "Sunucudan istek kimliği alınmadı.",
-  "conversationShare.issue.copyRequestId": "İstek kimliğini kopyala",
-  "conversationShare.issue.deselectTurn": "Bu turu seçimden çıkar",
-  "conversationShare.issue.retryPreflight": "Yeniden denetle",
-  "conversationShare.issue.more": "Gösterilmeyen {count} sorun daha var.",
-  "conversationShare.warning.banner": "Bazı içerikler paylaşıma tam olarak dahil edilmedi",
-  "conversationShare.warning.details": "Ayrıntıları göster",
-  "conversationShare.warning.popoverTitle": "Tam olarak dahil edilmeyen içerik",
-  "conversationShare.warning.groupFiles": "Yüklenmeyen dosyalar",
-  "conversationShare.warning.groupDegraded": "Basitleştirilmiş olarak gösterilir",
-  "conversationShare.warning.artifactSkipped":
-    "{turnOrdinal}. tur: {artifactDisplayName} okunamadığı için atlandı. Bu dosyayı paylaşmak istiyorsanız dosyayı yeniden oluşturup tekrar paylaşın.",
-  "conversationShare.warning.inputAttachmentSkipped":
-    "{turnOrdinal}. tur: Kullanıcı mesajındaki ek paylaşıma dahil edilmedi. Turun metni paylaşıldı.",
-  "conversationShare.warning.inputAttachmentUnavailable":
-    "{turnOrdinal}. tur: {artifactDisplayName} artık mevcut olmadığı veya okunamadığı için atlandı.",
-  "conversationShare.warning.artifactTypeSkipped":
-    "{turnOrdinal}. tur: {artifactDisplayName} ({artifactType}) desteklenmediği için atlandı. Desteklenen türler: {allowedFormats}.",
-  "conversationShare.warning.artifactChangedSkipped":
-    "{turnOrdinal}. tur: {artifactDisplayName} paylaşımdan önce değiştiği için atlandı.",
-  "conversationShare.warning.toolPresentationUnavailable":
-    "{turnOrdinal}. tur: dosya farkları veya terminal çıktısı gibi {actual} araç sonucu, paylaşım sayfasında yalnızca metin olarak gösterilir.",
-  "conversationShare.warning.toolPresentationLimit":
-    "{actual} araç sonucu görüntüleme sınırını ({limit} içerik bloğu) aştığı için paylaşım sayfasında yalnızca metin olarak gösterilir.",
-  "conversationShare.partial.panelLabel": "Paylaşılacak sohbetleri seçin",
-  "conversationShare.partial.empty": "Paylaşılabilecek tamamlanmış sohbet yok",
-  "conversationShare.preflight.reviewIssues": "Paylaşım sorunlarını incele",
-  "conversationShare.preflight.reviewSkipped": "Bazı içerikler eksik olacak · Ayrıntılar",
-  "conversationShare.preflight.reviewDeferred":
-    "Bazı dosyaların denetlenmesi gerekiyor · Ayrıntılar",
-  "conversationShare.partial.preflightChecking": "Paylaşılacak içerik denetleniyor...",
-  "conversationShare.partial.preflightUnavailable":
-    "Bu paylaşım denetlenemiyor. Aşağıdaki talimatları izleyin.",
-  "conversationShare.partial.preflightBlocked":
-    "Bazı içerikler paylaşılamıyor. Önce aşağıdaki sorunları giderin.",
-  "conversationShare.partial.preflightDeferred":
-    "Bazı dosyalar henüz denetlenemiyor. Yayımlama sırasında yeniden doğrulanacak.",
-  "conversationShare.publish.failedTitle": "Paylaşım yayımlanamadı",
-  "conversationShare.publish.failedDescription":
-    "Aşağıdaki hata nedenini ve ayrıntılarını inceleyin.",
-  "conversationShare.publish.retry": "Bağlantıyı oluşturmayı yeniden dene",
-  "conversationShare.publish.footerMeta": "{selected} sohbet turunu paylaş, {access}",
-  "conversationShare.publish.failedFooter": "Seçiminiz korundu. Hatayı inceleyip yeniden deneyin.",
-  "conversationShare.publish.failedFooterNeedsChange":
-    "Bağlantıyı yeniden oluşturmak için sorunlu turları seçimden çıkarın veya seçiminizi değiştirin.",
-  "conversationShare.partial.selectAll": "Tümünü seç",
-  "conversationShare.partial.selectionCount": "{selected}/{total}",
-  "conversationShare.partial.cancel": "İptal",
-  "conversationShare.partial.confirm": "Paylaşım bağlantısı oluştur",
-  "conversationShare.partial.publishing": "Oluşturuluyor...",
-  "conversationShare.progress.collecting": "Sohbet ve çıktılar toplanıyor...",
-  "conversationShare.progress.uploading": "Çıktılar yükleniyor...",
-  "conversationShare.progress.checking": "Yayımlama sonucu doğrulanıyor...",
-  "conversationShare.progress.collectingFailed": "Sohbet ve çıktılar toplanamadı",
-  "conversationShare.progress.uploadingFailed": "Çıktılar yüklenemedi",
-  "conversationShare.progress.checkingFailed": "Yayımlama sonucu doğrulanamadı",
-  "conversationShare.phase.collecting": "İçeriği hazırla",
-  "conversationShare.phase.uploading": "Çıktıları yükle",
-  "conversationShare.phase.checking": "Yayımlama sonucunu doğrula",
-  "conversationShare.phase.collectingComplete": "Sohbet ve çıktılar hazır",
-  "conversationShare.phase.uploadingComplete": "Çıktılar yüklendi",
-  "conversationShare.phase.uploadingActive": "Yükleniyor: {completed} / {total}",
-  "conversationShare.phase.collectingPending": "Başlaması bekleniyor",
-  "conversationShare.phase.uploadingPending": "Hazırlığın tamamlanması bekleniyor",
-  "conversationShare.phase.checkingPending": "Yüklemenin tamamlanması bekleniyor",
-  "conversationShare.phase.failed": "Başarısız",
-  "conversationShare.disclosure.description": "Otomatik denetim yapılmaz.",
-  "conversationShare.disclosure.checkbox": "Kontrol ettim, hassas bilgi yok.",
-  "conversationShare.disclosure.scope.trigger": "Neleri kontrol etmeliyim?",
-  "conversationShare.disclosure.scope.title": "İnceleme kapsamı",
-  "conversationShare.disclosure.scope.reviewLabel": "Şu alanları inceleyin",
-  "conversationShare.disclosure.scope.conversation":
-    "Sohbet içeriği: kullanıcı mesajları, asistan yanıtları ve görev başlıkları",
-  "conversationShare.disclosure.scope.tools":
-    "Araç girdileri ve çıktıları: komutlar, parametreler ve sonuçlar",
-  "conversationShare.disclosure.scope.generated":
-    "Oluşturulan içerik: kod, dosyalar ve önizleme içeriği",
-  "conversationShare.disclosure.scope.sensitiveLabel": "Dikkatlice kontrol edin",
-  "conversationShare.disclosure.scope.sensitive":
-    "Kimlik bilgileri, token'lar, parolalar, özel anahtarlar, dahili adresler ve kişisel bilgiler",
-  "conversationShare.disclosure.scope.note":
-    "Sistem bu içeriği otomatik olarak taramaz veya hassas bilgileri maskelemez. Paylaşmadan önce her öğeyi inceleyin.",
-  "conversationShare.import.source": "Paylaşımdan içe aktarıldı: {title}",
-  "conversationShare.import.dividerLabel": "Paylaşımdan içe aktarıldı",
-  "conversationShare.import.fallbackRemoteWorkspace":
-    "Paylaşımdan içe aktarıldı: {title}. Geçerli çalışma alanı uzak bir çalışma alanı. Uzak çalışma alanlarına içe aktarma henüz desteklenmediği için oturum yerel çalışma alanında oluşturuldu: {workspacePath}.",
-  "conversationShare.import.fallbackDefaultWorkspace":
-    "Paylaşımdan içe aktarıldı: {title}. Kullanılabilir bir hedef çalışma alanı bulunamadığı için oturum varsayılan çalışma alanında oluşturuldu: {workspacePath}.",
-  "conversationShare.import.downloading": "Paylaşılan dosyalar indiriliyor: {completed}/{total}",
-  "conversationShare.import.installing": "Paylaşılan dosyalar kuruluyor",
-  "conversationShare.import.committing": "Paylaşılan sohbet oluşturuluyor",
-  "conversationShare.import.complete": "Paylaşım içe aktarıldı",
-  "conversationShare.import.loginRequired":
-    "Bu paylaşımı içe aktarmak için oturum açmanız gerekiyor. ZCode'da oturum açıp yeniden deneyin.",
-  "conversationShare.import.notFound":
-    "Paylaşım bulunamadı veya erişim reddedildi. Bağlantıyı ve hesabınızı kontrol edin.",
-  "conversationShare.import.expired":
-    "Paylaşımın süresi doldu. Paylaşan kişiden yeni bir paylaşım oluşturmasını isteyin.",
-  "conversationShare.import.revoked":
-    "Bu paylaşım geri çekildi. Paylaşan kişiden yeniden paylaşmasını isteyin.",
-  "conversationShare.import.integrityFailed":
-    "Paylaşım doğrulanamadı. Paylaşan kişiden yeni bir bağlantı oluşturmasını isteyin.",
-  "conversationShare.import.failed":
-    "Paylaşım içe aktarılamadı. Daha sonra yeniden deneyin. Sorun sürerse destek ekibiyle iletişime geçin.",
-  "conversationShare.import.integrityFailedWithArtifact":
-    "Paylaşılan {artifactDisplayName} dosyası doğrulanamadığı için içe aktarma durduruldu. Paylaşan kişiden yeni bir bağlantı oluşturmasını isteyin.",
-  "conversationShare.import.failedWithArtifact":
-    "Paylaşılan {artifactDisplayName} dosyası indirilemedi. Ağ bağlantınızı kontrol edip yeniden deneyin.",
-  "conversationShare.import.retry": "Yeniden dene",
+  "conversation.row.unreadable":
+    "Bu mesajı görüntülemek için daha yeni bir YZCode sürümü gerekiyor",
   "settings.resourceGroup.item.one": "{count} öğe",
   "settings.resourceGroup.item.other": "{count} öğe",
   "pluginCreator.add": "Ekle",
@@ -1677,7 +1283,7 @@ const trTR: Record<string, string> = {
     "İşlem veya listeyi yenileme başarısız oldu. Kalan görevleri kontrol etmek için listeyi yenileyin.",
   "taskList.noArchivedTasks": "Arşivlenmiş görev yok",
   "bots.title": "Botlar",
-  "bots.description": "Harici sohbetleri ve webhook'ları ZCode botlarına bağlayın.",
+  "bots.description": "Harici sohbetleri ve webhook'ları YZCode botlarına bağlayın.",
   "bots.listTitle": "Botlar",
   "bots.addBot": "Yeni bot",
   "bots.addBinding": "Eşleştirme ekle",
@@ -1733,9 +1339,9 @@ const trTR: Record<string, string> = {
   "bots.setup.guide.weixin.create.1":
     "Weixin'de QR koduyla girişi başlatın, kodu Weixin ile tarayın ve telefonunuzda girişi onaylayın.",
   "bots.setup.guide.weixin.create.2":
-    "ZCode, iLink'in döndürdüğü bot_token değerini otomatik olarak kaydeder. Kodu taradıktan sonra sohbeti etkinleştirmek için Weixin'de bota herhangi bir mesaj gönderin.",
+    "YZCode, iLink'in döndürdüğü bot_token değerini otomatik olarak kaydeder. Kodu taradıktan sonra sohbeti etkinleştirmek için Weixin'de bota herhangi bir mesaj gönderin.",
   "bots.setup.guide.weixin.create.3":
-    "ZCode'un yerleşik iLink istemcisi, uzun yoklama için `/ilink/bot/getupdates`, yanıtlar için `/ilink/bot/sendmessage` uç noktasını kullanır.",
+    "YZCode'un yerleşik iLink istemcisi, uzun yoklama için `/ilink/bot/getupdates`, yanıtlar için `/ilink/bot/sendmessage` uç noktasını kullanır.",
   "bots.setup.guide.weixin.bind.1": "Weixin'de eşleştirmek istediğiniz özel sohbeti açın.",
   "bots.setup.guide.weixin.bind.2": "{command} komutunu gönderin.",
   "bots.setup.guide.weixin.bind.3":
@@ -1752,13 +1358,13 @@ const trTR: Record<string, string> = {
   "bots.setup.guide.feishu.bind.3":
     "Eşleştirme başarılı olduğunda varsayılan çalışma alanı ve CLI ayarlarını tamamlamak için buraya dönün.",
   "bots.setup.guide.webhook.create.1":
-    "Webhook modu, üçüncü taraf üründe yerleşik bir bot gerektirmez. Entegrasyonunuzun mesajları POST ile ZCode'a göndermesi yeterlidir.",
+    "Webhook modu, üçüncü taraf üründe yerleşik bir bot gerektirmez. Entegrasyonunuzun mesajları POST ile YZCode'a göndermesi yeterlidir.",
   "bots.setup.guide.webhook.create.2":
     "Önce paylaşılan bir gizli anahtar belirleyin. Asenkron yanıtların sisteminize iletilmesini istiyorsanız giden yanıtlar için bir webhook URL'si de ekleyin.",
   "bots.setup.guide.webhook.create.3":
     "Eşleştirmenin ve sonraki bağlamın aynı kişiyle ilişkilendirilmesi için her harici kullanıcıya ait userId değerini sabit tutun.",
   "bots.setup.guide.webhook.bind.1":
-    "ZCode'un `/api/bots/webhook` uç noktasına POST ile bir özel mesaj geri çağrısı gönderin.",
+    "YZCode'un `/api/bots/webhook` uç noktasına POST ile bir özel mesaj geri çağrısı gönderin.",
   "bots.setup.guide.webhook.bind.2":
     'İstek gövdesine en azından bu botun botId değerini, sabit bir userId değerini ve `chatType: "private"` alanını ekleyin. text alanını {command} olarak ayarlayın.',
   "bots.setup.guide.webhook.bind.3":
@@ -1909,7 +1515,7 @@ const trTR: Record<string, string> = {
   "bots.runtime.telegramLongPollingStarting": "Telegram için uzun yoklama başlatılıyor.",
   "bots.runtime.telegramLongPollingStopped": "Telegram için uzun yoklama durdu.",
   "bots.runtime.telegramLongPollingHandledElsewhere":
-    "Telegram için uzun yoklamayı başka bir ZCode penceresi yürütüyor.",
+    "Telegram için uzun yoklamayı başka bir YZCode penceresi yürütüyor.",
   "bots.runtime.telegramTokenMissing": "Telegram botunun kimlik bilgisi eksik.",
   "bots.runtime.telegramPollingFailedRetrying":
     "Telegram yoklaması başarısız oldu. Yeniden deneniyor.",
@@ -1999,15 +1605,15 @@ const trTR: Record<string, string> = {
   "bots.unbindSuccess": "Botun eşleştirmesi kaldırıldı",
   "bots.unbindFailed": "Botun eşleştirmesi kaldırılamadı: {error}",
   "bots.deleteFailed": "Bot silinemedi: {error}",
-  "welcome.title": "ZCode’a hoş geldiniz",
+  "welcome.title": "YZCode’a hoş geldiniz",
   "welcome.username": "Kullanıcı adı",
   "welcome.password": "Parola",
   "welcome.login": "Oturum aç",
   "welcome.loggingIn": "Oturum açılıyor...",
   "welcome.loginFailed": "Oturum açılamadı",
-  "login.title": "ZCode’a hoş geldiniz",
-  "login.description": "ZCode’u kullanmaya başlamak için Z.AI hesabınızla oturum açın",
-  "login.copyright": "© 2026 ZCode. Tüm hakları saklıdır.",
+  "login.title": "YZCode’a hoş geldiniz",
+  "login.description": "YZCode’u kullanmaya başlamak için Z.AI hesabınızla oturum açın",
+  "login.copyright": "© 2026 YZCode. Tüm hakları saklıdır.",
   "login.agreement.prefix": "Oturum açarak şu koşulları kabul etmiş olursunuz:",
   "login.agreement.conjunction": "ve",
   "login.agreement.terms": "Hizmet Koşullarımız",
@@ -2073,7 +1679,7 @@ const trTR: Record<string, string> = {
   "app.currentTheme": "Geçerli tema: {theme}",
   "app.login": "Bağlan",
   "app.logout": "Bağlantıyı kes",
-  "logout.confirm.title": "Bağlantı kesilsin ve ZCode yeniden başlatılsın mı?",
+  "logout.confirm.title": "Bağlantı kesilsin ve YZCode yeniden başlatılsın mı?",
   "logout.confirm.descriptionWithRunningSessions":
     "Şu anda {count} oturum çalışıyor. Bağlantıyı kestiğinizde bu oturumlar kesintiye uğrayacak ve uygulama yeniden başlayacak.",
   "logout.confirm.descriptionDefault":
@@ -2433,7 +2039,7 @@ const trTR: Record<string, string> = {
   "modelTrajectory.close": "Kapat",
   "modelTrajectory.loading": "Çağrı geçmişi yükleniyor...",
   "modelTrajectory.empty":
-    "Kaydedilmiş model çağrısı yok (model-io verilerini yalnızca ZCode Agent yazar)",
+    "Kaydedilmiş model çağrısı yok (model-io verilerini yalnızca YZCode Agent yazar)",
   "modelTrajectory.error": "Çağrı geçmişi yüklenemedi",
   "modelTrajectory.truncatedNotice": "Çok fazla kayıt var. En son çağrılar gösteriliyor",
   "modelTrajectory.summaryCalls": "{count} çağrı",
@@ -2958,7 +2564,7 @@ const trTR: Record<string, string> = {
   "titleBar.menu.view.actualSize": "Gerçek boyut",
   "titleBar.menu.view.zoomIn": "Yakınlaştır",
   "titleBar.menu.view.zoomOut": "Uzaklaştır",
-  "titleBar.menu.help.about": "ZCode hakkında",
+  "titleBar.menu.help.about": "YZCode hakkında",
   "titleBar.menu.help.checkForUpdates": "Güncellemeleri denetle",
   "titleBar.menu.help.feedback": "Geri bildirim",
   "sidebar.menu.community": "Topluluk",
@@ -3018,7 +2624,7 @@ const trTR: Record<string, string> = {
   "update.toast.ready": "v{version} indirildi. Kurmak için yeniden başlatın.",
   "update.toast.devSkipped": "Geliştirme derlemelerinde güncellemeler devre dışı",
   "update.toast.error": "Güncellemeler denetlenemedi: {error}",
-  "forceUpdate.title": "Devam etmek için ZCode’u güncelleyin",
+  "forceUpdate.title": "Devam etmek için YZCode’u güncelleyin",
   "forceUpdate.description":
     "Mevcut sürümünüz (v{currentVersion}), desteklenen en düşük sürümden (v{minimalVersion}) daha eski. Bu istemciyi kullanmaya devam etmek için önce güncelleyin.",
   "forceUpdate.currentVersion": "Mevcut sürüm",
@@ -3104,13 +2710,13 @@ const trTR: Record<string, string> = {
   "workspaceSidebar.reconnectingManual": "Elle yeniden bağlanılıyor",
   "workspaceSidebar.notConnected": "Bağlı değil",
   "remote.error.sourceServerInstallRequired":
-    "Uzak cihazda ZCode Server kurulu değil. Devam etmek için kurulumu onaylayın.",
+    "Uzak cihazda YZCode Server kurulu değil. Devam etmek için kurulumu onaylayın.",
   "remote.error.sourceServerIdentityChangePending":
     "Bağlanılan cihazın kimliği değişti. Yeni bir cihaz olarak kullanılıp kullanılmayacağını onaylayın.",
   "remote.error.credentialsRequired":
     "Kullanılabilir bir SSH parolası veya özel anahtar yok. Bunlardan birini eklemek için ayarlara dönün.",
   "remote.error.sourceServerUpgradeRequired":
-    "Uzak cihaz bu ZCode Desktop sürümüyle uyumlu değil. Cihazın daha yeni bir sürüme yükseltilmesi gerekiyor.",
+    "Uzak cihaz bu YZCode Desktop sürümüyle uyumlu değil. Cihazın daha yeni bir sürüme yükseltilmesi gerekiyor.",
   "remote.error.sourceServerRunningTasks":
     "Uzak cihazda hâlâ çalışan görevler var. Tamamlanmalarını bekleyin veya zorla güncellemeyi onaylayın.",
   "remote.error.sourceServerDowngradeUnconfirmed":
@@ -3152,7 +2758,7 @@ const trTR: Record<string, string> = {
   "remote.error.retryableHint": "Daha sonra tekrar deneyebilirsiniz.",
   "remote.error.connectionClosed": "Uzak bağlantı kapatıldı",
   "workspaceSidebar.unavailableLocalDirectory":
-    "Çalışma alanı dizini mevcut değil veya dizine erişilemiyor. Şimdilik yalnızca geçmişi görüntüleyebilirsiniz. Devam etmek için dizini geri yükleyip ZCode’u yeniden başlatın.",
+    "Çalışma alanı dizini mevcut değil veya dizine erişilemiyor. Şimdilik yalnızca geçmişi görüntüleyebilirsiniz. Devam etmek için dizini geri yükleyip YZCode’u yeniden başlatın.",
   "workspaceSidebar.toggleSidebar": "Kenar çubuğunu göster/gizle",
   "workspaceSidebar.resizeSidebar": "Kenar çubuğunun genişliğini ayarla",
   "workspaceSidebar.showFileTree": "Dosyaları göster",
@@ -3187,7 +2793,7 @@ const trTR: Record<string, string> = {
   "ssh.assetInstallMode.local-download-upload": "Yerel cihaza indir, ardından yükle",
   "ssh.assetInstallMode.remote-download": "Uzak sunucuda indir",
   "ssh.assetInstallModeDescription":
-    "Dosyaları uzak sunucuda indirmek yükleme için bekleme süresini kısaltır. Sunucunun ZCode CDN’e erişebilmesi ve dosya indirme, arşiv açma ve sağlama toplamı doğrulama araçlarına sahip olması gerekir.",
+    "Dosyaları uzak sunucuda indirmek yükleme için bekleme süresini kısaltır. Sunucunun YZCode CDN’e erişebilmesi ve dosya indirme, arşiv açma ve sağlama toplamı doğrulama araçlarına sahip olması gerekir.",
   "ssh.password": "Parola",
   "ssh.passwordPlaceholder": "SSH parolanızı girin",
   "ssh.privateKey": "Özel anahtar",
@@ -3279,7 +2885,7 @@ const trTR: Record<string, string> = {
     "Bağlantı kurulamadı · yeniden deneyin veya yapılandırmayı değiştirip tekrar deneyin",
   "remote.phase.channel": "Cihaza bağlan",
   "remote.phase.identify": "Cihazı tanı",
-  "remote.phase.deploy": "ZCode Server’ı kur",
+  "remote.phase.deploy": "YZCode Server’ı kur",
   "remote.phase.handshake": "Başlat ve uyumluluğu denetle",
   "remote.phase.workspace": "Proje klasörünü aç",
   "remote.phaseSub.workspaceReading": "{path} okunuyor",
@@ -3289,7 +2895,7 @@ const trTR: Record<string, string> = {
   "remote.progress.copyError": "Hata ayrıntılarını kopyala",
   "remote.progress.copied": "Kopyalandı",
   "remote.link.local": "Bu cihaz",
-  "remote.link.localVersion": "ZCode v{version}",
+  "remote.link.localVersion": "YZCode v{version}",
   "remote.link.deviceHint": "Cihaz ayrıntıları bağlantı kurulduğunda görünür",
   "remote.link.devicePending": "Uzak cihaz",
   "remote.recognizedDevice": "{device} cihazına bağlanıldı",
@@ -3321,7 +2927,7 @@ const trTR: Record<string, string> = {
   "remote.phaseSub.channelEstablished.docker": "Konteynere bağlanıldı",
   "remote.phaseSub.channelEstablished": "Cihaza bağlanıldı",
   "remote.phaseSub.identifyExisting": "{device} cihazına bağlanıldı",
-  "remote.phaseSub.identifyNew": "Yeni cihaz · ZCode Server kurulu değil",
+  "remote.phaseSub.identifyNew": "Yeni cihaz · YZCode Server kurulu değil",
   "remote.phaseSub.deploySkipped": "Uzak cihazda v{version} zaten kurulu · dağıtım atlandı",
   "remote.phaseSub.deployWaitingConfirm": "Kurulum onayı bekleniyor...",
   "remote.phaseSub.deployUploading": "{file} yükleniyor · {sent} / {total}",
@@ -3452,7 +3058,7 @@ const trTR: Record<string, string> = {
   "remote.kind.wsl": "WSL",
   "remote.kind.docker": "Docker",
   "remote.kind.server.note":
-    "Sunucu seçeneği (çalışan bir ZCode hizmetine doğrudan bağlantı) yalnızca geliştirme derlemelerinde gösterilir.",
+    "Sunucu seçeneği (çalışan bir YZCode hizmetine doğrudan bağlantı) yalnızca geliştirme derlemelerinde gösterilir.",
   "remote.addAndConnect": "Ekle ve bağlan",
   "remote.connect": "Bağlan",
   "remote.connecting": "Bağlanılıyor...",
@@ -3463,16 +3069,16 @@ const trTR: Record<string, string> = {
   "remote.connectionLog": "Bağlantı günlüğü",
   "remote.connectionLogEmpty": "Bağlantı çıktısı bekleniyor...",
   "remote.connectingConfirmTitle": "Geçerli bağlantı durdurulsun mu?",
-  "remote.sourceServerInstallTitle": "ZCode Server kurulumu gerekiyor",
+  "remote.sourceServerInstallTitle": "YZCode Server kurulumu gerekiyor",
   "remote.sourceServerInstallDescription":
-    "ZCode, eşleşen sürüm paketini yükleyecek, ~/.zcode/server dizinine kuracak ve uzak hizmeti başlatacak. Uzak cihazda önceki sürümden kalan dosyalar korunacak.",
+    "YZCode, eşleşen sürüm paketini yükleyecek, ~/.yzcode/server dizinine kuracak ve uzak hizmeti başlatacak. Uzak cihazda önceki sürümden kalan dosyalar korunacak.",
   "remote.sourceServerInstallConfirm": "Kur ve devam et",
   "remote.installTarget": "Hedef hesap",
   "remote.installVersion": "Kurulacak sürüm",
   "remote.installLocation": "Kurulum konumu",
   "remote.sourceServerBoundaryTitle": "Bu bilgisayar çevrimdışıyken görevler çalışmaya devam eder",
   "remote.sourceServerBoundaryDescription":
-    "ZCode'u kapatsanız veya bilgisayarınızı uyku moduna alsanız bile uzak görevler çalışmaya devam eder.",
+    "YZCode'u kapatsanız veya bilgisayarınızı uyku moduna alsanız bile uzak görevler çalışmaya devam eder.",
   "remote.sourceServerBoundaryEyebrow": "Yeni uzak bağlantı",
   "remote.sourceServerBoundaryLocalDevice": "Bu bilgisayar",
   "remote.sourceServerBoundaryLocalStatus": "Uyku modunda / kapalı",
@@ -3496,7 +3102,7 @@ const trTR: Record<string, string> = {
   "settings.source.retiredEntryNote": "Bağlantı hedefi değişti. Yeni kimlik doğrulandı.",
   "settings.source.retiredNameSuffix": " (eski)",
   "settings.source.reinstallRequired":
-    "ZCode Server uzak cihazdan kaldırıldı. Bağlantı ve görev kayıtları bu cihazda saklanmaya devam ediyor.",
+    "YZCode Server uzak cihazdan kaldırıldı. Bağlantı ve görev kayıtları bu cihazda saklanmaya devam ediyor.",
   "settings.source.reinstallAndConnect": "Yeniden kur ve bağlan",
   "settings.source.copyDeviceId": "Cihaz kimliğini kopyala",
   "common.justNow": "az önce",
@@ -3518,7 +3124,7 @@ const trTR: Record<string, string> = {
     "Bu bilgisayardaki sürüm kullanılır. Proje ve görevler korunur.",
   "settings.source.reinstallRemoteServiceTitle": "Uzak hizmet yeniden kurulsun mu?",
   "settings.source.reinstallRemoteServiceDescription":
-    "ZCode Server {version}, {source} üzerinde yeniden kurulacak. Hasarlı program dosyaları değiştirilecek. Projeler, görevler, ayarlar ve oturum açma bilgileri korunacak.",
+    "YZCode Server {version}, {source} üzerinde yeniden kurulacak. Hasarlı program dosyaları değiştirilecek. Projeler, görevler, ayarlar ve oturum açma bilgileri korunacak.",
   "settings.source.reinstallRemoteServiceConfirm": "Yeniden kur",
   "settings.source.stopRemoteService": "Uzak hizmeti durdur",
   "settings.source.stopRemoteServiceTitle": "Uzak hizmet durdurulsun mu?",
@@ -3527,9 +3133,9 @@ const trTR: Record<string, string> = {
   "settings.source.remoteServiceRunningTasksUnavailable": "Cihaz görev listesini iletmedi.",
   "settings.source.remoteServiceNoRunningTasks": "Şu anda bu cihazda çalışan görev yok.",
   "settings.source.remoteServiceOtherClientsNotice":
-    "Başka bir bilgisayardaki ZCode bu cihaza bağlıysa uzak hizmeti yeniden başlatabilir.",
+    "Başka bir bilgisayardaki YZCode bu cihaza bağlıysa uzak hizmeti yeniden başlatabilir.",
   "settings.source.stopRemoteServiceStartupReconnectNotice":
-    "“Başlangıçta otomatik olarak yeniden bağlan” seçeneği açık olduğu için ZCode'u bir sonraki açışınızda uzak hizmet yeniden başlatılacak.",
+    "“Başlangıçta otomatik olarak yeniden bağlan” seçeneği açık olduğu için YZCode'u bir sonraki açışınızda uzak hizmet yeniden başlatılacak.",
   "settings.source.remoteServiceUpdateRequired": "Uzak hizmet güncellendikten sonra kullanılabilir",
   "settings.source.removeOpenProjects": "Şu açık projelerin bağlantısı kesilecek:\n{projects}",
   "settings.source.noOpenProjects": "Bu cihazda açık proje yok.",
@@ -3539,7 +3145,7 @@ const trTR: Record<string, string> = {
   "settings.source.connectionName": "Bağlantı adı",
   "settings.source.connectionAddress": "Adres",
   "settings.source.connectionNameHint":
-    "Yalnızca bu bağlantıyı ZCode'daki diğer bağlantılardan ayırt etmek için kullanılır.",
+    "Yalnızca bu bağlantıyı YZCode'daki diğer bağlantılardan ayırt etmek için kullanılır.",
   "settings.source.deviceNameRequired": "Cihaz adı gerekli.",
   "settings.source.error.connection-profile-unavailable":
     "Bu bağlantı artık kullanılamıyor. Yenileyip tekrar deneyin.",
@@ -3585,7 +3191,7 @@ const trTR: Record<string, string> = {
   "settings.source.updatePhase.checking": "Cihaz ve güncelleme dosyaları kontrol ediliyor",
   "settings.source.updatePhase.downloading": "Güncelleme dosyaları indiriliyor",
   "settings.source.updatePhase.uploading": "Güncelleme dosyaları yükleniyor",
-  "settings.source.updatePhase.installing": "ZCode Server kuruluyor",
+  "settings.source.updatePhase.installing": "YZCode Server kuruluyor",
   "settings.source.updatePhase.reconnecting": "Hizmet başlatılıyor ve yeniden bağlanılıyor",
   "settings.source.updatePhase.completed": "Güncelleme tamamlandı",
   "settings.source.updateLog": "Güncelleme günlüğü ({count})",
@@ -3654,13 +3260,13 @@ const trTR: Record<string, string> = {
   "sourceServer.restartFailedToast":
     "{source} üzerindeki uzak hizmet yeniden başlatılamadı. Ayrıntıları görüntüleyin.",
   "sourceServer.controllerUpdateAvailableToast":
-    "{source} için bir ZCode güncellemesi var\nMasaüstü sürümü: {current} → {available}. Bu kaynakla uyumlu olması için ZCode uygulamasını güncelleyin.",
+    "{source} için bir YZCode güncellemesi var\nMasaüstü sürümü: {current} → {available}. Bu kaynakla uyumlu olması için YZCode uygulamasını güncelleyin.",
   "settings.source.forceUpdate": "Güncellemeyi zorla",
   "settings.source.forceUpdateTitle": "Bu cihaz zorla güncellensin mi?",
   "settings.source.forceUpdateDescription":
     "Zorla güncelleme, bu cihazda hâlâ çalışan görevleri durdurur. Bu görevlerin kesintiye uğramasını onaylayın.",
   "settings.source.controllerUpdateRequired":
-    "Önce bu ZCode Desktop kurulumunu güncelleyin. ZCode Server buradan güncellenemez.",
+    "Önce bu YZCode Desktop kurulumunu güncelleyin. YZCode Server buradan güncellenemez.",
   "settings.source.neverConnected": "Bağlı değil",
   "settings.source.unidentifiedProfiles": "Bağlı değil",
   "settings.source.unidentifiedProfilesDescription":
@@ -3723,7 +3329,7 @@ const trTR: Record<string, string> = {
   "remote.log.dockerTarget": "Hedef Docker konteyneri: {container}",
   "remote.log.requestingSession": "Ana süreçten bir uzak oturum oluşturması isteniyor...",
   "remote.log.sessionReady": "Uzak oturum başarıyla oluşturuldu. Şimdi bir dizin seçebilirsiniz.",
-  "server.description": "Çalışmakta olan bir ZCode sunucusuna bağlanın.",
+  "server.description": "Çalışmakta olan bir YZCode sunucusuna bağlanın.",
   "server.url": "Sunucu URL'si",
   "server.urlPlaceholder": "Örn. https://studio.example.com:3030",
   "server.name": "Görünen ad",
@@ -3879,7 +3485,7 @@ const trTR: Record<string, string> = {
   "chat.changeSummary.reverted": "Geri alındı",
   "chat.changeSummary.rewindDialog.title": "Dosya değişikliklerini geri al",
   "chat.changeSummary.rewindDialog.description":
-    "ZCode, yazmadan önce dosyaların güncel içeriğini tekrar kontrol eder. Başka bir süreç bir dosyayı değiştirmişse hiçbir dosyaya yazılmaz.",
+    "YZCode, yazmadan önce dosyaların güncel içeriğini tekrar kontrol eder. Başka bir süreç bir dosyayı değiştirmişse hiçbir dosyaya yazılmaz.",
   "chat.changeSummary.rewindDialog.loading":
     "Değişiklikleri geri alınabilecek dosyalar kontrol ediliyor…",
   "chat.changeSummary.rewindDialog.safeTitle": "Güvenle geri alınabilir ({count})",
@@ -3928,7 +3534,7 @@ const trTR: Record<string, string> = {
   "chat.previewCards.video": "Video",
   "chat.previewCards.audio": "Ses",
   "chat.previewCards.openExternal": "Tarayıcıda aç",
-  "chat.message.link.openInZCode": "ZCode'da aç",
+  "chat.message.link.openInZCode": "YZCode'da aç",
   "chat.previewCards.previewInSidePane": "Önizle",
   "chat.previewCards.openDefaultApp": "Varsayılan uygulamayla aç",
   "chat.previewCards.openWith": "Birlikte aç",
@@ -4067,7 +3673,7 @@ const trTR: Record<string, string> = {
     "Yerleşik terminal başlatılırken mümkünse oturum açma kabuğunun ortamı, proxy ayarları, Kubernetes değişkenleri ve yerel terminalin yazı tipi devralınır.",
   "settings.terminalFontFamily": "Terminal yazı tipi",
   "settings.terminalFontFamilyDescription":
-    "Sistem terminali ayarlarının otomatik algılanması için boş bırakın. ZCode terminalinde farklı bir yazı tipi kullanmak için bir değer girin.",
+    "Sistem terminali ayarlarının otomatik algılanması için boş bırakın. YZCode terminalinde farklı bir yazı tipi kullanmak için bir değer girin.",
   "settings.terminalFontFamilyPlaceholder":
     "Devralmak için boş bırakın. Örnek: MesloLGS NF, monospace",
   "settings.integratedTerminalShell": "Tümleşik terminal kabuğu",
@@ -4191,9 +3797,6 @@ const trTR: Record<string, string> = {
   "settings.notificationSound": "Bildirim sesi",
   "settings.notificationSoundDescription":
     "Bildirimler açıkken görev bildirimlerinin sesini ayrıca kapatabilirsiniz.",
-  "settings.mobilePush": "Mobil anlık bildirimler",
-  "settings.mobilePushDescription":
-    "Bir görev tamamlandığında, başarısız olduğunda veya onayınızı beklediğinde, bu hesapla oturum açılmış mobil uygulamaya bildirim gönderilir.",
   "notification.taskWithTitle": "Görev: {title}",
   "notification.taskWaiting": "Görev onayınızı bekliyor",
   "notification.completed": "Görev tamamlandı",
@@ -4222,7 +3825,7 @@ const trTR: Record<string, string> = {
   "settings.messageStreamShowTodosDescription": "Todo aracının kartlarını mesaj akışında gösterir.",
   "settings.zcodeInteractionBehavior": "Etkileşim biçimi",
   "settings.zcodeInteractionBehaviorDescription":
-    "ZCode çalışırken sonraki işlemleri sıraya ekleyin veya bir sonraki araç çağrısından sonra çalışacak şekilde yönlendirin.",
+    "YZCode çalışırken sonraki işlemleri sıraya ekleyin veya bir sonraki araç çağrısından sonra çalışacak şekilde yönlendirin.",
   "settings.zcodeInteractionBehavior.option.queue": "Sıraya ekle",
   "settings.zcodeInteractionBehavior.option.guide": "Yönlendir",
   "settings.pluginAutoRecommendation": "Otomatik eklenti önerileri",
@@ -4264,14 +3867,14 @@ const trTR: Record<string, string> = {
   "settings.taskAutoArchiveDays.option.30": "30 gün sonra arşivle",
   "settings.dataBaseDir": "Veri depolama yolu",
   "settings.dataBaseDirDescription":
-    "Uygulama verilerinin kök dizinidir. Varsayılan olarak kullanıcının ev dizini kullanılır. Mevcut veriler yeni konuma kopyalanır. Yolun sonundaki .zcode/v2 değiştirilemez.",
+    "Uygulama verilerinin kök dizinidir. Varsayılan olarak kullanıcının ev dizini kullanılır. Mevcut veriler yeni konuma kopyalanır. Yolun sonundaki .yzcode/v2 değiştirilemez.",
   "settings.dataBaseDirPlaceholder": "Varsayılan: kullanıcının ev dizini",
   "settings.dataBaseDirBrowse": "Klasör seç",
   "settings.dataBaseDirSave": "Kaydet",
   "settings.dataBaseDirCopying": "Veriler kopyalanıyor, lütfen uygulamayı kapatmayın...",
   "settings.dataBaseDirCopyFailed": "Veriler kopyalanamadı. Yol değiştirilmedi.",
   "settings.dataBaseDirForbiddenInstallDir":
-    "Windows'ta ZCode kurulum klasörü veri dizini olarak kullanılamaz. Uygulamanın kurulum dizini dışında bir klasör seçin.",
+    "Windows'ta YZCode kurulum klasörü veri dizini olarak kullanılamaz. Uygulamanın kurulum dizini dışında bir klasör seçin.",
   "settings.dataBaseDirRestartRequired":
     "Veriler kaydedildi. Değişikliği uygulamak için uygulamayı yeniden başlatın.",
   "settings.locale.system": "Sistem varsayılanı",
@@ -4288,7 +3891,7 @@ const trTR: Record<string, string> = {
   "settings.migration.title": "Aktarım",
   "settings.migration.sectionTitle": "Claude geçmişini aktar",
   "settings.migration.sectionDescription":
-    "Bu bilgisayardaki özgün Claude Code geçmişini tarayın. İsterseniz çalışma alanına ve etkinlik zaman aralığına göre filtreleyin, ardından seçtiğiniz oturumları ilgili ZCode görev listelerine aktarın.",
+    "Bu bilgisayardaki özgün Claude Code geçmişini tarayın. İsterseniz çalışma alanına ve etkinlik zaman aralığına göre filtreleyin, ardından seçtiğiniz oturumları ilgili YZCode görev listelerine aktarın.",
   "settings.migration.badge.localOnly": "Yerel Claude kayıtları",
   "settings.migration.badge.manualOnly": "Yalnızca elle",
   "settings.migration.currentWorkspace": "Geçerli çalışma alanı",
@@ -4344,14 +3947,14 @@ const trTR: Record<string, string> = {
   "settings.usageTitle": "Kullanım istatistikleri",
   "settings.usageDescription":
     "Yerel oturumlardan derlenen yaklaşık etkinlik ve model kullanım istatistiklerini inceleyin.",
-  "resourceManager.storage.summaryTotal": "ZCode'un kullandığı toplam alan",
+  "resourceManager.storage.summaryTotal": "YZCode'un kullandığı toplam alan",
   "resourceManager.storage.scanning": "Hesaplanıyor...",
   "resourceManager.storage.lastScanned": "Son hesaplama: {time}",
   "resourceManager.storage.idle": "Henüz hesaplanmadı",
   "resourceManager.storage.failed": "Hesaplama başarısız oldu",
   "resourceManager.storage.rescan": "Yeniden hesapla",
   "resourceManager.storage.disk": "Disk",
-  "resourceManager.storage.diskUsage": "ZCode {used} alan kullanıyor",
+  "resourceManager.storage.diskUsage": "YZCode {used} alan kullanıyor",
   "resourceManager.storage.diskFree": "Boş alan: {free} / Toplam: {total}",
   "resourceManager.storage.diskUnknown": "Disk kapasitesi bilgisi alınamadı",
   "resourceManager.storage.roots": "Veri dizinleri",
@@ -4426,7 +4029,7 @@ const trTR: Record<string, string> = {
     "Sertifika ayarı kaydedildi. Değişikliğin uygulanması için uygulamayı yeniden başlatın.",
   "settings.browser.data.section": "Tarayıcı verileri",
   "settings.browser.desktopOnly":
-    "Tarayıcı verileri yalnızca ZCode masaüstü uygulamasında yönetilebilir.",
+    "Tarayıcı verileri yalnızca YZCode masaüstü uygulamasında yönetilebilir.",
   "settings.browser.otherBrowser.defaultBrowser": "Varsayılan tarayıcı",
   "settings.browser.otherBrowser.defaultBrowserDescription":
     "Yerleşik tarayıcıyı veya Google Chrome gibi harici bir tarayıcıyı seçin.",
@@ -4438,7 +4041,7 @@ const trTR: Record<string, string> = {
   "settings.browser.otherBrowser.control.edge": "Microsoft Edge tarayıcımı denetle",
   "settings.browser.otherBrowser.connected": "Bağlı",
   "settings.browser.otherBrowser.notInstalled":
-    "Uzantı algılanmadı. ZCode Browser Bridge uzantısını {browser} tarayıcısına yükleyin.",
+    "Uzantı algılanmadı. YZCode Browser Bridge uzantısını {browser} tarayıcısına yükleyin.",
   "settings.browser.otherBrowser.steps.chrome":
     "Yüklemek için tarayıcınızda {url} adresini açın. Sağ üst köşede “Geliştirici modu”nu açın, ardından sol üst köşede “Paketlenmemiş öğe yükle”ye tıklayıp aşağıdaki klasörü seçin.",
   "settings.browser.otherBrowser.steps.edge":
@@ -4450,7 +4053,7 @@ const trTR: Record<string, string> = {
   "settings.browser.otherBrowser.openFolder": "Uzantı klasörünü aç",
   "settings.browser.otherBrowser.openFailed": "Uzantı klasörü açılamadı.",
   "settings.browser.otherBrowser.unavailable":
-    "Bağlantı noktası kullanımda. Fazladan açık olan ZCode pencerelerini veya örneklerini kapatıp ZCode'u yeniden başlatın.",
+    "Bağlantı noktası kullanımda. Fazladan açık olan YZCode pencerelerini veya örneklerini kapatıp YZCode'u yeniden başlatın.",
   "settings.browser.import.title": "Chrome oturum durumunu içe aktar",
   "settings.browser.import.description":
     "Chrome oturum durumunuzu yerleşik tarayıcıya bir kez aktarın. Böylece yapay zekâ, zaten oturum açtığınız siteleri açabilir ve daha sorunsuz çalışabilir.",
@@ -4468,13 +4071,13 @@ const trTR: Record<string, string> = {
   "settings.browser.import.elevationCancelled":
     "Windows yönetici erişimi isteği iptal edildi. Hiçbir çerez içe aktarılmadı.",
   "settings.browser.import.helperVerificationFailed":
-    "ZCode, Windows için güvenli içe aktarma bileşenini doğrulayamadı. Çerezleri içe aktarmadan önce ZCode'u yeniden yükleyin veya güncelleyin.",
+    "YZCode, Windows için güvenli içe aktarma bileşenini doğrulayamadı. Çerezleri içe aktarmadan önce YZCode'u yeniden yükleyin veya güncelleyin.",
   "settings.browser.import.appBoundFailed":
     "Windows, Chrome'un App-Bound şifrelemesiyle korunan çerezlerinin şifresini çözemedi. Hiçbir çerez içe aktarılmadı.",
   "settings.browser.import.adminConfirmTitle":
     "Chrome çerezlerini içe aktarmak için yönetici erişimine izin verilsin mi?",
   "settings.browser.import.adminConfirmDescription":
-    "Chrome, Windows'ta çerezleri App-Bound şifrelemesiyle korur. ZCode yalnızca bu içe aktarma işlemi için yönetici erişimi isteyecek, geçici bir sistem hizmeti başlatacak ve işlem biter bitmez hizmeti silecektir. Chrome parolaları hiçbir zaman okunmaz veya içe aktarılmaz.",
+    "Chrome, Windows'ta çerezleri App-Bound şifrelemesiyle korur. YZCode yalnızca bu içe aktarma işlemi için yönetici erişimi isteyecek, geçici bir sistem hizmeti başlatacak ve işlem biter bitmez hizmeti silecektir. Chrome parolaları hiçbir zaman okunmaz veya içe aktarılmaz.",
   "settings.browser.import.adminConsent":
     "Yönetici erişimine yalnızca bu çerezleri içe aktarmak için izin veriyorum",
   "settings.browser.import.adminConfirmAction": "Devam et ve erişim iste",
@@ -4543,7 +4146,7 @@ const trTR: Record<string, string> = {
   "settings.mcp.trust.failed":
     "Tanım değişti veya güven hizmeti kullanılamıyor. Yenileyip tekrar deneyin.",
   "settings.mcp.description":
-    "ZCode Agent tarafından kullanılan MCP sunucu yapılandırmalarını yönetin.",
+    "YZCode Agent tarafından kullanılan MCP sunucu yapılandırmalarını yönetin.",
   "settings.mcp.create.open": "MCP sunucusu ekle",
   "settings.mcp.import.open": "Harici ajanlardan MCP sunucularını içe aktar",
   "settings.mcp.import.action": "İçe aktar",
@@ -4577,7 +4180,7 @@ const trTR: Record<string, string> = {
     "Eklentinin MCP sunucusuyla bağlantıyı tamamlamak için yetkilendirme ekranını açın.",
   "settings.mcp.oauth.openAuthorization": "Yetkilendirme ekranını aç",
   "settings.mcp.statusOnlyUnsupported":
-    "Bu ZCode Agent, OAuth durumunu yenileyemiyor. ZCode'u yükseltin veya yeniden başlatın, ardından tam yenileme için MCP ayarlarını yeniden açın.",
+    "Bu YZCode Agent, OAuth durumunu yenileyemiyor. YZCode'u yükseltin veya yeniden başlatın, ardından tam yenileme için MCP ayarlarını yeniden açın.",
   "settings.mcp.refreshFailed": "MCP durumu yenilenemedi: {error}",
   "settings.mcp.status.toolCount": "{count} araç",
   "settings.mcp.status.connectedReason": "Bağlı ve kullanıma hazır.",
@@ -4604,7 +4207,7 @@ const trTR: Record<string, string> = {
   "settings.mcp.failure.official_origin_untrusted":
     "MCP sunucusunun URL'si güvenlik denetiminden geçemedi. Bağlantı engellendi.",
   "settings.mcp.failure.not_authenticated":
-    "Oturum açmadınız. Bu MCP sunucusunu kullanmak için ZCode'da oturum açın.",
+    "Oturum açmadınız. Bu MCP sunucusunu kullanmak için YZCode'da oturum açın.",
   "settings.mcp.failure.coding_plan_required":
     "Bu hesapta Coding Plan yok. Bu MCP sunucusunu kullanmak için bir Coding Plan satın alın veya yapılandırın.",
   "settings.mcp.failure.server_not_found":
@@ -4624,7 +4227,7 @@ const trTR: Record<string, string> = {
   "settings.mcp.failureAdvice.config_invalid":
     "MCP komutunu, argümanları, sunucu adresini ve ortam değişkenlerini kontrol edin. Yapılandırmayı düzeltip durumu yenileyin.",
   "settings.mcp.failureAdvice.runtime_unavailable":
-    "Bu MCP sunucusunu çalıştıran cihazda gerekli çalışma zamanı ortamını kurun veya yapılandırın. ZCode'un başlatma komutunu bulabildiğinden emin olun.",
+    "Bu MCP sunucusunu çalıştıran cihazda gerekli çalışma zamanı ortamını kurun veya yapılandırın. YZCode'un başlatma komutunu bulabildiğinden emin olun.",
   "settings.mcp.failureAdvice.process_start_failed":
     "Bu MCP sunucusunu çalıştıran cihazda başlatma komutunu, çalışma dizinini, betik yollarını ve çalıştırma izinlerini kontrol edin. Eklentinin bağımlılık dosyasında (örneğin requirements.txt) belirtilen Python bağımlılıklarını, komutun kullandığı yorumlayıcı veya sanal ortamla kurun. Node tabanlı MCP sunucuları için Node.js'i ve paket bağımlılıklarını kontrol edin. Ortamı düzelttikten sonra durumu yenileyin.",
   "settings.mcp.failureAdvice.network_unreachable":
@@ -4638,11 +4241,11 @@ const trTR: Record<string, string> = {
   "settings.mcp.failureAdvice.unexpected_disconnect":
     "Aşağıdaki hatayı ve sunucu günlüklerini inceleyin. İşlemin sonlanıp sonlanmadığını, eksik bağımlılık olup olmadığını ve bağlantının kesilip kesilmediğini kontrol edip durumu yenileyin.",
   "settings.mcp.failureAdvice.oauth_authorization_failed":
-    "Bu MCP sunucusunun yetkilendirme bağlantısını yeniden açın. Tarayıcıda yetkilendirmeyi tamamlayıp ZCode'a dönün ve durumu yenileyin.",
+    "Bu MCP sunucusunun yetkilendirme bağlantısını yeniden açın. Tarayıcıda yetkilendirmeyi tamamlayıp YZCode'a dönün ve durumu yenileyin.",
   "settings.mcp.failureAdvice.official_origin_untrusted":
     "Eklentinin ve sunucu adresinin güvenilir bir yapılandırmadan geldiğini doğrulayın. Güvenlik denetimlerini devre dışı bırakmayın ve bilinmeyen bir adrese oturum açma bilgilerinizi girmeyin.",
   "settings.mcp.failureAdvice.not_authenticated":
-    "ZCode'da oturum açıp MCP durumunu yenileyin. Hesapta hâlâ oturum açık görünüyorsa yeniden oturum açıp tekrar deneyin.",
+    "YZCode'da oturum açıp MCP durumunu yenileyin. Hesapta hâlâ oturum açık görünüyorsa yeniden oturum açıp tekrar deneyin.",
   "settings.mcp.failureAdvice.coding_plan_required":
     "Model ayarlarında hesabın Coding Plan bilgilerini ve seçili ekibi veya projeyi kontrol edin. Erişimin etkin olduğunu doğruladıktan sonra durumu yenileyin.",
   "settings.mcp.failureAdvice.server_not_found":
@@ -4725,7 +4328,7 @@ const trTR: Record<string, string> = {
   "settings.mcpServers.import.targetLabel": "İçe aktarma hedefi",
   "settings.mcpServers.import.target.global": "Genel kapsama içe aktar",
   "settings.mcpServers.import.target.project": "Projeye içe aktar",
-  "settings.mcpServers.import.importing": "MCP sunucuları ZCode'a aktarılıyor...",
+  "settings.mcpServers.import.importing": "MCP sunucuları YZCode'a aktarılıyor...",
   "settings.mcpServers.import.imported": "İçe aktarıldı",
   "settings.mcpServers.import.skipped": "Atlandı",
   "settings.mcpServers.import.failed": "Başarısız",
@@ -4870,7 +4473,7 @@ const trTR: Record<string, string> = {
   "settings.modelProvider.startPlan.highlight.trial.label": "Deneme süresi",
   "settings.modelProvider.startPlan.highlight.trial.value": "5 takvim günü",
   "settings.modelProvider.startPlan.highlight.trial.description":
-    "Deneme süresi ZCode 3.x'te oturum açtıktan sonra başlar.",
+    "Deneme süresi YZCode 3.x'te oturum açtıktan sonra başlar.",
   "settings.modelProvider.startPlan.highlight.quota.label": "Günlük kota",
   "settings.modelProvider.startPlan.highlight.quota.value": "Günde 3 milyon token",
   "settings.modelProvider.startPlan.highlight.quota.description":
@@ -4881,7 +4484,7 @@ const trTR: Record<string, string> = {
   "settings.modelProvider.startPlan.highlight.metering.description":
     "Kullanım ölçümü yalnızca platformdaki amiral gemisi GLM modelleri kullanıldıktan sonra başlar.",
   "settings.modelProvider.startPlan.compatibility":
-    "BYOK ve BYOA desteklenir. ZCode temel URL'yi, API biçimini ve API anahtarını otomatik olarak yönetir.",
+    "BYOK ve BYOA desteklenir. YZCode temel URL'yi, API biçimini ve API anahtarını otomatik olarak yönetir.",
   "settings.modelProvider.codingPlan.title": "{provider} - Coding Plan",
   "settings.modelProvider.codingPlan.webview.title": "Planı yükselt",
   "settings.modelProvider.codingPlan.webview.authInjectFailed":
@@ -5020,7 +4623,7 @@ const trTR: Record<string, string> = {
   "settings.modelProvider.codingPlan.purchase.done": "Tamam",
   "settings.modelProvider.codingPlan.purchase.teamMemberNoticeTitle": "Ekip planınıza üye atayın",
   "settings.modelProvider.codingPlan.purchase.teamMemberNoticeDescription":
-    "BigModel ekip planı yönetim sayfasından kendinizi veya diğer üyeleri ekleyin. Atama tamamlandığında ekip kotası ZCode’da kullanılabilir.",
+    "BigModel ekip planı yönetim sayfasından kendinizi veya diğer üyeleri ekleyin. Atama tamamlandığında ekip kotası YZCode’da kullanılabilir.",
   "settings.modelProvider.codingPlan.purchase.manageTeamPlan": "Ekip planını yönet",
   "settings.modelProvider.codingPlan.manage": "Yönet",
   "settings.modelProvider.planCard.codingPlan": "Coding Plan",
@@ -5422,7 +5025,7 @@ const trTR: Record<string, string> = {
   "settings.modelProvider.resetForm": "Formu sıfırla",
   "settings.modelProvider.fieldHelp": "{field} hakkında",
   "settings.modelProvider.help.contextWindow":
-    "Modelin tek seferde işleyebildiği bağlamın token cinsinden boyutu. ZCode, bağlamı yönetmek için bu değeri kullanır.\nModelin gerçek sınırını aşmayın.",
+    "Modelin tek seferde işleyebildiği bağlamın token cinsinden boyutu. YZCode, bağlamı yönetmek için bu değeri kullanır.\nModelin gerçek sınırını aşmayın.",
   "settings.modelProvider.help.maxOutputTokens":
     "Modelin tek bir isteğe yanıt olarak üretebileceği en yüksek token sayısı.\nModelin gerçek sınırını aşmayın.",
   "settings.modelProvider.help.inputModalities":
@@ -5438,7 +5041,7 @@ const trTR: Record<string, string> = {
   "settings.modelProvider.help.advanced":
     "**MFJS araç şeması**: Moonshot'ın Kimi model API'sinde yaygın olarak kullanılan Moonshot Flavored JSON Schema biçimiyle uyumluluğu etkinleştirir. Yalnızca model API'si bu biçimi gerektiriyorsa etkinleştirin.",
   "settings.modelProvider.help.followRecommendedConfig":
-    "Model kimliğine, temel URL'ye ve API biçimine göre önerilen yapılandırmayı bulur. ZCode önerileri sürekli günceller ve bu güncellemeleri ayarlarınızla otomatik olarak eşitler.\nBir ayarı elle değiştirdiğinizde o ayarı artık siz yönetirsiniz ve öneri güncellemeleri o ayara uygulanmaz. Akıllı yapılandırma diğer ayarları yönetmeye devam eder.",
+    "Model kimliğine, temel URL'ye ve API biçimine göre önerilen yapılandırmayı bulur. YZCode önerileri sürekli günceller ve bu güncellemeleri ayarlarınızla otomatik olarak eşitler.\nBir ayarı elle değiştirdiğinizde o ayarı artık siz yönetirsiniz ve öneri güncellemeleri o ayara uygulanmaz. Akıllı yapılandırma diğer ayarları yönetmeye devam eder.",
   "settings.modelProvider.modelDefaultsLoaded": "Bu modele uygun akıllı yapılandırma bulundu",
   "settings.modelProvider.modelConfigIncomplete": "Model yapılandırması eksik",
   "settings.modelProvider.models": "Model listesi",
@@ -5519,7 +5122,7 @@ const trTR: Record<string, string> = {
   "settings.usage.sourceProvider": "Kaynak: {provider}",
   "settings.usage.billingBanner.title": "{provider} Coding Plan",
   "settings.usage.billingBanner.description":
-    "Coding Plan kullanım haklarınızı sorgulamak için {provider} hesabınızı bağlayın. Satın alma veya kurulumdan sonra ZCode’da kodlamaya devam edin.",
+    "Coding Plan kullanım haklarınızı sorgulamak için {provider} hesabınızı bağlayın. Satın alma veya kurulumdan sonra YZCode’da kodlamaya devam edin.",
   "settings.usage.billingBanner.compactDescription":
     "Kullanım verilerini eşitlemek için {provider} hesabınızı bağlayın.",
   "settings.usage.billingBanner.buy": "Coding Plan satın al",
@@ -5586,7 +5189,7 @@ const trTR: Record<string, string> = {
   "settings.usage.entitlementFiveHourUsage": "Kalan 5 saatlik kota",
   "settings.usage.entitlementWeeklyUsage": "Kalan haftalık kota",
   "settings.usage.entitlementMonthlyMcpUsage": "Araç çağrıları",
-  "settings.usage.entitlementServerMcpUsage": "ZCode MCP",
+  "settings.usage.entitlementServerMcpUsage": "YZCode MCP",
   "settings.usage.entitlementResetAt": "Sıfırlama zamanı: {time}",
   "settings.usage.entitlementUsageDetails": "Araç kullanım ayrıntıları",
   "settings.usage.entitlementPromptCap": "5 saatlik istem havuzu",
@@ -5644,10 +5247,10 @@ const trTR: Record<string, string> = {
   "sidebar.usage.plan.fiveHour": "5 saat",
   "sidebar.usage.plan.weekly": "Haftalık",
   "sidebar.usage.plan.toolCalls": "Araç çağrıları",
-  "sidebar.usage.plan.mcp": "ZCode MCP",
-  "sidebar.usage.plan.zcodeMcp": "ZCode MCP",
+  "sidebar.usage.plan.mcp": "YZCode MCP",
+  "sidebar.usage.plan.zcodeMcp": "YZCode MCP",
   "sidebar.usage.plan.zcodeMcpDescription":
-    "ZCode’un yerleşik eklentilerindeki MCP’ler için toplam günlük kota",
+    "YZCode’un yerleşik eklentilerindeki MCP’ler için toplam günlük kota",
   "chat.planUsage.title": "Plan kullanımı",
   "chat.planUsage.titleWithPlan": "{plan} planının kullanımı",
   "chat.planUsage.providerFallback": "Geçerli sağlayıcı",
@@ -5833,7 +5436,7 @@ const trTR: Record<string, string> = {
   "settings.skills.delete.title": "Beceriyi sil",
   "settings.skills.delete.description":
     '"{name}" silinsin mi? Beceri klasörü diskten silinir. Bu işlem geri alınamaz.',
-  "settings.skills.agent.glm": "ZCode Agent",
+  "settings.skills.agent.glm": "YZCode Agent",
   "settings.skills.agent.unknown": "Bilinmeyen kaynak",
   "settings.skills.create.open": "Yeni beceri",
   "settings.skills.create.taskCreateFailed":
@@ -5874,10 +5477,10 @@ const trTR: Record<string, string> = {
   "settings.skills.import.mode.copy": "Kopyala",
   "settings.skills.import.mode.symlink": "Sembolik bağlantı",
   "settings.skills.import.mode.copy.description":
-    "Beceri dizininin tamamını ZCode'a kopyalar. Harici ajanın dizininde daha sonra yapılan değişiklikler otomatik olarak eşitlenmez.",
+    "Beceri dizininin tamamını YZCode'a kopyalar. Harici ajanın dizininde daha sonra yapılan değişiklikler otomatik olarak eşitlenmez.",
   "settings.skills.import.mode.symlink.description":
-    "Harici ajanın beceri dizinine sembolik bağlantı oluşturur. Kaynakta daha sonra yapılan değişiklikler ZCode'a yansır. Becerinin çalışması için kaynak yolu erişilebilir kalmalıdır.",
-  "settings.skills.import.importing": "Beceriler ZCode'a aktarılıyor",
+    "Harici ajanın beceri dizinine sembolik bağlantı oluşturur. Kaynakta daha sonra yapılan değişiklikler YZCode'a yansır. Becerinin çalışması için kaynak yolu erişilebilir kalmalıdır.",
+  "settings.skills.import.importing": "Beceriler YZCode'a aktarılıyor",
   "settings.skills.import.imported": "İçe aktarıldı",
   "settings.skills.import.skipped": "Atlandı",
   "settings.skills.import.failed": "Başarısız",
@@ -5926,7 +5529,7 @@ const trTR: Record<string, string> = {
   "settings.skills.diagnostics.code.skill_not_found": "Beceri bulunamadı",
   "settings.subagents.title": "Alt ajanlar",
   "settings.subagents.description":
-    "ZCode Agent'ın kullandığı kullanıcı düzeyindeki alt ajan Markdown dosyalarını yönetin.",
+    "YZCode Agent'ın kullandığı kullanıcı düzeyindeki alt ajan Markdown dosyalarını yönetin.",
   "settings.subagents.workspaceScopeUnsupported":
     "Çalışma alanı düzeyinde oluşturma ve düzenleme desteklenmiyor",
   "settings.subagents.searchPlaceholder": "Alt ajan ara...",
@@ -6009,8 +5612,7 @@ const trTR: Record<string, string> = {
   "settings.subagents.model.inherit": "Devral",
   "settings.subagents.model.defaultBuiltIn": "Varsayılan",
   "settings.subagents.model.defaultBuiltIn.tooltip":
-    "Oturum Coding Plan'da GLM-5.4 / GLM-5.3 kullanıyorsa GLM-5.3-Flash; aksi halde ana modeli izler",
-  "settings.subagents.model.followMain": "Ana modeli izle",
+    "Akıl yürütme düzeyi ve ayarlarıyla birlikte geçerli ana modeli izler",
   "settings.subagents.model.defaultMain": "Varsayılanı devral",
   "settings.subagents.model.select": "Model seç",
   "settings.subagents.model.main": "Ana model",
@@ -6119,12 +5721,12 @@ const trTR: Record<string, string> = {
   "settings.plugins.store.viewMoreFew": "Görüntüle: {names}",
   "settings.plugins.store.showLess": "Daha az göster",
   "settings.plugins.store.install": "Yükle",
-  "settings.plugins.store.extension.requiresUpdate": "Daha yeni bir ZCode sürümü gerekli",
+  "settings.plugins.store.extension.requiresUpdate": "Daha yeni bir YZCode sürümü gerekli",
   "settings.plugins.store.extension.incompatibleHint":
-    "Bu eklenti daha yeni bir ZCode sürümü gerektiriyor. Önce ZCode’u güncelleyin, ardından eklentiyi yükleyin.",
+    "Bu eklenti daha yeni bir YZCode sürümü gerektiriyor. Önce YZCode’u güncelleyin, ardından eklentiyi yükleyin.",
   "settings.plugins.store.extension.title": "Sürekli çalışan kod içerir",
   "settings.plugins.store.extension.description":
-    "Eklenti etkinleştirildiğinde uzantı kodu ZCode içinde çalışmaya devam eder.",
+    "Eklenti etkinleştirildiğinde uzantı kodu YZCode içinde çalışmaya devam eder.",
   "settings.plugins.store.extension.grantsTitle": "İstenen izinler",
   "settings.plugins.store.extension.noGrants": "İzin istenmiyor",
   "settings.plugins.store.extension.consentNote":
@@ -6340,10 +5942,10 @@ const trTR: Record<string, string> = {
   "settings.plugins.import.mode.copy": "Kopyala",
   "settings.plugins.import.mode.symlink": "Sembolik bağlantı",
   "settings.plugins.import.mode.copy.description":
-    "Eklenti dizininin tamamını ZCode'a kopyalar ve plugins.dirs ayarına ekler. Harici ajanın dizininde daha sonra yapılan değişiklikler otomatik olarak eşitlenmez.",
+    "Eklenti dizininin tamamını YZCode'a kopyalar ve plugins.dirs ayarına ekler. Harici ajanın dizininde daha sonra yapılan değişiklikler otomatik olarak eşitlenmez.",
   "settings.plugins.import.mode.symlink.description":
-    "Harici ajanın eklenti dizinine sembolik bağlantı oluşturur ve bağlantıyı plugins.dirs ayarına ekler. ZCode kaynaktaki değişiklikleri izler. Eklentinin çalışması için kaynak yolunun erişilebilir kalması gerekir.",
-  "settings.plugins.import.importing": "Eklentiler ZCode'a aktarılıyor...",
+    "Harici ajanın eklenti dizinine sembolik bağlantı oluşturur ve bağlantıyı plugins.dirs ayarına ekler. YZCode kaynaktaki değişiklikleri izler. Eklentinin çalışması için kaynak yolunun erişilebilir kalması gerekir.",
+  "settings.plugins.import.importing": "Eklentiler YZCode'a aktarılıyor...",
   "settings.plugins.import.imported": "İçe aktarıldı",
   "settings.plugins.import.skipped": "Atlandı",
   "settings.plugins.import.failed": "Başarısız",
@@ -6352,9 +5954,9 @@ const trTR: Record<string, string> = {
   "settings.plugins.import.finish": "Tamam",
   "settings.commands.title": "Komutlar",
   "settings.commands.description":
-    "ZCode Agent için .md komut dosyalarını yönetin. Sohbette /command-name yazarak komutları çağırabilirsiniz.",
+    "YZCode Agent için .md komut dosyalarını yönetin. Sohbette /command-name yazarak komutları çağırabilirsiniz.",
   "settings.commands.sourceFilterLabel": "Kaynak filtresi",
-  "settings.commands.source.zcodeAgent": "ZCode Agent",
+  "settings.commands.source.zcodeAgent": "YZCode Agent",
   "settings.commands.add": "Yeni",
   "settings.commands.addNew": "Yeni komut",
   "settings.commands.addDescription":
@@ -6415,10 +6017,10 @@ const trTR: Record<string, string> = {
   "settings.commands.import.mode.copy": "Kopyala",
   "settings.commands.import.mode.symlink": "Sembolik bağlantı",
   "settings.commands.import.mode.copy.description":
-    "Komut dosyasını ZCode'a kopyalar. Harici ajanın dosyasında sonradan yapılan değişiklikler otomatik olarak eşitlenmez.",
+    "Komut dosyasını YZCode'a kopyalar. Harici ajanın dosyasında sonradan yapılan değişiklikler otomatik olarak eşitlenmez.",
   "settings.commands.import.mode.symlink.description":
-    "Harici ajanın komut dosyasına sembolik bağlantı oluşturur. ZCode kaynak dosyadaki değişiklikleri yansıtır, ancak komutun çalışması için kaynak yolunun erişilebilir kalması gerekir.",
-  "settings.commands.import.importing": "Komutlar ZCode'a aktarılıyor",
+    "Harici ajanın komut dosyasına sembolik bağlantı oluşturur. YZCode kaynak dosyadaki değişiklikleri yansıtır, ancak komutun çalışması için kaynak yolunun erişilebilir kalması gerekir.",
+  "settings.commands.import.importing": "Komutlar YZCode'a aktarılıyor",
   "settings.commands.import.imported": "İçe aktarıldı",
   "settings.commands.import.skipped": "Atlandı",
   "settings.commands.import.failed": "Başarısız",
@@ -6520,7 +6122,7 @@ const trTR: Record<string, string> = {
   "settings.hooks.customJson": "Özel alanlar (JSON)",
   "settings.hooks.customJsonObjectError": "Özel alanlar bir JSON nesnesi olmalıdır.",
   "settings.hooks.customJsonParseError": "Özel alanların JSON içeriği ayrıştırılamadı.",
-  "settings.plugins.zcodeOnly": "Yalnızca ZCode Agent",
+  "settings.plugins.zcodeOnly": "Yalnızca YZCode Agent",
   "settingsSync.dialog.title": "Ayarları içe aktar",
   "settingsSync.dialog.description":
     "Yalnızca eksik öğeler içe aktarılır. Mevcut ayarlar otomatik olarak atlanır.",
@@ -6529,8 +6131,8 @@ const trTR: Record<string, string> = {
   "settingsSync.action.rescanning": "Taranıyor...",
   "settingsSync.action.importSelected": "Seçilenleri içe aktar",
   "settingsSync.action.importing": "İçe aktarılıyor...",
-  "settingsSync.action.finish": "ZCode'u kullanmaya başla",
-  "settingsSync.agent.zcode": "ZCode Agent",
+  "settingsSync.action.finish": "YZCode'u kullanmaya başla",
+  "settingsSync.agent.zcode": "YZCode Agent",
   "settingsSync.agent.claudeCode": "Claude Code",
   "settingsSync.agent.codexCli": "Codex CLI",
   "settingsSync.agent.openCode": "OpenCode",
@@ -6580,7 +6182,7 @@ const trTR: Record<string, string> = {
   "settingsSync.discovery.description":
     "İçe aktarılabilecek ajan ayarları artık otomatik olarak taranmıyor.",
   "settingsSync.discovery.helper":
-    "Yalnızca eksik öğeler içe aktarılacak. Mevcut ZCode ayarlarınız korunacak.",
+    "Yalnızca eksik öğeler içe aktarılacak. Mevcut YZCode ayarlarınız korunacak.",
   "settingsSync.discovery.agentCount": "Bulunan ajan sayısı: {count}",
   "settingsSync.discovery.categoryCount": "Bulunan kategori sayısı: {count}",
   "settingsSync.discovery.error": "Tarama başarısız oldu: {error}",
@@ -6607,7 +6209,7 @@ const trTR: Record<string, string> = {
   "onboarding.stepDescription.agentSettings":
     "Hangi ajanların model sağlayıcılarını içe aktarmak istediğinizi seçin.",
   "onboarding.stepDescription.migration":
-    "Taşımayı başlatın ve ZCode seçtiklerinizi içe aktarırken bekleyin.",
+    "Taşımayı başlatın ve YZCode seçtiklerinizi içe aktarırken bekleyin.",
   "onboarding.sessions.empty":
     "Henüz çalışma alanı yok. Yerel geçmişi tarayın, ardından taşımak istediğiniz çalışma alanlarını seçin.",
   "onboarding.sessions.count": "{count} oturum",
@@ -6628,7 +6230,7 @@ const trTR: Record<string, string> = {
   "onboarding.agentsFile.error": "AGENTS.md dosyasının taşıma durumu kontrol edilemedi: {error}",
   "onboarding.agentsFile.confirmTitle": "Varsayılan AGENTS.md dosyasının üzerine yazılsın mı?",
   "onboarding.agentsFile.confirmDescription":
-    "ZCode, {source} dosyasını {target} konumuna kopyalayacak.\nHedef dosya zaten varsa ZCode’un varsayılan AGENTS yapılandırmasının üzerine yazılacak.",
+    "YZCode, {source} dosyasını {target} konumuna kopyalayacak.\nHedef dosya zaten varsa YZCode’un varsayılan AGENTS yapılandırmasının üzerine yazılacak.",
   "onboarding.agentsFile.confirmAction": "Üzerine yaz ve taşı",
   "onboarding.finish.summary.label.imported": "İçe aktarıldı",
   "onboarding.finish.summary.label.skipped": "Atlandı",
@@ -6718,8 +6320,8 @@ const trTR: Record<string, string> = {
   "chat.emptyResult.description":
     "Bu görev, sohbet içeriği üretmeden sona erdi. Model yanıt vermeden önce durdurulmuş olabilir.",
   "chat.placeholder.newTask":
-    "ZCode'a istediğinizi sorun. Bağlam eklemek için @, komutlar veya yetenekler için / kullanın",
-  "chat.placeholder.newTaskMobile": "ZCode'a istediğinizi sorun…",
+    "YZCode'a istediğinizi sorun. Bağlam eklemek için @, komutlar veya yetenekler için / kullanın",
+  "chat.placeholder.newTaskMobile": "YZCode'a istediğinizi sorun…",
   "chat.placeholder.followUpAsk": "Ek değişiklikler isteyin",
   "chat.placeholder.followUpQueue":
     "Ek değişiklik isteklerini sıraya almak için yazmaya devam edin",
@@ -7022,7 +6624,7 @@ const trTR: Record<string, string> = {
   "chat.compact.duplicateBlocked": "Bir sıkıştırma işlemi zaten sürüyor veya sırada bekliyor.",
   "chat.modelSwitch.contextWindowGuard.title": "Modeli değiştirmeden önce bağlamı sıkıştırın",
   "chat.modelSwitch.contextWindowGuard.description":
-    "Bu sohbette {used} token kullanıldı. Bu miktar, {modelName} modelinde maksimum çıktı için yer ayrıldıktan sonra kalan {target} token bağlam sınırını aşıyor.\nÖnce mevcut modelle sohbeti sıkıştırın. Sıkıştırılmış bağlam sığarsa ZCode model değiştirme işlemine devam eder.",
+    "Bu sohbette {used} token kullanıldı. Bu miktar, {modelName} modelinde maksimum çıktı için yer ayrıldıktan sonra kalan {target} token bağlam sınırını aşıyor.\nÖnce mevcut modelle sohbeti sıkıştırın. Sıkıştırılmış bağlam sığarsa YZCode model değiştirme işlemine devam eder.",
   "chat.modelSwitch.contextWindowGuard.compress": "Sıkıştır",
   "chat.modelSwitch.contextWindowGuard.runningBlocked":
     "Bu sohbetin kullandığı bağlam, hedef modelde maksimum çıktı için yer ayrıldıktan sonra kalan kapasiteyi aşıyor. Modeli değiştirmeden önce sohbeti sıkıştırmak gerekiyor. Mevcut görev hâlâ çalıştığı için bağlam şu anda sıkıştırılamıyor. Görevin bitmesini bekleyin, ardından modeli değiştirmeyi yeniden deneyin.",
@@ -7034,11 +6636,11 @@ const trTR: Record<string, string> = {
     "Computer Use beklemede. İlk kullanımda otomatik olarak başlayacak.",
   "chat.toolbar.computerUse.tooltip.starting": "Computer Use eklentisi etkinleştiriliyor…",
   "chat.toolbar.computerUse.tooltip.ready":
-    "Computer Use hazır. ZCode'un ne yapmasını istediğinizi söylemeniz yeterli.",
+    "Computer Use hazır. YZCode'un ne yapmasını istediğinizi söylemeniz yeterli.",
   "chat.toolbar.computerUse.tooltip.permissionRequired":
     "Gerekli macOS izinleri eksik. İzin vermek için tıklayın.",
   "chat.toolbar.computerUse.tooltip.error":
-    "Computer Use etkinleştirilemedi. ZCode uygulamasını yeniden başlatıp tekrar deneyin veya ZCode'dan günlükleri incelemesini isteyin.",
+    "Computer Use etkinleştirilemedi. YZCode uygulamasını yeniden başlatıp tekrar deneyin veya YZCode'dan günlükleri incelemesini isteyin.",
   "chat.toolbar.computerUse.tooltip.sessionBusy":
     "Bir sohbet devam ediyor. Computer Use şu anda açılıp kapatılamaz. Sohbet bittiğinde yeniden deneyin.",
   "chat.toolbar.mode.description":
@@ -7419,7 +7021,7 @@ const trTR: Record<string, string> = {
     "Yerel ajana ulaşılamadı. Genel iş akışları kullanılamıyor.",
   "workflows.hub.empty.title": "Açık projelerinizde henüz kayıtlı iş akışı yok",
   "workflows.hub.empty.hint":
-    "Sohbette ZCode ile bir iş akışı tasarlayın. Çalıştığında ZCode’dan iş akışını bir projeye kaydetmesini isteyin. Yalnızca açık projeler burada görünür.",
+    "Sohbette YZCode ile bir iş akışı tasarlayın. Çalıştığında YZCode’dan iş akışını bir projeye kaydetmesini isteyin. Yalnızca açık projeler burada görünür.",
   "workflows.hub.noWorkspace": "İş akışlarını görmek için bir çalışma alanı açın.",
   "workflows.hub.loadError": "İş akışları okunamadı: {error}",
   "workflows.hub.invalid": "{count} dosya okunamadı",
@@ -7482,7 +7084,7 @@ const trTR: Record<string, string> = {
   "workflows.hub.detail.description": "Açıklama",
   "workflows.hub.detail.whenToUse": "Ne zaman kullanılır?",
   "workflows.hub.detail.whenToUse.help":
-    "ZCode’un bu iş akışını hangi durumlarda seçmesi gerektiğini belirtir.",
+    "YZCode’un bu iş akışını hangi durumlarda seçmesi gerektiğini belirtir.",
   "workflows.hub.detail.args": "Argümanlar",
   "workflows.hub.detail.args.name": "Ad",
   "workflows.hub.detail.args.type": "Tür",
@@ -7503,7 +7105,7 @@ const trTR: Record<string, string> = {
   "workflows.hub.detail.meta.descriptionRequired": "Açıklama zorunlu",
   "workflows.hub.detail.script": "Betik",
   "workflows.hub.detail.script.note":
-    "Betik salt okunurdur. Değiştirmek için sohbette ZCode ile düzenleyip yeni bir sürüm kaydedin.",
+    "Betik salt okunurdur. Değiştirmek için sohbette YZCode ile düzenleyip yeni bir sürüm kaydedin.",
   "workflows.hub.detail.script.copy": "Betiği kopyala",
   "workflows.hub.detail.loadError": "Bu iş akışı okunamadı: {reason}",
   "workflows.hub.detail.notFound": "Bu iş akışı artık projede değil.",
@@ -7692,10 +7294,10 @@ const trTR: Record<string, string> = {
   "chat.toolCall.workflow.saveRun.announce.project": "Projeye kaydedildi",
   "chat.toolCall.workflow.saveRun.announce.global": "Genel iş akışı olarak kaydedildi",
   "chat.toolCall.workflow.saveRun.title": "İş akışını kaydet",
-  "chat.toolCall.workflow.saveRun.lead": "ZCode düzenleyip kaydetsin",
+  "chat.toolCall.workflow.saveRun.lead": "YZCode düzenleyip kaydetsin",
   "chat.toolCall.workflow.saveRun.lead.hint":
-    "ZCode sizin için yeniden kullanılabilir bir iş akışı oluşturur, ardından onayınızı ister.",
-  "chat.toolCall.workflow.saveRun.lead.sending": "ZCode'a iletildi…",
+    "YZCode sizin için yeniden kullanılabilir bir iş akışı oluşturur, ardından onayınızı ister.",
+  "chat.toolCall.workflow.saveRun.lead.sending": "YZCode'a iletildi…",
   "chat.toolCall.workflow.saveRun.lead.unsupported": "Bu ajan doğrudan kaydedemez.",
   "chat.toolCall.workflow.saveRun.or": "veya olduğu gibi kaydet",
   "chat.toolCall.workflow.saveRun.name": "Ad",
@@ -8073,11 +7675,11 @@ const trTR: Record<string, string> = {
   "chat.slash.skills.empty": "Eşleşen beceri yok",
   "chat.slash.subagents.title": "Ajanlar",
   "chat.slash.subagents.empty": "Eşleşen ajan yok",
-  "chat.slash.emptyUnavailable": "Geçerli ZCode Agent oturumu için eğik çizgi komutu yayımlanmadı",
+  "chat.slash.emptyUnavailable": "Geçerli YZCode Agent oturumu için eğik çizgi komutu yayımlanmadı",
   "chat.slash.emptyResults": "Eşleşen eğik çizgi komutu yok",
   "chat.error.connectionLost": "Ajanla bağlantı kesildi",
   "chat.error.runtimeRecycledReconnectFailed":
-    "ZCode ajan çalışma zamanı kapatıldı ve yeniden bağlanılamadı",
+    "YZCode ajan çalışma zamanı kapatıldı ve yeniden bağlanılamadı",
   "chat.error.processExited": "Ajan işlemi beklenmedik şekilde sonlandı",
   "chat.error.dismiss": "Hata iletisini kapat",
   "chat.error.retry": "Yeniden dene",
@@ -8118,9 +7720,9 @@ const trTR: Record<string, string> = {
   "chat.quota.startPlan.concurrentLimit.switchModel":
     "Geçerli model için eşzamanlı istek sınırına ulaşıldı. Geçerli göreve devam etmek için modeli değiştirin.",
   "chat.quota.mcp.quotaExhausted":
-    'ZCode MCP "{server}" için bugünkü kota tükendi. Kota yarın sıfırlanacak.',
+    'YZCode MCP "{server}" için bugünkü kota tükendi. Kota yarın sıfırlanacak.',
   "chat.quota.mcp.codingPlanRequired":
-    'ZCode MCP "{server}" için kota yok. Kullanmak için oturum açın veya Coding Plan aboneliği edinin.',
+    'YZCode MCP "{server}" için kota yok. Kullanmak için oturum açın veya Coding Plan aboneliği edinin.',
   "chat.quota.providerLimited":
     "Geçerli hesabın kotasına veya plan sınırına ulaşıldı. Devam etmek için planı yükseltin veya düzenleyin.",
   "chat.quota.action.upgrade": "Yükselt",
@@ -8382,7 +7984,7 @@ const trTR: Record<string, string> = {
   "resourceManager.network.empty": "Yeni ağ istekleri bekleniyor...",
   "resourceManager.network.noMatches": "Eşleşen istek yok",
   "resourceManager.storage": "Depolama",
-  "resourceManager.appUsage": "ZCode",
+  "resourceManager.appUsage": "YZCode",
   "resourceManager.systemUsage": "Sistem",
   "resourceManager.category.base": "Temel hizmetler",
   "resourceManager.category.task": "Görev işlemleri",
@@ -8632,7 +8234,7 @@ const trTR: Record<string, string> = {
   "feedback.submit.template.section.errorSummaryLine": "Hata özeti: {message}",
   "feedback.submit.template.section.errorDetail": "Hata ayrıntıları",
   "feedback.submit.template.section.errorTraceId": "TraceID: {traceId}",
-  "feedback.submit.template.section.copyErrorHeading": "ZCode hata bilgileri",
+  "feedback.submit.template.section.copyErrorHeading": "YZCode hata bilgileri",
   "feedback.submit.template.section.notProvided": "Belirtilmedi",
   "feedback.submit.template.section.remoteLogEmpty": "Hiçbir bağlantı günlüğü kaydedilmedi",
   "feedback.submit.template.section.taskFeedbackTitle": "Görevle ilgili geri bildirim: {title}",
@@ -8797,7 +8399,7 @@ const trTR: Record<string, string> = {
   "automations.statusFilter.completed": "Tamamlandı",
   "automations.statusFilter.failed": "Başarısız",
   "automations.statusFilter.empty": "Bu filtreyle eşleşen görev yok",
-  "offPeak.keepAwakeBanner": "ZCode bir sohbet yürütürken bilgisayarınızı uyanık tutun.",
+  "offPeak.keepAwakeBanner": "YZCode bir sohbet yürütürken bilgisayarınızı uyanık tutun.",
   "offPeak.sectionTitle": "Boş zaman görevleri",
   "offPeak.createButton": "Boş zaman görevi oluştur",
   "offPeak.templates.sectionTitle": "Boş zaman görevi şablonu",
@@ -8858,7 +8460,7 @@ const trTR: Record<string, string> = {
   "offPeak.form.titlePlaceholder": "Örn. Her gece kodu yeniden yapılandır",
   "offPeak.form.instructionsLabel": "Talimatlar",
   "offPeak.form.instructionsPlaceholder":
-    "ZCode’un arka planda üzerinde çalışabileceği bir görevi, beklenen sonucu ve varsa kısıtlamaları açıklayın…",
+    "YZCode’un arka planda üzerinde çalışabileceği bir görevi, beklenen sonucu ve varsa kısıtlamaları açıklayın…",
   "offPeak.form.permissionWarning":
     "Boş zaman görevleri gözetimsiz çalışır. Onay gerektiren işlemler, siz yanıt verene kadar görevi duraklatır.",
   "offPeak.form.modelLabel": "Model",
@@ -9057,9 +8659,9 @@ const trTR: Record<string, string> = {
   "automations.runs.prevPage": "Önceki",
   "automations.runs.nextPage": "Sonraki",
   "chat.cuaReadiness.toolsNotLoaded":
-    "ZCode Computer Use hâlâ hazırlanıyor. Araçların yüklenmesi henüz tamamlanmadı (yüklenen araç sayısı: {count}). Aşağıdaki izinleri verin. Yardımcı uygulama hazır olduğunda araçlar görünecek.",
+    "YZCode Computer Use hâlâ hazırlanıyor. Araçların yüklenmesi henüz tamamlanmadı (yüklenen araç sayısı: {count}). Aşağıdaki izinleri verin. Yardımcı uygulama hazır olduğunda araçlar görünecek.",
   "chat.cuaReadiness.toolsPreparing":
-    "ZCode Computer Use hâlâ hazırlanıyor. Araçlar henüz yüklenmedi. Aşağıdaki izinleri verin. Yardımcı uygulama hazır olduğunda araçlar görünecek.",
+    "YZCode Computer Use hâlâ hazırlanıyor. Araçlar henüz yüklenmedi. Aşağıdaki izinleri verin. Yardımcı uygulama hazır olduğunda araçlar görünecek.",
   "chat.toolCall.cua.requestAccess": "Computer Use erişimini kontrol et",
   "chat.toolCall.cua.appName": "Computer Use",
   "chat.toolCall.cua.listApps": "Çalışan uygulamaları listele",
@@ -9182,9 +8784,9 @@ const trTR: Record<string, string> = {
   "cuaPermission.modal.restartButton": "Helper’ı yeniden başlat",
   "cuaPermission.modal.restarting": "Helper yeniden başlatılıyor...",
   "cuaPermission.modal.restartFailed": "Helper yeniden başlatılamadı: {error}",
-  "cuaPermission.modal.relaunchAppButton": "ZCode’u yeniden başlat",
+  "cuaPermission.modal.relaunchAppButton": "YZCode’u yeniden başlat",
   "cuaPermission.modal.relaunchAppHint":
-    "Helper’ı yeniden başlattıktan sonra hâlâ çalışmıyor mu? Helper sürecini tamamen yeniden yüklemek için ZCode’u yeniden başlatın.",
+    "Helper’ı yeniden başlattıktan sonra hâlâ çalışmıyor mu? Helper sürecini tamamen yeniden yüklemek için YZCode’u yeniden başlatın.",
   "cuaPermission.status.granted": "İzin verildi",
   "cuaPermission.status.missing": "İzin eksik",
   "cuaPermission.status.unknown": "Bilinmiyor",
@@ -9198,7 +8800,7 @@ const trTR: Record<string, string> = {
   "cuaPermission.tools.agentUpdateRequired":
     "Bağlı ajanın sürümü, araçların hazır olup olmadığını güvenle kontrol etmek için çok eski. Ajanı güncelleyin veya yeniden başlatın, ardından tekrar kontrol edin.",
   "cuaPermission.tools.untrustedRuntime":
-    "Computer Use araçları bulundu ancak doğrulanmış ZCode eklentisinden gelmiyorlar. Eklenti kurulumunu gözden geçirip yeniden kontrol edin.",
+    "Computer Use araçları bulundu ancak doğrulanmış YZCode eklentisinden gelmiyorlar. Eklenti kurulumunu gözden geçirip yeniden kontrol edin.",
   "cuaPermission.perm.accessibility": "Erişilebilirlik",
   "cuaPermission.perm.accessibility.purpose":
     "Arayüz öğelerini okumak ve denetlemek, klavye ve fare girdisi üretmek",
@@ -9210,7 +8812,7 @@ const trTR: Record<string, string> = {
     "Bu özelliği kullanmadan önce macOS’i yükseltin. Eski sürümlerde izin ayarları tamamlanamaz.",
   "cuaPermission.ready": "İzinler hazır",
   "cuaPermission.ready.sessionValidationHint":
-    "İlk oturumunuz başladığında ZCode, Computer Use araçlarını doğrudan o oturumda doğrulayacak.",
+    "İlk oturumunuz başladığında YZCode, Computer Use araçlarını doğrudan o oturumda doğrulayacak.",
   "settings.computerUse.title": "Computer Use",
   "settings.computerUse.toggleLabel": "Computer Use özelliğini etkinleştir",
   "settings.computerUse.toggleDescription":
@@ -9262,13 +8864,13 @@ const trTR: Record<string, string> = {
   "globalNotice.highspeed.textCopied": "Paylaşım metni kopyalandı",
   "globalNotice.highspeed.textCopyFailed": "Paylaşım metni kopyalanamadı. Tekrar deneyin.",
   "globalNotice.highspeed.copyImage": "Görseli kopyala",
-  "globalNotice.highspeed.badge": "ZCode ve Coding Plan’a özel avantajlar",
+  "globalNotice.highspeed.badge": "YZCode ve Coding Plan’a özel avantajlar",
   "globalNotice.highspeed.standardTaskSpeed": "Standart üretim hızı",
   "globalNotice.highspeed.relativeTaskDuration": "Göreli üretim süresi",
   "globalNotice.highspeed.speedSummary": "HighSpeed · {duration}",
   "globalNotice.highspeed.lessWaiting": "%{percent} daha az bekleme",
   "globalNotice.highspeed.copySummary":
-    "ZCode Highspeed kartını kullandım ve {duration} saniye kazandım. Sen de dene. ZCode’u indir: https://zcode.z.ai",
+    "YZCode Highspeed kartını kullandım ve {duration} saniye kazandım. Sen de dene. YZCode’u indir: https://zcode.z.ai",
   "globalNotice.highspeed.imageSummary": "{tokens} token · {duration} sn kazanıldı",
   "globalNotice.highspeed.close": "Highspeed paylaşım kartını kapat",
   "remoteSync.title": "Veri eşitleme",
@@ -9279,7 +8881,7 @@ const trTR: Record<string, string> = {
   "remoteSync.device.status.online": "Bağlı",
   "remoteSync.empty.title": "Bağlı cihaz yok",
   "remoteSync.empty.description":
-    "Bu cihazın yapılandırmasını uzak cihazın ~/.zcode dizinine göndermek için bir SSH, WSL veya Docker cihazı bağlayın.",
+    "Bu cihazın yapılandırmasını uzak cihazın ~/.yzcode dizinine göndermek için bir SSH, WSL veya Docker cihazı bağlayın.",
   "remoteSync.empty.connect": "Uzak cihaz bağla",
   "remoteSync.device.neverSynced": "Henüz eşitlenmedi",
   "remoteSync.device.lastSynced.today": "Bugün eşitlendi (saat {time})",
@@ -9346,7 +8948,7 @@ const trTR: Record<string, string> = {
   "remoteSync.blocked.compatDirectory":
     "Uzak cihazdaki öğe ~/.agents uyumluluk dizininde olduğu için üzerine yazılamıyor",
   "remoteSync.blocked.externalDirectory":
-    "Uzak cihazdaki aynı adlı eklenti ~/.zcode/plugins dizininin dışında (örneğin geliştirme için alınmış bir çalışma kopyasında) olduğu için güncellenemiyor",
+    "Uzak cihazdaki aynı adlı eklenti ~/.yzcode/plugins dizininin dışında (örneğin geliştirme için alınmış bir çalışma kopyasında) olduğu için güncellenemiyor",
   "remoteSync.blocked.targetCompatConfig":
     "Uzak cihaz ~/.agents uyumluluk yapılandırmasını kullanıyor. Gönderme işlemi bu yapılandırmayı devre dışı bırakır",
   "remoteSync.blocked.sourceRemoved": "Kaynak kaldırıldığı için eşitlenemiyor",
@@ -9410,12 +9012,12 @@ const trTR: Record<string, string> = {
   "voiceInput.action.openSoundSettings": "Ses ayarlarını aç",
   "voiceInput.permission.title": "Mikrofon erişimi gerekiyor",
   "voiceInput.permission.description.mac":
-    "“Yeniden iste” düğmesine tıklayın, ardından sistem iletişim kutusunda “İzin Ver”i seçin. Sistem Ayarları › Gizlilik ve Güvenlik › Mikrofon bölümünde ZCode için erişimi de açabilirsiniz.",
+    "“Yeniden iste” düğmesine tıklayın, ardından sistem iletişim kutusunda “İzin Ver”i seçin. Sistem Ayarları › Gizlilik ve Güvenlik › Mikrofon bölümünde YZCode için erişimi de açabilirsiniz.",
   "voiceInput.permission.reauthorize": "Yeniden iste",
-  "voiceInput.permission.restartTitle": "ZCode’u yeniden başlat",
+  "voiceInput.permission.restartTitle": "YZCode’u yeniden başlat",
   "voiceInput.permission.restartDescription":
-    "Mikrofon izni sıfırlandı. ZCode’u yeniden başlatın, mikrofona tıklayın ve sistem iletişim kutusunda “İzin Ver”i seçin.",
-  "voiceInput.permission.relaunch": "ZCode’u yeniden başlat",
+    "Mikrofon izni sıfırlandı. YZCode’u yeniden başlatın, mikrofona tıklayın ve sistem iletişim kutusunda “İzin Ver”i seçin.",
+  "voiceInput.permission.relaunch": "YZCode’u yeniden başlat",
   "voiceInput.permission.granted":
     "Mikrofon erişimi açık. Sesle girişi başlatmak için mikrofona tıklayın.",
   "voiceInput.permission.description.windows":

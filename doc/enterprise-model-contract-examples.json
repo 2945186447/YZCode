@@ -1,0 +1,222 @@
+{
+  "notice": "Proposed admin form DTO; catalog envelopes are model-only bootstrap excerpts. Values describe hypothetical reviewed templates, not a tested real model.",
+  "adminFormCreate": {
+    "formSchemaVersion": 1,
+    "provider": "custom",
+    "model": "example-review-model",
+    "displayName": "代码审查模型",
+    "sortOrder": 0,
+    "commonOverrides": {
+      "contextWindow": 64000,
+      "maxOutputTokens": 4096,
+      "inputModalities": [
+        "text"
+      ],
+      "supportsJsonSchemaOutput": false,
+      "supportsNativeWebSearch": false,
+      "supportsMidConversationSystem": true,
+      "reasoning": {
+        "mode": "none"
+      }
+    },
+    "protocols": [
+      {
+        "apiType": "openai-responses",
+        "templateRef": {
+          "id": "reviewed-example-responses",
+          "version": 1
+        }
+      }
+    ]
+  },
+  "singleProtocolCatalogEnvelope": {
+    "code": 0,
+    "msg": "ok",
+    "data": {
+      "configRevision": 43,
+      "modelCapabilities": [
+        {
+          "id": "33333333-3333-4333-8333-333333333333",
+          "provider": "custom",
+          "model": "example-review-model",
+          "displayName": "代码审查模型",
+          "apiTypes": [
+            "openai-responses"
+          ],
+          "sortOrder": 0,
+          "modelConfig": {
+            "enabled": true,
+            "properties": {
+              "requiresMfjsToolSchema": false,
+              "contextWindow": 64000,
+              "inputFormat": {
+                "supportsText": true,
+                "supportsImage": false,
+                "supportsVideo": false,
+                "supportsAudio": false,
+                "supportsPdf": false
+              },
+              "outputFormat": {
+                "supportsText": true
+              },
+              "supportsToolCall": true,
+              "supportsJsonSchemaOutput": false,
+              "supportsNativeWebSearch": false,
+              "supportsMidConversationSystem": true
+            },
+            "optionSpecs": {
+              "reasoningLevel": {
+                "values": [
+                  "disabled"
+                ],
+                "map": "{}"
+              },
+              "maxOutputTokens": {
+                "max": 4096,
+                "map": "{\"max_output_tokens\": maxOutputTokens}"
+              }
+            }
+          },
+          "updatedAt": "2026-12-29T00:00:00Z"
+        }
+      ]
+    }
+  },
+  "dualProtocolFormCreate": {
+    "formSchemaVersion": 1,
+    "provider": "custom",
+    "model": "example-dual-model",
+    "displayName": "代码审查模型",
+    "sortOrder": 0,
+    "commonOverrides": {
+      "contextWindow": 64000,
+      "maxOutputTokens": 4096,
+      "inputModalities": [
+        "text"
+      ],
+      "supportsJsonSchemaOutput": false,
+      "supportsNativeWebSearch": false,
+      "supportsMidConversationSystem": true,
+      "reasoning": {
+        "mode": "none"
+      }
+    },
+    "protocols": [
+      {
+        "apiType": "openai-responses",
+        "templateRef": {
+          "id": "reviewed-example-responses",
+          "version": 1
+        }
+      },
+      {
+        "apiType": "openai-chat-completions",
+        "templateRef": {
+          "id": "reviewed-example-chat",
+          "version": 1
+        },
+        "overrides": {
+          "reasoning": {
+            "mode": "levels",
+            "levels": [
+              "low",
+              "medium",
+              "high"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "dualProtocolCatalogEnvelope": {
+    "code": 0,
+    "msg": "ok",
+    "data": {
+      "configRevision": 43,
+      "modelCapabilities": [
+        {
+          "id": "44444444-4444-4444-8444-444444444444",
+          "provider": "custom",
+          "model": "example-dual-model",
+          "displayName": "代码审查模型",
+          "apiTypes": [
+            "openai-responses",
+            "openai-chat-completions"
+          ],
+          "sortOrder": 0,
+          "modelConfig": {
+            "enabled": true,
+            "properties": {
+              "requiresMfjsToolSchema": false,
+              "contextWindow": 64000,
+              "inputFormat": {
+                "supportsText": true,
+                "supportsImage": false,
+                "supportsVideo": false,
+                "supportsAudio": false,
+                "supportsPdf": false
+              },
+              "outputFormat": {
+                "supportsText": true
+              },
+              "supportsToolCall": true,
+              "supportsJsonSchemaOutput": false,
+              "supportsNativeWebSearch": false,
+              "supportsMidConversationSystem": true
+            },
+            "optionSpecs": {
+              "reasoningLevel": {
+                "values": [
+                  "disabled"
+                ],
+                "map": "{}"
+              },
+              "maxOutputTokens": {
+                "max": 4096,
+                "map": "{\"max_output_tokens\": maxOutputTokens}"
+              }
+            }
+          },
+          "updatedAt": "2026-12-29T00:00:00Z",
+          "modelConfigByApiType": {
+            "openai-chat-completions": {
+              "enabled": true,
+              "properties": {
+                "requiresMfjsToolSchema": false,
+                "contextWindow": 64000,
+                "inputFormat": {
+                  "supportsText": true,
+                  "supportsImage": false,
+                  "supportsVideo": false,
+                  "supportsAudio": false,
+                  "supportsPdf": false
+                },
+                "outputFormat": {
+                  "supportsText": true
+                },
+                "supportsToolCall": true,
+                "supportsJsonSchemaOutput": false,
+                "supportsNativeWebSearch": false,
+                "supportsMidConversationSystem": true
+              },
+              "optionSpecs": {
+                "reasoningLevel": {
+                  "values": [
+                    "low",
+                    "medium",
+                    "high"
+                  ],
+                  "map": "{\"reasoning_effort\":reasoningLevel}"
+                },
+                "maxOutputTokens": {
+                  "max": 4096,
+                  "map": "{\"max_completion_tokens\":maxOutputTokens}"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

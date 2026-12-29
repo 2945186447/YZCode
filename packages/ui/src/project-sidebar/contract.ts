@@ -10,7 +10,6 @@ export {
   LEGACY_SINGLE_ROOT_PROJECT_PREFIX,
   isArchivedTaskDeletionBatchUnsupported,
 } from "@zcode/services";
-export type { WebRemoteControlMobileTaskView, WebRemoteControlStatus } from "@zcode/shared";
 export interface ProjectDevice {
   id: string;
   label: string;

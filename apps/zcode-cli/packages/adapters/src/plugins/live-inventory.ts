@@ -15,6 +15,7 @@ import {
 import { parseConfigFileToRuntimePatchWithDiagnostics } from "../config/schema.js";
 import {
   bundledOfficialMarketplacePath,
+  isRetiredOfficialPlugin,
   parseBundledOfficialPluginRoots,
 } from "./official-marketplace.js";
 import { parsePluginManifest } from "./discovery/index.js";
@@ -297,6 +298,7 @@ export async function readEnabledPlugins(
       id: `${found.manifest.name}@${candidate.marketplace}`,
     };
     if (!loaded || seen.has(loaded.id)) continue;
+    if (isRetiredOfficialPlugin(loaded.marketplace, loaded.manifest.name)) continue;
     const trust = candidate.workspaceTrust;
     // 会话中途声明变了（例如 git pull），新声明没有被信任过：撤下该插件的 MCP 与技能，
     // 不能让启动时的信任覆盖变化后的内容。

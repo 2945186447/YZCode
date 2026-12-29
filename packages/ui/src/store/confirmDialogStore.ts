@@ -36,7 +36,6 @@ export interface ConfirmDialogRequest {
   showCloseButton?: boolean;
   /** 需要用户显式确认的告知弹窗：隐藏取消，并忽略遮罩/Escape 关闭。 */
   requiredAcknowledgement?: boolean;
-  showKeyboardHints?: boolean;
   compact?: boolean;
   checkbox?: { label: string; onCheckedChange: (checked: boolean) => void };
 }

@@ -45,9 +45,9 @@ beforeEach(async () => {
   const root = await mkdtemp(join(tmpdir(), "skill-catalog-diagnostics-"));
   const home = join(root, "home");
   const workspace = join(root, "workspace");
-  const userConfig = join(home, ".zcode", "cli", "config.json");
-  const plugins = join(home, ".zcode", "cli", "plugins");
-  const skills = join(home, ".zcode", "skills");
+  const userConfig = join(home, ".yzcode", "cli", "config.json");
+  const plugins = join(home, ".yzcode", "cli", "plugins");
+  const skills = join(home, ".yzcode", "skills");
   await mkdir(plugins, { recursive: true });
   await mkdir(join(skills, "good"), { recursive: true });
   await writeFile(
@@ -67,7 +67,7 @@ beforeEach(async () => {
   const options: Options = {
     homeDirectory: home,
     workingDirectory: workspace,
-    configPaths: [join(workspace, ".zcode", "config.json"), userConfig],
+    configPaths: [join(workspace, ".yzcode", "config.json"), userConfig],
     userConfigPath: userConfig,
     pluginStorageRoot: plugins,
     pluginRoots: [],

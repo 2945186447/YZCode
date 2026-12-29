@@ -14,7 +14,7 @@ export type ModelConfigMissingUiError = ZCodeError & {
 
 export function buildModelConfigMissingUiError(): ModelConfigMissingUiError {
   // provider_not_ready 是进程启动门禁的内部等待原因，直接展示会被当成
-  // Agent 故障。草稿首页统一投影成已有 modelConfigMissing banner 的稳定 code。
+  // Agent 故障。统一投影为缺配置的稳定 code，由聊天展示层决定是否显示。
   return {
     code: MODEL_CONFIG_MISSING_UI_ERROR_CODE,
     message: "No usable model provider is configured.",

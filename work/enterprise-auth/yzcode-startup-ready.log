@@ -1,0 +1,13 @@
+
+> zcode@4.2.0 test:engineering C:\Users\24531\Desktop\Aias\YZCode_go\YZCode
+> vitest run --project engineering "packages/desktop/test/devStartupReadyState.test.ts"
+
+
+ RUN  v4.1.4 C:/Users/24531/Desktop/Aias/YZCode_go/YZCode
+
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  15:56:23
+   Duration  5.25s (transform 312ms, setup 106ms, import 4.27s, tests 28ms, environment 0ms)
+

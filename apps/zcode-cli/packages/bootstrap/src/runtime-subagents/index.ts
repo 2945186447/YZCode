@@ -34,7 +34,7 @@ export function subagentProfilesFromSnapshot(snapshot: SubagentRuntimeConfig) {
     ? // 旧 Host 不发 builtInModelInheritParent（CR-01），在这一处补成空列表，下游不用各自判空。
       { ...snapshot, builtInModelInheritParent: snapshot.builtInModelInheritParent ?? [] }
     : {
-        profiles: [],
+        profiles: snapshot.enterpriseProfiles ?? [],
         builtInModelSelectionOverrides: {},
         builtInModelInheritParent: [],
         pluginAgentModelSelectionOverrides: {},

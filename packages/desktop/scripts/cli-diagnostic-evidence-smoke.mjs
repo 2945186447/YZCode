@@ -103,7 +103,7 @@ await check("fatal-header-bounded-retention", async () => {
   assert.ok(!tail.snapshot().tail.some((line) => line.startsWith("FATAL ERROR:")));
 });
 function exitLine(tail, code = 1, signal = null) {
-  return `[2026-11-16 12:00:00] [error] [pid:123] [host] [zcode-agent] ZCode agent process exited unexpectedly ${JSON.stringify(
+  return `[2026-11-16 12:00:00] [error] [pid:123] [host] [zcode-agent] YZCode agent process exited unexpectedly ${JSON.stringify(
     {
       pid: 123,
       code,
@@ -471,8 +471,8 @@ await check("upload-redaction-matches-manual-export", async () => {
   const result = await createFeedbackDiagnosticArchive({
     sources: [
       { directory: appDir, archivePrefix: "logs" },
-      { directory: cliDir, archivePrefix: ".zcode/cli/log" },
-      { directory: rolloutDir, archivePrefix: ".zcode/cli/rollout", contentPolicy: "model-io" },
+      { directory: cliDir, archivePrefix: ".yzcode/cli/log" },
+      { directory: rolloutDir, archivePrefix: ".yzcode/cli/rollout", contentPolicy: "model-io" },
     ],
     outputRootDir: join(output, "archives", "upload-redaction"),
   });
@@ -497,7 +497,7 @@ await check("upload-redaction-matches-manual-export", async () => {
     /postgres:\/\/\*\*\*REDACTED\*\*\*:\*\*\*REDACTED\*\*\*@db\.example\.com\/app$/,
   );
   const cli = files
-    .get(".zcode/cli/log/cli.jsonl")
+    .get(".yzcode/cli/log/cli.jsonl")
     ?.trim()
     .split("\n")
     .map((line) => JSON.parse(line));
@@ -514,7 +514,7 @@ await check("upload-redaction-matches-manual-export", async () => {
   assert.equal(cli[2].headers.Authorization, "***REDACTED***");
   assert.equal(cli[2].dsn, "***REDACTED***");
   // rollout 模型原文仍按严格规则删除正文。
-  const rollout = files.get(".zcode/cli/rollout/model-io-1.jsonl");
+  const rollout = files.get(".yzcode/cli/rollout/model-io-1.jsonl");
   assert.ok(rollout, "rollout entry missing");
   assert.ok(!rollout.includes(modelText));
   const exported = [...files.values()].join("\n");
@@ -688,7 +688,7 @@ for (const mode of ["exception", "oom"]) {
       sources: [
         {
           directory: child.directory,
-          archivePrefix: ".zcode/cli/memory-diagnostics",
+          archivePrefix: ".yzcode/cli/memory-diagnostics",
           contentPolicy: "cli-memory",
           onlyCurrentDay: false,
         },

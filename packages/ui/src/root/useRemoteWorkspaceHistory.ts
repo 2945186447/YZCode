@@ -1197,6 +1197,20 @@ export function useRemoteWorkspaceHistory({
   // 复用历史 ref hook slot，避免新增 useRef 破坏 Fast Refresh 的 Hook 顺序；扩展出的状态
   // 只属于当前 Renderer 生命周期，不会把 failed history 持久化成自动恢复资格。
   remoteStartupReconnectRefreshCompatibilityRef.current = remoteWorkspaceReconnectRendererState;
+  const getRemoteWorkspaceReconnectRendererState = useCallback(() => {
+    const current = remoteStartupReconnectRefreshCompatibilityRef.current;
+    if (current instanceof Set) {
+      const initialized = {
+        attemptedWorkspaceKeys: current,
+        currentRendererDisconnectedSourceServerIds: new Set<string>(),
+        pendingTerminallyDisconnectedSourceServerIds: new Set<string>(),
+        observedOnlineSourceServerIds: new Set<string>(),
+      } satisfies RemoteWorkspaceReconnectRendererState;
+      remoteStartupReconnectRefreshCompatibilityRef.current = initialized;
+      return initialized;
+    }
+    return current;
+  }, []);
   const {
     logsByWorkspaceKey: reconnectingRemoteWorkspaceLogsByWorkspaceKey,
     resetLogsForWorkspaceKey,
@@ -1313,7 +1327,7 @@ export function useRemoteWorkspaceHistory({
 
       // 远程连接成功只代表 main/host 已经建好 session，
       // renderer 侧的 MessagePort 仍然可能在下一拍才注册进 zustand store。
-      // 如果此时立刻 addTab，会短暂走到本地 services，导致首屏读目录/预热 ZCode Agent 命中错误服务。
+      // 如果此时立刻 addTab，会短暂走到本地 services，导致首屏读目录/预热 YZCode Agent 命中错误服务。
       // 这里等 session 真正挂进 store 再继续。
       await waitForRemoteWorkspaceSessionReady(result.sessionId);
       if (!context) {
@@ -1586,7 +1600,7 @@ export function useRemoteWorkspaceHistory({
       );
     const updateObservedSourceAvailability = () => {
       const onlineSourceServerIds = collectOnlineSourceServerIds();
-      const reconnectState = remoteWorkspaceReconnectRendererState;
+      const reconnectState = getRemoteWorkspaceReconnectRendererState();
       reconnectState.observedOnlineSourceServerIds = onlineSourceServerIds;
       for (const sourceServerId of reconnectState.pendingTerminallyDisconnectedSourceServerIds) {
         if (onlineSourceServerIds.has(sourceServerId)) continue;
@@ -1631,7 +1645,8 @@ export function useRemoteWorkspaceHistory({
       }
     };
     const attemptReconnect = () => {
-      const attemptedWorkspaceKeys = remoteWorkspaceReconnectRendererState.attemptedWorkspaceKeys;
+      const reconnectState = getRemoteWorkspaceReconnectRendererState();
+      const attemptedWorkspaceKeys = reconnectState.attemptedWorkspaceKeys;
       const groups = collectStartupRemoteWorkspaceReconnectGroups({
         manuallyOpeningWorkspaceTabId: manuallyOpeningWorkspaceTabIdRef.current,
         sessions: remoteWorkspaceSessionsRef.current,
@@ -1639,13 +1654,13 @@ export function useRemoteWorkspaceHistory({
         attemptedWorkspaceKeys,
         onlineSourceServerIds: collectOnlineSourceServerIds(),
         currentRendererDisconnectedSourceServerIds:
-          remoteWorkspaceReconnectRendererState.currentRendererDisconnectedSourceServerIds,
+          reconnectState.currentRendererDisconnectedSourceServerIds,
         pendingTerminallyDisconnectedSourceServerIds:
-          remoteWorkspaceReconnectRendererState.pendingTerminallyDisconnectedSourceServerIds,
+          reconnectState.pendingTerminallyDisconnectedSourceServerIds,
       });
       if (groups.length === 0) return;
       for (const group of groups) {
-        remoteWorkspaceReconnectRendererState.currentRendererDisconnectedSourceServerIds.delete(
+        reconnectState.currentRendererDisconnectedSourceServerIds.delete(
           group.sourceServerId,
         );
         for (const entry of group.entries) {
@@ -1747,7 +1762,7 @@ export function useRemoteWorkspaceHistory({
         state: delta.state,
         onlineSourceServerIds: collectOnlineSourceServerIds(),
         sessions: remoteWorkspaceSessionsRef.current,
-        attemptedWorkspaceKeys: remoteWorkspaceReconnectRendererState.attemptedWorkspaceKeys,
+        attemptedWorkspaceKeys: getRemoteWorkspaceReconnectRendererState().attemptedWorkspaceKeys,
       });
     });
     const directorySubscription = sourceManagement.onDidChangeDirectory?.(() => {
@@ -1781,6 +1796,7 @@ export function useRemoteWorkspaceHistory({
     services.sourceServerManagementService,
     syncPersistedWorkspaceSession,
     tabStoreApi,
+    getRemoteWorkspaceReconnectRendererState,
   ]);
 
   const restorePersistedSession = useCallback(
@@ -2160,15 +2176,15 @@ export function useRemoteWorkspaceHistory({
           : null;
         if (identity?.kind === "server" && identity.sourceServerId) {
           if (
-            remoteWorkspaceReconnectRendererState.observedOnlineSourceServerIds.has(
+            getRemoteWorkspaceReconnectRendererState().observedOnlineSourceServerIds.has(
               identity.sourceServerId,
             )
           ) {
-            remoteWorkspaceReconnectRendererState.pendingTerminallyDisconnectedSourceServerIds.add(
+            getRemoteWorkspaceReconnectRendererState().pendingTerminallyDisconnectedSourceServerIds.add(
               identity.sourceServerId,
             );
           } else {
-            remoteWorkspaceReconnectRendererState.currentRendererDisconnectedSourceServerIds.add(
+            getRemoteWorkspaceReconnectRendererState().currentRendererDisconnectedSourceServerIds.add(
               identity.sourceServerId,
             );
           }
@@ -2264,7 +2280,7 @@ export function useRemoteWorkspaceHistory({
         );
       }
     },
-    [commitRemoteWorkspaceSessionMutation, intl, tabStoreApi],
+    [commitRemoteWorkspaceSessionMutation, getRemoteWorkspaceReconnectRendererState, intl, tabStoreApi],
   );
 
   const handleRemoteWorkspaceSessionReconnected = useCallback(

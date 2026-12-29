@@ -48,7 +48,7 @@ export function normalizeAgentProfiles(
   profiles: readonly AgentProfile[],
   options: {
     builtInModelSelectionOverrides?: BuiltInSubagentModelSelectionOverrides;
-    /** 选了「跟随主模型」的内置 agent；已有具体覆盖的 agent 以覆盖为准。 */
+    /** 兼容旧内置继承标记；已有具体覆盖的 agent 以覆盖为准。 */
     builtInModelInheritParent?: readonly (
       | typeof DEFAULT_SUBAGENT_TYPE
       | typeof EXPLORE_AGENT_TYPE
@@ -73,6 +73,13 @@ export function normalizeAgentProfiles(
     }),
   );
   for (const profile of profiles) {
+    if (profile.source !== "enterprise") active.set(profile.name, profile);
+  }
+  const reserved = new Set([...active.keys()].map((name) => name.toLowerCase()));
+  const enterprise = profiles.filter((profile) => profile.source === "enterprise");
+  for (const profile of enterprise) {
+    const name = profile.name.toLowerCase();
+    if (profile.unavailableReason || reserved.has(name) || enterprise.filter((item) => item.name.toLowerCase() === name).length !== 1) continue;
     active.set(profile.name, profile);
   }
   return Array.from(active.values());

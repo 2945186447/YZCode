@@ -139,13 +139,14 @@ export function useSessionOpenArmsTelemetry({
   }>({ openTiming, rendererTiming });
   latestTimingRef.current = { openTiming, rendererTiming };
 
+  const snapshotSessionId = snapshot?.sessionId;
   useLayoutEffect(() => {
     if (!enabled || readOnly || !sessionId) {
       runtimeRef.current = null;
       return undefined;
     }
     const resolvedOpenKind: SessionOpenKind =
-      openKind ?? (snapshot?.sessionId === sessionId ? "keep_warm" : "cold");
+      openKind ?? (snapshotSessionId === sessionId ? "keep_warm" : "cold");
     const runtime: SessionOpenRuntime = {
       identity: {
         sessionOpenId: createSessionTraceId(),
@@ -171,7 +172,7 @@ export function useSessionOpenArmsTelemetry({
       if (runtime.timeoutId !== undefined) clearTimeout(runtime.timeoutId);
       if (runtimeRef.current === runtime) runtimeRef.current = null;
     };
-  }, [enabled, openKind, openTrigger, readOnly, reporter, sessionId, startedAt]);
+  }, [enabled, openKind, openTrigger, readOnly, reporter, sessionId, snapshotSessionId, startedAt]);
 
   useLayoutEffect(() => {
     const runtime = runtimeRef.current;

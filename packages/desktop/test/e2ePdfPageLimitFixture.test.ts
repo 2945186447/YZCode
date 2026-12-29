@@ -73,7 +73,7 @@ describe("PDF page limit E2E fixture", () => {
 
     const shimDirectory = join(
       homeDir,
-      "ZCodeProject",
+      "YZCodeProject",
       ".zcode-e2e",
       "conversation-session-pdf-page-limit",
       "bin",
@@ -110,7 +110,7 @@ describe("PDF page limit E2E fixture", () => {
 
     const shimDirectory = join(
       homeDir,
-      "ZCodeProject",
+      "YZCodeProject",
       ".zcode-e2e",
       "conversation-session-pdf-page-limit",
       "bin",

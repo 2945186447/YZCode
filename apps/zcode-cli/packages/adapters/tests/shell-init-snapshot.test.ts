@@ -288,9 +288,9 @@ describe("shell init snapshot", () => {
   });
 
   describe("Git Bash 下预装入口目录的位置", () => {
-    const bin = "C:\\Users\\me\\.zcode\\preinstalled-tools\\development\\bin";
+    const bin = "C:\\Users\\me\\.yzcode\\preinstalled-tools\\development\\bin";
     const loginPath =
-      "/c/Users/me/bin:/ucrt64/bin:/usr/bin:/c/users/ME/.zcode/preinstalled-tools/development/bin:/c/Windows/system32";
+      "/c/Users/me/bin:/ucrt64/bin:/usr/bin:/c/users/ME/.yzcode/preinstalled-tools/development/bin:/c/Windows/system32";
 
     async function snapshotPathLine(env: NodeJS.ProcessEnv) {
       const rootDir = await mkdtemp(join(tmpdir(), "zcode-shell-init-snapshot-"));
@@ -324,7 +324,7 @@ describe("shell init snapshot", () => {
           ZCODE_PREINSTALLED_TOOLS_AVAILABLE: "1",
         }),
       ).toBe(
-        "export PATH='/c/Users/me/.zcode/preinstalled-tools/development/bin:/c/Users/me/bin:/ucrt64/bin:/usr/bin:/c/Windows/system32'",
+        "export PATH='/c/Users/me/.yzcode/preinstalled-tools/development/bin:/c/Users/me/bin:/ucrt64/bin:/usr/bin:/c/Windows/system32'",
       );
     });
 
@@ -334,7 +334,7 @@ describe("shell init snapshot", () => {
           Path: `${bin};C:\\Windows\\system32`,
           ZCODE_PREINSTALLED_TOOLS_AVAILABLE: "1",
         }),
-      ).toContain("export PATH='/c/Users/me/.zcode/preinstalled-tools/development/bin:/c/Users/me/bin:");
+      ).toContain("export PATH='/c/Users/me/.yzcode/preinstalled-tools/development/bin:/c/Users/me/bin:");
     });
 
     it("变量不存在时保持登录 shell 的顺序", async () => {
@@ -346,7 +346,7 @@ describe("shell init snapshot", () => {
     it("快照创建失败时的退回命令同样把入口目录放到最前", () => {
       const env = { Path: `${bin};C:\\Windows\\system32`, ZCODE_PREINSTALLED_TOOLS_AVAILABLE: "1" };
       expect(gitBashPreinstalledPathExport(env)).toBe(
-        "export PATH='/c/Users/me/.zcode/preinstalled-tools/development/bin':\"$PATH\"",
+        "export PATH='/c/Users/me/.yzcode/preinstalled-tools/development/bin':\"$PATH\"",
       );
       expect(gitBashPreinstalledPathExport({ Path: env.Path })).toBeUndefined();
     });
@@ -354,7 +354,7 @@ describe("shell init snapshot", () => {
 
   it("uses host paths in creation scripts and Git Bash paths when sourcing snapshots", async () => {
     const rootDir = await mkdtemp(join(tmpdir(), "zcode-shell-init-snapshot-"));
-    const windowsLikeRoot = join(rootDir, "C:\\Users\\me\\ZCode");
+    const windowsLikeRoot = join(rootDir, "C:\\Users\\me\\YZCode");
     let creationSnapshotPath = "";
     const execFile = vi.fn(async (_file: string, args: string[]) => {
       if (args[0] === "-lc") return { stdout: "/usr/bin:/bin\n", stderr: "" };
@@ -363,7 +363,7 @@ describe("shell init snapshot", () => {
       const match = script.match(/SNAPSHOT_FILE='([^']+)'/u);
       if (!match) throw new Error("missing snapshot path");
       creationSnapshotPath = match[1];
-      expect(creationSnapshotPath).toContain("C:\\Users\\me\\ZCode");
+      expect(creationSnapshotPath).toContain("C:\\Users\\me\\YZCode");
       await mkdir(dirname(creationSnapshotPath), { recursive: true });
       await writeFile(creationSnapshotPath, "alias ll='ls -l git-bash'\n");
       return { stdout: "", stderr: "" };
@@ -380,9 +380,9 @@ describe("shell init snapshot", () => {
 
       expect(result).toBeDefined();
       if (!result) throw new Error("expected ready snapshot");
-      expect(result.path).toContain("C:\\Users\\me\\ZCode");
+      expect(result.path).toContain("C:\\Users\\me\\YZCode");
       expect(result.path).toBe(creationSnapshotPath);
-      expect(result.shellPath).toContain("C:/Users/me/ZCode");
+      expect(result.shellPath).toContain("C:/Users/me/YZCode");
       expect(result.shellPath).not.toContain("\\");
       expect(execFile).toHaveBeenCalledTimes(2);
 

@@ -1,0 +1,257 @@
+ WARN  Unsupported engine: wanted: {"node":"24.14.0"} (current: {"node":"v24.24.0","pnpm":"10.33.2"})
+
+> zcode-cli@0.18.4 typecheck C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli
+> turbo run typecheck
+
+
+Attention:
+Turborepo now collects completely anonymous telemetry regarding usage.
+This information is used to shape the Turborepo roadmap and prioritize features.
+You can learn more, including how to opt-out if you'd not like to participate in this anonymous program, by visiting the following URL:
+https://turborepo.dev/docs/telemetry
+
+• turbo 2.9.14
+ WARNING  No locally installed `turbo` found in your repository. Using globally installed version (2.9.14), which can cause unexpected behavior.
+
+Installing the version in your repository (^2.4.0) before calling `turbo` will result in more predictable behavior across environments.
+ WARNING  Unable to calculate transitive closures: Workspace 'packages/zcode-cua-plugin' not found in lockfile.
+
+   • Packages in scope: @zcode/adapters, @zcode/android-emulator-plugin, @zcode/bootstrap, @zcode/browser-use-plugin, @zcode/cli, @zcode/contracts, @zcode/core, @zcode/design-plugin, @zcode/documents-plugin, @zcode/dynamic-workflow, @zcode/dynamic-workflow-runtime, @zcode/i18n, @zcode/ios-simulator-plugin, @zcode/node-repl-host, @zcode/office-runtime, @zcode/pdf-plugin, @zcode/plugin-creator-plugin, @zcode/presentations-plugin, @zcode/prompt-trajectory, @zcode/provider-regression, @zcode/restore-legacy-sessions-plugin, @zcode/shared-types, @zcode/skill-creator-plugin, @zcode/spreadsheets-plugin, @zcode/superpowers-plugin, @zcode/swift-bridge, @zcode/telemetry, @zcode/tui, @zcode/typescript, @zcode/visualize-plugin, @zcode/zcode-cua-plugin, @zcode/zcode-guide-plugin, @zcode/zcode-site-plugin, debug
+   • Running typecheck in 34 packages
+   • Remote caching disabled
+
+@zcode/office-runtime:typecheck: cache miss, executing 5c4d397967a7aa30
+@zcode/ios-simulator-plugin:typecheck: cache miss, executing af673d33eadc387a
+@zcode/office-runtime:build: cache miss, executing deaac469c812610c
+debug:typecheck: cache miss, executing ebcd85aa2eeda335
+@zcode/dynamic-workflow:typecheck: cache miss, executing 9142c070574dcab3
+@zcode/contracts:build: cache miss, executing b08e01f2b564e86a
+@zcode/contracts:typecheck: cache miss, executing e65c42f3c5869cfd
+@zcode/prompt-trajectory:typecheck: cache miss, executing c9bea24b92378e89
+@zcode/zcode-cua-plugin:typecheck: cache miss, executing cf7a134fdc3c3333
+@zcode/shared-types:build: cache miss, executing f5b14c6576a48b5a
+@zcode/shared-types:build: 
+@zcode/shared-types:build: > @zcode/shared-types@0.1.0 build C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\packages\shared-types
+@zcode/shared-types:build: > tsc
+@zcode/shared-types:build: 
+@zcode/contracts:typecheck: 
+@zcode/prompt-trajectory:typecheck: 
+@zcode/prompt-trajectory:typecheck: > @zcode/prompt-trajectory@0.1.0 typecheck C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\tools\prompt-trajectory
+@zcode/prompt-trajectory:typecheck: > tsc --noEmit
+@zcode/prompt-trajectory:typecheck: 
+@zcode/contracts:typecheck: > @zcode/contracts@0.1.0 typecheck C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\packages\contracts
+@zcode/contracts:typecheck: > tsc --noEmit
+@zcode/contracts:typecheck: 
+@zcode/contracts:build: 
+@zcode/contracts:build: > @zcode/contracts@0.1.0 build C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\packages\contracts
+@zcode/contracts:build: > tsc
+@zcode/contracts:build: 
+@zcode/zcode-cua-plugin:typecheck: 
+@zcode/zcode-cua-plugin:typecheck: > @zcode/zcode-cua-plugin@0.6.6 typecheck C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\packages\zcode-cua-plugin
+@zcode/zcode-cua-plugin:typecheck: > node scripts/check-sdk.mjs
+@zcode/zcode-cua-plugin:typecheck: 
+@zcode/ios-simulator-plugin:typecheck: 
+@zcode/ios-simulator-plugin:typecheck: > @zcode/ios-simulator-plugin@0.1.0 typecheck C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\packages\ios-simulator-plugin
+@zcode/ios-simulator-plugin:typecheck: > tsc --noEmit
+@zcode/ios-simulator-plugin:typecheck: 
+@zcode/dynamic-workflow:typecheck: 
+@zcode/dynamic-workflow:typecheck: > @zcode/dynamic-workflow@0.1.0 typecheck C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\packages\dynamic-workflow
+@zcode/dynamic-workflow:typecheck: > node scripts/generate-libs.mjs && tsc --noEmit
+@zcode/dynamic-workflow:typecheck: 
+debug:typecheck: 
+debug:typecheck: > debug@0.1.0 typecheck C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\packages\debug
+debug:typecheck: > tsc -p tsconfig.json --noEmit && tsc -p tsconfig.server.json --noEmit
+debug:typecheck: 
+@zcode/office-runtime:build: 
+@zcode/office-runtime:build: > @zcode/office-runtime@0.2.0 build C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\packages\office-runtime
+@zcode/office-runtime:build: > tsc -p tsconfig.json --noEmit
+@zcode/office-runtime:build: 
+@zcode/office-runtime:typecheck: 
+@zcode/office-runtime:typecheck: > @zcode/office-runtime@0.2.0 typecheck C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\packages\office-runtime
+@zcode/office-runtime:typecheck: > tsc -p tsconfig.json --noEmit
+@zcode/office-runtime:typecheck: 
+@zcode/shared-types:build: node:internal/modules/cjs/loader:1580
+@zcode/shared-types:build:   throw err;
+@zcode/shared-types:build:   ^
+@zcode/shared-types:build: 
+@zcode/shared-types:build: Error: Cannot find module 'C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\node_modules\typescript\bin\tsc'
+@zcode/shared-types:build:     at Module._resolveFilename (node:internal/modules/cjs/loader:1576:15)
+@zcode/shared-types:build:     at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
+@zcode/shared-types:build:     at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
+@zcode/shared-types:build:     at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)
+@zcode/shared-types:build:     at Module._load (node:internal/modules/cjs/loader:1343:5)
+@zcode/shared-types:build:     at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+@zcode/shared-types:build:     at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+@zcode/shared-types:build:     at node:internal/main/run_main_module:33:47 {
+@zcode/shared-types:build:   code: 'MODULE_NOT_FOUND',
+@zcode/shared-types:build:   requireStack: []
+@zcode/shared-types:build: }
+@zcode/shared-types:build: 
+@zcode/shared-types:build: Node.js v24.24.0
+@zcode/contracts:build: node:internal/modules/cjs/loader:1580
+@zcode/contracts:build:   throw err;
+@zcode/contracts:build:   ^
+@zcode/contracts:build: 
+@zcode/contracts:build: Error: Cannot find module 'C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\node_modules\typescript\bin\tsc'
+@zcode/contracts:build:     at Module._resolveFilename (node:internal/modules/cjs/loader:1576:15)
+@zcode/contracts:build:     at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
+@zcode/contracts:build:     at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
+@zcode/contracts:build:     at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)
+@zcode/contracts:build:     at Module._load (node:internal/modules/cjs/loader:1343:5)
+@zcode/contracts:build:     at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+@zcode/contracts:build:     at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+@zcode/contracts:build:     at node:internal/main/run_main_module:33:47 {
+@zcode/contracts:build:   code: 'MODULE_NOT_FOUND',
+@zcode/contracts:build:   requireStack: []
+@zcode/contracts:build: }
+@zcode/contracts:build: 
+@zcode/contracts:build: Node.js v24.24.0
+@zcode/prompt-trajectory:typecheck: node:internal/modules/cjs/loader:1580
+@zcode/prompt-trajectory:typecheck:   throw err;
+@zcode/prompt-trajectory:typecheck:   ^
+@zcode/prompt-trajectory:typecheck: 
+@zcode/prompt-trajectory:typecheck: Error: Cannot find module 'C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\tools\prompt-trajectory\node_modules\typescript\bin\tsc'
+@zcode/prompt-trajectory:typecheck:     at Module._resolveFilename (node:internal/modules/cjs/loader:1576:15)
+@zcode/prompt-trajectory:typecheck:     at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
+@zcode/prompt-trajectory:typecheck:     at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
+@zcode/prompt-trajectory:typecheck:     at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)
+@zcode/prompt-trajectory:typecheck:     at Module._load (node:internal/modules/cjs/loader:1343:5)
+@zcode/prompt-trajectory:typecheck:     at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+@zcode/prompt-trajectory:typecheck:     at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+@zcode/prompt-trajectory:typecheck:     at node:internal/main/run_main_module:33:47 {
+@zcode/prompt-trajectory:typecheck:   code: 'MODULE_NOT_FOUND',
+@zcode/prompt-trajectory:typecheck:   requireStack: []
+@zcode/prompt-trajectory:typecheck: }
+@zcode/prompt-trajectory:typecheck: 
+@zcode/prompt-trajectory:typecheck: Node.js v24.24.0
+@zcode/shared-types:build:  ELIFECYCLE  Command failed with exit code 1.
+@zcode/contracts:typecheck: node:internal/modules/cjs/loader:1580
+@zcode/contracts:typecheck:   throw err;
+@zcode/contracts:typecheck:   ^
+@zcode/contracts:typecheck: 
+@zcode/contracts:typecheck: Error: Cannot find module 'C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\node_modules\typescript\bin\tsc'
+@zcode/contracts:typecheck:     at Module._resolveFilename (node:internal/modules/cjs/loader:1576:15)
+@zcode/contracts:typecheck:     at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
+@zcode/contracts:typecheck:     at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
+@zcode/contracts:typecheck:     at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)
+@zcode/contracts:typecheck:     at Module._load (node:internal/modules/cjs/loader:1343:5)
+@zcode/contracts:typecheck:     at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+@zcode/contracts:typecheck:     at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+@zcode/contracts:typecheck:     at node:internal/main/run_main_module:33:47 {
+@zcode/contracts:typecheck:   code: 'MODULE_NOT_FOUND',
+@zcode/contracts:typecheck:   requireStack: []
+@zcode/contracts:typecheck: }
+@zcode/contracts:typecheck: 
+@zcode/contracts:typecheck: Node.js v24.24.0
+@zcode/contracts:build:  ELIFECYCLE  Command failed with exit code 1.
+@zcode/prompt-trajectory:typecheck:  ELIFECYCLE  Command failed with exit code 1.
+@zcode/ios-simulator-plugin:typecheck: node:internal/modules/cjs/loader:1580
+@zcode/ios-simulator-plugin:typecheck:   throw err;
+@zcode/ios-simulator-plugin:typecheck:   ^
+@zcode/ios-simulator-plugin:typecheck: 
+@zcode/ios-simulator-plugin:typecheck: Error: Cannot find module 'C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\packages\ios-simulator-plugin\node_modules\typescript\bin\tsc'
+@zcode/ios-simulator-plugin:typecheck:     at Module._resolveFilename (node:internal/modules/cjs/loader:1576:15)
+@zcode/ios-simulator-plugin:typecheck:     at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
+@zcode/ios-simulator-plugin:typecheck:     at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
+@zcode/ios-simulator-plugin:typecheck:     at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)
+@zcode/ios-simulator-plugin:typecheck:     at Module._load (node:internal/modules/cjs/loader:1343:5)
+@zcode/ios-simulator-plugin:typecheck:     at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+@zcode/ios-simulator-plugin:typecheck:     at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+@zcode/ios-simulator-plugin:typecheck:     at node:internal/main/run_main_module:33:47 {
+@zcode/ios-simulator-plugin:typecheck:   code: 'MODULE_NOT_FOUND',
+@zcode/ios-simulator-plugin:typecheck:   requireStack: []
+@zcode/ios-simulator-plugin:typecheck: }
+@zcode/ios-simulator-plugin:typecheck: 
+@zcode/ios-simulator-plugin:typecheck: Node.js v24.24.0
+debug:typecheck: node:internal/modules/cjs/loader:1580
+debug:typecheck:   throw err;
+debug:typecheck:   ^
+debug:typecheck: 
+debug:typecheck: Error: Cannot find module 'C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\packages\debug\node_modules\typescript\bin\tsc'
+debug:typecheck:     at Module._resolveFilename (node:internal/modules/cjs/loader:1576:15)
+debug:typecheck:     at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
+debug:typecheck:     at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
+debug:typecheck:     at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)
+debug:typecheck:     at Module._load (node:internal/modules/cjs/loader:1343:5)
+debug:typecheck:     at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+debug:typecheck:     at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+debug:typecheck:     at node:internal/main/run_main_module:33:47 {
+debug:typecheck:   code: 'MODULE_NOT_FOUND',
+debug:typecheck:   requireStack: []
+debug:typecheck: }
+debug:typecheck: 
+debug:typecheck: Node.js v24.24.0
+@zcode/contracts:typecheck:  ELIFECYCLE  Command failed with exit code 1.
+@zcode/ios-simulator-plugin:typecheck:  ELIFECYCLE  Command failed with exit code 1.
+debug:typecheck:  ELIFECYCLE  Command failed with exit code 1.
+@zcode/office-runtime:build: node:internal/modules/cjs/loader:1580
+@zcode/office-runtime:build:   throw err;
+@zcode/office-runtime:build:   ^
+@zcode/office-runtime:build: 
+@zcode/office-runtime:build: Error: Cannot find module 'C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\node_modules\typescript\bin\tsc'
+@zcode/office-runtime:build:     at Module._resolveFilename (node:internal/modules/cjs/loader:1576:15)
+@zcode/office-runtime:build:     at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
+@zcode/office-runtime:build:     at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
+@zcode/office-runtime:build:     at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)
+@zcode/office-runtime:build:     at Module._load (node:internal/modules/cjs/loader:1343:5)
+@zcode/office-runtime:build:     at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+@zcode/office-runtime:build:     at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+@zcode/office-runtime:build:     at node:internal/main/run_main_module:33:47 {
+@zcode/office-runtime:build:   code: 'MODULE_NOT_FOUND',
+@zcode/office-runtime:build:   requireStack: []
+@zcode/office-runtime:build: }
+@zcode/office-runtime:build: 
+@zcode/office-runtime:build: Node.js v24.24.0
+@zcode/office-runtime:typecheck: node:internal/modules/cjs/loader:1580
+@zcode/office-runtime:typecheck:   throw err;
+@zcode/office-runtime:typecheck:   ^
+@zcode/office-runtime:typecheck: 
+@zcode/office-runtime:typecheck: Error: Cannot find module 'C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\node_modules\typescript\bin\tsc'
+@zcode/office-runtime:typecheck:     at Module._resolveFilename (node:internal/modules/cjs/loader:1576:15)
+@zcode/office-runtime:typecheck:     at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
+@zcode/office-runtime:typecheck:     at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
+@zcode/office-runtime:typecheck:     at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)
+@zcode/office-runtime:typecheck:     at Module._load (node:internal/modules/cjs/loader:1343:5)
+@zcode/office-runtime:typecheck:     at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+@zcode/office-runtime:typecheck:     at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+@zcode/office-runtime:typecheck:     at node:internal/main/run_main_module:33:47 {
+@zcode/office-runtime:typecheck:   code: 'MODULE_NOT_FOUND',
+@zcode/office-runtime:typecheck:   requireStack: []
+@zcode/office-runtime:typecheck: }
+@zcode/office-runtime:typecheck: 
+@zcode/office-runtime:typecheck: Node.js v24.24.0
+@zcode/office-runtime:build:  ELIFECYCLE  Command failed with exit code 1.
+@zcode/zcode-site-plugin:typecheck: cache miss, executing 1f9aa6428ec3f282
+@zcode/office-runtime:typecheck:  ELIFECYCLE  Command failed with exit code 1.
+@zcode/dynamic-workflow:typecheck: generate-libs: wrote 57 lib files for typescript@6.0.2
+@zcode/dynamic-workflow:typecheck: node:internal/modules/cjs/loader:1580
+@zcode/dynamic-workflow:typecheck:   throw err;
+@zcode/dynamic-workflow:typecheck:   ^
+@zcode/dynamic-workflow:typecheck: 
+@zcode/dynamic-workflow:typecheck: Error: Cannot find module 'C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\packages\dynamic-workflow\node_modules\typescript\bin\tsc'
+@zcode/dynamic-workflow:typecheck:     at Module._resolveFilename (node:internal/modules/cjs/loader:1576:15)
+@zcode/dynamic-workflow:typecheck:     at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
+@zcode/dynamic-workflow:typecheck:     at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
+@zcode/dynamic-workflow:typecheck:     at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)
+@zcode/dynamic-workflow:typecheck:     at Module._load (node:internal/modules/cjs/loader:1343:5)
+@zcode/dynamic-workflow:typecheck:     at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+@zcode/dynamic-workflow:typecheck:     at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+@zcode/dynamic-workflow:typecheck:     at node:internal/main/run_main_module:33:47 {
+@zcode/dynamic-workflow:typecheck:   code: 'MODULE_NOT_FOUND',
+@zcode/dynamic-workflow:typecheck:   requireStack: []
+@zcode/dynamic-workflow:typecheck: }
+@zcode/dynamic-workflow:typecheck: 
+@zcode/dynamic-workflow:typecheck: Node.js v24.24.0
+@zcode/dynamic-workflow:typecheck:  ELIFECYCLE  Command failed with exit code 1.
+@zcode/android-emulator-plugin:typecheck: cache miss, executing 5d72ebd79d060d8e
+@zcode/shared-types:typecheck: cache miss, executing 740479e41fdb5700
+@zcode/dynamic-workflow:build: cache miss, executing aaf984ae1aaa1dd9
+ ERROR  @zcode/shared-types#build: command (C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\packages\shared-types) C:\Program Files\Volta\pnpm.exe run build exited (1)
+
+ Tasks:    1 successful, 14 total
+Cached:    0 cached, 14 total
+  Time:    14.136s 
+Failed:    @zcode/shared-types#build
+
+ ERROR  run failed: command  exited (1)
+ ELIFECYCLE  Command failed with exit code 1.

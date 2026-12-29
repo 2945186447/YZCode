@@ -76,13 +76,17 @@ describe("dev Electron app bundle", () => {
       arch: "arm64",
     });
 
-    expect(result.appPath).toBe(`${outputRoot}/41.0.3-arm64/ZCode Dev.app`);
+    expect(result.appPath).toBe(`${outputRoot}/41.0.3-arm64/YZCode.app`);
     expect(result.executablePath).toBe(
-      `${outputRoot}/41.0.3-arm64/ZCode Dev.app/Contents/MacOS/Electron`,
+      `${outputRoot}/41.0.3-arm64/YZCode.app/Contents/MacOS/Electron`,
     );
     const plist = await readFile(join(result.appPath, "Contents", "Info.plist"), "utf8");
-    expect(plist).toContain("dev.zcode.app.development");
+    expect(plist).toContain("dev.yzcode.app");
     expect(plist).toContain("<string>zcode</string>");
+    expect(plist).toContain("<key>CFBundleIconFile</key><string>yzcode.icns</string>");
+    expect(await readFile(join(result.appPath, "Contents", "Resources", "yzcode.icns"))).toEqual(
+      await readFile(new URL("../build/icon.icns", import.meta.url)),
+    );
   });
 
   // Windows 普通用户无符号链接权限（需开发者模式），fs.symlink EPERM；覆盖由 CI Linux 承担。
@@ -314,4 +318,19 @@ it("签名失败不发布缓存指纹；下次重新准备可恢复", async () =
   await prepareDevElectronAppBundle({ ...input, signApp: recovered });
   expect(recovered).toHaveBeenCalledOnce();
   expect(JSON.parse(await readFile(stamp, "utf8")).format).toBe(DEV_ELECTRON_BUNDLE_FORMAT);
+});
+
+it("仅图标改变也重建开发副本，并在签名前安装新图标", async () => {
+  const input = await signingFixture();
+  const iconPath = join(input.runtimeRoot, "..", "synthetic.icns");
+  await writeFile(iconPath, "synthetic-icon-v1");
+  const first = await prepareDevElectronAppBundle({ ...input, iconPath, signApp: signApp });
+  await writeFile(iconPath, "synthetic-icon-v2");
+  const sign = vi.fn(async (appPath: string) => {
+    expect(await readFile(join(appPath, "Contents", "Resources", "yzcode.icns"), "utf8")).toBe(
+      "synthetic-icon-v2",
+    );
+  });
+  await prepareDevElectronAppBundle({ ...input, iconPath, signApp: sign });
+  expect(sign).toHaveBeenCalledExactlyOnceWith(first.appPath);
 });

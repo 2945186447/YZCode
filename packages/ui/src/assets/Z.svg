@@ -1,23 +1,3 @@
-<svg width="436" height="360" viewBox="0 0 436 360" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g opacity="0.15" filter="url(#filter0_f_5488_3806)">
-<path d="M416.94 21L165.546 340H19L55.5693 293.581L138.137 190.103L138.141 190.098L233.312 68.0605L233.313 68.0615L270.394 21H416.94ZM282.514 293.771H390.497L354.052 339.998H207.856L220.612 323.807C235.554 304.84 258.368 293.771 282.514 293.771ZM227.134 21L220.756 29.0889C201.752 53.1885 172.752 67.252 142.061 67.252H43.9502L80.3965 21H227.134Z" fill="url(#paint0_linear_5488_3806)"/>
-</g>
-<path d="M416.94 21L165.546 340H19L55.5693 293.581L138.137 190.103L138.141 190.098L233.312 68.0605L233.313 68.0615L270.394 21H416.94ZM282.514 293.771H390.497L354.052 339.998H207.856L220.612 323.807C235.554 304.84 258.368 293.771 282.514 293.771ZM227.134 21L220.756 29.0889C201.752 53.1885 172.752 67.252 142.061 67.252H43.9502L80.3965 21H227.134Z" stroke="url(#paint1_linear_5488_3806)"/>
-<defs>
-<filter id="filter0_f_5488_3806" x="16.6" y="18.6" width="402.74" height="323.8" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
-<feFlood flood-opacity="0" result="BackgroundImageFix"/>
-<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
-<feGaussianBlur stdDeviation="1.2" result="effect1_foregroundBlur_5488_3806"/>
-</filter>
-<linearGradient id="paint0_linear_5488_3806" x1="217.97" y1="20.5" x2="217.97" y2="340.5" gradientUnits="userSpaceOnUse">
-<stop stop-color="#444444" stop-opacity="0.6"/>
-<stop offset="0.5" stop-color="#2A2A2A" stop-opacity="0.3"/>
-<stop offset="1" stop-color="#1A1A1A" stop-opacity="0.1"/>
-</linearGradient>
-<linearGradient id="paint1_linear_5488_3806" x1="217.97" y1="20.5" x2="217.97" y2="340.5" gradientUnits="userSpaceOnUse">
-<stop stop-color="#444444" stop-opacity="0.6"/>
-<stop offset="0.5" stop-color="#2A2A2A" stop-opacity="0.3"/>
-<stop offset="1" stop-color="#1A1A1A" stop-opacity="0.1"/>
-</linearGradient>
-</defs>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120" fill="currentColor" aria-hidden="true" focusable="false" color="#777777"><g transform="translate(60 60) scale(0.78) translate(-60 -60)">
+    <path fill-rule="evenodd" clip-rule="evenodd" d="M116 9H63L61 11L59 15V17H101L102 18L100 22L98 24L96 29L94 31L92 36L87 43L85 48L83 50L81 55L76 62L75 65H104L105 66V76L104 77H56L55 76L57 72L59 70L61 65L63 63L64 60L66 58L68 53L70 51L72 46L77 39L79 34L81 32L82 28H52L50 30L48 35L46 37L45 40L42 44L40 43L35 33L31 28H1L4 35L6 37L8 42L10 44L11 47L13 49L15 54L17 56L19 61L21 63L22 66L24 68L26 72L22 80L17 87L15 92L13 94L11 99L9 101L8 104H51L56 97L55 96H23L22 95L35 72L33 68L31 66L30 63L28 61L26 56L24 54L22 49L20 47L18 42L16 40L15 38L16 36H27L30 40L31 43L33 45L35 50L37 52L39 57L42 61L44 56L46 54L48 49L50 47L52 42L54 40L56 36H68L69 37L67 39L65 44L63 46L61 51L59 53L57 58L52 65L50 70L48 72L46 77L44 79L41 85H113V58H90L89 56Z" />
+  </g></svg>

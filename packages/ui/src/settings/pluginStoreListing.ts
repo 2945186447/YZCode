@@ -116,7 +116,7 @@ export function isExtensionIncompatible(
   return range !== undefined && !isExtensionEngineCompatible(range);
 }
 
-/** 未安装条目要先更新 ZCode 才能装。卡片、详情页按钮与 handleInstall 共用这一个判断。 */
+/** 未安装条目要先更新 YZCode 才能装。卡片、详情页按钮与 handleInstall 共用这一个判断。 */
 export function isStoreItemInstallBlocked(
   item: Pick<StorePluginItem, "installed" | "restorable" | "listing">,
 ): boolean {

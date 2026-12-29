@@ -30,6 +30,8 @@ import { createOpenAIResponsesJsonCompatFetch } from "./openai-responses-json-co
 import { createModelOptionMapFetch, type RawRequestBodyCapture } from "./model-option-map-fetch.js";
 import { createNetworkProxyFetch } from "../network/proxy-fetch.js";
 import { createProviderEndpointRoutingFetch } from "./provider-endpoint-routing-fetch.js";
+import {createEnterpriseModelFetch} from "./provider-endpoint-routing-fetch.js";
+import type {EnterpriseModelPort,EnterpriseModelApiType} from "@zcode/shared/enterprise-auth";
 import { normalizeModelTlsFailure } from "./failure-tls.js";
 import {
   mergeModelRequestHeaders,
@@ -58,6 +60,7 @@ interface AiSdkProviderConfig {
 }
 
 export interface AiSdkModelExecutionConfig {
+  enterpriseModelPort?:EnterpriseModelPort;
   /** 执行环境提供的默认来源信息，不属于 Provider 持久化配置。 */
   defaultHeaders?: Readonly<Record<string, string>>;
   endpointRoutingPort?: ProviderEndpointRoutingPort;
@@ -180,6 +183,7 @@ export class AiSdkModelExecution {
   private readonly defaultHeaders: Record<string, string>;
   private readonly network: AiSdkNetworkConfig;
   private readonly endpointRoutingPort?: ProviderEndpointRoutingPort;
+  private readonly enterpriseModelPort?:EnterpriseModelPort;
   private readonly logger?: Logger;
   private readonly baseTransport?: ProviderFetch;
   private readonly observeTransport?: AiSdkModelExecutionOptions["observeTransport"];
@@ -191,6 +195,7 @@ export class AiSdkModelExecution {
     this.defaultHeaders = { ...config.defaultHeaders };
     this.network = { ...config.network };
     this.endpointRoutingPort = config.endpointRoutingPort;
+    this.enterpriseModelPort=config.enterpriseModelPort;
     this.logger = options.logger;
     this.baseTransport = options.transport;
     this.observeTransport = options.observeTransport;
@@ -299,16 +304,18 @@ export class AiSdkModelExecution {
     supportsJsonSchemaOutput: boolean,
     apiKeyId?: string,
   ): LanguageModelFactory {
-    const apiKey = this.resolveApiKey(providerConfig);
+    // SDK 空字符串避免读取 OPENAI_API_KEY；配置本身不含凭据，真实授权仅在 Main。
+    const enterprise=providerConfig.access.type==="enterprise-managed";
+    const apiKey = enterprise ? "" : this.resolveApiKey(providerConfig);
     // SDK 会合并 factory 默认 header；必须在这里去掉静态来源，才能保证缺失时真正省略。
     const headers = withoutContextOwnedModelHeaders(providerConfig.headers);
     const networkTransport = observeProviderFetch(
-      this.resolveProviderTransport(providerId),
+      enterprise ? this.enterpriseModelPort ? createEnterpriseModelFetch(this.enterpriseModelPort,providerConfig.access as Extract<RegistryProviderConfig["access"],{type:"enterprise-managed"}>,providerConfig.providerOptions!.apiFormat as EnterpriseModelApiType) : (()=>{throw new Error("Enterprise model transport is unavailable");}) : this.resolveProviderTransport(providerId),
       this.logger,
       providerId,
     );
     // ID 属于当前 attempt，不能放入按 Provider 缓存的 transport，避免切换账号后串用。
-    const providerTransport = this.endpointRoutingPort
+    const providerTransport = this.endpointRoutingPort && !enterprise
       ? createProviderEndpointRoutingFetch({
           fetch: networkTransport,
           routingPort: this.endpointRoutingPort,
@@ -425,7 +432,7 @@ function toAiSdkProviderConfig(
   config: RegistryProviderConfig,
 ): AiSdkProviderConfig {
   const common = {
-    ...(config.access.type !== "zhipu-account" && config.access.apiKey
+    ...(config.access.type !== "zhipu-account" && config.access.type !== "enterprise-managed" && config.access.apiKey
       ? { apiKey: config.access.apiKey }
       : {}),
     baseURL: config.api.baseUrl,
@@ -481,7 +488,7 @@ function withProtocolReplayOptions(
 
 /**
  * Interactions 强制无状态：SDK 默认不传 store，服务端会按 store=true 保存对话（付费 55 天、免费 1 天）；
- * ZCode 自己持有完整历史，签名随 thought 块回放，所以固定 store=false，且从不传 previousInteractionId。
+ * YZCode 自己持有完整历史，签名随 thought 块回放，所以固定 store=false，且从不传 previousInteractionId。
  * 这是协议不变量，不进入模型配置；见 google-gemini-protocols.md §2。
  */
 function withGoogleInteractionsStatelessOptions(
@@ -749,7 +756,7 @@ export function readProviderBusinessFailureFromBody(body: unknown):
     toProviderCode(errorRecord?.providerCode) ??
     toProviderCode(record.error_code) ??
     toProviderCode(errorRecord?.error_code) ??
-    // 二次包装后的外层 code 是 ZCode 自己的 PROVIDER_BUSINESS_ERROR，
+    // 二次包装后的外层 code 是 YZCode 自己的 PROVIDER_BUSINESS_ERROR，
     // 真实上游码在 providerCode；只有没有 providerCode 时才退回读取 code。
     toProviderCode(record.code) ??
     toProviderCode(errorRecord?.code);

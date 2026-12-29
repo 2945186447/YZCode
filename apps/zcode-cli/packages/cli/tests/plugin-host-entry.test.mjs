@@ -99,7 +99,7 @@ export async function main() {
 
       for (const [pluginId, expectedTitle] of [
         ["documents@zcode-plugins-official", "zcode-mcp-documents"],
-        [" ZCode-Site@example-marketplace ", "zcode-mcp-zcode-site"],
+        [" YZCode-Site@example-marketplace ", "zcode-mcp-zcode-site"],
         ["invalid/name@example-marketplace", "zcode-mcp"],
       ]) {
         const named = await execFileAsync(
@@ -159,7 +159,7 @@ export async function main() {
         ),
         (error) =>
           error.stdout === "" &&
-          error.stderr.includes("Captured ZCode CUA broker credentials may only launch") &&
+          error.stderr.includes("Captured YZCode CUA broker credentials may only launch") &&
           !error.stderr.includes("UNAUTHORIZED_PLUGIN_IMPORTED"),
       );
 

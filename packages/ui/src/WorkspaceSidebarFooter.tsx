@@ -50,7 +50,6 @@ import { useShortcutCommandLabel } from "@/shortcuts/useShortcutBindings.js";
 import { useZCodeStore } from "@/store/StoreProvider.js";
 import { normalizeInterfaceMode } from "@/lib/interfaceMode.js";
 import type { Theme } from "@/useTheme.js";
-import { WorkspaceWebRemoteControlTrigger } from "@/WorkspaceWebRemoteControlTrigger.js";
 import {
   WorkspaceSidebarFooterPlanBadge,
   WorkspaceSidebarFooterUsageSummaryContent,
@@ -71,7 +70,7 @@ function getSidebarProfileName(user?: UserInfo | null): string {
     return username;
   }
 
-  return "ZCode";
+  return "YZCode";
 }
 
 function getSidebarProfileBadge(
@@ -104,8 +103,8 @@ export const WorkspaceSidebarFooter = memo(function WorkspaceSidebarFooterCompon
   user,
   workspacePath,
   workspaceIdentity,
-  workspaceRemoteSessionId,
-  activeTaskId,
+  workspaceRemoteSessionId: _workspaceRemoteSessionId,
+  activeTaskId: _activeTaskId,
   isDesktop = false,
   banner,
   className,
@@ -145,7 +144,7 @@ export const WorkspaceSidebarFooter = memo(function WorkspaceSidebarFooterCompon
   const avatarKey = user?.avatarUrl ?? user?.id ?? "guest";
   const showAuthRestoreLoading = !user && isRestoringOAuthSession;
   const usageSummaryState = useWorkspaceSidebarFooterUsageSummaryState({
-    enabled: true,
+    enabled: !platform.enterpriseAuth,
     workspaceIdentity,
     workspacePath,
   });
@@ -255,14 +254,14 @@ export const WorkspaceSidebarFooter = memo(function WorkspaceSidebarFooterCompon
           {/* Bugfix: 菜单内容保持挂载，避免每次点击头像菜单都重建 footer 内部状态。 */}
           <DropdownMenuContent
             align="start"
-            className="w-max min-w-50 max-w-[calc(100vw-2rem)]"
+            className="w-60 max-w-[calc(100vw-2rem)]"
             forceMount
           >
             {user ? (
               <>
                 <div
                   data-testid="profile-menu-header"
-                  className="flex max-w-80 items-center gap-2 px-2 py-1.5"
+                  className="flex min-w-0 items-center gap-2 px-2 py-1.5"
                 >
                   <Avatar key={avatarKey} size="default">
                     {user.avatarUrl ? (
@@ -284,7 +283,7 @@ export const WorkspaceSidebarFooter = memo(function WorkspaceSidebarFooterCompon
                         data-testid="profile-menu-plan"
                         className="flex shrink-0 [&>span]:border-border/50 [&>span]:bg-transparent [&>span]:font-normal"
                       >
-                        <WorkspaceSidebarFooterPlanBadge state={usageSummaryState} />
+                        {!platform.enterpriseAuth ? <WorkspaceSidebarFooterPlanBadge state={usageSummaryState} /> : null}
                       </span>
                     </div>
                     {user.id ? (
@@ -427,12 +426,12 @@ export const WorkspaceSidebarFooter = memo(function WorkspaceSidebarFooterCompon
               </DropdownMenuSub>
             ) : null}
             {/* Bugfix: 升级入口状态不再以菜单开关为生命周期边界。 */}
-            <WorkspaceSidebarFooterUsageSummaryContent
+            {!platform.enterpriseAuth ? <WorkspaceSidebarFooterUsageSummaryContent
               state={usageSummaryState}
               onUsageClick={usageButtonClick}
               onUpgradeClick={onUpgradeClick}
-            />
-            {user ? (
+            /> : null}
+            {user && !platform.enterpriseAuth ? (
               <DropdownMenuItem onSelect={() => openRewards?.()} data-testid="rewards-menu-item">
                 <Gift className="size-4" />
                 {intl.formatMessage({ id: "rewards.menuTitle" })}
@@ -463,15 +462,6 @@ export const WorkspaceSidebarFooter = memo(function WorkspaceSidebarFooterCompon
           </DropdownMenuContent>
         </DropdownMenu>
         <div className="flex shrink-0 items-center gap-1.5">
-          {isDesktop && workspacePath ? (
-            <WorkspaceWebRemoteControlTrigger
-              workspacePath={workspacePath}
-              workspaceIdentity={workspaceIdentity}
-              remoteSessionId={workspaceRemoteSessionId}
-              initialTaskId={activeTaskId ?? undefined}
-              compact
-            />
-          ) : null}
           <ControlHintTooltip title={settingsButtonLabel}>
             <Button
               type="button"

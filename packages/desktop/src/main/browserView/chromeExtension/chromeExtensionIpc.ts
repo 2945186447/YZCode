@@ -30,7 +30,7 @@ function resolveBundledChromeExtensionDirectory(): string {
 
 /**
  * 用户在 Chrome / Edge 中加载的稳定目录。不能直接让用户选 App 包内目录：macOS 的文件选择框进不了 .app，
- * 且应用升级会替换包内文件。这里放在 ZCode 数据目录下，由「打开扩展目录」同步为当前版本。
+ * 且应用升级会替换包内文件。这里放在 YZCode 数据目录下，由「打开扩展目录」同步为当前版本。
  */
 export function resolveChromeExtensionInstallDirectory(): string {
   return join(getAppConfigDir(), EXTENSION_INSTALL_DIR);

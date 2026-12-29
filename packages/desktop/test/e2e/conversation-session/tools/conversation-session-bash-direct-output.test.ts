@@ -77,7 +77,7 @@ async function idle() {
 }
 async function prompt(marker: string, newTask = true) {
   if (newTask) {
-    // 合并适配：全局新任务落到独立聊天目录，Bash fixture 必须从 ZCodeProject 发起。
+    // 合并适配：全局新任务落到独立聊天目录，Bash fixture 必须从 YZCodeProject 发起。
     await startDraftFromProject(DEFAULT_WORKSPACE);
 
     // 项目新草稿恢复 build；显式选择 yolo，避免把模式切换动画中的旧文案当成已选中。
@@ -465,7 +465,7 @@ describe("Bash 直接文件输出补充 E2E", () => {
     ).toBe(2);
   });
 
-  // BDO04（TaskOutput 运行时头读、终态尾读）已剪枝：main 没有 TaskOutput（07-subagent.md「ZCode 当前实现」）。
+  // BDO04（TaskOutput 运行时头读、终态尾读）已剪枝：main 没有 TaskOutput（07-subagent.md「YZCode 当前实现」）。
   // 读法仍由 CLI 的 task-output-tool.test.ts 覆盖，workflow actor 用。
 
   for (const mode of ["foreground", "background"] as const) {

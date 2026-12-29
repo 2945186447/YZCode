@@ -101,7 +101,7 @@ export async function buildHelpBrowserFixture(): Promise<string> {
   const result = await build({
     stdin: {
       contents:
-        'import * as help from "./packages/web/src/communityUrl.ts"; window.helpFixture = help;',
+        'import { buildHelpAppConfigUrl, createHelpAppConfigReader, resolveHelpAppConfig, toZhOrEnLocale, DEFAULT_ZCODE_ENDPOINT_ORIGIN, ZCODE_VERSION } from "@zcode/shared"; const read = createHelpAppConfigReader({ fetchImpl: (input, init) => fetch(input, init) }); window.helpFixture = { async resolveWebCommunityUrl(locale, options = {}) { const endpoint = options.endpointOrigin?.trim() || DEFAULT_ZCODE_ENDPOINT_ORIGIN; const url = buildHelpAppConfigUrl(endpoint, ZCODE_VERSION); let remote; try { remote = await (options.fetchImpl ? createHelpAppConfigReader({ fetchImpl: options.fetchImpl })(url) : read)(url); } catch {} return resolveHelpAppConfig(remote, options.localConfig).community_urls?.[toZhOrEnLocale(locale)]; } };',
       resolveDir: resolve(import.meta.dirname, "../../../../.."),
     },
     bundle: true,

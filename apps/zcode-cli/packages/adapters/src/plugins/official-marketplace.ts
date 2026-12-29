@@ -8,6 +8,11 @@ const BUNDLED_PARTITION_FILE = "bundled-marketplace.json";
 const CDN_PARTITION_FILE = "cdn-marketplace.json";
 const MERGED_MARKETPLACE_FILE = "marketplace.json";
 
+/** 官方退役身份在目录与发现边界共用；不能只删 seed，否则旧缓存/CDN 会重新加载搜图。 */
+export function isRetiredOfficialPlugin(marketplace: string, name: string): boolean {
+  return marketplace === ZCODE_OFFICIAL_PLUGIN_MARKETPLACE && name === "image-search";
+}
+
 interface BundledMarketplacePartition {
   manifest: Record<string, unknown>;
   version: 1;
@@ -70,7 +75,8 @@ export function parseBundledOfficialPluginRoots(
   return readPluginEntries(bundledPartition.manifest).flatMap((plugin) => {
     const name = readPluginName(plugin);
     const cachePath = typeof plugin.cachePath === "string" ? plugin.cachePath : undefined;
-    if (!name || !cachePath) return [];
+    if (!name || !cachePath || isRetiredOfficialPlugin(ZCODE_OFFICIAL_PLUGIN_MARKETPLACE, name))
+      return [];
 
     const pluginCacheRoot = resolve(officialCacheRoot, name);
     const resolvedCachePath = resolve(cachePath);
@@ -123,7 +129,17 @@ async function readBundledPartition(
 function readPluginEntries(
   manifest: Record<string, unknown> | undefined,
 ): Record<string, unknown>[] {
-  return Array.isArray(manifest?.plugins) ? manifest.plugins.filter(isRecord) : [];
+  return Array.isArray(manifest?.plugins)
+    ? manifest.plugins
+        .filter(isRecord)
+        .filter(
+          (plugin) =>
+            !isRetiredOfficialPlugin(
+              ZCODE_OFFICIAL_PLUGIN_MARKETPLACE,
+              readPluginName(plugin) ?? "",
+            ),
+        )
+    : [];
 }
 
 function readPluginName(plugin: Record<string, unknown>): string | undefined {

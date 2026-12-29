@@ -159,7 +159,7 @@ export interface AgentRuntimeConfig {
     enabled?: boolean;
     /**
      * Agent 工具总在后台运行（模型可见输入没有 run_in_background）。缺省 true；只有 false 回到旧形态：
-     * 可选 run_in_background，省略时前台。创建 runtime 时固定（07-subagent.md「ZCode 当前实现」）。
+     * 可选 run_in_background，省略时前台。创建 runtime 时固定（07-subagent.md「YZCode 当前实现」）。
      */
     alwaysBackground?: boolean;
     // foreground subagent 没有任何 child 事件的最大静默时间；默认对齐模型流 idle timeout。
@@ -179,7 +179,7 @@ export interface AgentRuntimeConfig {
     outputRootDir?: string;
     profiles?: readonly AgentProfile[];
     builtInModelSelectionOverrides?: Partial<Record<"general-purpose" | "Explore", ModelSelection>>;
-    /** 选了「跟随主模型」的内置 agent：不套用默认模型规则，继承父会话主模型。 */
+    /** 兼容旧内置继承标记；未指定模型时默认继承父会话主模型。 */
     builtInModelInheritParent?: readonly ("general-purpose" | "Explore")[];
   };
   toolAllowlist?: readonly string[];
@@ -194,7 +194,7 @@ export interface AgentRuntimeConfig {
   runtimeFeatures?: {
     /**
      * 是否注册 node_repl 工具（js）。
-     * 由 bootstrap 根据 ZCode 官方插件启停推导，不由普通插件 manifest 自声明。
+     * 由 bootstrap 根据 YZCode 官方插件启停推导，不由普通插件 manifest 自声明。
      */
     nodeRepl?: boolean;
     /**
@@ -242,7 +242,7 @@ export interface AgentRuntimeConfig {
   taskType?: SessionTaskType;
   /**
    * 动态工作流灰度门（docs/dynamic-workflow/launch.md「Gray release」）：Host 判定后经
-   * ZCode Protocol 下发，runtime 只消费。**缺席即开启**（进程内嵌入方靠这个极性）；
+   * YZCode Protocol 下发，runtime 只消费。**缺席即开启**（进程内嵌入方靠这个极性）；
    * 独立 CLI 的 TUI 与 headless 按 --workflow-mode 显式传 true/false（缺省 disabled，DWG-04），
    * workflow_child 继承父配置。
    * false 会关闭十个工作流工具，不改变其他工具的注册策略。
@@ -374,6 +374,9 @@ export interface MemoryRuntimeConfig {
 export type McpStartupPolicy = "blocking" | "background";
 
 export interface AgentRuntimeDeps {
+  /** 企业策略实时校验，启动快照不能充当持续执行权限。 */
+  validateEnterpriseAgent?: (profile: import("@zcode/shared").AgentProfile) => Promise<void>;
+  assertExecutionAllowed?: () => Promise<void>;
   /** 只读目录入口；必须同步读取内存，不在请求收集阶段进行 I/O。 */
   getAgentDefinitions?: GetAgentDefinitions;
   /** 新父上下文读取一次；子执行不得继承此加载器。 */

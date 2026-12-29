@@ -8,7 +8,7 @@ import type { SkillDiagnostic, SkillLoadOutcome } from "@zcode/contracts";
 // 回归（2026-11-23，v3.19.1 线上）：技能根下单个条目读不出来，不再让整个根返回空。
 //
 // 根因：共享扫描函数的契约是「只吞 ENOENT，其余错误向上抛」，调用方收到抛出后对整个根返回 [] 并发一条
-// 根级诊断。用户 `~/.zcode/skills` 里有两个 stat 报 EACCES 的条目（dev、do）时，同根的其他 skill 全部
+// 根级诊断。用户 `~/.yzcode/skills` 里有两个 stat 报 EACCES 的条目（dev、do）时，同根的其他 skill 全部
 // 对模型不可见。
 //
 // 修复后的分级：非插件来源的根，单个直接子条目读不出来只跳过该条目，并逐条发以该条目为 path 的

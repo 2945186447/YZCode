@@ -1,0 +1,13 @@
+
+> zcode@4.3.0 test:engineering C:\Users\24531\Desktop\Aias\YZCode_go\YZCode
+> vitest run --project engineering "packages/desktop/test/tsupChunkIsolation.test.ts"
+
+
+ RUN  v4.1.4 C:/Users/24531/Desktop/Aias/YZCode_go/YZCode
+
+
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Start at  09:57:57
+   Duration  1.87s (transform 122ms, setup 64ms, import 1.54s, tests 23ms, environment 0ms)
+

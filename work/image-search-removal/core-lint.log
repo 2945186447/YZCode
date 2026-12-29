@@ -1,0 +1,96 @@
+apps/zcode-cli                           |  WARN  Unsupported engine: wanted: {"node":"24.14.0"} (current: {"node":"v24.24.0","pnpm":"10.33.2"})
+
+> @zcode/core@0.1.0 lint C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\packages\core
+> oxlint src --no-ignore
+
+
+  ! eslint(no-control-regex): Unexpected control characters
+     ,-[src/tool/handlers/agent.ts:140:67]
+ 139 | // 先把这些换行变体统一成 \n，再按行缩进。
+ 140 | const SUBAGENT_REPORT_LINE_BREAKS = /\r\n?|[\u2028\u2029\u0085\v\f\u001c-\u001e]/gu;
+     :                                                                   ^^^|^^ ^^^|^^
+     :                                                                      |      `-- 'U+001E' is a control character.
+     :                                                                      `-- 'U+001C' is a control character.
+ 141 | 
+     `----
+  help: Avoid matching control characters in regular expressions. If intentional, consider using a Unicode escape instead.
+
+  ! eslint(no-unused-vars): Variable 'NOOP_CALL' is declared but never used. Unused variables should start with a '_'.
+     ,-[src/telemetry/runtime-telemetry.ts:211:7]
+ 210 | 
+ 211 | const NOOP_CALL: ModelCallSpanWriter = {
+     :       ^^^^|^^^^
+     :           `-- 'NOOP_CALL' is declared here
+ 212 |   ...NOOP_SCOPE,
+     `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Type 'WorkflowGraphNode' is imported but never used.
+    ,-[src/workflow/expert/runtime-context.ts:10:8]
+  9 |   type WorkflowEvent,
+ 10 |   type WorkflowGraphNode,
+    :        ^^^^^^^^|^^^^^^^^
+    :                `-- 'WorkflowGraphNode' is imported here
+ 11 |   type WorkflowNodeStatus,
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Type 'ProviderContextUsageSnapshot' is imported but never used.
+    ,-[src/runtime/methods/compact.ts:26:15]
+ 25 | import type { Model } from "../deps.js";
+ 26 | import type { ProviderContextUsageSnapshot } from "../types.js";
+    :               ^^^^^^^^^^^^^^|^^^^^^^^^^^^^
+    :                             `-- 'ProviderContextUsageSnapshot' is imported here
+ 27 | import type { AgentRuntimeInternal } from "../internal.js";
+    `----
+  help: Consider removing this import.
+
+  ! eslint-plugin-unicorn(no-useless-spread): Using a spread operator here creates a new object unnecessarily.
+     ,-[src/runtime/methods/turn.ts:477:11]
+ 476 |         {
+ 477 |           ...(options?.inputId === undefined ? {} : { inputId: options.inputId }),
+     :           ^^^
+ 478 |         },
+     `----
+  help: This expression returns a new object. Spreading it into an object expression to create a new object is redundant.
+
+  ! eslint-plugin-unicorn(no-useless-spread): Using a spread operator here creates a new array unnecessarily.
+    ,-[src/tool/handlers/bash-readonly-policy-callbacks.ts:30:51]
+ 29 |     if (!arg.startsWith("-")) break;
+ 30 |     const flags = arg.startsWith("--") ? [arg] : [...arg.slice(1)].map((flag) => `-${flag}`);
+    :                                                   ^^^
+ 31 |     if (flags.length === 0 || flags.some((flag) => !Object.hasOwn(SED_SAFE_FLAGS, flag)))
+    `----
+  help: `arg.slice` returns a new array. Spreading it into an array expression to create a new array is redundant.
+
+  ! eslint-plugin-unicorn(no-useless-spread): Using a spread operator here creates a new array unnecessarily.
+     ,-[src/runtime-task/workflow-blocked-reminder.ts:151:28]
+ 150 |       const alive = new Set(live);
+ 151 |       for (const runId of [...this.sent.keys()]) {
+     :                            ^^^
+ 152 |         if (!alive.has(runId)) this.sent.delete(runId);
+     `----
+  help: `for…of` can iterate over iterable, it's unnecessary to convert to an array.
+
+  ! eslint(no-unused-vars): Identifier 'throwIfTurnAborted' is imported but never used.
+    ,-[src/runtime/methods/tools.ts:23:3]
+ 22 |   WORKSPACE_CHECKPOINT_CONTENT_TYPE,
+ 23 |   throwIfTurnAborted,
+    :   ^^^^^^^^^|^^^^^^^^
+    :            `-- 'throwIfTurnAborted' is imported here
+ 24 |   findParallelGroupIndex,
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Variable 'firstOperation' is declared but never used. Unused variables should start with a '_'.
+     ,-[src/runtime/methods/file-rewind.ts:222:9]
+ 221 | 
+ 222 |   const firstOperation = plan.operations[0];
+     :         ^^^^^^^|^^^^^^
+     :                `-- 'firstOperation' is declared here
+ 223 |   const lastOperation = plan.operations.at(-1);
+     `----
+  help: Consider removing this declaration.
+
+Found 9 warnings and 0 errors.
+Finished in 279ms on 629 files with 93 rules using 12 threads.

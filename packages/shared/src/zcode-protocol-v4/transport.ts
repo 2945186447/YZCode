@@ -40,11 +40,6 @@ export const hostCapabilitiesSchema = z.object({
   workflowRunDeltas: z.boolean().optional(),
   pluginDiscovery: z.boolean().optional(),
   historyFirst: z.boolean().optional(),
-  /**
-   * 本 Host 开启并转发 `v4/conversation/inputPrediction`。旧 Host 缺失等价于 false，
-   * 手机必须用 === true 判断，否则不发预测请求。
-   */
-  inputPrediction: z.boolean().optional(),
   /** 本 Host 支持 rowsRange 的 `residency: "resident-only"`；缺失等价于 false，手机不得预加载。 */
   residentRowsRange: z.boolean().optional(),
 });
@@ -357,8 +352,6 @@ export const V4_METHODS = {
   conversationUnsubscribe: "v4/conversation/unsubscribe",
   // 行分页 query（rows/range）：只读、无状态、超时重发安全。
   conversationRowsRange: "v4/conversation/rowsRange",
-  // 手机输入预测（input-prediction.ts）：只读查询；旧 CLI 不认识时手机静默无 hint。
-  conversationInputPrediction: "v4/conversation/inputPrediction",
   // 当前有效分支的终态 ExitPlanMode 目录；只读、无状态、超时重发安全。
   conversationPlans: "v4/conversation/plans",
   conversationFileChanges: "v4/conversation/fileChanges",
@@ -406,10 +399,6 @@ export const V4_METHODS = {
   attachmentAbort: "v4/attachment/abort",
   // 已发送图片预览：只读、按 session row 授权，响应仍按 512KiB 分块。
   attachmentRead: "v4/attachment/read",
-  // Share 读取 userInput 附件：允许 text/plain 等非媒体类型，仍按 row/index 授权并分块返回。
-  conversationAttachmentRead: "v4/conversation/attachmentRead",
-  // Share 预检 userInput 附件元数据：只做 row/index 授权和 stat，不读取完整文件。
-  conversationAttachmentStat: "v4/conversation/attachmentStat",
   // Desktop local 已发送视频：只返回经过同一 row/index 授权的本地播放源。
   attachmentPreviewSource: "v4/attachment/previewSource",
   commandsQuery: "v4/commands/query",
@@ -914,7 +903,7 @@ export const v4AttachmentBeginParamsSchema = z
       .string()
       .min(1)
       .max(255)
-      .regex(/^[^\0\r\n]+$/),
+      .regex(/^[^\p{Cc}]+$/u),
     mime: z
       .string()
       .min(3)
@@ -1145,85 +1134,6 @@ export const v4AttachmentReadResultSchema = z
     }
   });
 export type V4AttachmentReadResult = z.infer<typeof v4AttachmentReadResultSchema>;
-
-/** Share 读取用户输入附件，允许任意已授权 MIME，不改变媒体预览 read 的语义。 */
-export const v4ConversationAttachmentReadParamsSchema = z
-  .object({
-    workspace: v4ColdResumeWorkspaceSchema,
-    sessionId: z.string().min(1),
-    ref: z.string().min(1),
-    target: conversationRowTargetSchema,
-    attachmentIndex: z.number().int().nonnegative(),
-    offset: z.number().int().nonnegative(),
-    limit: z.number().int().positive().max(PROTOCOL_V4_LIMITS.attachmentChunkMaxBytes),
-  })
-  .strict();
-export type V4ConversationAttachmentReadParams = z.infer<
-  typeof v4ConversationAttachmentReadParamsSchema
->;
-
-export const v4ConversationAttachmentReadResultSchema = z
-  .object({
-    dataBase64: z.string(),
-    mediaType: z.string().min(1),
-    totalBytes: z.number().int().nonnegative().max(PROTOCOL_V4_LIMITS.attachmentPreviewMaxBytes),
-    nextOffset: z.number().int().positive().nullable(),
-  })
-  .strict()
-  .superRefine((value, context) => {
-    const decodedBytes = decodedBase64ByteLength(value.dataBase64);
-    if (decodedBytes === null) {
-      context.addIssue({ code: "custom", message: "invalid base64", path: ["dataBase64"] });
-      return;
-    }
-    if (decodedBytes > PROTOCOL_V4_LIMITS.attachmentChunkMaxBytes) {
-      context.addIssue({
-        code: "too_big",
-        maximum: PROTOCOL_V4_LIMITS.attachmentChunkMaxBytes,
-        origin: "string",
-        inclusive: true,
-        message: "attachment read chunk exceeds decoded byte limit",
-        path: ["dataBase64"],
-      });
-    }
-    if (value.nextOffset !== null && value.nextOffset > value.totalBytes) {
-      context.addIssue({
-        code: "custom",
-        message: "nextOffset exceeds totalBytes",
-        path: ["nextOffset"],
-      });
-    }
-  });
-export type V4ConversationAttachmentReadResult = z.infer<
-  typeof v4ConversationAttachmentReadResultSchema
->;
-
-/** Share 选择阶段的 metadata-only 附件检查。 */
-export const v4ConversationAttachmentStatParamsSchema = z
-  .object({
-    workspace: v4ColdResumeWorkspaceSchema,
-    sessionId: z.string().min(1),
-    ref: z.string().min(1),
-    target: conversationRowTargetSchema,
-    attachmentIndex: z.number().int().nonnegative(),
-  })
-  .strict();
-export type V4ConversationAttachmentStatParams = z.infer<
-  typeof v4ConversationAttachmentStatParamsSchema
->;
-
-export const v4ConversationAttachmentStatResultSchema = z
-  .object({
-    mediaType: z.string().min(1),
-    // stat 是 metadata-only 探测，必须能表达超过传输上限的真实大小，否则
-    // 「已知容量超限」无法在选择阶段作为阻断项呈现（见 attachmentStatMaxBytes 注释）。
-    totalBytes: z.number().int().nonnegative().max(PROTOCOL_V4_LIMITS.attachmentStatMaxBytes),
-    mtimeMs: z.number().finite().optional(),
-  })
-  .strict();
-export type V4ConversationAttachmentStatResult = z.infer<
-  typeof v4ConversationAttachmentStatResultSchema
->;
 
 /** conversation topic key 构造（与 parseConversationTopic 对偶）。 */
 export function conversationTopic(sessionId: string): string {

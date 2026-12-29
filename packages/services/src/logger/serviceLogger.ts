@@ -39,8 +39,8 @@ export function createServiceLogger(
     traceId: TraceId | undefined,
     ...args: unknown[]
   ): void {
-    // 服务层日志过去常被复用到 ZCode Agent 命名 logger，导致新 ZCode 路径继续依赖 ZCode Agent 目录。
-    // 这里把通用分级日志抽到独立模块，后续删除 ZCode Agent runtime 时不会牵连非 ZCode Agent 服务。
+    // 服务层日志过去常被复用到 YZCode Agent 命名 logger，导致新 YZCode 路径继续依赖 YZCode Agent 目录。
+    // 这里把通用分级日志抽到独立模块，后续删除 YZCode Agent runtime 时不会牵连非 YZCode Agent 服务。
     if (level === "debug" && !resolveDebugEnabled()) {
       return;
     }

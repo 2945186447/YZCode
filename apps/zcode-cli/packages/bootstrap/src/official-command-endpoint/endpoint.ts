@@ -1,4 +1,4 @@
-/* 官方插件命令进程的本地代理端点（ZCode Sites 技术方案 5.8）。
+/* 官方插件命令进程的本地代理端点（YZCode Sites 技术方案 5.8）。
    CLI 不持有任何登录凭证：它把请求发到这里，端点按 session token 认出 session，
    向 host 现取官方身份头补上，再转发给 zcode-server，响应原样返回。
    凭证只在本进程内存里用于这一次转发，不缓存、不落盘、不进 env、不进日志。
@@ -145,7 +145,7 @@ export function createOfficialCommandEndpoint(
       if (typeof value === "string") headers.set(name, value);
     }
     for (const [name, value] of Object.entries(auth.headers)) headers.set(name, value);
-    if (options.appVersion) headers.set("X-ZCode-App-Version", options.appVersion);
+    if (options.appVersion) headers.set("X-YZCode-App-Version", options.appVersion);
     // 建站所在的会话：zcode-site 在 createSite 时记成站点的 sessionId（契约 0.23.0），面板据此跳回会话。
     headers.set("X-Zcode-Session-Id", sessionId);
 

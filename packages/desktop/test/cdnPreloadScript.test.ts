@@ -97,9 +97,9 @@ describe.skipIf(isWindows)("cdn-preload.sh", () => {
     writeFileSync(
       cdnUrlsIn,
       [
-        "https://cdn-zcode.z.ai/zcode/electron/releases/1.3.0/ZCode-1.3.0-mac-arm64.dmg\t3145728",
+        "https://cdn-zcode.z.ai/zcode/electron/releases/1.3.0/YZCode-1.3.0-mac-arm64.dmg\t3145728",
         "https://cdn-zcode.z.ai/zcode/electron/releases/update/mac/arm64/latest-mac.yml\t128",
-        "https://cdn-zcode.z.ai/zcode/electron/releases/1.3.0/ZCode-1.3.0-mac-arm64.zip",
+        "https://cdn-zcode.z.ai/zcode/electron/releases/1.3.0/YZCode-1.3.0-mac-arm64.zip",
         "",
       ].join("\n"),
       "utf-8",
@@ -138,7 +138,7 @@ exit 1
     expect(output).toContain("no minimum file size threshold is applied");
     expect(output).toContain("Filtered URLs: 2, Skipped URLs: 1");
     expect(output).toContain(
-      "skip preload (missing/invalid recorded size): https://cdn-zcode.z.ai/zcode/electron/releases/1.3.0/ZCode-1.3.0-mac-arm64.zip",
+      "skip preload (missing/invalid recorded size): https://cdn-zcode.z.ai/zcode/electron/releases/1.3.0/YZCode-1.3.0-mac-arm64.zip",
     );
 
     const aliyunCalls = readFileSync(aliyunLogPath, "utf-8")
@@ -152,7 +152,7 @@ exit 1
     const describeCalls = aliyunCalls.filter((line) => line.includes("DescribeRefreshTaskById"));
     expect(pushCalls).toHaveLength(1);
     expect(pushCalls[0]).toContain("latest-mac.yml");
-    expect(pushCalls[0]).toContain("ZCode-1.3.0-mac-arm64.dmg");
+    expect(pushCalls[0]).toContain("YZCode-1.3.0-mac-arm64.dmg");
     expect(pushCalls.every((line) => !line.includes("--Area"))).toBe(true);
     expect(output).not.toContain("--Area");
     expect(describeCalls).toHaveLength(1);
@@ -169,8 +169,8 @@ exit 1
     writeFileSync(
       cdnUrlsIn,
       [
-        "https://cdn-zcode.z.ai/zcode/electron/releases/1.3.0/ZCode-1.3.0-linux-arm64.AppImage\t3145728",
-        "https://cdn.zcode-ai.com/zcode/electron/releases/1.3.0/ZCode-1.3.0-linux-arm64.AppImage\t3145728",
+        "https://cdn-zcode.z.ai/zcode/electron/releases/1.3.0/YZCode-1.3.0-linux-arm64.AppImage\t3145728",
+        "https://cdn.zcode-ai.com/zcode/electron/releases/1.3.0/YZCode-1.3.0-linux-arm64.AppImage\t3145728",
       ].join("\n"),
       "utf-8",
     );
@@ -268,7 +268,7 @@ exit 1
     writeFileSync(
       cdnUrlsIn,
       [
-        "https://cdn.codegeex.cn/zcode/electron/releases/1.3.0/ZCode-1.3.0-mac-arm64.dmg\t3145728",
+        "https://cdn.codegeex.cn/zcode/electron/releases/1.3.0/YZCode-1.3.0-mac-arm64.dmg\t3145728",
         "https://cdn.codegeex.cn/zcode/electron/releases/update/mac/arm64/latest-mac.yml\t128",
       ].join("\n"),
       "utf-8",
@@ -314,7 +314,7 @@ exit 1
 
     expect(aliyunCalls).toHaveLength(2);
     expect(aliyunCalls[0]).toContain("PushObjectCache");
-    expect(aliyunCalls[0]).toContain("ZCode-1.3.0-mac-arm64.dmg");
+    expect(aliyunCalls[0]).toContain("YZCode-1.3.0-mac-arm64.dmg");
     expect(aliyunCalls[1]).toContain("DescribeRefreshTaskById");
   }, 30_000);
 
@@ -328,7 +328,7 @@ exit 1
     mkdirSync(binDir, { recursive: true });
     writeFileSync(
       cdnUrlsIn,
-      "https://cdn.codegeex.cn/zcode/electron/releases/1.6.0/ZCode-1.6.0-mac-arm64.dmg\t3145728\n",
+      "https://cdn.codegeex.cn/zcode/electron/releases/1.6.0/YZCode-1.6.0-mac-arm64.dmg\t3145728\n",
       "utf-8",
     );
 
@@ -390,7 +390,7 @@ exit 1
     mkdirSync(binDir, { recursive: true });
     writeFileSync(
       cdnUrlsIn,
-      "https://cdn.codegeex.cn/zcode/electron/releases/1.6.0/ZCode-1.6.0-mac-arm64.dmg\t3145728\n",
+      "https://cdn.codegeex.cn/zcode/electron/releases/1.6.0/YZCode-1.6.0-mac-arm64.dmg\t3145728\n",
       "utf-8",
     );
 
@@ -443,7 +443,7 @@ exit 1
     mkdirSync(binDir, { recursive: true });
     writeFileSync(
       cdnUrlsIn,
-      "https://cdn.codegeex.cn/zcode/electron/releases/1.6.0/ZCode-1.6.0-mac-arm64.dmg\t3145728\n",
+      "https://cdn.codegeex.cn/zcode/electron/releases/1.6.0/YZCode-1.6.0-mac-arm64.dmg\t3145728\n",
       "utf-8",
     );
 
@@ -489,8 +489,8 @@ exit 1
     const binDir = join(workspaceDir, "bin");
     const cdnUrlsIn = join(workspaceDir, "cdn-urls.txt");
     const urls = {
-      failed: "https://cdn.codegeex.cn/zcode/electron/releases/1.6.0/ZCode-1.6.0-darwin-arm64.dmg",
-      unknown: "https://cdn.codegeex.cn/zcode/electron/releases/1.6.0/ZCode-1.6.0-darwin-arm64.zip",
+      failed: "https://cdn.codegeex.cn/zcode/electron/releases/1.6.0/YZCode-1.6.0-darwin-arm64.dmg",
+      unknown: "https://cdn.codegeex.cn/zcode/electron/releases/1.6.0/YZCode-1.6.0-darwin-arm64.zip",
       task: "https://cdn.codegeex.cn/zcode/electron/releases/update/mac/arm64/latest-mac.yml",
     };
 
@@ -570,7 +570,7 @@ exit 1
     const binDir = join(workspaceDir, "bin");
     const cdnUrlsIn = join(workspaceDir, "cdn-urls.txt");
     const url =
-      "https://cdn.codegeex.cn/zcode/electron/releases/1.6.0/ZCode-1.6.0-darwin-arm64.dmg";
+      "https://cdn.codegeex.cn/zcode/electron/releases/1.6.0/YZCode-1.6.0-darwin-arm64.dmg";
 
     mkdirSync(binDir, { recursive: true });
     writeFileSync(cdnUrlsIn, `${url}\t3145728\n`, "utf-8");
@@ -620,8 +620,8 @@ exit 1
     const binDir = join(workspaceDir, "bin");
     const cdnUrlsIn = join(workspaceDir, "cdn-urls.txt");
     const urls = {
-      failed: "https://cdn-zcode.z.ai/zcode/electron/releases/1.6.0/ZCode-1.6.0-darwin-arm64.dmg",
-      untracked: "https://cdn.zcode-ai.com/zcode/electron/releases/1.6.0/ZCode-1.6.0-win-arm64.exe",
+      failed: "https://cdn-zcode.z.ai/zcode/electron/releases/1.6.0/YZCode-1.6.0-darwin-arm64.dmg",
+      untracked: "https://cdn.zcode-ai.com/zcode/electron/releases/1.6.0/YZCode-1.6.0-win-arm64.exe",
     };
 
     mkdirSync(binDir, { recursive: true });
@@ -704,8 +704,8 @@ exit 1
     const binDir = join(workspaceDir, "bin");
     const cdnUrlsIn = join(workspaceDir, "cdn-urls.txt");
     const urls = {
-      complete: "https://cdn-zcode.z.ai/zcode/electron/releases/1.6.0/ZCode-1.6.0-darwin-arm64.dmg",
-      failed: "https://cdn.zcode-ai.com/zcode/electron/releases/1.6.0/ZCode-1.6.0-win-arm64.exe",
+      complete: "https://cdn-zcode.z.ai/zcode/electron/releases/1.6.0/YZCode-1.6.0-darwin-arm64.dmg",
+      failed: "https://cdn.zcode-ai.com/zcode/electron/releases/1.6.0/YZCode-1.6.0-win-arm64.exe",
     };
 
     mkdirSync(binDir, { recursive: true });
@@ -779,7 +779,7 @@ exit 1
     const binDir = join(workspaceDir, "bin");
     const cdnUrlsIn = join(workspaceDir, "cdn-urls.txt");
     const urls = [
-      "https://cdn.codegeex.cn/zcode/electron/releases/1.6.0/ZCode-1.6.0-darwin-arm64.dmg",
+      "https://cdn.codegeex.cn/zcode/electron/releases/1.6.0/YZCode-1.6.0-darwin-arm64.dmg",
       "https://cdn.codegeex.cn/zcode/electron/releases/update/mac/arm64/latest-mac.yml",
     ];
 
@@ -841,7 +841,7 @@ exit 1
     const binDir = join(workspaceDir, "bin");
     const cdnUrlsIn = join(workspaceDir, "cdn-urls.txt");
     const urls = {
-      ok: "https://cdn.codegeex.cn/zcode/electron/releases/1.6.0/ZCode-1.6.0-darwin-arm64.dmg",
+      ok: "https://cdn.codegeex.cn/zcode/electron/releases/1.6.0/YZCode-1.6.0-darwin-arm64.dmg",
       failed: "https://cdn.codegeex.cn/zcode/electron/releases/update/mac/arm64/latest-mac.yml",
     };
 
@@ -911,7 +911,7 @@ exit 1
     const binDir = join(workspaceDir, "bin");
     const cdnUrlsIn = join(workspaceDir, "cdn-urls.txt");
     const urls = [
-      "https://cdn-zcode.z.ai/zcode/electron/releases/1.6.0/ZCode-1.6.0-darwin-arm64.dmg",
+      "https://cdn-zcode.z.ai/zcode/electron/releases/1.6.0/YZCode-1.6.0-darwin-arm64.dmg",
       "https://cdn-zcode.z.ai/zcode/electron/releases/update/mac/arm64/latest-mac.yml",
     ];
 
@@ -966,7 +966,7 @@ exit 1
     const binDir = join(workspaceDir, "bin");
     const cdnUrlsIn = join(workspaceDir, "cdn-urls.txt");
     const urls = [
-      "https://cdn-zcode.z.ai/zcode/electron/releases/1.6.0/ZCode-1.6.0-darwin-arm64.dmg",
+      "https://cdn-zcode.z.ai/zcode/electron/releases/1.6.0/YZCode-1.6.0-darwin-arm64.dmg",
       "https://cdn-zcode.z.ai/zcode/electron/releases/update/mac/arm64/latest-mac.yml",
     ];
 

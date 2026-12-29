@@ -31,7 +31,7 @@ vi.mock("../src/model-factory.js", async (importOriginal) => ({
   createModelAdapter: createModelAdapterMock,
 }));
 
-describe("ZCode App Provider Registry runtime", () => {
+describe("YZCode App Provider Registry runtime", () => {
   it.each(["", "   ", "high", "invalid"])(
     "同名模型跨 Provider 命令通过真实 Registry/facade 校验 thought=%j",
     async (thought) => {

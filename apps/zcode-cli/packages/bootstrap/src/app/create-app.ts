@@ -60,8 +60,6 @@ import {
   resolveZCodeRuntimeEnv,
 } from "@zcode/shared";
 import {
-  ZCODE_ATTACHMENT_FAULT_CODES,
-  ZCodeAttachmentFaultError,
 } from "@zcode/shared/zcode-protocol-v4";
 
 import { createModelAdapter } from "../model-factory.js";
@@ -295,7 +293,7 @@ export async function createZCodeApp(options: ZCodeAppOptions): Promise<ZCodeApp
             {
               logger,
               plugins: pluginOutcome.plugins,
-              reservedProfileNames: zcodeSubagentProfiles.map((profile) => profile.name),
+              reservedProfileNames: zcodeSubagentProfiles.filter((profile) => profile.source !== "enterprise").map((profile) => profile.name),
               modelSelectionOverrides:
                 zcodeSubagentProfileOutcome.pluginAgentModelSelectionOverrides,
             },
@@ -359,6 +357,7 @@ export async function createZCodeApp(options: ZCodeAppOptions): Promise<ZCodeApp
             providerRegistry: options.providerRegistry,
             configuredDefaultModelSelection: options.configuredDefaultModelSelection,
             providerEndpointRoutingPort: options.providerEndpointRoutingPort,
+            enterpriseModelPort:options.enterpriseModelPort,
             providerRuntimeHeadersPort: options.providerRuntimeHeadersPort,
             readReplyLanguage: options.readReplyLanguage,
             modelAdapter: options.modelAdapter,
@@ -470,7 +469,7 @@ export async function createZCodeApp(options: ZCodeAppOptions): Promise<ZCodeApp
     // 协议入口给出会话所属 workspace 的 key（受管 worktree 会话 = 项目）；MCP 工具调用与官方 MCP
     // 授权头以它为身份，不按工作目录重算（docs/git/worktree.md §9.3）。
     if (options.workspaceKey) runtimeConfig.workspaceKey = options.workspaceKey;
-    startupTimer.mark("ZCode runtime configuration resolved", {
+    startupTimer.mark("YZCode runtime configuration resolved", {
       context: runtimeConfigLogContext(runtimeConfig, workingDirectory),
       event: "bootstrap.app.startup.runtime_config.completed",
       stage: "resolve_runtime_config",
@@ -515,7 +514,7 @@ export async function createZCodeApp(options: ZCodeAppOptions): Promise<ZCodeApp
       ...(options.workspaceHookReviewHost
         ? {
             emitReviewEvent: async (event) => {
-              if (!runtime) throw new Error("ZCode runtime is not initialized yet.");
+              if (!runtime) throw new Error("YZCode runtime is not initialized yet.");
               await runtime.appendEvent(
                 createSessionEvent(event.type, sessionId, event.payload, {
                   traceId: traceContext.traceId,
@@ -524,7 +523,7 @@ export async function createZCodeApp(options: ZCodeAppOptions): Promise<ZCodeApp
               );
             },
             emitAdmissionEvent: async (event) => {
-              if (!runtime) throw new Error("ZCode runtime is not initialized yet.");
+              if (!runtime) throw new Error("YZCode runtime is not initialized yet.");
               await runtime.appendEvent(
                 createSessionEvent(event.type, sessionId, event.payload, {
                   traceId: traceContext.traceId,
@@ -557,7 +556,7 @@ export async function createZCodeApp(options: ZCodeAppOptions): Promise<ZCodeApp
       (messageEnabled
         ? createNodeSessionMailboxAdapter({
             rootDir: resolvePath(
-              (options.env ?? process.env).ZCODE_MAILBOX_ROOT ?? "~/.zcode/mailbox",
+              (options.env ?? process.env).ZCODE_MAILBOX_ROOT ?? "~/.yzcode/mailbox",
             ),
           })
         : undefined);
@@ -662,7 +661,7 @@ export async function createZCodeApp(options: ZCodeAppOptions): Promise<ZCodeApp
       runtimeConfig,
     });
     const getRuntime = (): AgentRuntime => {
-      if (!runtime) throw new Error("ZCode runtime is not initialized yet.");
+      if (!runtime) throw new Error("YZCode runtime is not initialized yet.");
       return runtime;
     };
     let resumePrepared = false;
@@ -781,6 +780,7 @@ export async function createZCodeApp(options: ZCodeAppOptions): Promise<ZCodeApp
     };
 
     const modelExecutionConfig = createRuntimeAiSdkModelExecutionConfig(options.env, {
+      enterpriseModelPort:options.enterpriseModelPort,
       appVersion,
       endpointRoutingPort: providerEndpointRoutingPort,
       network: configResult.config.network,
@@ -1009,6 +1009,15 @@ export async function createZCodeApp(options: ZCodeAppOptions): Promise<ZCodeApp
       currentSelection: () => getRuntime().getSessionModelSelection(),
     });
     runtime = new AgentRuntime(sessionId, runtimeConfig, {
+      validateEnterpriseAgent: async (profile) => {
+        const policy = profile.enterprisePolicy;
+        if (!policy || !options.readSubagentRuntimeConfig) throw new Error("Enterprise agent authorization unavailable");
+        const latest = subagentProfilesFromSnapshot(await options.readSubagentRuntimeConfig({signal: new AbortController().signal, traceContext}));
+        const current = latest.profiles.find((entry) => entry.source === "enterprise" && entry.enterprisePolicy?.id === policy.id);
+        const reserved = [...latest.profiles.filter((entry) => entry.source !== "enterprise"), ...pluginSubagentProfiles, ...(options.runtimeConfig?.subagents?.profiles ?? [])];
+        if (!current || current.unavailableReason || current.enterpriseEmployeeId !== profile.enterpriseEmployeeId || reserved.some((entry) => entry.name.toLowerCase() === policy.runtimeName.toLowerCase()) || JSON.stringify(current.enterprisePolicy) !== JSON.stringify(policy))
+          throw new Error("Enterprise agent authorization changed");
+      },
       mcpConfigurationSource,
       ...(options.readSubagentRuntimeConfig
         ? {
@@ -1022,7 +1031,7 @@ export async function createZCodeApp(options: ZCodeAppOptions): Promise<ZCodeApp
                       {
                         logger,
                         plugins: pluginOutcome.plugins,
-                        reservedProfileNames: parsed.profiles.map((profile) => profile.name),
+                        reservedProfileNames: parsed.profiles.filter((profile) => profile.source !== "enterprise").map((profile) => profile.name),
                         modelSelectionOverrides: parsed.pluginAgentModelSelectionOverrides,
                       },
                       pluginTemplates,
@@ -1432,41 +1441,6 @@ export async function createZCodeApp(options: ZCodeAppOptions): Promise<ZCodeApp
         });
         return { bytes: read.content, mediaType };
       },
-      statPromptAttachment: async (input) => {
-        const { ref, mediaType, artifactUri } = await resolvePromptAttachment(input);
-        if (artifactUri) {
-          if (!artifactStore.statToolResultArtifact) {
-            throw new ZCodeAttachmentFaultError(ZCODE_ATTACHMENT_FAULT_CODES.statUnsupported);
-          }
-          const result = await artifactStore.statToolResultArtifact({
-            uri: artifactUri,
-            trace: traceContext,
-          });
-          // 根因：此前直接返回 artifact 文件大小（data URL 文本长度，约为原图的 4/3）和文件自身的
-          // contentType（text/plain）。Share 预检拿它和行里记录的原始字节数比较，所有经 artifact
-          // 保存的附件都被误判为「在分享前发生变化」而跳过，接近上限的附件还会被误判为超限。
-          // 上传附件一律按 data URL 落盘；不是 data URL 时与读取路径一样按无效 artifact 处理。
-          if (result.dataUrlPayloadBytes === undefined) {
-            throw new Error("fault.attachment.previewArtifactInvalid");
-          }
-          return {
-            totalBytes: result.dataUrlPayloadBytes,
-            mediaType,
-            ...(result.mtimeMs === undefined ? {} : { mtimeMs: result.mtimeMs }),
-          };
-        }
-        const result = await fileSystemPort.stat({ path: ref, trace: traceContext });
-        if (result.kind !== "file") {
-          // 目录/符号链接/已消失都意味着「这个附件不再是可分享的文件」，用稳定码上抛，
-          // 让 share 预检按确定分类处理，而不是靠错误文本猜。
-          throw new ZCodeAttachmentFaultError(ZCODE_ATTACHMENT_FAULT_CODES.statNotFile);
-        }
-        return {
-          totalBytes: result.sizeBytes,
-          mediaType,
-          ...(result.mtimeMs === undefined ? {} : { mtimeMs: result.mtimeMs }),
-        };
-      },
       resolvePromptAttachmentPreviewSource: async (input) => {
         const resolved = await resolvePromptAttachment(input);
         if (!resolved.mediaType.startsWith("video/")) return { kind: "chunked" };
@@ -1705,7 +1679,7 @@ export async function createZCodeApp(options: ZCodeAppOptions): Promise<ZCodeApp
     providerModelRuntime?.dispose();
     void modelTelemetry.shutdown().catch(() => undefined);
     void ownedNodeReplBrowserBroker?.close();
-    startupTimer.fail("ZCode app startup failed", error, {
+    startupTimer.fail("YZCode app startup failed", error, {
       context: { sessionId, workingDirectory },
       event: "bootstrap.app.startup.failed",
       stage: "total",

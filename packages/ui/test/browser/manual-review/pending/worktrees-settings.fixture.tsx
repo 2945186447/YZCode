@@ -23,7 +23,7 @@ document.documentElement.className =
 
 const now = Date.now();
 const HOUR = 3_600_000;
-const root = "/Users/dev/.zcode/worktrees";
+const root = "/Users/dev/.yzcode/worktrees";
 const project = { id: "project-z-code", name: "z-code" };
 const entries: ManagedWorktreeInventoryEntry[] = [
   {

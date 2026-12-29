@@ -83,7 +83,9 @@ export class ProviderRuntime {
       dependencies.disposeModelSelectionConfiguredDefaultSource;
     this.configService = this.#configRuntime.configService;
     const accountSource: RefreshableProviderSource<AccountProviderConfigSnapshot> =
-      dependencies.accountSource ?? new EmptyAccountProviderConfigSource(this.configService);
+      this.#configRuntime.enterpriseManagedModels
+        ? new EmptyAccountProviderConfigSource(this.configService)
+        : (dependencies.accountSource ?? new EmptyAccountProviderConfigSource(this.configService));
     this.#disposeBuiltinRecovery = this.#configRuntime.onDidCheckZCodeBuiltin(async () => {
       const [config, account] = await Promise.all([
         this.configService.read(),
@@ -97,11 +99,9 @@ export class ProviderRuntime {
       configSource: this.configService,
       accountSource,
     });
-    const mutations = createSettingsMutationTarget(
-      this.#configRuntime,
-      this.registryService,
-      accountSource,
-    );
+    const mutations = this.#configRuntime.enterpriseManagedModels
+      ? undefined
+      : createSettingsMutationTarget(this.#configRuntime, this.registryService, accountSource);
     const ensureReady = () => this.start();
     const settingsFacade = new ProviderSettingsFacade(this.registryService, mutations);
     this.providerSettings = createProviderSettingsService(

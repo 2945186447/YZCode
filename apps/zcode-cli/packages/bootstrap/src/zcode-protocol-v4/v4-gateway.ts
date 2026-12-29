@@ -31,12 +31,10 @@ import type {
   SessionEvent,
   TargetChangedPayload,
   TurnId,
-  FileSystemErrorCode,
 } from "@zcode/contracts";
 import type { ConversationSnapshot } from "@zcode/shared/zcode-protocol-v4";
 import {
   SessionEventType,
-  isFileSystemPortError,
   slimRetainedModelRequest,
 } from "@zcode/contracts";
 import type { ZCodeWorkspaceRef } from "@zcode/shared";
@@ -69,8 +67,6 @@ import type {
   V4AttachmentCommitResult,
   V4AttachmentPreviewSourceResult,
   V4AttachmentReadResult,
-  V4ConversationAttachmentReadResult,
-  V4ConversationAttachmentStatResult,
   V4ConversationFileChangesResult,
   V4ConversationFileRewindPreviewResult,
   V4ConversationPlansResult,
@@ -93,7 +89,6 @@ import {
   PROTOCOL_V4_LIMITS,
   ZCODE_ATTACHMENT_FAULT_CODES,
   ZCodeAttachmentFaultError,
-  readZCodeAttachmentFaultCode,
   encodeTopicWireFrames,
   commandsQueryParamsSchema,
   commandsQueryResultSchema,
@@ -111,10 +106,6 @@ import {
   v4AttachmentPreviewSourceParamsSchema,
   v4AttachmentPreviewSourceResultSchema,
   v4AttachmentReadParamsSchema,
-  v4ConversationAttachmentReadParamsSchema,
-  v4ConversationAttachmentReadResultSchema,
-  v4ConversationAttachmentStatParamsSchema,
-  v4ConversationAttachmentStatResultSchema,
   v4ConnectionFlowParamsSchema,
   v4ConversationFileChangesParamsSchema,
   v4ConversationFileRewindPreviewParamsSchema,
@@ -400,16 +391,6 @@ export interface V4GatewayHost {
       attachmentIndex?: number;
     },
   ): Promise<{ bytes: Uint8Array; mediaType: string }>;
-  /** Share 选择阶段的 userInput 附件 metadata stat；gateway 先完成 row/index 授权。 */
-  statSessionAttachment?(
-    sessionId: string,
-    input: {
-      ref: string;
-      mime: string;
-      messageId?: string;
-      attachmentIndex?: number;
-    },
-  ): Promise<{ totalBytes: number; mediaType: string; mtimeMs?: number }>;
   /** Desktop local 已发送视频路径；gateway 完成 row/index 授权后才允许进入宿主。 */
   resolveSessionAttachmentPreviewSource?(
     sessionId: string,
@@ -613,28 +594,11 @@ function artifactRefBelongsToSession(ref: string, sessionId: string): boolean {
   return ref.startsWith(`zcode-artifact://${encodeURIComponent(sessionId)}/`);
 }
 
-/** 附件在文件系统层「确定不存在」的错误码集合。 */
-const MISSING_ATTACHMENT_FS_CODES = new Set<FileSystemErrorCode>([
-  "not_found",
-  "is_directory",
-  "not_file",
-]);
-
 /**
  * 把 host / FileSystemPort 抛出的错误归一成带稳定码的附件 fault。
  * host 已经给出结构化 fault 码时原样透传，其余按 FileSystemPortError.code 判定；
  * 都不匹配则保持原错误，让上层按「未知」处理，而不是猜成确定分类。
  */
-function toShareStatFault(error: unknown): unknown {
-  if (readZCodeAttachmentFaultCode(error)) return error;
-  if (isFileSystemPortError(error) && MISSING_ATTACHMENT_FS_CODES.has(error.code)) {
-    return new ZCodeAttachmentFaultError(ZCODE_ATTACHMENT_FAULT_CODES.shareStatNotFound, {
-      cause: error,
-    });
-  }
-  return error;
-}
-
 export class ConversationV4Gateway {
   private readonly publishers = new Map<string, ConversationTopicPublisher>();
   /** sessions-index：workspaceId → 列表 publisher（与 conversation 并列，独立 seq/logEpoch）。 */
@@ -2331,108 +2295,6 @@ export class ConversationV4Gateway {
     };
   }
 
-  async conversationAttachmentRead(
-    rawParams: unknown,
-  ): Promise<V4ConversationAttachmentReadResult> {
-    const params = v4ConversationAttachmentReadParamsSchema.parse(rawParams);
-    if (!this.host.readSessionAttachment) {
-      throw new ZCodeAttachmentFaultError(ZCODE_ATTACHMENT_FAULT_CODES.readUnsupported);
-    }
-    const existingReady = this.readyFlights.get(params.sessionId);
-    const publisher = existingReady
-      ? await existingReady
-      : !this.host.sessionExists(params.sessionId)
-        ? await this.ensureColdReadyPublisher(params.sessionId, undefined, params.workspace)
-        : await this.hydratePublisher(params.sessionId);
-    const row = publisher
-      .getSnapshot()
-      .rows.window.find(
-        (candidate) =>
-          candidate.rowId === params.target.rowId && candidate.entityId === params.target.entityId,
-      );
-    if (row?.kind !== "userInput") {
-      throw new ZCodeAttachmentFaultError(ZCODE_ATTACHMENT_FAULT_CODES.shareReadNotAuthorized);
-    }
-    const attachment = row.attachments?.[params.attachmentIndex];
-    if (!attachment || (attachment.ref !== params.ref && attachment.previewRef !== params.ref)) {
-      throw new ZCodeAttachmentFaultError(ZCODE_ATTACHMENT_FAULT_CODES.shareReadNotAuthorized);
-    }
-    const messageId = publisher.getMessageIdForRow(row.rowId) ?? undefined;
-    let payload: { bytes: Uint8Array; mediaType: string };
-    try {
-      payload = await this.readAttachmentPayload(
-        params.sessionId,
-        params.ref,
-        attachment.mime,
-        messageId,
-        params.attachmentIndex,
-        true,
-      );
-    } catch (error) {
-      throw toShareStatFault(error);
-    }
-    if (params.offset > payload.bytes.byteLength) {
-      throw new Error("fault.attachment.previewRangeInvalid");
-    }
-    const end = Math.min(payload.bytes.byteLength, params.offset + params.limit);
-    const chunk = payload.bytes.subarray(params.offset, end);
-    return v4ConversationAttachmentReadResultSchema.parse({
-      dataBase64: Buffer.from(chunk).toString("base64"),
-      mediaType: payload.mediaType,
-      totalBytes: payload.bytes.byteLength,
-      nextOffset: end < payload.bytes.byteLength ? end : null,
-    });
-  }
-
-  async conversationAttachmentStat(
-    rawParams: unknown,
-  ): Promise<V4ConversationAttachmentStatResult> {
-    const params = v4ConversationAttachmentStatParamsSchema.parse(rawParams);
-    if (!this.host.statSessionAttachment) {
-      throw new ZCodeAttachmentFaultError(ZCODE_ATTACHMENT_FAULT_CODES.statUnsupported);
-    }
-    const existingReady = this.readyFlights.get(params.sessionId);
-    const publisher = existingReady
-      ? await existingReady
-      : !this.host.sessionExists(params.sessionId)
-        ? await this.ensureColdReadyPublisher(params.sessionId, undefined, params.workspace)
-        : await this.hydratePublisher(params.sessionId);
-    const row = publisher
-      .getSnapshot()
-      .rows.window.find(
-        (candidate) =>
-          candidate.rowId === params.target.rowId && candidate.entityId === params.target.entityId,
-      );
-    if (row?.kind !== "userInput") {
-      throw new ZCodeAttachmentFaultError(ZCODE_ATTACHMENT_FAULT_CODES.shareStatNotAuthorized);
-    }
-    const attachment = row.attachments?.[params.attachmentIndex];
-    if (!attachment || (attachment.ref !== params.ref && attachment.previewRef !== params.ref)) {
-      throw new ZCodeAttachmentFaultError(ZCODE_ATTACHMENT_FAULT_CODES.shareStatNotAuthorized);
-    }
-    const messageId = publisher.getMessageIdForRow(row.rowId) ?? undefined;
-    let result: { totalBytes: number; mediaType: string; mtimeMs?: number };
-    try {
-      result = await this.host.statSessionAttachment(params.sessionId, {
-        ref: params.ref,
-        mime: attachment.mime,
-        ...(messageId ? { messageId } : {}),
-        attachmentIndex: params.attachmentIndex,
-      });
-    } catch (error) {
-      // 「附件确实不在了」是 share 预检唯一能确定判定为跳过的分类，必须以稳定码上抛；
-      // 否则 service 只能猜错误文本。
-      throw toShareStatFault(error);
-    }
-    // stat 结果曾被 30MiB 的 schema 上限卡住，超大附件在这里抛 ZodError，
-    // 于是 share 预检把「已知容量超限」这个确定阻断降级成 deferred 并静默丢内容。
-    // 上限放宽后仍需要一个显式出口：真的超过协议可表达范围时给出稳定码。
-    if (result.totalBytes > PROTOCOL_V4_LIMITS.attachmentStatMaxBytes) {
-      throw new ZCodeAttachmentFaultError(ZCODE_ATTACHMENT_FAULT_CODES.shareStatTooLarge);
-    }
-    return v4ConversationAttachmentStatResultSchema.parse(result);
-  }
-
   async attachmentPreviewSource(rawParams: unknown): Promise<V4AttachmentPreviewSourceResult> {
     const params = v4AttachmentPreviewSourceParamsSchema.parse(rawParams);
     const existingReady = this.readyFlights.get(params.sessionId);
@@ -2553,7 +2415,7 @@ export class ConversationV4Gateway {
   /**
    * 读取附件全部字节（带 TTL/容量缓存）。
    *
-   * 注意语义：conversationAttachmentRead 的 offset/limit 是**切片**，不是流式读取——
+   * 注意语义：attachmentRead 的 offset/limit 是**切片**，不是流式读取——
    * 每个首次请求都会把整个附件物化进内存再切片，后续 chunk 命中同一份缓存。
    * 接入方不要把 chunk 协议当作「按需分段拉取」来规划超大文件；真正的 range 读取
    * 需要 host 侧 readBinaryFile 支持 offset（尚未实现）。

@@ -52,7 +52,7 @@ afterAll(async () => {
 describe("plugin sensitive option storage", () => {
   it("ignores repository options and stores only explicitly saved workspace values", async () => {
     await withFixture(async (fixture) => {
-      const configPath = join(fixture.root, ".zcode", "config.json");
+      const configPath = join(fixture.root, ".yzcode", "config.json");
       await fixture.writeUserConfig({
         [PLUGIN_ID]: { token: "user-secret", region: "user-region" },
       });
@@ -226,7 +226,7 @@ describe("plugin sensitive option storage", () => {
       });
       for (const workspaceRoot of [repositoryRoot, nestedRoot]) {
         const workspaceConfig = await readFile(
-          join(workspaceRoot, ".zcode", "config.json"),
+          join(workspaceRoot, ".yzcode", "config.json"),
           "utf8",
         );
         expect(workspaceConfig).not.toMatch(/(outer|inner)-secret/u);
@@ -256,8 +256,8 @@ describe("plugin sensitive option storage", () => {
 
   it("5. keeps plugins/list filtered and returns user values from plugins/readUserOptions", async () => {
     const root = await mkdtemp(join(tmpdir(), "zcode-plugin-secrets-protocol-"));
-    const userConfigPath = join(FAKE_HOME, ".zcode", "cli", "config.json");
-    const secretsPath = join(FAKE_HOME, ".zcode", "cli", SECRETS_FILE);
+    const userConfigPath = join(FAKE_HOME, ".yzcode", "cli", "config.json");
+    const secretsPath = join(FAKE_HOME, ".yzcode", "cli", SECRETS_FILE);
     const pluginRoot = join(root, PLUGIN_NAME);
     const context = {} as ZCodeProtocolAgentServerContext;
     const workspace = { workspacePath: root, workspaceKey: root };
@@ -290,7 +290,7 @@ describe("plugin sensitive option storage", () => {
         readPluginUserOptions(context, { pluginId: "missing@inline" }),
       ).rejects.toMatchObject({ code: -32602, data: { code: "plugin_not_found" } });
     } finally {
-      await rm(join(FAKE_HOME, ".zcode"), { force: true, recursive: true });
+      await rm(join(FAKE_HOME, ".yzcode"), { force: true, recursive: true });
       await rm(root, { force: true, recursive: true });
     }
   });

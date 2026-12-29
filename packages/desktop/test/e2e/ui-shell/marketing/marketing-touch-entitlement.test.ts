@@ -20,7 +20,6 @@ import {
   clickTestIdByWebDriver,
   readSettings,
   seedSettings,
-  waitForTestIdByDom,
 } from "#e2e/helpers/desktop-app";
 
 describe("Marketing Touch 领取后的权益与模型连接", () => {
@@ -59,15 +58,15 @@ describe("Marketing Touch 领取后的权益与模型连接", () => {
     expect((await readSettings()).providerFamilyConnectionSelections?.bigmodel).toEqual({
       kind: "start-plan",
     });
-    await waitForPlanRefreshAction("ZCode Weekend Build", true);
-    await waitForPlanRefreshAction("ZCode V3 Start Plan", false);
+    await waitForPlanRefreshAction("YZCode Weekend Build", true);
+    await waitForPlanRefreshAction("YZCode V3 Start Plan", false);
     const balanceRequestCountBeforeRefresh = countMockRequestsEndingWith(
       await readMockRequests(),
       "/api/v1/zcode-plan/billing/balance",
     );
     await markManualClaimBucketReady();
-    await clickPlanRefreshAction("ZCode Weekend Build");
-    await waitForPlanRefreshAction("ZCode Weekend Build", false, "GLM-5.3-Flash");
+    await clickPlanRefreshAction("YZCode Weekend Build");
+    await waitForPlanRefreshAction("YZCode Weekend Build", false, "GLM-5.3-Flash");
     await browser.waitUntil(
       async () =>
         countMockRequestsEndingWith(
@@ -444,13 +443,6 @@ async function waitForTestIdMissing(testId: string) {
       )) as boolean,
     { timeout: 10_000, timeoutMsg: `页面仍然存在 test id：${testId}` },
   );
-}
-
-async function readTestIdText(testId: string): Promise<string> {
-  return (await browser.execute(
-    (value) => document.querySelector(`[data-testid="${value}"]`)?.textContent?.trim() ?? "",
-    testId,
-  )) as string;
 }
 
 async function readMockRequests(): Promise<

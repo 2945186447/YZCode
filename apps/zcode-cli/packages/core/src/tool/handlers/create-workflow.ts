@@ -237,7 +237,7 @@ const createWorkflowHandler: ToolHandler = async (input, context) => {
     // 文案照 backgrounded Bash（bash-model-content.ts）：给出 id、说明仍在跑、
     // 明确结果以通知形式回来。占位提示在这条路径上必须消失。
     // 模型拿到 backgrounded 输出后曾立刻用 TaskOutput 阻塞等待，把异步 run 变成了同步等待——
-    // 文案必须显式劝阻默认轮询。main 没有 TaskOutput 之后（2026-11-20，07-subagent.md「ZCode
+    // 文案必须显式劝阻默认轮询。main 没有 TaskOutput 之后（2026-11-20，07-subagent.md「YZCode
     // 当前实现」），用户要求等待时的做法是结束本轮、等完成通知，文案一并写明。
     response: `The workflow script compiled cleanly and the run started in the background with ID: ${runId}. It is still running — you will be notified with the final output when it completes. Do not poll it; continue with other work, or end your turn if the user asked you to wait.${settingsSentences}${location === undefined ? "" : workflowLaunchedScriptSentence(location)}`,
     status: "backgrounded",

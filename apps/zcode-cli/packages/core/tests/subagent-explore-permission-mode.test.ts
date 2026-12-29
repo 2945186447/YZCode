@@ -80,7 +80,7 @@ async function runExploreChild(input: {
       ...(input.planEnabled ? { planEnabled: true } : {}),
       workingDirectory: "/workspace/explore-permission",
       bashShellSelection: { dialect: "posix", source: "auto-detected", display: { name: "bash" } },
-      // 这些用例按前台 Agent 写成，关闭「Agent 总在后台」开关（07-subagent.md「ZCode 当前实现」）。
+      // 这些用例按前台 Agent 写成，关闭「Agent 总在后台」开关（07-subagent.md「YZCode 当前实现」）。
       subagents: { alwaysBackground: false },
     },
     {
@@ -313,7 +313,8 @@ describe("resumed subagent recomputes its mode from the parent", () => {
     after: { mode?: "build"; planEnabled?: boolean };
   }) {
     const sessionId = createSessionId(
-      `resume-mode-${input.agentType}-${input.firstMode}-${JSON.stringify(input.after)}`,
+      // sessionId 会进入实际目录名；JSON 的引号和冒号在 Windows 上不可创建。
+      `resume-mode-${input.agentType}-${input.firstMode}-${input.after.mode ?? "inherit"}-${input.after.planEnabled ? "plan" : "base"}`,
     );
     const executedCommands: string[] = [];
     const requests: PermissionBrokerRequest[] = [];

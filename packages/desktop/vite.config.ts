@@ -206,6 +206,8 @@ export default defineConfig(({ command, mode }) => {
     plugins,
     resolve: {
       alias: {
+        // 新认证协议需在已运行的 dev server 中立即解析，避免 package exports 旧缓存导致 HMR 白屏。
+        "@zcode/shared/enterprise-auth": resolve(__dirname, "../shared/src/enterprise-auth/index.ts"),
         // 修复 UI 组件库中的 @ 别名解析失败。
         // 问题原因：desktop 会直接打包 packages/ui 的源码，但当前 Vite 配置不知道 @ 应该指向 packages/ui/src，
         // 导致 spinner、alert 等组件里的内部导入在构建时全部失效。

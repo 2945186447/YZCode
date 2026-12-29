@@ -18,7 +18,7 @@ describe("createProviderEndpointRoutingSourceHeaders", () => {
       join(tmpdir(), "zcode-routing-source-headers-"),
     );
     tempDirs.push(dataBaseDir);
-    const stateDir = join(dataBaseDir, ".zcode", "v2");
+    const stateDir = join(dataBaseDir, ".yzcode", "v2");
     await mkdir(stateDir, { recursive: true });
     await writeFile(
       join(stateDir, "telemetry-state.json"),
@@ -38,7 +38,7 @@ describe("createProviderEndpointRoutingSourceHeaders", () => {
 
     expect(headers).toMatchObject({
       "HTTP-Referer": "https://routing-config.example.test",
-      "User-Agent": "ZCode/1.2.3",
+      "User-Agent": "YZCode/1.2.3",
       "X-Client-Language": expect.any(String),
       "X-Client-Timezone": expect.any(String),
       "X-Device-Mid": "mid-routing-1",
@@ -47,7 +47,7 @@ describe("createProviderEndpointRoutingSourceHeaders", () => {
       "X-Platform": `${process.platform}-${readOsArch()}`,
       "X-Release-Channel": "test",
       "X-Title": "Z Code@electron",
-      "X-ZCode-App-Version": "1.2.3",
+      "X-YZCode-App-Version": "1.2.3",
     });
     expect(headers).not.toHaveProperty("Authorization");
   });
@@ -68,7 +68,7 @@ describe("createProviderEndpointRoutingSourceHeaders", () => {
 
     expect(headers).toMatchObject({
       "HTTP-Referer": "https://zcode.z.ai",
-      "User-Agent": "ZCode/2.0.0",
+      "User-Agent": "YZCode/2.0.0",
       "X-Release-Channel": "production",
       "X-Title": "Z Code@cli",
     });

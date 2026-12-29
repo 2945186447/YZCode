@@ -1,0 +1,31 @@
+
+> zcode@4.2.0 test:engineering C:\Users\24531\Desktop\Aias\YZCode_go\YZCode
+> vitest run --project engineering "packages/desktop/test/brandIconAssets.test.ts" "packages/desktop/test/devElectronAppBundle.test.ts" "packages/desktop/test/electronBuilderLinuxPackageTargets.test.ts"
+
+
+ RUN  v4.1.4 C:/Users/24531/Desktop/Aias/YZCode_go/YZCode
+
+ ❯ |engineering| packages/desktop/test/brandIconAssets.test.ts (4 tests | 1 failed) 4735ms
+     × 多尺寸 PNG 保持方形且确实包含高对比前景图形 300ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |engineering| packages/desktop/test/brandIconAssets.test.ts > YZCode brand assets > 多尺寸 PNG 保持方形且确实包含高对比前景图形
+AssertionError: expected 0 to be greater than 12.8
+ ❯ packages/desktop/test/brandIconAssets.test.ts:92:21
+     90|       for (let i = 0; i < image.data.length; i += 4)
+     91|         if (image.data[i] > 220 && image.data[i + 3] > 200) light++;
+     92|       expect(light).toBeGreaterThan(size * size * 0.05);
+       |                     ^
+     93|     }
+     94|     expect(dimensions(read("packages/desktop/build/dmg_background.png"…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 19 passed | 1 skipped (21)
+   Start at  17:00:43
+   Duration  12.75s (transform 566ms, setup 359ms, import 4.30s, tests 6.64s, environment 0ms)
+
+ ELIFECYCLE  Command failed with exit code 1.

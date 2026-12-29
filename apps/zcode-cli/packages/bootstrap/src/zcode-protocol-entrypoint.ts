@@ -173,7 +173,7 @@ export async function runZCodeProtocolAgent(
     },
     startupStartedAt,
   );
-  startupTimer.start("ZCode Protocol agent startup started", {
+  startupTimer.start("YZCode Protocol agent startup started", {
     context: { version: options.version },
     event: "zcode_protocol.startup.started",
     stage: "start",
@@ -243,11 +243,17 @@ export async function runZCodeProtocolAgent(
       },
     );
     const runtimeEnv = options.env ?? process.env;
+    // 无秘密配置由 Main 拉取；protocol server 建立前只能保留空 Registry，禁止恢复个人源。
+    let modelContext:OfficialMcpAuthRequestContext|undefined;
+    const enterpriseModelPort:EnterpriseModelPort|undefined = presentationSurface === "zcode_desktop" ? async input=>{
+      if(!modelContext)throw new Error("Enterprise model host not ready");
+      return modelContext.requestClient("enterprise/modelTransport",input,enterpriseModelReplySchema,{});
+    } : undefined;
     options.lifecycle?.signal.throwIfAborted();
     providerRegistryRuntime = await acquireProtocolStartupResource({
       signal: options.lifecycle?.signal,
       logger,
-      create: () => startProcessProviderRegistryRuntime(runtimeEnv),
+      create: () => startProcessProviderRegistryRuntime(runtimeEnv,{enterpriseModelPort}),
       disposeLate: (runtime) => runtime.dispose(),
     });
     options.lifecycle?.signal.throwIfAborted();
@@ -326,7 +332,7 @@ export async function runZCodeProtocolAgent(
       }),
       resolveZCodeApiOrigin,
       ...(workspaceIdentity ? { workspaceIdentity } : {}),
-      // 信任判定只看一条：目标 origin 等于当前 ZCode API origin（https）。pluginId 不参与。
+      // 信任判定只看一条：目标 origin 等于当前 YZCode API origin（https）。pluginId 不参与。
       // origin 运行时解析（跟随 production/test 与自建环境），不硬编码域名。
       trustedOrigins: createOfficialMcpTrustedOriginRegistry({
         devTrustedOriginsRaw: (options.env ?? process.env)[OFFICIAL_MCP_DEV_TRUSTED_ORIGINS_ENV],
@@ -356,6 +362,7 @@ export async function runZCodeProtocolAgent(
       configResult.config.features.mcp === false
         ? undefined
         : createMcpAdapterConnectionPool({
+            enterpriseModelPort,
             mcpOAuth: { credentialStore: mcpCredentialStore },
             elicitation: {
               requestElicitation: (request, elicitationOptions) =>
@@ -430,6 +437,7 @@ export async function runZCodeProtocolAgent(
           // 桌面交互入口：首个请求不等全部 MCP server，自动任务轮次仍由 runtime 改为等待。
           mcpStartupPolicy: "background",
           providerEndpointRoutingPort,
+          enterpriseModelPort,
           officialCommandEnv: (sessionId, workspace, observer) =>
             activeOfficialCommandEndpoint.envForSession(sessionId, workspace, observer),
           sourceTitle: "electron",
@@ -457,6 +465,7 @@ export async function runZCodeProtocolAgent(
       version: options.version,
     }));
     officialMcpAuthContext = server.officialMcpAuthRequestContext;
+    modelContext=server.officialMcpAuthRequestContext;
     elicitationServer = server;
     if (configResult.config.features.mcp !== false) {
       nodeReplBrowserBroker = createNodeReplBrowserBroker({
@@ -502,7 +511,7 @@ export async function runZCodeProtocolAgent(
       (message) => connection.send(message),
       logger,
     );
-    startupTimer.complete("ZCode Protocol agent startup completed", {
+    startupTimer.complete("YZCode Protocol agent startup completed", {
       event: "zcode_protocol.startup.completed",
       stage: "total",
     });
@@ -512,7 +521,7 @@ export async function runZCodeProtocolAgent(
     options.lifecycle?.requestShutdown(
       error instanceof Error ? error : new Error("Protocol runtime failed", { cause: error }),
     );
-    startupTimer.fail("ZCode Protocol agent startup failed", error, {
+    startupTimer.fail("YZCode Protocol agent startup failed", error, {
       event: "zcode_protocol.startup.failed",
       stage: "total",
     });
@@ -548,7 +557,7 @@ export async function runZCodeProtocolAgent(
     // 会话关闭步骤有时限，未关完的会话不会释放配置 view；在清理之后强制关闭，watcher 句柄不阻止进程退出。
     mcpConfigSourceRegistry?.close();
     skillCatalogSourceRegistry?.close();
-    logger.info("ZCode Protocol agent shutdown completed", {
+    logger.info("YZCode Protocol agent shutdown completed", {
       ...traceContextToLogContext(traceContext),
       event: "zcode_protocol.shutdown.completed",
       module: "bootstrap.zcode_protocol",
@@ -597,3 +606,4 @@ function createProtocolCredentialCipher(
   });
   return bridge;
 }
+import {enterpriseModelReplySchema,type EnterpriseModelPort} from "@zcode/shared/enterprise-auth";

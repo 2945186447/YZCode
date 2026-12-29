@@ -176,7 +176,7 @@ describe("PLM-UI-001 UI 插件市场与项目配置", () => {
         await browser.waitUntil(
           async () =>
             (await browser.$('[data-testid="plugin-settings-scope-trigger"]').getText()).includes(
-              "ZCodeProject",
+              "YZCodeProject",
             ),
           { timeout: 10000 },
         );
@@ -597,7 +597,7 @@ describe("PLM-UI-001 UI 插件市场与项目配置", () => {
       await browser.waitUntil(
         async () =>
           (await browser.$('[data-testid="plugin-settings-scope-trigger"]').getText()).includes(
-            "ZCodeProject",
+            "YZCodeProject",
           ),
         { timeout: 10000, timeoutMsg: "引导进入的插件管理没有定位到当前项目" },
       );

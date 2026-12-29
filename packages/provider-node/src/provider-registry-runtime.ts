@@ -28,10 +28,15 @@ export class NodeProviderRegistryRuntime {
   constructor(options: NodeProviderRegistryRuntimeOptions) {
     this.#configRuntime = new NodeProviderConfigRuntime(options);
     this.configService = this.#configRuntime.configService;
-    this.#accountSource =
-      options.createAccountSource?.(this.configService) ??
-      options.accountSource ??
-      new MutableAccountProviderConfigSource();
+    this.#accountSource = options.enterpriseModelPort
+      ? {
+          read: async () =>
+            createFailClosedAccountProviderConfigSnapshot(await this.configService.read()),
+          onDidChange: () => () => {},
+        }
+      : (options.createAccountSource?.(this.configService) ??
+        options.accountSource ??
+        new MutableAccountProviderConfigSource());
     this.registryService = new ProviderRegistryService({
       configSource: this.configService,
       accountSource: this.#accountSource,

@@ -105,10 +105,8 @@ export function ConversationDraftSuggestedPromptsContainer({
     registerRecommendedPromptPane(recommendationPaneId, recommendationMode);
     return () => unregisterRecommendedPromptPane(recommendationPaneId);
   }, [proactive, recommendationMode, recommendationPaneId]);
-  const recommendedItems = useMemo(
-    () => getRecommendedPromptsForPane(recommendationPaneId, recommendationMode),
-    [recommendationMode, recommendationPaneId, recommendationRevision],
-  );
+  void recommendationRevision;
+  const recommendedItems = getRecommendedPromptsForPane(recommendationPaneId, recommendationMode);
   const [closing, setClosing] = useState(false);
   const closeRecommendations = async () => {
     setClosing(true);
@@ -524,6 +522,7 @@ export function ConversationDraftSuggestedPromptsContainer({
       cancelOperation,
       finishMutation,
       intl,
+      isWebRemoteControl,
       revalidateAndPrependPlugin,
       resolution.services.pluginManagementService,
       showMutationConfirmation,

@@ -60,7 +60,7 @@ for (const mode of ["no identity", "repo identity", "author only", "committer on
         GIT_CONFIG_GLOBAL: globalConfig,
       });
       const user = "Developer <developer@example.invalid>";
-      const fallback = "ZCode <zcode@users.invalid>";
+      const fallback = "YZCode <zcode@users.invalid>";
       if (mode === "author only" || mode === "committer only") {
         const role = mode === "author only" ? "AUTHOR" : "COMMITTER";
         env[`GIT_${role}_NAME`] = "Developer";

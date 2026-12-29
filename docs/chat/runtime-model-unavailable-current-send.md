@@ -17,6 +17,10 @@ If first send later reuses that stale value, the service rejects the request wit
 
 ## Fix Shape
 
+### 企业版缺配置提示调整
+
+`model_config_missing`、`MODEL_CONFIG_MISSING`、`ModelConfigMissing` 不再渲染聊天横幅，也不保留升级或本地模型配置入口。统一通过 `shouldSuppressChatErrorBanner` 控制，使 Composer 不创建空白横幅容器或曝光事件。只按错误码判断，不因普通错误消息包含相同文字而隐藏；其他当前发送、网络、权限及企业代理错误继续显示，准入与调用校验不变。验收覆盖三种错误码、历史不可用消息的既有规则、普通错误和详情仍可见。
+
 The model selection reconciliation uses the hydrated provider snapshot as the boundary. A custom local preference is reapplied only while providers are not hydrated yet, or when the referenced provider still exists in the snapshot. If it is missing, the agent returned config options remain the source of truth.
 
 `ChatErrorBanner` suppresses `ZCODE_RUNTIME_MODEL_UNAVAILABLE` only for historical-task messages. Current session or current selection messages are rendered like other actionable chat errors.

@@ -4,7 +4,7 @@
  * ```text
  * closed ─show()─▶ denied ─重新授权─┬─ granted ──────────▶ closed（toast 已开启）
  *                    ▲              ├─ denied ───────────▶ denied
- *                    │              ├─ restart-required ─▶ restart-required ─重启 ZCode─▶ 应用重启
+ *                    │              ├─ restart-required ─▶ restart-required ─重启 YZCode─▶ 应用重启
  *                    │              └─ failed ───────────▶ denied（打开系统设置）
  *                    └─ 窗口 focus：ensureAccess 为 granted ─▶ closed（toast 已开启）
  * ```
@@ -84,7 +84,7 @@ export function useMicrophonePermissionGuide(): MicrophonePermissionGuide {
     });
   }, [platform]);
 
-  // 用户在系统设置里打开开关后回到 ZCode：检查一次，已允许就关闭浮层。
+  // 用户在系统设置里打开开关后回到 YZCode：检查一次，已允许就关闭浮层。
   const open = phase !== null;
   useEffect(() => {
     if (!open || !microphone) return;

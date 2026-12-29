@@ -678,7 +678,7 @@ function V4ComposerModelControlsImpl({
   );
   const authSessionSeq = useZCodeStoreWithDefault((state) => state.authSessionSeq, 0);
   const teamUsageScope = useMemo(
-    () => ({}),
+    () => ({ baseServices, connectionFamily, userId: user?.id, authSessionSeq }),
     [baseServices, connectionFamily, user?.id, authSessionSeq],
   );
   const contextTeamUsageSourceCacheRef = useRef<{
@@ -708,7 +708,6 @@ function V4ComposerModelControlsImpl({
         : null,
     [
       connectionAuthenticated,
-      teamUsageScope,
       contextAccountProviderAccess?.access,
       contextPlanConnection,
       entitlements,
@@ -758,7 +757,7 @@ function V4ComposerModelControlsImpl({
       // 与全局 entitlement 一起发布，底层 request key 会合并相同团队请求。
       await Promise.all([refreshCodingPlanEntitlements(options), teamEntitlement.refresh(options)]);
     },
-    [refreshCodingPlanEntitlements, teamEntitlement.refresh],
+    [refreshCodingPlanEntitlements, teamEntitlement],
   );
   const contextCodingPlanUsageProviders = useMemo(() => {
     if (contextPlanConnection.kind !== "personalCoding" || !contextCodingPlanUsageProviderId) {
@@ -816,7 +815,7 @@ function V4ComposerModelControlsImpl({
     ];
   }, [
     contextCodingPlanUsageProviderId,
-    contextCodingPlanUsageProviders.length,
+    contextCodingPlanUsageProviders,
     contextCodingPlanUsageTeamSource,
     contextPlanConnection.kind,
     entitlements,
@@ -1027,7 +1026,6 @@ function V4ComposerModelControlsImpl({
     },
     [
       configOptionsError,
-      displayProvider,
       draftMode,
       effectiveConfig?.model,
       effectiveConfig?.provider,
@@ -1035,8 +1033,6 @@ function V4ComposerModelControlsImpl({
       onSelectModel,
       modelLocked,
       modelSelectionView,
-      workspaceIdentity,
-      workspacePath,
     ],
   );
 

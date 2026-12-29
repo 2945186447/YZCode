@@ -1,0 +1,47 @@
+
+> zcode@4.3.0 architecture:check C:\Users\24531\Desktop\Aias\YZCode_go\YZCode
+> node scripts/architecture/architecture-check.mjs check "--" "--changed"
+
+architecture: FAILED
+base: merge-base upstream previous-origin/main
+violations: 37
+baseline: 0
+new: 37
+- disable-count packages/ui/src/remote-connection-flow/index.ts: 文件包含 1 条 lint disable
+- unmanaged-new-file apps/zcode-cli/packages/bootstrap/src/zcode-protocol-v4/mcp-elicitation.ts: 新文件落在未受管模块 zcode-cli；请放入 managed 模块，或用 pnpm architecture:adopt <id> --root <dir> 为它所在目录登记模块
+- unmanaged-new-file apps/zcode-cli/packages/bootstrap/src/zcode-protocol/runtime-resources.ts: 新文件落在未受管模块 zcode-cli；请放入 managed 模块，或用 pnpm architecture:adopt <id> --root <dir> 为它所在目录登记模块
+- unmanaged-new-file apps/zcode-cli/packages/bootstrap/src/zcode-protocol/saved-workflows-run.ts: 新文件落在未受管模块 zcode-cli；请放入 managed 模块，或用 pnpm architecture:adopt <id> --root <dir> 为它所在目录登记模块
+- unmanaged-new-file apps/zcode-cli/packages/cli/src/tui-prompt-handler-runtime.ts: 新文件落在未受管模块 zcode-cli；请放入 managed 模块，或用 pnpm architecture:adopt <id> --root <dir> 为它所在目录登记模块
+- unmanaged-new-file apps/zcode-cli/packages/core/src/permission/workflow-draft-path.ts: 新文件落在未受管模块 zcode-cli；请放入 managed 模块，或用 pnpm architecture:adopt <id> --root <dir> 为它所在目录登记模块
+- unmanaged-new-file apps/zcode-cli/packages/core/src/system-reminder/incoming-message.ts: 新文件落在未受管模块 zcode-cli；请放入 managed 模块，或用 pnpm architecture:adopt <id> --root <dir> 为它所在目录登记模块
+- unmanaged-new-file apps/zcode-cli/packages/core/src/tool/handlers/workflow-drafts.ts: 新文件落在未受管模块 zcode-cli；请放入 managed 模块，或用 pnpm architecture:adopt <id> --root <dir> 为它所在目录登记模块
+- unmanaged-new-file packages/desktop/src/host/startupDiskSampler.ts: 新文件落在未受管模块 desktop；请放入 managed 模块，或用 pnpm architecture:adopt <id> --root <dir> 为它所在目录登记模块
+- unmanaged-new-file packages/desktop/src/main/armsEventRedaction.ts: 新文件落在未受管模块 desktop；请放入 managed 模块，或用 pnpm architecture:adopt <id> --root <dir> 为它所在目录登记模块
+- unmanaged-new-file packages/desktop/src/main/desktopZCodeDataSizeTelemetry.ts: 新文件落在未受管模块 desktop；请放入 managed 模块，或用 pnpm architecture:adopt <id> --root <dir> 为它所在目录登记模块
+- unmanaged-new-file packages/desktop/src/main/processResourceSystemWindowAggregator.ts: 新文件落在未受管模块 desktop；请放入 managed 模块，或用 pnpm architecture:adopt <id> --root <dir> 为它所在目录登记模块
+- unmanaged-new-file packages/desktop/src/main/windowsCuaOperationIndicatorContent.ts: 新文件落在未受管模块 desktop；请放入 managed 模块，或用 pnpm architecture:adopt <id> --root <dir> 为它所在目录登记模块
+- unmanaged-new-file packages/desktop/src/main/workflowArtifactFile.ts: 新文件落在未受管模块 desktop；请放入 managed 模块，或用 pnpm architecture:adopt <id> --root <dir> 为它所在目录登记模块
+- unmanaged-new-file packages/desktop/src/main/zcodeDataSizeTelemetryState.ts: 新文件落在未受管模块 desktop；请放入 managed 模块，或用 pnpm architecture:adopt <id> --root <dir> 为它所在目录登记模块
+- unmanaged-new-file packages/desktop/src/main/zcodeDataSizeWorkerClient.ts: 新文件落在未受管模块 desktop；请放入 managed 模块，或用 pnpm architecture:adopt <id> --root <dir> 为它所在目录登记模块
+- unmanaged-new-file packages/provider/src/config/rule-data-schema.ts: 新文件落在未受管模块 provider；请放入 managed 模块，或用 pnpm architecture:adopt <id> --root <dir> 为它所在目录登记模块
+- unmanaged-new-file packages/server/src/stdioDeviceMid.ts: 新文件落在未受管模块 server；请放入 managed 模块，或用 pnpm architecture:adopt <id> --root <dir> 为它所在目录登记模块
+- unmanaged-new-file packages/services/src/file/workspaceFileIgnore.ts: 新文件落在未受管模块 services；请放入 managed 模块，或用 pnpm architecture:adopt <id> --root <dir> 为它所在目录登记模块
+- unmanaged-new-file packages/services/src/model-provider/legacyModelProviderSerialized.ts: 新文件落在未受管模块 services；请放入 managed 模块，或用 pnpm architecture:adopt <id> --root <dir> 为它所在目录登记模块
+- unmanaged-new-file packages/services/src/model-provider/legacyPersonalProviderConfigImporter.ts: 新文件落在未受管模块 services；请放入 managed 模块，或用 pnpm architecture:adopt <id> --root <dir> 为它所在目录登记模块
+- unmanaged-new-file packages/services/src/model-provider/legacyZCodeConfigProviderReader.ts: 新文件落在未受管模块 services；请放入 managed 模块，或用 pnpm architecture:adopt <id> --root <dir> 为它所在目录登记模块
+- unmanaged-new-file packages/shared/src/onboardingRecord.ts: 新文件落在未受管模块 shared；请放入 managed 模块，或用 pnpm architecture:adopt <id> --root <dir> 为它所在目录登记模块
+- unmanaged-new-file packages/shared/src/telemetryRedaction.ts: 新文件落在未受管模块 shared；请放入 managed 模块，或用 pnpm architecture:adopt <id> --root <dir> 为它所在目录登记模块
+- unmanaged-new-file packages/ui/src/app-shell/useWorkflowRunPaneSettings.ts: 新文件落在未受管模块 ui；请放入 managed 模块，或用 pnpm architecture:adopt <id> --root <dir> 为它所在目录登记模块
+- unmanaged-new-file packages/ui/src/components/workflow-timeline/WorkflowSavePopover.tsx: 新文件落在未受管模块 ui；请放入 managed 模块，或用 pnpm architecture:adopt <id> --root <dir> 为它所在目录登记模块
+- unmanaged-new-file packages/ui/src/components/workflow-timeline/workflowRunSave.ts: 新文件落在未受管模块 ui；请放入 managed 模块，或用 pnpm architecture:adopt <id> --root <dir> 为它所在目录登记模块
+- unmanaged-new-file packages/ui/src/hooks/useBotBoundGroups.ts: 新文件落在未受管模块 ui；请放入 managed 模块，或用 pnpm architecture:adopt <id> --root <dir> 为它所在目录登记模块
+- unmanaged-new-file packages/ui/src/hooks/useBotPrivateDeliveryRetry.ts: 新文件落在未受管模块 ui；请放入 managed 模块，或用 pnpm architecture:adopt <id> --root <dir> 为它所在目录登记模块
+- unmanaged-new-file packages/ui/src/hooks/useBrowserSitePermissions.ts: 新文件落在未受管模块 ui；请放入 managed 模块，或用 pnpm architecture:adopt <id> --root <dir> 为它所在目录登记模块
+- unmanaged-new-file packages/ui/src/lib/chatErrorAttribution.ts: 新文件落在未受管模块 ui；请放入 managed 模块，或用 pnpm architecture:adopt <id> --root <dir> 为它所在目录登记模块
+- unmanaged-new-file packages/ui/src/lib/desktopUpdateMenu.ts: 新文件落在未受管模块 ui；请放入 managed 模块，或用 pnpm architecture:adopt <id> --root <dir> 为它所在目录登记模块
+- unmanaged-new-file packages/ui/src/lib/workflowRunAckStore.ts: 新文件落在未受管模块 ui；请放入 managed 模块，或用 pnpm architecture:adopt <id> --root <dir> 为它所在目录登记模块
+- unmanaged-new-file packages/ui/src/store/workflowRunSavedStore.ts: 新文件落在未受管模块 ui；请放入 managed 模块，或用 pnpm architecture:adopt <id> --root <dir> 为它所在目录登记模块
+- unmanaged-new-file packages/ui/src/v4/officeSuggestedPrompts.ts: 新文件落在未受管模块 ui；请放入 managed 模块，或用 pnpm architecture:adopt <id> --root <dir> 为它所在目录登记模块
+- unmanaged-new-file packages/ui/src/v4/telemetry/useSessionOpenArmsTelemetry.ts: 新文件落在未受管模块 ui；请放入 managed 模块，或用 pnpm architecture:adopt <id> --root <dir> 为它所在目录登记模块
+- unmanaged-new-file packages/ui/src/workspace-file-search/useWorkspaceFileSearchFilter.ts: 新文件落在未受管模块 ui；请放入 managed 模块，或用 pnpm architecture:adopt <id> --root <dir> 为它所在目录登记模块
+ ELIFECYCLE  Command failed with exit code 1.

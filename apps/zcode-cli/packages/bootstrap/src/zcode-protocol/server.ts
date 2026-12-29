@@ -70,10 +70,6 @@ import {
 import { listChildProcesses } from "./process-child-processes.js";
 import { ProtocolRuntimeResources } from "./runtime-resources.js";
 import {
-  ConversationInputPredictionHandler,
-  createInputPredictionSessionLoader,
-} from "./input-prediction-handler.js";
-import {
   readWorkspacePresentation,
   testProviderModelConnectivity,
 } from "./workspace-model-runtime.js";
@@ -323,7 +319,6 @@ export class ZCodeProtocolAgentServer {
   private readonly pendingClientRequests = new Map<string, PendingClientRequest<unknown>>();
   private readonly pluginOperationControllers = new Map<string, AbortController>();
   private readonly workspaceGenerateTextControllers = new Map<string, AbortController>();
-  private readonly inputPrediction: ConversationInputPredictionHandler;
   /**
    * subscribe initial frame 按 JSON-RPC request id 隔离。connection 必须先 take，
    * 再写 response line，最后按数组顺序写 notification，不能靠 microtask 猜时序。
@@ -375,13 +370,6 @@ export class ZCodeProtocolAgentServer {
     };
     // v4 通道：gateway 闭包持有 context 做帧出口与命令副作用，构造完立即挂回。
     this.context.v4Gateway = createConversationV4Gateway(this.context);
-    this.inputPrediction = new ConversationInputPredictionHandler({
-      loadSession: createInputPredictionSessionLoader({
-        sessions: this.context.sessions,
-        sessionStore: resolvedDeps.sessionStore,
-      }),
-      logger: this.logger,
-    });
     this.browserControlPort = createProtocolBrowserControlBroker(this.context);
     const sessionResidentTargetCount =
       deps.sessionResidentPoolOptions?.targetCount ?? deps.sessionResidentTargetCount;
@@ -476,7 +464,7 @@ export class ZCodeProtocolAgentServer {
     for (const record of this.context.sessions.values()) {
       try {
         record.app.runtime.stopActiveForegroundExecution?.({
-          reason: "ZCode Protocol owner disconnected",
+          reason: "YZCode Protocol owner disconnected",
         });
       } catch (cause) {
         this.logger?.warn("Failed to stop foreground execution after protocol disconnect", {
@@ -490,7 +478,6 @@ export class ZCodeProtocolAgentServer {
       controller.abort(error);
     }
     this.workspaceGenerateTextControllers.clear();
-    this.inputPrediction.dispose(error);
     for (const controller of this.pluginOperationControllers.values()) {
       controller.abort(error);
     }
@@ -505,7 +492,7 @@ export class ZCodeProtocolAgentServer {
     this.shutdownPromise = shutdown.promise;
     const closingResources = this.runtimeResources.close();
     const closingSessions: Promise<void>[] = [];
-    const error = new Error("ZCode Protocol runtime stopping");
+    const error = new Error("YZCode Protocol runtime stopping");
     this.disconnectClient(error);
     this.messageSink = undefined;
     this.clearPostResponseMessages();
@@ -586,7 +573,7 @@ export class ZCodeProtocolAgentServer {
         if (control.success) this.networkCapture.setCaptureId(control.data.captureId);
         return undefined;
       }
-      this.logger?.debug("ZCode Protocol notification ignored", {
+      this.logger?.debug("YZCode Protocol notification ignored", {
         event: "zcode_protocol.notification.ignored",
         method: message.method,
         module: "bootstrap.zcode_protocol",
@@ -709,9 +696,6 @@ export class ZCodeProtocolAgentServer {
       // ── 行分页 query（独立分支，便于与帧分派改动合并）──
       case V4_METHODS.conversationRowsRange:
         return await this.requireV4Gateway().rowsRange(request.params);
-      // 手机输入预测：只读、无状态；同会话新请求替代旧请求。
-      case V4_METHODS.conversationInputPrediction:
-        return await this.inputPrediction.handle(request.params);
       case V4_METHODS.conversationPlans:
         return await this.requireV4Gateway().plans(request.params);
       case V4_METHODS.backgroundBashOutput:
@@ -759,10 +743,6 @@ export class ZCodeProtocolAgentServer {
         return {};
       case V4_METHODS.attachmentRead:
         return await this.requireV4Gateway().attachmentRead(request.params);
-      case V4_METHODS.conversationAttachmentRead:
-        return await this.requireV4Gateway().conversationAttachmentRead(request.params);
-      case V4_METHODS.conversationAttachmentStat:
-        return await this.requireV4Gateway().conversationAttachmentStat(request.params);
       case V4_METHODS.attachmentPreviewSource:
         return await this.requireV4Gateway().attachmentPreviewSource(request.params);
       // ── usage query（additive）：与旧 usage/stats、session/usage 同一数据访问
@@ -1139,7 +1119,7 @@ export class ZCodeProtocolAgentServer {
     if (!this.messageSink) {
       throw new ProtocolRequestError(
         PROTOCOL_CLIENT_REQUEST_ERROR_CODES.noClientAttached,
-        `No ZCode Protocol client is attached for ${method}`,
+        `No YZCode Protocol client is attached for ${method}`,
       );
     }
 

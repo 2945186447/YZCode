@@ -23,6 +23,6 @@ export async function refreshRootProviderState(
 export function useRootProviderStateRefresh(services: IServiceAccessor) {
   return useCallback(
     () => refreshRootProviderState(services),
-    [services.providerSettingsService],
+    [services],
   );
 }

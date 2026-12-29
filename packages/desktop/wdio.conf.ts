@@ -10,7 +10,6 @@ import {
   writeEmptyPreinstalledToolsCatalog,
 } from "#e2e/helpers/preinstalled-tools-fixture";
 import { seedSidebarRichContentFixture } from "./test/e2e/helpers/sidebar-rich-content-fixture.js";
-import { createConversationShareMockRoute } from "./test/e2e/helpers/conversation-share-mock-route.js";
 import { prepareTtftOtlpFixture } from "./test/e2e/helpers/ttft-otlp-fixture.js";
 import { resolveWindowsE2EMobileBrowserExecutable } from "./test/e2e/helpers/e2e-mobile-browser-executable.js";
 import {
@@ -143,7 +142,6 @@ import {
 } from "./test/e2e/helpers/official-plugin-cache-prewarm.js";
 import { getE2EProviderEndpointEnv } from "#e2e/helpers/e2e-provider-endpoint";
 import { prepareOAuthCompletionRaceFixture } from "./test/e2e/helpers/oauth-completion-race-fixture.js";
-import { prepareWebRemoteControlAuthGateFixture } from "./test/e2e/helpers/web-remote-control-auth-gate-fixture.js";
 import { prepareAccessToken401Fixture } from "./test/e2e/helpers/access-token-401-fixture.js";
 import { prepareVoiceInputFixture } from "./test/e2e/helpers/asr-mock-server.js";
 import { prepareFeedbackApiFixture } from "./test/e2e/helpers/feedback-api-mock-server.js";
@@ -259,7 +257,7 @@ import {
 import { seedTurnNavigatorHistory } from "./test/e2e/helpers/turn-navigator-history-fixture.js";
 import { seedSessionHistoryFirstFixture } from "./test/e2e/helpers/session-history-first-fixture.js";
 import { seedTaskIndexRowAuthorityFixture } from "./test/e2e/helpers/task-list-row-authority-fixture.js";
-import { seedDeleteAllArchivedTasksFixture } from "./test/e2e/helpers/delete-all-archived-tasks-fixture.js";
+
 import { seedTaskTitleMarqueeFixture } from "./test/e2e/helpers/task-title-marquee-fixture.js";
 import { seedAppUsageE2EFixture } from "./test/e2e/helpers/usage-stats-app-usage-fixture.js";
 
@@ -290,8 +288,8 @@ const E2E_HOME_DIR = resolve(
 const E2E_PACKAGED_APP_BINARY_PATH = process.env.ZCODE_E2E_PACKAGED_APP_PATH?.trim()
   ? resolve(process.env.ZCODE_E2E_PACKAGED_APP_PATH)
   : null;
-// 目录隔离已回滚：所有 Desktop E2E 继续使用历史 ~/.zcode 布局。
-const E2E_STORAGE_ROOT = resolve(E2E_HOME_DIR, ".zcode");
+// 目录隔离已回滚：所有 Desktop E2E 继续使用历史 ~/.yzcode 布局。
+const E2E_STORAGE_ROOT = resolve(E2E_HOME_DIR, ".yzcode");
 const E2E_APP_CONFIG_DIR = resolve(E2E_STORAGE_ROOT, "v2");
 const E2E_APP_SETTINGS_FILE = resolve(E2E_APP_CONFIG_DIR, "setting.json");
 const E2E_APP_CREDENTIALS_FILE = resolve(E2E_APP_CONFIG_DIR, "credentials.json");
@@ -473,7 +471,7 @@ const codingPlanDefaultDataPlaneResponse = createCodingPlanDataPlaneResponse(nul
 const E2E_AUTH_PROVIDER_ID = "zai";
 const E2E_AUTH_TOKEN = "e2e-oauth-token";
 const E2E_USER_PROFILE = {
-  displayName: "ZCode E2E",
+  displayName: "YZCode E2E",
   id: "zcode-e2e-user",
   username: "zcode-e2e-user",
 };
@@ -705,10 +703,10 @@ process.env.USERPROFILE = E2E_HOME_DIR;
 process.env.ZCODE_E2E_HOME_DIR = E2E_HOME_DIR;
 process.env.ZCODE_E2E_RUN_ID = E2E_RUN_ID;
 process.env.ZCODE_DATA_BASE_DIR = E2E_HOME_DIR;
-process.env.ZCODE_DESKTOP_APPLICATION_NAME = "ZCode E2E";
+process.env.ZCODE_DESKTOP_APPLICATION_NAME = "YZCode E2E";
 process.env.ZCODE_DESKTOP_HOME_DIR = E2E_HOME_DIR;
 process.env.ZCODE_DESKTOP_USE_ELECTRON_DEFAULT_USER_DATA = "1";
-// 修复原因：从 ZCode 客户端拉起的 shell 里带有应用自身环境（ZCODE_ENV=production、
+// 修复原因：从 YZCode 客户端拉起的 shell 里带有应用自身环境（ZCODE_ENV=production、
 // ZCODE_BASE_URL=https://zcode.z.ai）。它们会被 onPrepare 的 agent 构建读走并固化进产物，
 // 让 E2E 打到生产域、忽略 settings 里的 endpoint，fixture mock server 收不到请求。
 // 桌面包的归一在 ensure-e2e-desktop-build 内完成，这里保证 WDIO 侧构建链路一致。
@@ -718,7 +716,7 @@ delete process.env.ZCODE_RUNTIME_ENV;
 // Bugfix: renderer E2E store bridge 只能由 WDIO 进程显式打开，避免 ZCODE_ENV=test 的产品测试环境暴露全局可变 store。
 process.env.VITE_ZCODE_E2E_STORE_BRIDGE = "1";
 // Bugfix: e2e session 由 Chromedriver 管理调试端口；禁用主进程开发态固定的 9229，
-// 避免和本机已打开的 ZCode Dev 冲突后出现空白窗口并卡在 session 创建阶段。
+// 避免和本机已打开的 YZCode 冲突后出现空白窗口并卡在 session 创建阶段。
 process.env.ZCODE_DISABLE_FIXED_REMOTE_DEBUGGING_PORT = "1";
 // 修复原因：Windows CI runner 未安装 Chrome，手机 Web 用例的 `channel: "chrome"` 启动失败；
 // 未显式配置时回退到本机 Chrome/Edge，worker 继承该变量后各 spec 无需单独处理。
@@ -741,7 +739,6 @@ let dynamicWorkflowConfigMockServer: DynamicWorkflowConfigMockServer | null = nu
 let clientScenesMockServer: ClientScenesMockServer | null = null;
 let stopOAuthCompletionRaceFixture: (() => Promise<void>) | null = null;
 let stopTtftOtlpFixture: (() => Promise<void>) | null = null;
-let stopWebRemoteControlAuthGateFixture: (() => Promise<void>) | null = null;
 let stopAccessToken401Fixture: (() => Promise<void>) | null = null;
 let stopVoiceInputFixture: (() => Promise<void>) | null = null;
 let stopFeedbackApiFixture: (() => Promise<void>) | null = null;
@@ -963,7 +960,7 @@ function readE2EProviderPresetName(): E2EProviderPresetName {
   );
 }
 
-function resolveActiveE2EProviderEnv(specs: string[] = configuredE2ESpecs) {
+function resolveActiveE2EProviderEnv(_specs: string[] = configuredE2ESpecs) {
   return {
     providerId: e2eProviderPreset.providerId,
     providerName: e2eProviderPreset.providerName,
@@ -1291,7 +1288,7 @@ function prepareZCodeAgentServer(): boolean {
     // 会并发覆盖同一 dist 目录。跳过时仍校验入口，避免旧或缺失产物静默启动。
     console.log("[e2e] ZCODE_E2E_SKIP_AGENT_BUILD=1, skipping agent build");
     if (!existsSync(ZCODE_CLI_ENTRYPOINT)) {
-      throw new Error(`ZCode CLI entrypoint not found: ${ZCODE_CLI_ENTRYPOINT}`);
+      throw new Error(`YZCode CLI entrypoint not found: ${ZCODE_CLI_ENTRYPOINT}`);
     }
     configureZCodeAgentServerEnv();
     return false;
@@ -1299,7 +1296,7 @@ function prepareZCodeAgentServer(): boolean {
 
   // Bugfix: e2e 还在找仓库外的旧原生 zcode-agent binary，并调用已经删除的
   // `build:agent-exe`。当前桌面端统一通过 zcode-cli 的 app-server JS bundle
-  // 暴露 ZCode Protocol，这里复用正式开发入口的构建脚本，之后由 bundled resolver
+  // 暴露 YZCode Protocol，这里复用正式开发入口的构建脚本，之后由 bundled resolver
   // 选择已校验的 bundle，保留存储准备能力和正式桌面启动契约。
   execFileSync(process.execPath, [BUILD_DESKTOP_AGENT_SCRIPT], {
     cwd: REPO_ROOT,
@@ -1308,7 +1305,7 @@ function prepareZCodeAgentServer(): boolean {
   });
 
   if (!existsSync(ZCODE_CLI_ENTRYPOINT)) {
-    throw new Error(`ZCode CLI entrypoint not found: ${ZCODE_CLI_ENTRYPOINT}`);
+    throw new Error(`YZCode CLI entrypoint not found: ${ZCODE_CLI_ENTRYPOINT}`);
   }
 
   configureZCodeAgentServerEnv();
@@ -1527,9 +1524,7 @@ async function startCodingPlanTeamMockIfNeeded(specs: string[] = []) {
     path: string;
     query: Record<string, string>;
   }> = [];
-  const shareMockRoute = await createConversationShareMockRoute();
   codingPlanTeamMockServer = createServer(async (request, response) => {
-    if (await shareMockRoute(request, response)) return;
     const url = new URL(request.url ?? "/", "http://127.0.0.1");
     if (offPeakTeamGateway && url.pathname.startsWith("/api/v1/off-peak/")) {
       const chunks: Buffer[] = [];
@@ -2992,7 +2987,7 @@ async function materializeOffPeakMockZCodeBuiltinProviderConfig(
       (rule) => rule.providerId === providerId,
     )?.config;
     if (!offPeakProvider?.api) {
-      throw new Error(`ZCode Built-in Config 缺少 ${providerId}.api`);
+      throw new Error(`YZCode Built-in Config 缺少 ${providerId}.api`);
     }
     offPeakProvider.api.baseUrl = `http://127.0.0.1:${port}/api/v1/off-peak/anthropic`;
     // 原闲时 fixture 的单模型白名单应迁到当前 Built-in 输入，不能继续依赖已退役的
@@ -3139,7 +3134,7 @@ async function armCurrentElectronAppQuit(stage: string) {
     const result = (await browser.electron.execute((electron) => {
       const currentAppPid = process.pid;
       const appName = electron.app.getName();
-      if (appName !== "ZCode E2E") {
+      if (appName !== "YZCode E2E") {
         return {
           appName,
           appPid: currentAppPid,
@@ -3646,14 +3641,14 @@ async function resetE2EHome(specs: string[] = []) {
     await seedSidebarRichContentFixture({
       cliEntryPoint: ZCODE_CLI_ENTRYPOINT,
       e2eHomeDir: E2E_HOME_DIR,
-      workspacePath: resolve(E2E_HOME_DIR, "ZCodeProject"),
+      workspacePath: resolve(E2E_HOME_DIR, "YZCodeProject"),
     });
   }
   if (specs.some((spec) => spec.endsWith("conversation-session-v4-turn-navigator.test.ts"))) {
     await seedTurnNavigatorHistory({
       cliEntryPoint: ZCODE_CLI_ENTRYPOINT,
       e2eHomeDir: E2E_HOME_DIR,
-      workspacePath: resolve(E2E_HOME_DIR, "ZCodeProject"),
+      workspacePath: resolve(E2E_HOME_DIR, "YZCodeProject"),
     });
   }
   if (usesProviderReadinessColdStartFixture(specs) || usesGitReviewEntryFixture(specs)) {
@@ -3662,7 +3657,7 @@ async function resetE2EHome(specs: string[] = []) {
     await seedProviderReadinessHistoryFixture({
       cliEntryPoint: ZCODE_CLI_ENTRYPOINT,
       e2eHomeDir: E2E_HOME_DIR,
-      workspacePath: resolve(E2E_HOME_DIR, "ZCodeProject"),
+      workspacePath: resolve(E2E_HOME_DIR, "YZCodeProject"),
     });
   }
   if (usesTaskIndexRowAuthorityFixture(specs)) {
@@ -3671,21 +3666,21 @@ async function resetE2EHome(specs: string[] = []) {
     await seedTaskIndexRowAuthorityFixture({
       cliEntryPoint: ZCODE_CLI_ENTRYPOINT,
       e2eHomeDir: E2E_HOME_DIR,
-      workspacePath: resolve(E2E_HOME_DIR, "ZCodeProject"),
+      workspacePath: resolve(E2E_HOME_DIR, "YZCodeProject"),
     });
   }
   if (specs.some((spec) => spec.includes(TASK_TITLE_MARQUEE_SPEC))) {
     await seedTaskTitleMarqueeFixture({
       cliEntryPoint: ZCODE_CLI_ENTRYPOINT,
       e2eHomeDir: E2E_HOME_DIR,
-      workspacePath: resolve(E2E_HOME_DIR, "ZCodeProject"),
+      workspacePath: resolve(E2E_HOME_DIR, "YZCodeProject"),
     });
   }
   if (specs.some((spec) => spec.includes("usage-stats-app-usage.test.ts"))) {
     await seedAppUsageE2EFixture({
       cliEntryPoint: ZCODE_CLI_ENTRYPOINT,
       e2eHomeDir: E2E_HOME_DIR,
-      workspacePath: resolve(E2E_HOME_DIR, "ZCodeProject"),
+      workspacePath: resolve(E2E_HOME_DIR, "YZCodeProject"),
     });
   }
   seedE2EWorkerModelStreamConfig(specs);
@@ -3706,7 +3701,7 @@ async function resetE2EHome(specs: string[] = []) {
     await seedSessionHistoryFirstFixture({
       cliEntryPoint: ZCODE_CLI_ENTRYPOINT,
       e2eHomeDir: E2E_HOME_DIR,
-      workspacePath: resolve(E2E_HOME_DIR, "ZCodeProject"),
+      workspacePath: resolve(E2E_HOME_DIR, "YZCodeProject"),
       providerId: e2eProviderPreset.providerId,
       modelId: e2eProviderPreset.model,
       thoughtLevel: readE2EThoughtLevel(),
@@ -3783,9 +3778,9 @@ function seedE2EPluginCdnZipMarketplace(specs: string[] = []) {
 }
 
 // 把插件 MCP skill lifecycle spec 需要的 installed_plugins.json 写到
-// `~/.zcode/cli/plugins/installed_plugins.json`；仅在 spec 命中且 state != not-installed
-// 时执行。注意 storageRoot 在 agent 视角是 `<home>/.zcode`，而 pluginStorageRoot
-// 是 `<home>/.zcode/cli/plugins`，installed_plugins.json 必须落在后者下面才会被
+// `~/.yzcode/cli/plugins/installed_plugins.json`；仅在 spec 命中且 state != not-installed
+// 时执行。注意 storageRoot 在 agent 视角是 `<home>/.yzcode`，而 pluginStorageRoot
+// 是 `<home>/.yzcode/cli/plugins`，installed_plugins.json 必须落在后者下面才会被
 // bootstrap 的 `listInstalledPluginRecords(pluginStorageRoot)` 读到（见
 // `apps/zcode-cli/packages/adapters/src/plugins/marketplace.ts:347`）。
 function seedE2EPluginMcpSkillInstalledPlugins(specs: string[] = []) {
@@ -3803,7 +3798,7 @@ function seedE2EPluginMcpSkillInstalledPlugins(specs: string[] = []) {
     '"__INSTALL_PATH__"',
     JSON.stringify(pluginRoot),
   );
-  // pluginStorageRoot = <home>/.zcode/cli/plugins
+  // pluginStorageRoot = <home>/.yzcode/cli/plugins
   const targetDir = resolve(E2E_STORAGE_ROOT, "cli/plugins");
   mkdirSync(targetDir, { recursive: true });
   writeFileSync(resolve(targetDir, "installed_plugins.json"), template, "utf-8");
@@ -3818,12 +3813,12 @@ function seedE2EGitCommitDialogWorkspace(specs: string[] = []) {
     return;
   }
 
-  const workspacePath = resolve(E2E_HOME_DIR, "ZCodeProject");
+  const workspacePath = resolve(E2E_HOME_DIR, "YZCodeProject");
   mkdirSync(resolve(workspacePath, "src"), { recursive: true });
   writeFileSync(resolve(workspacePath, "README.md"), "Git commit dialog E2E workspace\n", "utf-8");
   runGitE2ECommand(workspacePath, ["init"]);
   runGitE2ECommand(workspacePath, ["checkout", "-B", "main"]);
-  runGitE2ECommand(workspacePath, ["config", "user.name", "ZCode E2E"]);
+  runGitE2ECommand(workspacePath, ["config", "user.name", "YZCode E2E"]);
   runGitE2ECommand(workspacePath, ["config", "user.email", "zcode-e2e@example.com"]);
   runGitE2ECommand(workspacePath, ["add", "README.md"]);
   runGitE2ECommand(workspacePath, ["commit", "-m", "chore: seed git commit dialog e2e"]);
@@ -3855,7 +3850,7 @@ function seedE2EStartupState(specs: string[] = []) {
   const useFreshConversationWorkspace = specs.some((spec) =>
     spec.includes("conversation-session-conversation-workspace.test.ts"),
   );
-  const legacyDefaultProjectPath = resolve(E2E_HOME_DIR, "ZCodeProject");
+  const legacyDefaultProjectPath = resolve(E2E_HOME_DIR, "YZCodeProject");
   const agentWarmupFixture = AGENT_WARMUP_FIXTURE_SPECS.some((marker) =>
     workerSpecsContain(specs, marker),
   );
@@ -3972,7 +3967,7 @@ function seedE2EStartupState(specs: string[] = []) {
       providerReadinessColdStartFixture ||
         workerSpecsContain(specs, "oauth-login-failure-cancel.test.ts")
         ? {}
-        : // Bug 根因：I20 不验证账号登录，却播种假 ZCode JWT；带账号身份的旁路请求
+        : // Bug 根因：I20 不验证账号登录，却播种假 YZCode JWT；带账号身份的旁路请求
           // 会把它发往真实控制面，401 随后弹出登录过期对话框并遮挡目标交互。
           // 该 case 只保留本地 Provider 回放，不注入无关账号身份。
           builtInSubagentModelOverridesSpec
@@ -4046,7 +4041,7 @@ function usesGitReviewEntryFixture(specs: string[] = []) {
 async function seedE2EGitReviewEntryWorkspace(specs: string[] = []) {
   if (!usesGitReviewEntryFixture(specs)) return;
 
-  const workspacePath = resolve(E2E_HOME_DIR, "ZCodeProject");
+  const workspacePath = resolve(E2E_HOME_DIR, "YZCodeProject");
   const caseRoot = resolve(workspacePath, ".zcode-e2e/conversation-session-git-review-entry");
   await mkdir(caseRoot, { recursive: true });
   await runGitReviewEntryCommand(workspacePath, ["init"]);
@@ -4185,7 +4180,7 @@ function resolvePluginMcpSkillState(
 
 // 状态 A 不需要写任何文件；B/C 才落 fixture。
 // 这一段必须在 `seedUpstreamE2EModelConfig` 之后调用，因为它要 patch
-// 我们刚写好的 `~/.zcode/cli/config.json`，把 `plugins.enabledPlugins[id]`
+// 我们刚写好的 `~/.yzcode/cli/config.json`，把 `plugins.enabledPlugins[id]`
 // 置为 false 以表达"已安装但关闭"。
 function seedE2EPluginMcpSkillState(specs: string[] = []) {
   const state = resolvePluginMcpSkillState(specs);
@@ -4235,12 +4230,12 @@ async function seedE2EWorkspacePluginState(specs: string[] = []) {
   const state = resolvePluginMcpSkillState(specs);
   if (!state?.startsWith("workspace-")) return;
 
-  const workspacePath = resolve(E2E_HOME_DIR, "ZCodeProject");
+  const workspacePath = resolve(E2E_HOME_DIR, "YZCodeProject");
   const userConfigPath = resolve(E2E_CLI_CONFIG_DIR, "config.json");
-  const workspaceConfigPath = resolve(workspacePath, ".zcode", "config.json");
+  const workspaceConfigPath = resolve(workspacePath, ".yzcode", "config.json");
   const pluginId = "e2e-plugin-mcp-ping@e2e-fixture";
   const pluginRoot = resolve(DESKTOP_DIR, "test/e2e/fixtures/plugin-mcp-skill/e2e-plugin-mcp-ping");
-  await mkdir(resolve(workspacePath, ".zcode"), { recursive: true });
+  await mkdir(resolve(workspacePath, ".yzcode"), { recursive: true });
   const userConfig = await readOptionalE2ECliConfig(userConfigPath);
   const userPlugins = (userConfig.plugins as Record<string, unknown> | undefined) ?? {};
   const userEnabledPlugins =
@@ -4305,7 +4300,7 @@ async function seedE2EBuiltinWorkspacePluginDisable(specs: string[] = []) {
   }
 
   const pluginId = "skill-creator@zcode-plugins-official";
-  const workspaceA = resolve(E2E_HOME_DIR, "ZCodeProject");
+  const workspaceA = resolve(E2E_HOME_DIR, "YZCodeProject");
   const workspaceB = resolve(E2E_HOME_DIR, "WorkspaceB");
   const userConfig = await readOptionalE2ECliConfig(E2E_CLI_CONFIG_FILE);
   const userPlugins = (userConfig.plugins as Record<string, unknown> | undefined) ?? {};
@@ -4320,10 +4315,10 @@ async function seedE2EBuiltinWorkspacePluginDisable(specs: string[] = []) {
   await mkdir(E2E_CLI_CONFIG_DIR, { recursive: true });
   await writeFile(E2E_CLI_CONFIG_FILE, `${JSON.stringify(userConfig, null, 2)}\n`, "utf-8");
 
-  await mkdir(resolve(workspaceA, ".zcode"), { recursive: true });
+  await mkdir(resolve(workspaceA, ".yzcode"), { recursive: true });
   await mkdir(workspaceB, { recursive: true });
   await writeFile(
-    resolve(workspaceA, ".zcode", "config.json"),
+    resolve(workspaceA, ".yzcode", "config.json"),
     `${JSON.stringify(
       {
         plugins: {
@@ -4829,7 +4824,7 @@ This child must fail before sending a provider request when the Team scope is un
 
   for (const agentsDir of [E2E_USER_AGENTS_DIR, E2E_CLI_AGENTS_DIR]) {
     // 修复原因：CLI runtime 从 storageRoot/agents 加载用户 subagent profile，
-    // 而设置页/历史路径曾使用 .zcode/cli/agents。双写只作用于本复现 spec，
+    // 而设置页/历史路径曾使用 .yzcode/cli/agents。双写只作用于本复现 spec，
     // 避免路径差异让 case 停在 agent type not found，而不是 provider registry 缺失。
     mkdirSync(agentsDir, { recursive: true });
     for (const profile of profileEntries) {
@@ -5085,9 +5080,6 @@ function resolveMochaTimeout(specs: string[]): number {
               spec.endsWith("conversation-session-remote-sidebar-menus.test.ts") ||
               spec.endsWith("conversation-session-ssh-probe-validation.test.ts") ||
               spec.endsWith("conversation-session-remote-restart-stale-daemon-ssh.test.ts") ||
-              spec.endsWith("conversation-session-web-remote-project-directory.test.ts") ||
-              spec.endsWith("conversation-session-web-remote-unread.test.ts") ||
-              spec.endsWith("conversation-session-web-remote-unread-ssh.test.ts") ||
               spec.endsWith("conversation-session-r3-ui-pairwise.test.ts") ||
               spec.endsWith("conversation-session-remote-accessibility.test.ts") ||
               spec.endsWith("conversation-session-project-settings-return.test.ts") ||
@@ -5101,8 +5093,6 @@ function resolveMochaTimeout(specs: string[]): number {
               spec.endsWith("conversation-session-ssh-unsupported-target-errors-openssh.test.ts") ||
               spec.endsWith("conversation-session-remote-shared-root-peer-host-ssh.test.ts") ||
               spec.endsWith("conversation-session-remote-server-root-replaced-ssh.test.ts") ||
-              spec.endsWith("conversation-session-web-remote-terminal.test.ts") ||
-              spec.endsWith("conversation-session-web-remote-terminal-ssh.test.ts") ||
               spec.endsWith(
                 "conversation-session-rpn-18-concurrent-remote-task-navigation.test.ts",
               ) ||
@@ -5309,7 +5299,7 @@ export const config: WebdriverIO.Config = {
     ZCODE_DATA_BASE_DIR: E2E_HOME_DIR,
     ZCODE_BUILTIN_PROVIDER_CONFIG_FILE:
       INITIAL_ZCODE_BUILTIN_PROVIDER_CONFIG_FILE ?? E2E_DEFAULT_ZCODE_BUILTIN_PROVIDER_CONFIG_FILE,
-    ZCODE_DESKTOP_APPLICATION_NAME: "ZCode E2E",
+    ZCODE_DESKTOP_APPLICATION_NAME: "YZCode E2E",
     ZCODE_DESKTOP_HOME_DIR: E2E_HOME_DIR,
     ZCODE_DESKTOP_USE_ELECTRON_DEFAULT_USER_DATA: "1",
     ZCODE_DISABLE_FIXED_REMOTE_DEBUGGING_PORT: "1",
@@ -5462,7 +5452,7 @@ export const config: WebdriverIO.Config = {
         await cleanupE2EDirectory("onPrepare", E2E_CHROMIUM_USER_DATA_ROOT_DIR, true);
         // Bug 根因：beforeSession 发生在 WDIO worker 内，而 Electron/ChromeDriver
         // 启动链继承的是 launcher 派生 worker 时的环境。reset mock 若到 worker 才启动，
-        // Main -> Host 会继续请求真实 ZCode 域名；因此与 upgrade mock 一样在派发 worker
+        // Main -> Host 会继续请求真实 YZCode 域名；因此与 upgrade mock 一样在派发 worker
         // 前启动，并通过环境把同一个动态端口传给 Electron 和测试控制端。
         await startCodingPlanTeamMockIfNeeded(configuredE2ESpecs);
         if (codingPlanTeamMockBaseUrl) {
@@ -5601,7 +5591,7 @@ export const config: WebdriverIO.Config = {
     if (specs.some((spec) => spec.includes(PLUGIN_NO_GIT_GITHUB_ARCHIVE_SPEC))) {
       _config.connectionRetryTimeout = Math.max(_config.connectionRetryTimeout ?? 0, 300_000);
     }
-    // Bugfix: 现有 e2e 会读写 ~/.zcode/v2；如果多个 spec 复用真实 HOME，
+    // Bugfix: 现有 e2e 会读写 ~/.yzcode/v2；如果多个 spec 复用真实 HOME，
     // 上一个 spec 的凭据、最近项目和 localStorage 会串到下一个 spec，
     // 既污染开发者本机数据，也让“首次启动”类断言变得随机。
     // 这里为 e2e 单独准备隔离 HOME，并在每个 session 启动前重置，保证每个 spec 都从干净环境开始。
@@ -5821,23 +5811,17 @@ export const config: WebdriverIO.Config = {
         });
         stopVoiceInputFixture = await prepareVoiceInputFixture(specs);
         stopFeedbackApiFixture = await prepareFeedbackApiFixture(specs);
-        stopWebRemoteControlAuthGateFixture = await prepareWebRemoteControlAuthGateFixture({
-          specs,
-          credentialsFile: E2E_APP_CREDENTIALS_FILE,
-          settingsFile: E2E_APP_SETTINGS_FILE,
-          workspacePath: resolve(E2E_HOME_DIR, "ZCodeProject"),
-        });
         stopOfficialMcpAuthRoutingFixture = await prepareOfficialMcpAuthRoutingFixture({
           specs,
           credentialsFile: E2E_APP_CREDENTIALS_FILE,
           settingsFile: E2E_APP_SETTINGS_FILE,
-          workspacePath: resolve(E2E_HOME_DIR, "ZCodeProject"),
+          workspacePath: resolve(E2E_HOME_DIR, "YZCodeProject"),
         });
         stopMcpFailureGuidanceFixture = await prepareMcpFailureGuidanceFixture({
           specs,
           credentialsFile: E2E_APP_CREDENTIALS_FILE,
           settingsFile: E2E_APP_SETTINGS_FILE,
-          workspacePath: resolve(E2E_HOME_DIR, "ZCodeProject"),
+          workspacePath: resolve(E2E_HOME_DIR, "YZCodeProject"),
         });
         // resetHome 之后、Electron 启动之前安装，Main -> Host -> Agent 才会同时继承
         // case-owned PATH；其他 spec 由 helper 保持 no-op。
@@ -5986,8 +5970,6 @@ export const config: WebdriverIO.Config = {
           stopOAuthCompletionRaceFixture = null;
           await stopTtftOtlpFixture?.();
           stopTtftOtlpFixture = null;
-          await stopWebRemoteControlAuthGateFixture?.();
-          stopWebRemoteControlAuthGateFixture = null;
           await stopAccessToken401Fixture?.();
           stopAccessToken401Fixture = null;
           await stopVoiceInputFixture?.();
@@ -6081,8 +6063,6 @@ export const config: WebdriverIO.Config = {
           await stopClientScenesE2EMock();
           await stopOAuthCompletionRaceFixture?.();
           stopOAuthCompletionRaceFixture = null;
-          await stopWebRemoteControlAuthGateFixture?.();
-          stopWebRemoteControlAuthGateFixture = null;
           await stopAccessToken401Fixture?.();
           stopAccessToken401Fixture = null;
           await stopVoiceInputFixture?.();

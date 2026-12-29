@@ -1,11 +1,15 @@
 import { z } from "zod";
 import { modelSelectionSchema, type ModelSelection } from "./model-selection.js";
 import type { AgentPermissionMode } from "./subagents-types.js";
+import { agentProfileDirectorySchema } from "./enterprise-auth/contract.js";
 
-export type AgentProfileSource = "built-in" | "project" | "user";
+export type AgentProfileSource = "built-in" | "project" | "user" | "enterprise";
 export type AgentMemoryScope = "user" | "project" | "local";
 
 export interface AgentProfile {
+  unavailableReason?: string;
+  enterprisePolicy?: z.infer<typeof agentProfileDirectorySchema>;
+  enterpriseEmployeeId?: string;
   background?: boolean;
   color?: "red" | "blue" | "green" | "yellow" | "purple" | "orange" | "pink" | "cyan";
   description: string;
@@ -15,7 +19,7 @@ export interface AgentProfile {
   mcpServers?: readonly string[];
   memory?: AgentMemoryScope;
   modelSelection?: ModelSelection;
-  /** 仅内置 profile：用户选了「跟随主模型」，不套用默认模型规则。不进入跨进程 schema。 */
+  /** 兼容旧内置继承标记；未配置具体模型时默认继承主模型。不进入跨进程 schema。 */
   inheritParentModel?: boolean;
   name: string;
   path?: string;
@@ -47,7 +51,10 @@ export const agentProfileSchema = z
   .object({
     name: z.string().min(1),
     description: z.string(),
-    source: z.enum(["built-in", "project", "user"]),
+    source: z.enum(["built-in", "project", "user", "enterprise"]),
+    enterprisePolicy: agentProfileDirectorySchema.optional(),
+    enterpriseEmployeeId: z.string().optional(),
+    unavailableReason: z.string().optional(),
     systemPrompt: z.string(),
     path: z.string().optional(),
     modelSelection: modelSelectionSchema.optional(),

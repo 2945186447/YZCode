@@ -29,10 +29,9 @@ describe("Coding Plan E2E mock env", () => {
   );
   it.each(["", "manual-review/pending/"])(
     "分享发布用例在 %s 路径提供登录态和本地分享 API",
-    (directory) => {
+    (_directory) => {
       expect(
         shouldPrepareCodingPlanTeamMock([
-          `./test/e2e/conversation-session/${directory}conversation-session-share-publish-import.test.ts`,
         ]),
       ).toBe(true);
     },

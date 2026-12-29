@@ -1,9 +1,11 @@
 import { z } from "zod";
+import type { EnterpriseModelSnapshot } from "@zcode/shared/enterprise-auth";
 import { modelConfigDataSchema } from "@zcode/shared/model-config";
 import { providerConfigDataSchema, zhipuAccountAccessDataSchema } from "./provider-data-schema.js";
 import { ModelConfig, ModelConfigRules } from "./model-config.js";
 import {
   ApiKeyAccessConfig,
+  EnterpriseAccessConfig,
   ProviderApiConfig,
   ProviderConfig,
   ProviderConfigMap,
@@ -148,13 +150,57 @@ function createProviderConfig(config: z.infer<typeof providerConfigDataSchema>):
     access:
       config.access == null
         ? config.access
-        : config.access.type !== "zhipu-account"
-          ? new ApiKeyAccessConfig(config.access)
-          : new ZhipuAccountAccessConfig(config.access),
+        : config.access.type === "enterprise-managed"
+          ? new EnterpriseAccessConfig(config.access)
+          : config.access.type !== "zhipu-account"
+            ? new ApiKeyAccessConfig(config.access)
+            : new ZhipuAccountAccessConfig(config.access),
     api: config.api == null ? config.api : new ProviderApiConfig(config.api),
   });
 }
 
 function createModelConfig(config: z.infer<typeof modelConfigDataSchema>): ModelConfig {
   return ModelConfig.fromData(config);
+}
+/** 企业目录的纯映射：协议进入稳定 Provider ID，真实 Key/endpoint 永不进入配置。 */
+export function createEnterpriseProviderLayer(snapshot: EnterpriseModelSnapshot | null) {
+  const providers: import("./provider-config.js").ProviderConfigRule[] = [];
+  const rules: import("./model-config.js").ModelConfigRule[] = [];
+  for (const model of snapshot?.models ?? []) {
+    const protocols = [...model.apiTypes].sort(
+      (a, b) => Number(b === "openai-responses") - Number(a === "openai-responses"),
+    );
+    for (const apiType of protocols) {
+      const providerId = `enterprise:${model.id}:${apiType}`;
+      providers.push({
+        providerId,
+        providerName: `${model.displayName} · ${apiType === "openai-responses" ? "Responses" : "Chat"}`,
+        enabled: snapshot!.state.status === "ready",
+        config: new ProviderConfig({
+          group: "standard-personal",
+          access: new EnterpriseAccessConfig({
+            modelId: model.id,
+            generation: snapshot!.state.generation,
+            configRevision: snapshot!.state.configRevision ?? 0,
+          }),
+          api: new ProviderApiConfig({
+            type: apiType,
+            baseUrl: "https://enterprise-transport.invalid/v1",
+          }),
+          builtinModelIds: [model.model],
+        }),
+      });
+      rules.push({
+        type: "provider-model",
+        providerId,
+        modelId: model.model,
+        config: ModelConfig.fromData(model.modelConfigByApiType?.[apiType] ?? model.modelConfig),
+      });
+    }
+  }
+  return {
+    revision: JSON.stringify(snapshot),
+    providers: new ProviderConfigMap(providers),
+    models: new ModelConfigRules(rules),
+  };
 }

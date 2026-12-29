@@ -132,9 +132,21 @@ export function createDefaultSubagentPort(
       });
     },
     runExploreAgent: async (request, options) => {
+      const enterprise = request.profile.source === "enterprise" ? request.profile.enterprisePolicy : undefined;
+      if (request.profile.source === "enterprise" && !enterprise)
+        throw new Error("Enterprise agent policy unavailable");
+      const enterpriseAbort = new AbortController();
+      const assertEnterprise = async () => {
+        if (!enterprise) return;
+        if (!deps.validateEnterpriseAgent) throw new Error("Enterprise agent authorization unavailable");
+        try { await deps.assertExecutionAllowed?.(); await deps.validateEnterpriseAgent(request.profile); }
+        catch (error) { enterpriseAbort.abort(); throw error; }
+      };
+      await assertEnterprise();
+      if (enterprise) options = {...options, signal: options?.signal ? AbortSignal.any([options.signal, enterpriseAbort.signal]) : enterpriseAbort.signal, modelOverride: undefined};
       const offPeak = getOffPeakExecution(this);
       const childBinding = offPeak?.createChildBinding();
-      if (offPeak && !offPeak.lifecycle.terminal) {
+      if (!enterprise && offPeak && !offPeak.lifecycle.terminal) {
         const selection = offPeak.lifecycle.ownedByUser
           ? this.getSessionModelSelection()
           : offPeak.selection;
@@ -159,14 +171,11 @@ export function createDefaultSubagentPort(
             : undefined;
         const { selection: profileChildSelection, hasConcreteModel } = resolveSubagentSelection({
           profileSelection: request.profile.modelSelection,
-          // 默认规则看父会话「实际在用」的模型，与下面继承路径取的 options.model 同源。
+          // 默认继承父会话本次实际使用的模型，与下面 provider options 的继承路径同源。
           parentSelection: options?.model
             ? modelSelectionFromActiveModel(options.model)
             : this.getSessionModelSelection(),
           overrideSelection: options?.modelOverride?.selection,
-          // 只有内置 profile 且没选「跟随主模型」才套用默认规则；自定义/插件 profile 不受影响。
-          applyDefaultModelRule:
-            request.profile.source === "built-in" && request.profile.inheritParentModel !== true,
           resolveSelection: deps.resolveEffectiveModelSelection,
         });
         const modelOverride = options?.modelOverride;
@@ -175,6 +184,17 @@ export function createDefaultSubagentPort(
         const childSelection = inheritedModel
           ? modelSelectionFromActiveModel(inheritedModel)
           : profileChildSelection;
+        // 企业智能体不能经通用 resolver 的默认值退回本地模型；固定策略还需逐项核对实际选型。
+        if (enterprise) {
+          if (!childSelection.providerId.startsWith("enterprise:"))
+            throw new Error("Enterprise agent requires an enterprise model");
+          const policy = enterprise.modelPolicy;
+          if (policy.mode === "fixed" && (
+            childSelection.providerId !== `enterprise:${policy.modelCatalogId}:${policy.apiType}` ||
+            childSelection.modelId !== request.profile.modelSelection?.modelId ||
+            (policy.options.reasoningLevel !== undefined && childSelection.options?.reasoningLevel !== policy.options.reasoningLevel)
+          )) throw new Error("Enterprise agent fixed model policy changed");
+        }
         const embeddedSearchEnabled = resolveSubagentEmbeddedSearchEnabled();
         const baseChildEnvInfo = this.contextSourceSnapshot?.envInfo ??
           this.config.envInfo ?? {
@@ -194,7 +214,7 @@ export function createDefaultSubagentPort(
           builtInExplore && request.systemPrompt?.trim() === ""
             ? buildExploreAgentPrompt({ embeddedSearchEnabled })
             : request.systemPrompt?.trim();
-        const persistentMemory = await loadPersistentAgentMemory({
+        const persistentMemory = enterprise ? undefined : await loadPersistentAgentMemory({
           fileSystemPort: deps.fileSystemPort,
           logger: this.logger,
           memory: this.config.memory,
@@ -248,8 +268,8 @@ export function createDefaultSubagentPort(
         validateSubagentMcpRequirements(request, childToolAllowlist, childMcpAccess);
         const childMode = resolveSubagentPermissionMode(
           this.getPlanEnabled() ? "plan" : this.config.mode,
-          request.permissionMode,
-          request.profile.permissionModeRestrictOnly === true,
+          enterprise ? (enterprise.permissionPolicy === "plan" ? "plan" : undefined) : request.permissionMode,
+          enterprise !== undefined || request.profile.permissionModeRestrictOnly === true,
         );
         // 旧 plan 枚举不包含基础权限；拆分后继承父会话的基础模式。新建与恢复子会话共用这一份状态。
         const childExecutionState = resolveExecutionState({
@@ -262,7 +282,7 @@ export function createDefaultSubagentPort(
           this.config.pluginReferenceCatalog,
         );
         await validateSubagentComputerUseConfiguration(request, childCuaPolicy, this.skillPort);
-        const childSkillPort = resolveSubagentSkillPort(
+        const childSkillPort = enterprise ? undefined : resolveSubagentSkillPort(
           this.skillPort,
           request.profile.skills,
           childCuaPolicy,
@@ -279,7 +299,9 @@ export function createDefaultSubagentPort(
             { recoverable: true },
           );
         }
-        const childModel = baseChildModelFactory({ selection: childSelection });
+        const outputLimit = enterprise?.modelPolicy.mode === "fixed" ? enterprise.modelPolicy.options.maxOutputTokens : undefined;
+        const unboundChildModel = baseChildModelFactory({ selection: childSelection });
+        const childModel = outputLimit ? unboundChildModel.bind({maxOutputTokens: outputLimit}) : unboundChildModel;
         const childModelFactory: NonNullable<AgentRuntimeDeps["modelFactory"]> = (target) =>
           target.selection.providerId === childSelection.providerId &&
           target.selection.modelId === childSelection.modelId &&
@@ -337,6 +359,8 @@ export function createDefaultSubagentPort(
           childSessionId: request.sessionId,
           agentType: request.agentType,
         });
+        const parentTurnLimit = request.maxTurns ?? this.config.subagents?.maxTurns ?? 4;
+        const childTurnLimit = enterprise?.maxTurns == null ? parentTurnLimit : Math.min(parentTurnLimit, enterprise.maxTurns);
         const childRuntime = new AgentRuntime(
           request.sessionId,
           {
@@ -373,7 +397,7 @@ export function createDefaultSubagentPort(
               ...(agentsMdInstructions ? { userInstructions: agentsMdInstructions } : {}),
             },
             agentName: `zcode-${request.agentType}`,
-            maxTurns: request.maxTurns ?? this.config.subagents?.maxTurns ?? 4,
+            maxTurns: childTurnLimit,
             parentSessionId: this.sessionId,
             taskType: "subagent_child",
             // 动态工作流灰度门必须结构性继承：
@@ -402,6 +426,7 @@ export function createDefaultSubagentPort(
             mcp: childMcpAccess.config,
           },
           {
+            assertExecutionAllowed: enterprise ? assertEnterprise : deps.assertExecutionAllowed,
             agentTelemetry: this.agentTelemetry.port,
             agentTelemetryCausation: this.agentTelemetry.captureCausation(),
             // 前台 child 的生命周期被父 Agent Tool await，使用真实父子 Span；后台 child
@@ -506,6 +531,13 @@ export function createDefaultSubagentPort(
 
         // 已结束的 child 在关闭完成前仍可能有正在停止的后台 Bash 等工作；父 session 关闭时仍需找到它。
         ownedRuntimes.add(childRuntime);
+        let validatingEnterprise = false;
+        const authorizationWatch = enterprise ? setInterval(() => {
+          if (validatingEnterprise) return;
+          validatingEnterprise = true;
+          void assertEnterprise().catch(() => {}).finally(() => { validatingEnterprise = false; });
+        }, 2000) : undefined;
+        authorizationWatch?.unref?.();
         try {
           const resumesExistingChild = request.resumeFromStore === true;
           if (childBinding)
@@ -650,6 +682,7 @@ export function createDefaultSubagentPort(
           await childRunEnd.done;
           return { ...firstTurn, ...childRunResult(firstTurn, runEvents) };
         } finally {
+          clearInterval(authorizationWatch);
           const cancelled = options?.signal?.aborted === true;
           childRuntime.sealBackgroundTaskNotifications({
             reason: cancelled ? "subagent_cancelled" : "subagent_terminal",
@@ -773,6 +806,18 @@ function resolveSubagentToolAllowlist(
   request: ExploreSubagentRuntimeRequest,
   visibleMcpToolNames: readonly string[],
 ): readonly string[] {
+  const enterprise = request.profile.enterprisePolicy;
+  if (request.profile.source === "enterprise" && enterprise) {
+    const policy = enterprise.toolPolicy;
+    const builtIn = this.getTools().filter((tool) => tool.permission?.permission !== "mcp").map((tool) => tool.name);
+    const allowed = builtIn.filter((name) => policy.mode !== "none" &&
+      (policy.mode !== "allowlist" || policy.allowedBuiltInTools.includes(name)) &&
+      !policy.deniedBuiltInTools.includes(name) && name !== "Skill" && !isSubagentDispatchToolName(name));
+    const denied = buildSubagentChildDisallowRules(this.config.toolDisallowlist ?? []);
+    return appendCoordinatorResponseTool(filterSubagentChildToolNames([
+      ...allowed, ...filterMcpToolNamesByParentAllowlist(visibleMcpToolNames, this.config.toolAllowlist),
+    ], denied));
+  }
   const disallowedRules = buildSubagentChildDisallowRules([
     ...(this.config.toolDisallowlist ?? []),
     ...(request.disallowedTools ?? []),
@@ -849,9 +894,17 @@ async function resolveSubagentMcpAccess(
     };
   }
 
-  const scopedServerNames = request.profile.mcpServers?.length
+  const enterprise = request.profile.source === "enterprise" ? request.profile.enterprisePolicy : undefined;
+  const enterpriseReferences = enterprise?.mcpPolicy.mode === "references" ? enterprise.mcpPolicy.references : undefined;
+  const serverNames = Object.keys(this.mcpPort?.getToolSnapshot() ?? {});
+  const enterpriseServers = enterpriseReferences?.map((reference) => {
+    const name = serverNames.find((name) => name.startsWith(`enterprise:${reference.mcpServiceId}:`));
+    if (!name) throw createSubagentMcpUnavailableError(request);
+    return name;
+  });
+  const scopedServerNames = enterpriseServers ?? (request.profile.mcpServers?.length
     ? request.profile.mcpServers
-    : undefined;
+    : undefined);
   if (!this.mcpPort || this.mcpSession?.read().configuration.enabled === false) {
     if (scopedServerNames) {
       throw createSubagentMcpUnavailableError(request);
@@ -909,10 +962,26 @@ async function resolveSubagentMcpAccess(
     );
   }
 
+  if (enterpriseReferences && access.snapshot && access.deps.mcpPort) {
+    const permitted = (server: string, tool: string) => enterpriseReferences.some((reference) =>
+      server.startsWith(`enterprise:${reference.mcpServiceId}:`) && (reference.toolAccess.mode === "all" || reference.toolAccess.toolNames.includes(tool)));
+    const snapshot = {...access.snapshot, tools: access.snapshot.tools.filter((tool) => permitted(tool.serverName, tool.toolName))};
+    const port = access.deps.mcpPort;
+    return {...access, snapshot, deps: {mcpPort: {
+      ...port,
+      getToolSnapshot: () => Object.fromEntries(Object.entries(port.getToolSnapshot()).map(([name, row]) => [name, {...row, tools: row.tools?.filter((tool) => permitted(tool.serverName, tool.toolName))}])),
+      listTools: async () => snapshot.tools,
+      callTool: async (input, options) => {
+        if (!permitted(input.serverName, input.toolName)) throw new Error("Enterprise MCP tool outside allowed scope");
+        return port.callTool(input, options);
+      },
+    }}};
+  }
   return access;
 }
 
 function shouldBorrowParentMcp(request: ExploreSubagentRuntimeRequest): boolean {
+  if (request.profile.source === "enterprise") return request.profile.enterprisePolicy?.mcpPolicy.mode === "references";
   if ((request.profile.mcpServers?.length ?? 0) > 0) return true;
   if (request.allowedTools.length === 0 || request.allowedTools.includes("*")) return true;
   return request.allowedTools.some((toolName) => {

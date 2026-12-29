@@ -42,7 +42,7 @@ export function useProviderModelDraft({
       // 公共草稿持有个人意图；只向 Host 取推荐基线，不用半有效表单拼装第二份 Overlay。
       return resolveRef.current(id, {});
     },
-    [scopeKey],
+    [],
   );
   const smart = rawDraft.useRecommendedConfigValue !== false;
   const originalModelId =

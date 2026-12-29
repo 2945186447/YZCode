@@ -1,0 +1,9 @@
+
+ RUN  v4.1.7 C:/Users/24531/Desktop/Aias/YZCode_go/YZCode/apps/zcode-cli/packages/adapters
+
+
+ Test Files  3 passed (3)
+      Tests  110 passed | 2 skipped (112)
+   Start at  15:42:58
+   Duration  16.31s (transform 11.51s, setup 0ms, import 36.97s, tests 2.17s, environment 1ms)
+

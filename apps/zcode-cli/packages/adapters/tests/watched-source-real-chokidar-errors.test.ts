@@ -103,7 +103,7 @@ beforeEach(async () => {
   loads = 0;
   unhandled.length = 0;
   const root = await mkdtemp(join(tmpdir(), "watched-source-real-"));
-  const anchor = join(root, "home", ".zcode", "skills");
+  const anchor = join(root, "home", ".yzcode", "skills");
   await mkdir(join(anchor, "good"), { recursive: true });
   await writeFile(join(anchor, "good", "SKILL.md"), "---\nname: good\n---\nbody\n");
   // 读不了的条目：真实环境里是指向无权限目录的链接，这里用普通目录配合注入的 stat 失败。
@@ -146,7 +146,7 @@ async function open(options: { bindTimeoutMs?: number } = {}) {
           loads++;
         },
       }) as WatchedLoad,
-    bounds: [join(fixture.root, "home", ".zcode")],
+    bounds: [join(fixture.root, "home", ".yzcode")],
     childName: (name) => !name.startsWith("."),
     label: "Skill catalog",
     logger: fixture.logger,

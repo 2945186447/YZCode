@@ -6,6 +6,7 @@ import {
   type ProviderFamilyDomain,
 } from "@zcode/shared";
 import { useOptionalServices } from "@/hooks/useServices.js";
+import { useOptionalPlatform } from "@/hooks/usePlatform.js";
 import { isRemoteWorkspaceDisconnectedError } from "@/lib/remoteWorkspaceServiceError.js";
 import { useZCodeStoreWithDefault } from "@/store/StoreProvider.js";
 import { logger } from "@/logger.js";
@@ -86,7 +87,7 @@ function tagEnterpriseProductsFamily(
  * 缺省 family 时保持 bigmodel，向后兼容既有调用点。
  */
 export function useEnterpriseCodingPlanProducts({
-  enabled,
+  enabled: requestedEnabled,
   authenticated,
   family = "bigmodel",
   staticOnly = false,
@@ -97,6 +98,8 @@ export function useEnterpriseCodingPlanProducts({
   authenticated: boolean;
   family?: ProviderFamilyDomain;
 }) {
+  const platform = useOptionalPlatform();
+  const enabled = requestedEnabled && !platform?.enterpriseAuth;
   const services = useOptionalServices();
   const service = services?.codingPlanSubscriptionService;
   const authScope = useZCodeStoreWithDefault(
@@ -104,7 +107,8 @@ export function useEnterpriseCodingPlanProducts({
     "unscoped",
   );
   // 原因：鉴权布尔值不能区分两个账号或同账号重新登录，旧目录必须按完整身份隔离。
-  const scope = useMemo(() => ({}), [service, family, authenticated, authScope, staticOnly]);
+  const scopeKey = `${service ? "service" : "none"}|${family}|${authenticated}|${authScope}|${staticOnly}`;
+  const scope = useMemo(() => ({ scopeKey }), [scopeKey]);
   const owner = useRef({ scope, enabled, mounted: true });
   owner.current = { scope, enabled, mounted: true };
   const codingPlanProviderId = getModelProviderFamilySpec(family).individualCodingPlanProviderId;
@@ -117,8 +121,11 @@ export function useEnterpriseCodingPlanProducts({
     },
   });
   // 渲染时立即隔离，不能等 effect 清理，否则登出仍会暴露一帧旧组织。
-  const state =
-    owned.scope === scope ? owned.state : { snapshot: null, loading: enabled, error: null };
+  const fallbackState = useMemo(
+    () => ({ scopeKey, snapshot: null, loading: enabled, error: null }),
+    [enabled, scopeKey],
+  );
+  const state = owned.scope === scope ? owned.state : fallbackState;
   const setState = useCallback(
     (
       next:

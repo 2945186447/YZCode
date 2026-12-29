@@ -1,0 +1,41 @@
+
+> zcode@4.3.0 test:engineering C:\Users\24531\Desktop\Aias\YZCode_go\YZCode
+> vitest run --project engineering "packages/desktop/test/tsupChunkIsolation.test.ts"
+
+
+ RUN  v4.1.4 C:/Users/24531/Desktop/Aias/YZCode_go/YZCode
+
+stdout | packages/desktop/test/tsupChunkIsolation.test.ts
+[tsup] ZCODE_ENV=test ZCODE_PRODUCT_FLAVOR=production
+
+ ❯ |engineering| packages/desktop/test/tsupChunkIsolation.test.ts (20 tests | 1 failed) 24ms
+     × 阻止同名旧 JavaScript 覆盖 TypeScript，同时保留独立 JS 模块 13ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |engineering| packages/desktop/test/tsupChunkIsolation.test.ts > desktop tsup chunk isolation > 阻止同名旧 JavaScript 覆盖 TypeScript，同时保留独立 JS 模块
+AssertionError: expected [Function] to not throw an error but 'TypeError: (0 , __vite_ssr_import_4__…' was thrown
+
+- Expected:
+undefined
+
++ Received:
+"TypeError: (0 , __vite_ssr_import_4__.assertNoShadowingDesktopJavaScript) is not a function"
+
+ ❯ packages/desktop/test/tsupChunkIsolation.test.ts:58:66
+     56|       writeFileSync(join(root, "nested", "session.ts"), "export class …
+     57|       writeFileSync(join(root, "independent.js"), "export const helper…
+     58|       expect(() => assertNoShadowingDesktopJavaScript(root)).not.toThr…
+       |                                                                  ^
+     59|       writeFileSync(join(root, "nested", "session.js"), "export class …
+     60|       expect(() => assertNoShadowingDesktopJavaScript(root)).toThrow(/…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 19 passed (20)
+   Start at  09:57:03
+   Duration  6.38s (transform 332ms, setup 112ms, import 5.19s, tests 24ms, environment 0ms)
+
+ ELIFECYCLE  Command failed with exit code 1.

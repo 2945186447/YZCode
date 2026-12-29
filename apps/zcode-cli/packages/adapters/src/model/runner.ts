@@ -64,6 +64,7 @@ export type {
 export { normalizeUsage, toModelStreamEvent } from "./runner-normalization.js";
 
 export interface AiSdkModelAdapterOptions {
+  enterpriseModelPort?:AiSdkModelExecutionConfig["enterpriseModelPort"];
   /** 注入请求观测或测试传输，仍经过现有代理、协议及参数映射链。 */
   transport?: typeof globalThis.fetch;
   observeTransport?: (transport: typeof globalThis.fetch) => typeof globalThis.fetch;
@@ -106,6 +107,7 @@ export class AiSdkModelAdapter {
     this.execution = new AiSdkModelExecution(
       {
         defaultHeaders: options.defaultHeaders,
+        enterpriseModelPort:options.enterpriseModelPort,
         ...(options.endpointRoutingPort
           ? { endpointRoutingPort: options.endpointRoutingPort }
           : {}),
@@ -125,7 +127,8 @@ export class AiSdkModelAdapter {
     this.env = options.env ?? process.env;
     this.debugDir = options.debugDir;
     this.logger = options.logger;
-    this.retry = resolveAiSdkModelRetryOptions(options.retry, this.env);
+    // 企业链的认证重放由 Main 唯一负责，禁止 SDK/runner 再叠加重试。
+    this.retry = resolveAiSdkModelRetryOptions(options.enterpriseModelPort ? {...options.retry,maxAttempts:1} : options.retry, this.env);
     this.statusSink = options.statusSink;
     this.streamIdleTimeoutMs = options.streamIdleTimeoutMs ?? DEFAULT_MODEL_STREAM_IDLE_TIMEOUT_MS;
     this.modelIoFullRetentionEnabled = options.modelIoFullRetentionEnabled ?? false;

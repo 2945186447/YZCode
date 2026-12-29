@@ -77,7 +77,7 @@ const CHILD_TASK_TYPES_WITHOUT_RUN_PORT: ReadonlySet<SessionTaskType> = new Set<
 ]);
 
 /**
- * 注册 TaskOutput 的 runtime：只有 workflow actor（2026-11-20，07-subagent.md「ZCode 当前实现」）。
+ * 注册 TaskOutput 的 runtime：只有 workflow actor（2026-11-20，07-subagent.md「YZCode 当前实现」）。
  *
  * main 与后台启动的子代理等后台工作的方式是结束本轮、等完成通知唤醒（子代理进入 parked）。TaskOutput(block=true)
  * 让本轮阻塞在后台任务上，连续超时时整轮卡住，后台运行没有意义。workflow actor 必须在这次 ask 里交出结果，
@@ -154,7 +154,7 @@ export function resolveRuntimeDynamicWorkflowToolSurfaceDeferral(runtime: {
 }
 
 /**
- * Agent 是否总在后台运行（07-subagent.md「ZCode 当前实现」）。缺席即开启，只有显式 false 回到旧形态。
+ * Agent 是否总在后台运行（07-subagent.md「YZCode 当前实现」）。缺席即开启，只有显式 false 回到旧形态。
  * 与上面的灰度门同理收在这里：两个注册入口必须用同一规则，否则分支刷新会把 Agent 换成另一种形态。
  */
 export function resolveRuntimeAgentAlwaysBackground(config: AgentRuntimeConfig): boolean {

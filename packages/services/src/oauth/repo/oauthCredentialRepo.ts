@@ -153,7 +153,7 @@ function toOAuthUserProfileFromRawZaiUser(raw: Record<string, unknown>): OAuthUs
 }
 
 /** Host 私有的请求期套餐材料，不作为 App 登录或 Renderer 返回值。 */
-/** Host 内部身份快照，不含套餐选择；仅主业务 JWT 可用于 ZCode 请求。 */
+/** Host 内部身份快照，不含套餐选择；仅主业务 JWT 可用于 YZCode 请求。 */
 export interface OAuthIdentityMaterial {
   loginProvider: OAuthProviderId;
   zcodeUserId: string;
@@ -171,7 +171,7 @@ export interface OAuthAccountMaterial {
   zcodeJwtToken: string | null;
 }
 
-/** Start Plan 请求期材料：只含主体与共享 ZCode JWT，不携带任何套餐业务 token。 */
+/** Start Plan 请求期材料：只含主体与共享 YZCode JWT，不携带任何套餐业务 token。 */
 export type OAuthStartPlanMaterial = Omit<OAuthAccountMaterial, "accessToken">;
 
 export function isSameOAuthAccountMaterial(
@@ -384,7 +384,7 @@ export class OAuthCredentialRepo {
     const direct = loginProvider === family;
     const linked = family === "bigmodel" ? tokens.linkedBigModel : undefined;
     if (!direct && !linked) return null;
-    // 中国区 OAuth 不能被当成全球区业务凭据；关联也必须已经绑定当前 ZCode 主体。
+    // 中国区 OAuth 不能被当成全球区业务凭据；关联也必须已经绑定当前 YZCode 主体。
     return {
       family,
       loginProvider,
@@ -399,8 +399,8 @@ export class OAuthCredentialRepo {
   /**
    * Bug 原因：Start 身份曾只来自套餐家族材料。国内新账号（zai_cn，未注册 BigModel）
    * 两个 family 都没有材料，Start 被判为未连接、要求登录，也不查 balance。
-   * Start 只需要 ZCode JWT：已有家族材料时沿用原身份；否则仅“登录对应的 Start 家族”
-   * 以 ZCode 主体兜底，其他 family 仍没有 Start 材料。付费套餐不读取这里。
+   * Start 只需要 YZCode JWT：已有家族材料时沿用原身份；否则仅“登录对应的 Start 家族”
+   * 以 YZCode 主体兜底，其他 family 仍没有 Start 材料。付费套餐不读取这里。
    */
   private startPlanMaterialFromSnapshot(
     snapshot: Readonly<Record<string, string | null>>,

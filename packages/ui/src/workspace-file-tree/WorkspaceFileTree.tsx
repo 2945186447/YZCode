@@ -115,6 +115,8 @@ export function WorkspaceFileTree({
     workspaceRemoteSessionId,
     enableWorkspaceFeatures: !temporaryExternalDirectory,
   });
+  const loadDirectory = treeData.loadDirectory;
+  const setExpandedPaths = treeData.setExpandedPaths;
   const { installedEditors } = useInstalledFileTreeEditors();
   const isRemoteWorkspaceFileTree = Boolean(workspaceRemoteSessionId || workspaceIdentity);
   const { remoteTarget } = useWorkspaceOpenInEditorTarget({
@@ -285,7 +287,7 @@ export function WorkspaceFileTree({
       : ancestorDirectories;
     pendingActivePreviewRevealPathRef.current = previewPath;
     setSelectedPath(previewPath);
-    treeData.setExpandedPaths((current) => {
+    setExpandedPaths((current) => {
       const next = new Set(current);
       for (const directoryPath of directoryPathsToExpand) {
         next.add(directoryPath);
@@ -297,7 +299,7 @@ export function WorkspaceFileTree({
         if (disposed) {
           return;
         }
-        await treeData.loadDirectory(directoryPath, index + 1);
+        await loadDirectory(directoryPath, index + 1);
       }
     })();
     return () => {
@@ -306,8 +308,8 @@ export function WorkspaceFileTree({
   }, [
     activePreviewPath,
     revealPath,
-    treeData.loadDirectory,
-    treeData.setExpandedPaths,
+    loadDirectory,
+    setExpandedPaths,
     workspacePath,
   ]);
 

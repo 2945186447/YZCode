@@ -17,6 +17,8 @@ import {
 import {
   DEFAULT_WORKSPACE_CANDIDATES_SQL,
   migrateDefaultWorkspaceTasks,
+  YZCODE_DEFAULT_WORKSPACE_CANDIDATES_SQL,
+  migrateYzcodeDefaultWorkspaceTasks,
 } from "#src/project-storage/default-workspace/migration.js";
 import {
   PROJECT_MIGRATION_TABLES,
@@ -105,6 +107,13 @@ export const projectStorage: ProjectStorageContract = {
           appVersion: "4.0.1",
           touchedTables: ["tasks"],
           sql: TASK_UNARCHIVED_AT_SQL,
+        },
+        {
+          id: "0012_yzcode_default_workspace_tasks",
+          appVersion: "4.2.0",
+          touchedTables: ["tasks", "projects"],
+          sql: `${YZCODE_DEFAULT_WORKSPACE_CANDIDATES_SQL}\n-- v1 clear YZCode system container ownership; preserve historical migration checksums and task facts`,
+          apply: (database) => migrateYzcodeDefaultWorkspaceTasks(database, context),
         },
       ],
       {

@@ -40,8 +40,8 @@ async function readRemoteDaemon(config: SSHConnectionConfig): Promise<RemoteDaem
     [
       // pgrep -f 会匹配承载模式串的 shell 自身；用 glob 括号切断字面匹配。
       'n=0; for d in /proc/[0-9]*; do c=$(tr "\\0" " " < "$d/cmdline" 2>/dev/null) || continue; case "$c" in *runtime/server-cor[e].js*|*"serve --superviso"[r]*) n=$((n+1));; esac; done; echo "alive=$n"',
-      'echo "lock=$(cat "$HOME/.zcode/server/run/server.lock" 2>/dev/null | tr -d "\\n")"',
-      'echo "status=$(cat "$HOME/.zcode/server/run/status.json" 2>/dev/null | tr -d "\\n")"',
+      'echo "lock=$(cat "$HOME/.yzcode/server/run/server.lock" 2>/dev/null | tr -d "\\n")"',
+      'echo "status=$(cat "$HOME/.yzcode/server/run/status.json" 2>/dev/null | tr -d "\\n")"',
     ].join("; "),
   );
   const line = (key: string) =>
@@ -88,7 +88,7 @@ async function countOtherSSHSessions(config: SSHConnectionConfig): Promise<numbe
 async function readRemoteRunningTasksOutput(config: SSHConnectionConfig): Promise<string> {
   const result = await runSSHCommand(
     config,
-    '"$HOME/.zcode/server/bin/zcode" running-tasks --json --server-root "$HOME/.zcode/server"',
+    '"$HOME/.yzcode/server/bin/zcode" running-tasks --json --server-root "$HOME/.yzcode/server"',
   );
   return `exit=${result.code} ${result.stdout.trim()}`;
 }
@@ -255,8 +255,8 @@ describe(`${CASE_MARKER}: 设备卡停止远端服务`, () => {
     expect(confirmText).toMatch(
       /此设备当前没有运行中的任务|设备未提供任务清单|No tasks are running|didn't provide a task list/u,
     );
-    expect(confirmText).toMatch(/其他电脑上的 ZCode|ZCode on another computer/u);
-    expect(confirmText).toMatch(/下次打开 ZCode 时会重新启动远端服务|next time you open ZCode/u);
+    expect(confirmText).toMatch(/其他电脑上的 YZCode|YZCode on another computer/u);
+    expect(confirmText).toMatch(/下次打开 YZCode 时会重新启动远端服务|next time you open YZCode/u);
     facts.confirmText = confirmText;
     const focused = await browser.execute(() => document.activeElement?.textContent ?? "");
     expect(["取消", "Cancel"].some((label) => focused.includes(label))).toBe(true);

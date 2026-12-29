@@ -28,7 +28,7 @@ describe("NodeSkillAdapter", () => {
 
   it("discovers project skills from SKILL.md metadata", async () => {
     const dir = await mkdtemp(join(tmpdir(), "zcode-skills-"));
-    const skillDir = join(dir, ".zcode", "skills", "demo-skill");
+    const skillDir = join(dir, ".yzcode", "skills", "demo-skill");
 
     try {
       await mkdir(skillDir, { recursive: true });
@@ -57,8 +57,8 @@ describe("NodeSkillAdapter", () => {
 
   it("filters out skills disabled via config (enable:false path)", async () => {
     const dir = await mkdtemp(join(tmpdir(), "zcode-skills-"));
-    const keptDir = join(dir, ".zcode", "skills", "kept-skill");
-    const disabledDir = join(dir, ".zcode", "skills", "disabled-skill");
+    const keptDir = join(dir, ".yzcode", "skills", "kept-skill");
+    const disabledDir = join(dir, ".yzcode", "skills", "disabled-skill");
 
     try {
       await mkdir(keptDir, { recursive: true });
@@ -84,7 +84,7 @@ describe("NodeSkillAdapter", () => {
 
   it("loads skill body without frontmatter", async () => {
     const dir = await mkdtemp(join(tmpdir(), "zcode-skills-"));
-    const skillDir = join(dir, ".zcode", "skills", "agent-skill");
+    const skillDir = join(dir, ".yzcode", "skills", "agent-skill");
 
     try {
       await mkdir(skillDir, { recursive: true });
@@ -117,7 +117,7 @@ describe("NodeSkillAdapter", () => {
   it("discovers user skills imported as directory symlinks", async () => {
     const dir = await mkdtemp(join(tmpdir(), "zcode-skills-"));
     const sourceSkill = join(dir, "external-skills", "linked-skill");
-    const userSkillRoot = join(dir, "home", ".zcode", "skills");
+    const userSkillRoot = join(dir, "home", ".yzcode", "skills");
     const linkedSkill = join(userSkillRoot, "linked-skill");
 
     try {
@@ -144,7 +144,7 @@ describe("NodeSkillAdapter", () => {
   it("filters disabled skills when the scanned skill is a symlink to the configured path", async () => {
     const dir = await mkdtemp(join(tmpdir(), "zcode-skills-"));
     const sourceSkill = join(dir, "cloud-skills", "linked-disabled-skill");
-    const userSkillRoot = join(dir, "home", ".zcode", "skills");
+    const userSkillRoot = join(dir, "home", ".yzcode", "skills");
     const linkedSkill = join(userSkillRoot, "linked-disabled-skill");
 
     try {
@@ -170,7 +170,7 @@ describe("NodeSkillAdapter", () => {
 
   it("loads skills without frontmatter by folder name", async () => {
     const dir = await mkdtemp(join(tmpdir(), "zcode-skills-"));
-    const skillDir = join(dir, ".zcode", "skills", "plain-skill");
+    const skillDir = join(dir, ".yzcode", "skills", "plain-skill");
 
     try {
       await mkdir(skillDir, { recursive: true });
@@ -192,8 +192,8 @@ describe("NodeSkillAdapter", () => {
 
   it("keeps same-name skills from different paths", async () => {
     const dir = await mkdtemp(join(tmpdir(), "zcode-skills-"));
-    const projectSkill = join(dir, ".zcode", "skills", "same-skill");
-    const userSkill = join(dir, "home", ".zcode", "skills", "same-skill");
+    const projectSkill = join(dir, ".yzcode", "skills", "same-skill");
+    const userSkill = join(dir, "home", ".yzcode", "skills", "same-skill");
 
     try {
       await mkdir(projectSkill, { recursive: true });
@@ -221,7 +221,7 @@ describe("NodeSkillAdapter", () => {
   it("discovers project skills from ancestors up to the worktree root", async () => {
     const dir = await mkdtemp(join(tmpdir(), "zcode-skills-"));
     const nestedDirectory = join(dir, "packages", "core");
-    const rootSkill = join(dir, ".zcode", "skills", "root-skill");
+    const rootSkill = join(dir, ".yzcode", "skills", "root-skill");
 
     try {
       await mkdir(join(dir, ".git"), { recursive: true });
@@ -233,7 +233,7 @@ describe("NodeSkillAdapter", () => {
       const outcome = await adapter.discoverSkills({ workingDirectory: nestedDirectory });
 
       expect(outcome.skills.map((skill) => skill.name)).toEqual(["root-skill"]);
-      expect(outcome.skills[0]?.rootPath).toBe(join(dir, ".zcode", "skills"));
+      expect(outcome.skills[0]?.rootPath).toBe(join(dir, ".yzcode", "skills"));
     } finally {
       await rm(dir, { force: true, recursive: true });
     }
@@ -242,8 +242,8 @@ describe("NodeSkillAdapter", () => {
   it("keeps same-name skills from nearest and ancestor roots", async () => {
     const dir = await mkdtemp(join(tmpdir(), "zcode-skills-"));
     const nestedDirectory = join(dir, "packages", "core");
-    const ancestorSkill = join(dir, ".zcode", "skills", "same-skill");
-    const nearestSkill = join(nestedDirectory, ".zcode", "skills", "same-skill");
+    const ancestorSkill = join(dir, ".yzcode", "skills", "same-skill");
+    const nearestSkill = join(nestedDirectory, ".yzcode", "skills", "same-skill");
 
     try {
       await mkdir(join(dir, ".git"), { recursive: true });
@@ -398,9 +398,9 @@ describe("NodeSkillAdapter", () => {
     }
   });
 
-  it("merges .zcode/skills and .agents/skills with .zcode winning same-name loads", async () => {
+  it("merges .yzcode/skills and .agents/skills with .yzcode winning same-name loads", async () => {
     const dir = await mkdtemp(join(tmpdir(), "zcode-skills-"));
-    const zcodeSkill = join(dir, ".zcode", "skills", "dup");
+    const zcodeSkill = join(dir, ".yzcode", "skills", "dup");
     const agentsSkill = join(dir, ".agents", "skills", "dup");
     const agentsOnlySkill = join(dir, ".agents", "skills", "agents-only");
 
@@ -408,7 +408,7 @@ describe("NodeSkillAdapter", () => {
       await mkdir(zcodeSkill, { recursive: true });
       await mkdir(agentsSkill, { recursive: true });
       await mkdir(agentsOnlySkill, { recursive: true });
-      await writeSkill(zcodeSkill, "dup", "From .zcode");
+      await writeSkill(zcodeSkill, "dup", "From .yzcode");
       await writeSkill(agentsSkill, "dup", "From .agents");
       await writeSkill(agentsOnlySkill, "agents-only", "Agents only");
 
@@ -424,9 +424,9 @@ describe("NodeSkillAdapter", () => {
       expect(outcome.skills.map((skill) => skill.description).toSorted()).toEqual([
         "Agents only",
         "From .agents",
-        "From .zcode",
+        "From .yzcode",
       ]);
-      expect(loaded.metadata.description).toBe("From .zcode");
+      expect(loaded.metadata.description).toBe("From .yzcode");
     } finally {
       await rm(dir, { force: true, recursive: true });
     }
@@ -517,7 +517,7 @@ describe("NodeSkillAdapter", () => {
 
   it("ignores node_modules and dot directories directly under a skill root", async () => {
     const dir = await mkdtemp(join(tmpdir(), "zcode-skills-"));
-    const skillsRoot = join(dir, ".zcode", "skills");
+    const skillsRoot = join(dir, ".yzcode", "skills");
     const realDir = join(skillsRoot, "real-skill");
     // Bugfix（ZCT-2070384010482601984）：agent 端与桌面端共享排除策略，
     // node_modules / 点目录不应被当作技能目录，两端判定保持一致。
@@ -545,8 +545,8 @@ describe("NodeSkillAdapter", () => {
   // 导致第三方/社区长描述 skill 无法发现和调用。改为截断至 1024 字符并降级为 warning 诊断。
   it("truncates overly long descriptions instead of dropping the skill", async () => {
     const dir = await mkdtemp(join(tmpdir(), "zcode-skills-long-desc-"));
-    const longDir = join(dir, ".zcode", "skills", "long-desc-skill");
-    const exactDir = join(dir, ".zcode", "skills", "exact-desc-skill");
+    const longDir = join(dir, ".yzcode", "skills", "long-desc-skill");
+    const exactDir = join(dir, ".yzcode", "skills", "exact-desc-skill");
     const exactDescription = "e".repeat(1024);
     const longDescription = `${"a".repeat(1024)}EXTRA_TAIL`;
 
@@ -584,7 +584,7 @@ describe("NodeSkillAdapter", () => {
 
   it("does not split a UTF-16 surrogate pair when truncating a long description", async () => {
     const dir = await mkdtemp(join(tmpdir(), "zcode-skills-surrogate-desc-"));
-    const skillDir = join(dir, ".zcode", "skills", "emoji-boundary-skill");
+    const skillDir = join(dir, ".yzcode", "skills", "emoji-boundary-skill");
     const prefix = "a".repeat(1023);
     const longDescription = `${prefix}😀tail`;
 

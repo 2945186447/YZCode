@@ -220,7 +220,7 @@ export function getRenderableTaskUsage<
     return null;
   }
 
-  // ZCode Protocol 迁移后会单独补齐真实 contextUsed/contextWindow。
+  // YZCode Protocol 迁移后会单独补齐真实 contextUsed/contextWindow。
   // used=0 或非法值不代表可展示的上下文占用，避免把初始化/异常兜底渲染成误导性的 0%。
   if (
     !Number.isFinite(taskUsage.used) ||
@@ -473,7 +473,7 @@ export function ChatContextUsage({
   const dismissOpportunityReminder = useCallback(() => {
     if (!opportunityReminder) return;
     contextQuotaResetOpportunityDismissalStore.dismiss(opportunityReminder);
-  }, [opportunityReminder?.opportunityKey, opportunityReminder?.phase]);
+  }, [opportunityReminder]);
   useEffect(() => {
     // 设置覆盖层保留工作区挂载；后台监听不能把设置页点击算作提醒已读。
     if (!isWorkspaceVisible || !opportunityReminder || contextOpen) return;
@@ -493,8 +493,7 @@ export function ChatContextUsage({
     isWorkspaceVisible,
     contextOpen,
     dismissOpportunityReminder,
-    opportunityReminder?.opportunityKey,
-    opportunityReminder?.phase,
+    opportunityReminder,
   ]);
   // 五小时与周额度各自维护撒花轨迹，避免一类完成压制另一类的触发器动效。
   const resetCelebrationStateByTypeRef = useRef<
@@ -637,8 +636,10 @@ export function ChatContextUsage({
   }, [
     automaticCompletionCandidateByType.FIVE_HOUR,
     automaticCompletionCandidateByType.WEEK,
+    automaticCompletionCandidateByType,
     autoPlayReservationRetryTick,
     resetSourceKey,
+    resetUi,
     resetUi.commitAutomaticCompletion,
     resetUi.releaseAutomaticCompletion,
     resetUi.reserveAutomaticCompletion,
@@ -801,7 +802,7 @@ export function ChatContextUsage({
       Math.max(0, remaining),
     );
     return () => window.clearTimeout(timer);
-  }, [resetTooltipPhase, activeEntry?.observedAt]);
+  }, [resetTooltipPhase, activeEntry?.observedAt, resetUi]);
 
   // 用户 hover 触发器展开额度面板：把当前处于自动提示阶段的**每一类**都标记收起,
   // 交由面板内对应重置项从同一位置补播撒花(两类可能同时处于提示阶段)。
@@ -832,8 +833,7 @@ export function ChatContextUsage({
     contextOpen,
     phaseByType,
     automaticCompletedAtByType,
-    opportunityReminder?.opportunityKey,
-    opportunityReminder?.phase,
+    opportunityReminder,
     dismissOpportunityReminder,
   ]);
 

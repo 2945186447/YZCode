@@ -17,12 +17,12 @@ import { ensureUpstreamProviderForE2E, selectUpstreamModel } from "#e2e/helpers/
 import { prepareV4ConversationE2E, startNewV4Draft } from "#e2e/helpers/v4-conversation";
 
 vi.mock("./e2e/helpers/desktop-app.js", () => ({
-  DEFAULT_WORKSPACE: "/Users/dev/e2e/ZCodeProject",
+  DEFAULT_WORKSPACE: "/Users/dev/e2e/YZCodeProject",
   clickTestIdByDom: vi.fn(),
   waitForDefaultWorkspaceReady: vi.fn(),
 }));
 vi.mock("./e2e/helpers/project-sidebar.js", () => ({
-  projectNameForWorkspace: () => "ZCodeProject",
+  projectNameForWorkspace: () => "YZCodeProject",
   startDraftFromProject: vi.fn(),
   waitForProjectRow: vi.fn(),
 }));
@@ -37,7 +37,7 @@ vi.mock("./e2e/helpers/occupation-onboarding.js", () => ({
 
 function renderDraft({
   path = DEFAULT_WORKSPACE,
-  project = "ZCodeProject",
+  project = "YZCodeProject",
   session = "draft",
   text = "",
 } = {}) {
@@ -84,7 +84,7 @@ describe("V4 conversation E2E preparation", () => {
   });
 
   it.each([
-    { path: "/Users/dev/e2e/.zcode/workspace/generated", project: "" },
+    { path: "/Users/dev/e2e/.yzcode/workspace/generated", project: "" },
     { session: "existing-session" },
     { text: "unsent draft from previous case" },
   ])("returns to the fixture project before checking its cwd: %j", async (state) => {

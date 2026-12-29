@@ -346,7 +346,7 @@ export function V4InteractionDialogs({
     if (pending) {
       void sendSnoozeOnce(pending.interactionId, Boolean(pending.autoResolution));
     }
-  }, [pending?.autoResolution, pending?.interactionId, sendSnoozeOnce]);
+  }, [pending, sendSnoozeOnce]);
 
   if (!pending) {
     return null;

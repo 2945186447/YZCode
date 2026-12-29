@@ -21,7 +21,7 @@ export type ExecutionCommand =
        */
       shellProfile?: "posix-bash";
       /**
-       * ZCode runtime-provided Bash shell selection. Current consumers must only use
+       * YZCode runtime-provided Bash shell selection. Current consumers must only use
        * this when shellProfile === "posix-bash"; generic shell execution must ignore it.
        */
       shellOverride?: ExecutionShellSelection;
@@ -50,7 +50,7 @@ export interface ExecutionShellSelection {
   id?: string;
   /** Human-readable diagnostic label. This can include more detail than display.name. */
   label?: string;
-  /** Executable path when ZCode resolved a concrete shell. Omitted for legacy shell fallback. */
+  /** Executable path when YZCode resolved a concrete shell. Omitted for legacy shell fallback. */
   path?: string;
   /**
    * Shell syntax and cwd capture wrapper semantics.

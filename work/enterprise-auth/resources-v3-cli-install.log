@@ -1,0 +1,83 @@
+ WARN  Unsupported engine: wanted: {"node":"24.14.0"} (current: {"node":"v24.24.0","pnpm":"10.33.2"})
+Scope: all 35 workspace projects
+ WARN  Moving @types/node that was installed by a different package manager to "node_modules/.ignored"
+ WARN  Moving oxfmt that was installed by a different package manager to "node_modules/.ignored"
+ WARN  Moving vitest that was installed by a different package manager to "node_modules/.ignored"
+ WARN  Moving oxlint that was installed by a different package manager to "node_modules/.ignored"
+ WARN  Moving typescript that was installed by a different package manager to "node_modules/.ignored"
+ WARN  Moving proxy-agent that was installed by a different package manager to "node_modules/.ignored"
+packages/adapters                        |  WARN  Moving @types/node that was installed by a different package manager to "node_modules/.ignored"
+packages/adapters                        |  WARN  Moving vitest that was installed by a different package manager to "node_modules/.ignored"
+packages/adapters                        |  WARN  Moving proxy-agent that was installed by a different package manager to "node_modules/.ignored"
+packages/android-emulator-plugin         |  WARN  Moving @types/node that was installed by a different package manager to "node_modules/.ignored"
+packages/android-emulator-plugin         |  WARN  Moving typescript that was installed by a different package manager to "node_modules/.ignored"
+packages/android-emulator-plugin         |  WARN  Moving vitest that was installed by a different package manager to "node_modules/.ignored"
+packages/bootstrap                       |  WARN  Moving @types/node that was installed by a different package manager to "node_modules/.ignored"
+packages/browser-use-plugin              |  WARN  Moving @types/node that was installed by a different package manager to "node_modules/.ignored"
+packages/browser-use-plugin              |  WARN  Moving vitest that was installed by a different package manager to "node_modules/.ignored"
+packages/browser-use-plugin              |  WARN  Moving typescript that was installed by a different package manager to "node_modules/.ignored"
+packages/core                            |  WARN  Moving @types/node that was installed by a different package manager to "node_modules/.ignored"
+packages/contracts                       |  WARN  Moving @types/node that was installed by a different package manager to "node_modules/.ignored"
+packages/core                            |  WARN  Moving vitest that was installed by a different package manager to "node_modules/.ignored"
+packages/contracts                       |  WARN  Moving vitest that was installed by a different package manager to "node_modules/.ignored"
+packages/core                            |  WARN  Moving unbash that was installed by a different package manager to "node_modules/.ignored"
+packages/debug                           |  WARN  Moving @types/node that was installed by a different package manager to "node_modules/.ignored"
+packages/debug                           |  WARN  Moving @vitejs/plugin-react that was installed by a different package manager to "node_modules/.ignored"
+packages/debug                           |  WARN  Moving vitest that was installed by a different package manager to "node_modules/.ignored"
+packages/debug                           |  WARN  Moving typescript that was installed by a different package manager to "node_modules/.ignored"
+packages/debug                           |  WARN  Moving vite that was installed by a different package manager to "node_modules/.ignored"
+packages/design-plugin                   |  WARN  Moving @types/node that was installed by a different package manager to "node_modules/.ignored"
+packages/design-plugin                   |  WARN  Moving vitest that was installed by a different package manager to "node_modules/.ignored"
+packages/dynamic-workflow                |  WARN  Moving @types/node that was installed by a different package manager to "node_modules/.ignored"
+packages/dynamic-workflow                |  WARN  Moving vitest that was installed by a different package manager to "node_modules/.ignored"
+packages/dynamic-workflow                |  WARN  Moving typescript that was installed by a different package manager to "node_modules/.ignored"
+packages/dynamic-workflow-runtime        |  WARN  Moving @types/node that was installed by a different package manager to "node_modules/.ignored"
+packages/dynamic-workflow-runtime        |  WARN  Moving vitest that was installed by a different package manager to "node_modules/.ignored"
+packages/i18n                            |  WARN  Moving vitest that was installed by a different package manager to "node_modules/.ignored"
+packages/ios-simulator-plugin            |  WARN  Moving @types/node that was installed by a different package manager to "node_modules/.ignored"
+packages/ios-simulator-plugin            |  WARN  Moving typescript that was installed by a different package manager to "node_modules/.ignored"
+packages/ios-simulator-plugin            |  WARN  Moving vitest that was installed by a different package manager to "node_modules/.ignored"
+packages/node-repl-host                  |  WARN  Moving typescript that was installed by a different package manager to "node_modules/.ignored"
+packages/node-repl-host                  |  WARN  Moving vitest that was installed by a different package manager to "node_modules/.ignored"
+packages/node-repl-host                  |  WARN  Moving @types/node that was installed by a different package manager to "node_modules/.ignored"
+packages/office-runtime                  |  WARN  Moving @types/node that was installed by a different package manager to "node_modules/.ignored"
+packages/office-runtime                  |  WARN  Moving vitest that was installed by a different package manager to "node_modules/.ignored"
+packages/shared-types                    |  WARN  Moving @types/node that was installed by a different package manager to "node_modules/.ignored"
+packages/telemetry                       |  WARN  Moving vitest that was installed by a different package manager to "node_modules/.ignored"
+packages/telemetry                       |  WARN  Moving @types/node that was installed by a different package manager to "node_modules/.ignored"
+packages/tui                             |  WARN  Moving @types/react that was installed by a different package manager to "node_modules/.ignored"
+packages/tui                             |  WARN  Moving ws that was installed by a different package manager to "node_modules/.ignored"
+packages/tui                             |  WARN  Moving shiki that was installed by a different package manager to "node_modules/.ignored"
+packages/zcode-cua-plugin                |  WARN  Moving @types/node that was installed by a different package manager to "node_modules/.ignored"
+packages/zcode-cua-plugin                |  WARN  Moving typescript that was installed by a different package manager to "node_modules/.ignored"
+packages/zcode-site-plugin               |  WARN  Moving @types/node that was installed by a different package manager to "node_modules/.ignored"
+packages/zcode-site-plugin               |  WARN  Moving vitest that was installed by a different package manager to "node_modules/.ignored"
+tools/prompt-trajectory                  |  WARN  Moving @types/node that was installed by a different package manager to "node_modules/.ignored"
+tools/prompt-trajectory                  |  WARN  Moving typescript that was installed by a different package manager to "node_modules/.ignored"
+tools/provider-regression                |  WARN  Moving @types/node that was installed by a different package manager to "node_modules/.ignored"
+tools/provider-regression                |  WARN  Moving vitest that was installed by a different package manager to "node_modules/.ignored"
+tools/provider-regression                |  WARN  Moving typescript that was installed by a different package manager to "node_modules/.ignored"
+Progress: resolved 0, reused 1, downloaded 0, added 0
+Progress: resolved 35, reused 30, downloaded 1, added 0
+Progress: resolved 42, reused 36, downloaded 2, added 0
+Progress: resolved 50, reused 38, downloaded 4, added 0
+Progress: resolved 63, reused 45, downloaded 9, added 0
+Progress: resolved 66, reused 48, downloaded 9, added 0
+packages/telemetry                       |  WARN  deprecated @opentelemetry/sdk-trace-base@2.6.1
+Progress: resolved 74, reused 50, downloaded 11, added 0
+Progress: resolved 77, reused 52, downloaded 11, added 0
+Progress: resolved 81, reused 61, downloaded 13, added 0
+Progress: resolved 81, reused 63, downloaded 13, added 0
+ WARN  Request took 11460ms: https://registry.npmjs.org/@types%2Fnode
+Progress: resolved 81, reused 65, downloaded 14, added 0
+ WARN  Request took 13241ms: https://registry.npmjs.org/typescript
+Progress: resolved 82, reused 65, downloaded 15, added 0
+Progress: resolved 82, reused 65, downloaded 16, added 0
+Progress: resolved 83, reused 65, downloaded 17, added 0
+Progress: resolved 83, reused 65, downloaded 18, added 0
+C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\packages\adapters:
+ ERR_PNPM_WORKSPACE_PKG_NOT_FOUND  In packages\adapters: "@zcode/model-option-map@workspace:*" is in the dependencies but no package named "@zcode/model-option-map" is present in the workspace
+
+This error happened while installing a direct dependency of C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\packages\adapters
+
+Packages found in the workspace: 

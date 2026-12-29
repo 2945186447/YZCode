@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import tsupConfig, {
+  assertNoShadowingDesktopJavaScript,
   resolvePreinstalledToolsTestBuild,
   resolveBuildPackagedAgentTelemetryEnv,
   resolveBuildRemoteCdnReleaseRoots,
@@ -45,6 +49,23 @@ function getDefines(configName: string): Record<string, string> {
 }
 
 describe("desktop tsup chunk isolation", () => {
+  it("阻止同名旧 JavaScript 覆盖 TypeScript，同时保留独立 JS 模块", () => {
+    const root = mkdtempSync(join(tmpdir(), "yzcode-source-shadow-"));
+    try {
+      mkdirSync(join(root, "nested"));
+      writeFileSync(join(root, "nested", "session.ts"), "export class Session { openMcpRequest() {} }");
+      writeFileSync(join(root, "independent.js"), "export const helper = true;");
+      expect(() => assertNoShadowingDesktopJavaScript(root)).not.toThrow();
+      writeFileSync(join(root, "nested", "session.js"), "export class Session {}");
+      expect(() => assertNoShadowingDesktopJavaScript(root)).toThrow(/session\.js/);
+      rmSync(join(root, "nested", "session.js"));
+      writeFileSync(join(root, "nested", "view.tsx"), "export const view = <div />;");
+      writeFileSync(join(root, "nested", "view.js"), "export const view = null;");
+      expect(() => assertNoShadowingDesktopJavaScript(root)).toThrow(/view\.js/);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
   it("预装清单覆盖只能由显式 E2E 构建开启，运行时变量和 test 后端不构成权限", () => {
     expect(
       resolvePreinstalledToolsTestBuild({

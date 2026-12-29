@@ -1,4 +1,4 @@
-# ZCode Design System
+# YZCode Design System
 
 Portable design system for AI-assisted UI work in this repository.
 
@@ -25,7 +25,7 @@ Treat violations of this section as design-system defects, not stylistic prefere
 
 ## Product Character
 
-ZCode is a desktop-first and web-compatible AI workspace. The interface should feel calm, dense, and operational rather than decorative.
+YZCode is a desktop-first and web-compatible AI workspace. The interface should feel calm, dense, and operational rather than decorative.
 
 Design for:
 
@@ -573,7 +573,7 @@ Extension slots are shell-owned positions where extensions supply data only (spe
 
 ## Elevation and Depth
 
-ZCode should use restrained depth. Layer primarily through background contrast, borders, and radius before relying on heavy shadows.
+YZCode should use restrained depth. Layer primarily through background contrast, borders, and radius before relying on heavy shadows.
 
 Recommended elevation levels:
 
@@ -631,6 +631,10 @@ than starting desktop-wide and being repeatedly reduced. Fix unstable base layou
 adding breakpoint overrides.
 
 ## Accessibility and Internationalization
+
+- The sidebar account menu uses a compact 240px width, capped by the viewport with 16px side clearance. Long account names and IDs truncate inside the header without widening the menu; the copy action remains visible.
+
+- Dialog action buttons show only their action labels, without trailing keyboard hints such as `esc` or `⏎`. Keep the existing keyboard behavior and focus management.
 
 - Support keyboard navigation as a first-class interaction path.
 - Preserve the repo's established component focus styling. Do not add a shared `!important` outline to dialog descendants, remote controls, or settings navigation. Composite inputs use their existing outer border or ring without an additional inner outline. This also applies in forced-colors mode; test IDs are not styling contracts.

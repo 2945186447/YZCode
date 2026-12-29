@@ -42,6 +42,14 @@ export const apiKeyAccessDataSchema = z
 export const completeApiKeyAccessDataSchema = apiKeyAccessDataSchema.extend({
   apiKey: nonBlankRequiredString,
 });
+export const enterpriseAccessDataSchema = z
+  .object({
+    type: z.literal("enterprise-managed"),
+    modelId: z.string().uuid(),
+    generation: z.number().int().nonnegative().safe(),
+    configRevision: z.number().int().nonnegative().safe(),
+  })
+  .strict();
 
 export const completeZhipuAccountAccessDataSchema = z
   .object({
@@ -58,10 +66,12 @@ export const zhipuAccountAccessDataSchema = z
   })
   .strict();
 export const providerAccessDataSchema = z.discriminatedUnion("type", [
+  enterpriseAccessDataSchema,
   apiKeyAccessDataSchema,
   zhipuAccountAccessDataSchema,
 ]);
 export const completeProviderAccessDataSchema = z.discriminatedUnion("type", [
+  enterpriseAccessDataSchema,
   completeApiKeyAccessDataSchema,
   completeZhipuAccountAccessDataSchema,
 ]);

@@ -112,17 +112,11 @@ function useProviderFamilyEntitlements(params: {
     // Family 编排重构后这里每次渲染都返回新对象，导致上层等价权益事实
     // 失去引用稳定性，并把套餐状态更新放大成 Provider 设置页的 access refresh 循环。
     [
-      coding.error,
-      coding.loading,
-      coding.refresh,
-      coding.snapshot,
+      coding,
       codingEnabled,
       codingFingerprint,
       codingPlanProviderId,
-      start.error,
-      start.loading,
-      start.refresh,
-      start.snapshot,
+      start,
       startEnabled,
       startPlanProviderId,
       startProviderFingerprint,
@@ -214,14 +208,8 @@ export function useCodingPlanEntitlements({
       return Promise.all(refreshJobs).then(() => undefined);
     },
     [
-      bigmodelFamily.coding.refresh,
-      bigmodelFamily.codingEnabled,
-      bigmodelFamily.start.refresh,
-      bigmodelFamily.startEnabled,
-      zaiFamily.coding.refresh,
-      zaiFamily.codingEnabled,
-      zaiFamily.start.refresh,
-      zaiFamily.startEnabled,
+      bigmodelFamily,
+      zaiFamily,
     ],
   );
 

@@ -1,0 +1,28 @@
+✔ PLM-UI-GROUP inline collapse 1200/en-US/light (10141.3744ms)
+✔ PLM-UI-GROUP inline collapse 1200/zh-CN/dark (3066.289ms)
+✔ PLM-UI-GROUP inline collapse 390/zh-CN/light (2635.9359ms)
+✔ PLM-UI-GROUP inline collapse 390/en-US/dark (2559.5477ms)
+✔ PLM-MISSING-CONFIG 1200/en-US/light (1895.8896ms)
+✔ PLM-MISSING-CONFIG 1200/en-US/dark (1926.4731ms)
+✔ PLM-MISSING-CONFIG 1200/zh-CN/light (1921.2415ms)
+✔ PLM-MISSING-CONFIG 1200/zh-CN/dark (2136.3901ms)
+✔ PLM-MISSING-CONFIG 390/en-US/light (1986.0258ms)
+✔ PLM-MISSING-CONFIG 390/en-US/dark (1992.8553ms)
+✔ PLM-MISSING-CONFIG 390/zh-CN/light (2006.0785ms)
+✔ PLM-MISSING-CONFIG 390/zh-CN/dark (1940.1122ms)
+✔ PLM-DOCUMENT-ORDER 1200/en-US/light (1956.1631ms)
+✔ PLM-DOCUMENT-ORDER 1200/en-US/dark (1949.6073ms)
+✔ PLM-DOCUMENT-ORDER 1200/zh-CN/light (1883.4534ms)
+✔ PLM-DOCUMENT-ORDER 1200/zh-CN/dark (1898.9657ms)
+✔ PLM-DOCUMENT-ORDER 390/en-US/light (1913.1074ms)
+✔ PLM-DOCUMENT-ORDER 390/en-US/dark (2033.3453ms)
+✔ PLM-DOCUMENT-ORDER 390/zh-CN/light (2176.9563ms)
+✔ PLM-DOCUMENT-ORDER 390/zh-CN/dark (1980.4432ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 53220.5336

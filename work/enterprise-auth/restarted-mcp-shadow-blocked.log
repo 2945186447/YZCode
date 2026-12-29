@@ -1,0 +1,33 @@
+
+> zcode@4.3.0 test:engineering C:\Users\24531\Desktop\Aias\YZCode_go\YZCode
+> vitest run --project engineering "packages/desktop/test/tsupChunkIsolation.test.ts"
+
+
+ RUN  v4.1.4 C:/Users/24531/Desktop/Aias/YZCode_go/YZCode
+
+ ❯ |engineering| packages/desktop/test/tsupChunkIsolation.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |engineering| packages/desktop/test/tsupChunkIsolation.test.ts [ packages/desktop/test/tsupChunkIsolation.test.ts ]
+Error: Stale compiled JavaScript shadows Desktop TypeScript: contract.js. Remove the emitted sibling; compilation must use outDir.
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  09:57:53
+   Duration  916ms (transform 90ms, setup 56ms, import 0ms, tests 0ms, environment 0ms)
+
+ ❯ visit packages/desktop/tsup.config.ts:17:15
+     15|         [".ts", ".tsx"].some((extension) => existsSync(path.slice(0, -…
+     16|       ) {
+     17|         throw new Error(
+       |               ^
+     18|           `Stale compiled JavaScript shadows Desktop TypeScript: ${rel…
+     19|         );
+ ❯ assertNoShadowingDesktopJavaScript packages/desktop/tsup.config.ts:23:3
+ ❯ packages/desktop/tsup.config.ts:25:1
+ ❯ packages/desktop/test/tsupChunkIsolation.test.ts:5:1
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+ ELIFECYCLE  Command failed with exit code 1.

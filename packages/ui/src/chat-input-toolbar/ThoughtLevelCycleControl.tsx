@@ -84,14 +84,14 @@ export function ThoughtLevelCycleControl({
   }, []);
 
   // RAF-based debounce to coalesce resize events
-  let rafId: number | null = null;
-  const debouncedUpdateInlineLabelVisible = () => {
-    if (rafId !== null) return;
-    rafId = requestAnimationFrame(() => {
-      rafId = null;
+  const rafId = useRef<number | null>(null);
+  const debouncedUpdateInlineLabelVisible = useCallback(() => {
+    if (rafId.current !== null) return;
+    rafId.current = requestAnimationFrame(() => {
+      rafId.current = null;
       updateInlineLabelVisible(labelRef.current);
     });
-  };
+  }, [updateInlineLabelVisible]);
 
   const entries = option.type === "select" ? (option.options ?? []) : [];
 
@@ -139,9 +139,9 @@ export function ThoughtLevelCycleControl({
     return () => {
       observer?.disconnect();
       window.removeEventListener("resize", debouncedUpdateInlineLabelVisible);
-      if (rafId !== null) cancelAnimationFrame(rafId);
+      if (rafId.current !== null) cancelAnimationFrame(rafId.current);
     };
-  }, [currentLabel, labelVisibilityClassName]);
+  }, [currentLabel, labelVisibilityClassName, updateInlineLabelVisible, debouncedUpdateInlineLabelVisible]);
 
   // 配置顺序不再经过名称排序，关闭项可能位于任意位置；只计算当前项之前的非关闭项。
   // 未选／失效及关闭值始终为零进度，不能把缺失选择投影成首档。

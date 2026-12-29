@@ -188,7 +188,7 @@ describe("resolveRuntimeDisallowedTools", () => {
 
   // main 与 subagent 等后台工作的方式是结束本轮、等完成通知；TaskOutput(block) 让本轮阻塞在后台任务上，
   // 连续超时时整轮卡住。workflow actor 必须在这次 ask 里交出结果，本轮结束后没有读通知的一方，所以只有它
-  // 保留（07-subagent.md「ZCode 当前实现」）。
+  // 保留（07-subagent.md「YZCode 当前实现」）。
   describe("TaskOutput 只给 workflow actor", () => {
     it.each([
       { taskType: undefined, registered: false },
@@ -270,7 +270,7 @@ describe("resolveRuntimeDisallowedTools", () => {
 });
 
 // workflow 子会话只读一次回合的回复，后台子代理之后的完成通知没有读取方，所以不看开关、固定按关闭
-// 运行（07-subagent.md「ZCode 当前实现」）。走公开构造而不是直接调 helper：要证明首次装配用了这条规则。
+// 运行（07-subagent.md「YZCode 当前实现」）。走公开构造而不是直接调 helper：要证明首次装配用了这条规则。
 describe("AgentRuntime：workflow 子会话的 Agent 固定按开关关闭运行", () => {
   it.each([
     { taskType: "workflow_child", optionalBackground: true },

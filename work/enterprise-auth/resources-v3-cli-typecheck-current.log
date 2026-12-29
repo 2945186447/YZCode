@@ -1,0 +1,214 @@
+ WARN  Unsupported engine: wanted: {"node":"24.14.0"} (current: {"node":"v24.24.0","pnpm":"10.33.2"})
+
+> zcode-cli@0.18.4 typecheck C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli
+> turbo run typecheck
+
+• turbo 2.9.14
+ WARNING  No locally installed `turbo` found in your repository. Using globally installed version (2.9.14), which can cause unexpected behavior.
+
+Installing the version in your repository (^2.4.0) before calling `turbo` will result in more predictable behavior across environments.
+ WARNING  Unable to calculate transitive closures: Workspace 'packages/dynamic-workflow-runtime' not found in lockfile.
+
+   • Packages in scope: @zcode/adapters, @zcode/android-emulator-plugin, @zcode/bootstrap, @zcode/browser-use-plugin, @zcode/cli, @zcode/contracts, @zcode/core, @zcode/design-plugin, @zcode/documents-plugin, @zcode/dynamic-workflow, @zcode/dynamic-workflow-runtime, @zcode/i18n, @zcode/ios-simulator-plugin, @zcode/node-repl-host, @zcode/office-runtime, @zcode/pdf-plugin, @zcode/plugin-creator-plugin, @zcode/presentations-plugin, @zcode/prompt-trajectory, @zcode/provider-regression, @zcode/restore-legacy-sessions-plugin, @zcode/shared-types, @zcode/skill-creator-plugin, @zcode/spreadsheets-plugin, @zcode/superpowers-plugin, @zcode/swift-bridge, @zcode/telemetry, @zcode/tui, @zcode/typescript, @zcode/visualize-plugin, @zcode/zcode-cua-plugin, @zcode/zcode-guide-plugin, @zcode/zcode-site-plugin, debug
+   • Running typecheck in 34 packages
+   • Remote caching disabled
+
+@zcode/dynamic-workflow:typecheck: cache miss, executing 9142c070574dcab3
+@zcode/zcode-cua-plugin:typecheck: cache hit, replaying logs cf7a134fdc3c3333
+@zcode/zcode-cua-plugin:typecheck: 
+@zcode/zcode-cua-plugin:typecheck: > @zcode/zcode-cua-plugin@0.6.6 typecheck C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\packages\zcode-cua-plugin
+@zcode/zcode-cua-plugin:typecheck: > node scripts/check-sdk.mjs
+@zcode/zcode-cua-plugin:typecheck: 
+@zcode/android-emulator-plugin:typecheck: cache miss, executing 5d72ebd79d060d8e
+@zcode/shared-types:typecheck: cache miss, executing 740479e41fdb5700
+@zcode/prompt-trajectory:typecheck: cache miss, executing c9bea24b92378e89
+@zcode/contracts:build: cache miss, executing b08e01f2b564e86a
+@zcode/office-runtime:build: cache miss, executing deaac469c812610c
+@zcode/ios-simulator-plugin:typecheck: cache miss, executing af673d33eadc387a
+@zcode/zcode-site-plugin:typecheck: cache miss, executing 1f9aa6428ec3f282
+@zcode/contracts:typecheck: cache miss, executing e65c42f3c5869cfd
+debug:typecheck: cache miss, executing ebcd85aa2eeda335
+@zcode/dynamic-workflow:typecheck: 
+@zcode/dynamic-workflow:typecheck: > @zcode/dynamic-workflow@0.1.0 typecheck C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\packages\dynamic-workflow
+@zcode/dynamic-workflow:typecheck: > node scripts/generate-libs.mjs && tsc --noEmit
+@zcode/dynamic-workflow:typecheck: 
+@zcode/contracts:typecheck: 
+@zcode/contracts:typecheck: > @zcode/contracts@0.1.0 typecheck C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\packages\contracts
+@zcode/contracts:typecheck: > tsc --noEmit
+@zcode/contracts:typecheck: 
+@zcode/ios-simulator-plugin:typecheck: 
+@zcode/ios-simulator-plugin:typecheck: > @zcode/ios-simulator-plugin@0.1.0 typecheck C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\packages\ios-simulator-plugin
+@zcode/ios-simulator-plugin:typecheck: > tsc --noEmit
+@zcode/ios-simulator-plugin:typecheck: 
+@zcode/android-emulator-plugin:typecheck: 
+@zcode/android-emulator-plugin:typecheck: > @zcode/android-emulator-plugin@0.1.3 typecheck C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\packages\android-emulator-plugin
+@zcode/android-emulator-plugin:typecheck: > tsc --noEmit
+@zcode/android-emulator-plugin:typecheck: 
+debug:typecheck: 
+debug:typecheck: > debug@0.1.0 typecheck C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\packages\debug
+debug:typecheck: > tsc -p tsconfig.json --noEmit && tsc -p tsconfig.server.json --noEmit
+debug:typecheck: 
+@zcode/prompt-trajectory:typecheck: 
+@zcode/prompt-trajectory:typecheck: > @zcode/prompt-trajectory@0.1.0 typecheck C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\tools\prompt-trajectory
+@zcode/prompt-trajectory:typecheck: > tsc --noEmit
+@zcode/prompt-trajectory:typecheck: 
+@zcode/contracts:build: 
+@zcode/contracts:build: > @zcode/contracts@0.1.0 build C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\packages\contracts
+@zcode/contracts:build: > tsc
+@zcode/contracts:build: 
+@zcode/office-runtime:build: 
+@zcode/office-runtime:build: > @zcode/office-runtime@0.2.0 build C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\packages\office-runtime
+@zcode/office-runtime:build: > tsc -p tsconfig.json --noEmit
+@zcode/office-runtime:build: 
+@zcode/shared-types:typecheck: 
+@zcode/shared-types:typecheck: > @zcode/shared-types@0.1.0 typecheck C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\packages\shared-types
+@zcode/shared-types:typecheck: > tsc --noEmit
+@zcode/shared-types:typecheck: 
+@zcode/zcode-site-plugin:typecheck: 
+@zcode/zcode-site-plugin:typecheck: > @zcode/zcode-site-plugin@0.5.1 typecheck C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\packages\zcode-site-plugin
+@zcode/zcode-site-plugin:typecheck: > tsc -p tsconfig.json --noEmit
+@zcode/zcode-site-plugin:typecheck: 
+@zcode/dynamic-workflow:typecheck: generate-libs: wrote 57 lib files for typescript@5.9.3
+@zcode/shared-types:build: cache miss, executing f5b14c6576a48b5a
+@zcode/dynamic-workflow:build: cache miss, executing aaf984ae1aaa1dd9
+@zcode/shared-types:build: 
+@zcode/shared-types:build: > @zcode/shared-types@0.1.0 build C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\packages\shared-types
+@zcode/shared-types:build: > tsc
+@zcode/shared-types:build: 
+@zcode/office-runtime:typecheck: cache miss, executing 5c4d397967a7aa30
+@zcode/dynamic-workflow:build: 
+@zcode/dynamic-workflow:build: > @zcode/dynamic-workflow@0.1.0 build C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\packages\dynamic-workflow
+@zcode/dynamic-workflow:build: > node scripts/generate-libs.mjs && tsc
+@zcode/dynamic-workflow:build: 
+@zcode/office-runtime:typecheck: 
+@zcode/office-runtime:typecheck: > @zcode/office-runtime@0.2.0 typecheck C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\packages\office-runtime
+@zcode/office-runtime:typecheck: > tsc -p tsconfig.json --noEmit
+@zcode/office-runtime:typecheck: 
+@zcode/swift-bridge:typecheck: cache miss, executing 859ad4d892560607
+@zcode/swift-bridge:typecheck: 
+@zcode/swift-bridge:typecheck: > @zcode/swift-bridge@0.1.0 typecheck C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\packages\swift-bridge
+@zcode/swift-bridge:typecheck: > tsc --noEmit
+@zcode/swift-bridge:typecheck: 
+@zcode/dynamic-workflow-runtime:build: cache miss, executing 6c837d1d909655a2
+@zcode/dynamic-workflow-runtime:typecheck: cache miss, executing 764c89cd9c57c2b2
+@zcode/dynamic-workflow-runtime:build: 
+@zcode/dynamic-workflow-runtime:build: > @zcode/dynamic-workflow-runtime@0.1.0 build C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\packages\dynamic-workflow-runtime
+@zcode/dynamic-workflow-runtime:build: > tsc
+@zcode/dynamic-workflow-runtime:build: 
+@zcode/dynamic-workflow-runtime:typecheck: 
+@zcode/dynamic-workflow-runtime:typecheck: > @zcode/dynamic-workflow-runtime@0.1.0 pretypecheck C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\packages\dynamic-workflow-runtime
+@zcode/dynamic-workflow-runtime:typecheck: > pnpm --filter @zcode/dynamic-workflow build
+@zcode/dynamic-workflow-runtime:typecheck: 
+@zcode/dynamic-workflow-runtime:typecheck: ../..                                    |  WARN  Unsupported engine: wanted: {"node":"24.14.0"} (current: {"node":"v24.24.0","pnpm":"10.33.2"})
+@zcode/dynamic-workflow-runtime:typecheck: 
+@zcode/dynamic-workflow-runtime:typecheck: > @zcode/dynamic-workflow@0.1.0 build C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\packages\dynamic-workflow
+@zcode/dynamic-workflow-runtime:typecheck: > node scripts/generate-libs.mjs && tsc
+@zcode/dynamic-workflow-runtime:typecheck: 
+@zcode/telemetry:typecheck: cache miss, executing 7806ff5b2845ed09
+@zcode/adapters:typecheck: cache miss, executing a0f07de446611aa7
+@zcode/i18n:build: cache miss, executing 47956d2deec7f2d0
+@zcode/core:build: cache miss, executing 80da66dec195cf37
+@zcode/core:typecheck: cache miss, executing c0b3ba4875f12995
+@zcode/adapters:build: cache miss, executing 1735d2d6fb3d4b62
+@zcode/telemetry:build: cache miss, executing 53d2a56c9d82cb31
+@zcode/i18n:typecheck: cache miss, executing e2c3c6cbe076fff4
+@zcode/core:typecheck: 
+@zcode/core:typecheck: > @zcode/core@0.1.0 typecheck C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\packages\core
+@zcode/core:typecheck: > tsc --noEmit
+@zcode/core:typecheck: 
+@zcode/telemetry:typecheck: 
+@zcode/telemetry:typecheck: > @zcode/telemetry@0.1.0 typecheck C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\packages\telemetry
+@zcode/telemetry:typecheck: > tsc --noEmit
+@zcode/telemetry:typecheck: 
+@zcode/core:build: 
+@zcode/core:build: > @zcode/core@0.1.0 build C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\packages\core
+@zcode/core:build: > tsc
+@zcode/core:build: 
+@zcode/adapters:build: 
+@zcode/adapters:build: > @zcode/adapters@0.1.0 build C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\packages\adapters
+@zcode/adapters:build: > tsc
+@zcode/adapters:build: 
+@zcode/adapters:typecheck: 
+@zcode/adapters:typecheck: > @zcode/adapters@0.1.0 typecheck C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\packages\adapters
+@zcode/adapters:typecheck: > tsc --noEmit
+@zcode/adapters:typecheck: 
+@zcode/i18n:build: 
+@zcode/i18n:build: > @zcode/i18n@0.1.0 build C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\packages\i18n
+@zcode/i18n:build: > tsc
+@zcode/i18n:build: 
+@zcode/telemetry:build: 
+@zcode/telemetry:build: > @zcode/telemetry@0.1.0 build C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\packages\telemetry
+@zcode/telemetry:build: > tsc
+@zcode/telemetry:build: 
+@zcode/i18n:typecheck: 
+@zcode/i18n:typecheck: > @zcode/i18n@0.1.0 typecheck C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\packages\i18n
+@zcode/i18n:typecheck: > tsc --noEmit
+@zcode/i18n:typecheck: 
+@zcode/dynamic-workflow-runtime:typecheck: 
+@zcode/dynamic-workflow-runtime:typecheck: > @zcode/dynamic-workflow-runtime@0.1.0 typecheck C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\packages\dynamic-workflow-runtime
+@zcode/dynamic-workflow-runtime:typecheck: > tsc --noEmit
+@zcode/dynamic-workflow-runtime:typecheck: 
+@zcode/tui:typecheck: cache miss, executing 5fa0044110ad46c6
+@zcode/tui:build: cache miss, executing ded028ff8b306ec1
+@zcode/tui:typecheck: 
+@zcode/tui:typecheck: > @zcode/tui@0.1.0 typecheck C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\packages\tui
+@zcode/tui:typecheck: > tsc --noEmit
+@zcode/tui:typecheck: 
+@zcode/tui:build: 
+@zcode/tui:build: > @zcode/tui@0.1.0 build C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\packages\tui
+@zcode/tui:build: > tsc && node scripts/build.mjs
+@zcode/tui:build: 
+@zcode/tui:build: 
+@zcode/tui:build:   dist\index.js      2.1mb
+@zcode/tui:build:   dist\index.js.map  5.0mb
+@zcode/tui:build: 
+@zcode/tui:build: Done in 12814ms
+@zcode/bootstrap:typecheck: cache miss, executing 08e319b1cd7c0bc9
+@zcode/node-repl-host:build: cache miss, executing c604097787639238
+@zcode/node-repl-host:typecheck: cache miss, executing 875bdff7076a5880
+@zcode/bootstrap:build: cache miss, executing 943c3e5229d1793b
+@zcode/bootstrap:typecheck: 
+@zcode/bootstrap:typecheck: > @zcode/bootstrap@0.1.0 typecheck C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\packages\bootstrap
+@zcode/node-repl-host:build: 
+@zcode/bootstrap:typecheck: > tsc --noEmit
+@zcode/node-repl-host:build: > @zcode/node-repl-host@0.7.2 build C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\packages\node-repl-host
+@zcode/bootstrap:typecheck: 
+@zcode/node-repl-host:build: > tsc && node scripts/build.mjs
+@zcode/node-repl-host:build: 
+@zcode/bootstrap:build: 
+@zcode/bootstrap:build: > @zcode/bootstrap@0.1.0 build C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\packages\bootstrap
+@zcode/bootstrap:build: > tsc
+@zcode/bootstrap:build: 
+@zcode/node-repl-host:typecheck: 
+@zcode/node-repl-host:typecheck: > @zcode/node-repl-host@0.7.2 typecheck C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\packages\node-repl-host
+@zcode/node-repl-host:typecheck: > tsc --noEmit
+@zcode/node-repl-host:typecheck: 
+@zcode/node-repl-host:build: [node-repl-host] C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\packages\node-repl-host\dist\mcp\server.js
+@zcode/cli:typecheck: cache miss, executing e58c570e7978461c
+@zcode/provider-regression:typecheck: cache miss, executing 46b13a12937a8882
+@zcode/browser-use-plugin:typecheck: cache miss, executing e4adce16aa6eede1
+@zcode/cli:typecheck: 
+@zcode/cli:typecheck: > @zcode/cli@0.1.0 typecheck C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\packages\cli
+@zcode/cli:typecheck: > tsc --noEmit
+@zcode/cli:typecheck: 
+@zcode/provider-regression:typecheck: 
+@zcode/provider-regression:typecheck: > @zcode/provider-regression@0.1.0 typecheck C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\tools\provider-regression
+@zcode/provider-regression:typecheck: > tsc --noEmit
+@zcode/provider-regression:typecheck: 
+@zcode/browser-use-plugin:typecheck: 
+@zcode/browser-use-plugin:typecheck: > @zcode/browser-use-plugin@0.5.3 typecheck C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\packages\browser-use-plugin
+@zcode/browser-use-plugin:typecheck: > tsc --noEmit
+@zcode/browser-use-plugin:typecheck: 
+@zcode/provider-regression:typecheck: src/config.ts(93,25): error TS2339: Property 'apiKey' does not exist on type '{ type: "api-key" | "zhipu-coding-plan-api-key"; apiKey?: string | null | undefined; apiKeyManagementUrl?: string | null | undefined; } | { type: "enterprise-managed"; modelId: string; generation: number; configRevision: number; }'.
+@zcode/provider-regression:typecheck:   Property 'apiKey' does not exist on type '{ type: "enterprise-managed"; modelId: string; generation: number; configRevision: number; }'.
+@zcode/provider-regression:typecheck:  ELIFECYCLE  Command failed with exit code 2.
+ ERROR  @zcode/provider-regression#typecheck: command (C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\tools\provider-regression) C:\Program Files\Volta\pnpm.exe run typecheck exited (2)
+
+ Tasks:    33 successful, 34 total
+Cached:    1 cached, 34 total
+  Time:    4m24.847s 
+Failed:    @zcode/provider-regression#typecheck
+
+ WARNING  no output files found for task @zcode/office-runtime#build. Please check your `outputs` key in `turbo.json`
+ ERROR  run failed: command  exited (2)
+ ELIFECYCLE  Command failed with exit code 2.

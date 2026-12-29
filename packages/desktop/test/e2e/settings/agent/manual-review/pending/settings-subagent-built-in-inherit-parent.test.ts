@@ -22,20 +22,18 @@ import { sel } from "#e2e/helpers/selectors";
 import { prepareV4ConversationE2E } from "#e2e/helpers/v4-conversation";
 
 /**
- * SE-INH：设置页内置子智能体的「跟随主模型」（docs/subagents-built-in-model-overrides.md「UI 语义」）。
- * 三种状态「默认 / 跟随主模型 / 具体模型」互斥，保存是一次 service 调用，
- * 关闭设置再打开后仍显示已保存的状态，agents-state.json 里字段与互斥关系正确。
+ * SE-INH：内置子智能体默认继承主模型；菜单只保留默认和具体模型。
+ * 覆盖保存、默认清除与重新打开后的投影都复用原有 service/state 链路。
  */
 const CASE_TIMEOUT_MS = 240_000;
 const AGENT_NAMES = ["general-purpose", "Explore"] as const;
 const PRIMARY_MODEL = encodeCustomModelValue(UPSTREAM_PROVIDER_ID, UPSTREAM_MODEL);
 // 触发器只显示状态名，不随会话模型变化；规则说明只在悬停「默认」选项时的气泡里。
 const DEFAULT_LABEL = "Default";
-const FOLLOW_MAIN_LABEL = "Follow main model";
 const FOOTER_DEFAULT = "subagent-model:built-in-default";
 const FOOTER_FOLLOW_MAIN = "subagent-model:follow-main";
 
-describe("Settings 内置子智能体「跟随主模型」E2E", () => {
+describe("Settings 内置子智能体默认继承主模型 E2E", () => {
   before(async function () {
     this.timeout(CASE_TIMEOUT_MS);
     await prepareV4ConversationE2E();
@@ -48,42 +46,25 @@ describe("Settings 内置子智能体「跟随主模型」E2E", () => {
   });
 
   for (const name of AGENT_NAMES) {
-    it(`SE-INH-${name}: 默认 → 跟随主模型 → 重开仍显示 → 默认，字段互斥落盘`, async function () {
+    it(`SE-INH-${name}: 默认 → 具体模型 → 默认，重开仍保持且无独立跟随选项`, async function () {
       this.timeout(CASE_TIMEOUT_MS);
-
-      // 初始为「默认」。
       await expectTrigger(name, "inherit", DEFAULT_LABEL);
+      await openTrigger(name);
+      expect(await $(`[data-model-footer-action="${FOOTER_FOLLOW_MAIN}"]`).isExisting()).toBe(false);
+      await browser.keys("Escape");
 
-      await chooseFooterAction(name, FOOTER_FOLLOW_MAIN);
-      await waitForState(
-        (state) => inheritList(state).includes(name) && !hasOverride(state, name),
-        `${name} 选「跟随主模型」后 agents-state.json 没有写入 builtInModelInheritParent`,
-      );
-      await expectTrigger(name, "follow-main", FOLLOW_MAIN_LABEL);
-
-      // 关掉设置再打开：展示来自已落盘状态，不是组件本地草稿。
-      await reopenSubagentSettings();
-      await expectTrigger(name, "follow-main", FOLLOW_MAIN_LABEL);
-
-      // 具体模型与「跟随主模型」互斥：选具体模型后从列表移除并写入覆盖。
       await selectModel(name, PRIMARY_MODEL);
       await waitForState(
         (state) => hasOverride(state, name) && !inheritList(state).includes(name),
-        `${name} 选具体模型后没有移除 builtInModelInheritParent`,
+        `${name} 选具体模型后没有保存完整覆盖`,
       );
+      await reopenSubagentSettings();
+      await waitForState((state) => hasOverride(state, name), `${name} 重开后模型覆盖丢失`);
 
-      // 回到「跟随主模型」：删覆盖并加入列表。
-      await chooseFooterAction(name, FOOTER_FOLLOW_MAIN);
-      await waitForState(
-        (state) => inheritList(state).includes(name) && !hasOverride(state, name),
-        `${name} 从具体模型改回「跟随主模型」后覆盖没有删除`,
-      );
-
-      // 「默认」：两处都清。
       await chooseFooterAction(name, FOOTER_DEFAULT);
       await waitForState(
         (state) => !inheritList(state).includes(name) && !hasOverride(state, name),
-        `${name} 选「默认」后 agents-state.json 没有清空`,
+        `${name} 选默认后没有清除覆盖和旧继承标记`,
       );
       await expectTrigger(name, "inherit", DEFAULT_LABEL);
       await reopenSubagentSettings();

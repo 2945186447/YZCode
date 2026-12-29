@@ -698,25 +698,6 @@ describe("gateway v4 chunked attachment transaction", () => {
     gateway.dispose();
   });
 
-  it("Share metadata stat 也必须经过 row/index 授权，不能触发任意路径读取", async () => {
-    const stat = vi.fn().mockResolvedValue({
-      totalBytes: 10,
-      mediaType: "text/plain",
-    });
-    const gateway = makeGateway({ statSessionAttachment: stat });
-    ingestAttachmentRow(gateway, [pathRef]);
-
-    await expect(
-      gateway.conversationAttachmentStat({
-        sessionId: "s1",
-        ref: "/tmp/not-authorized.txt",
-        target: { rowId: 42, entityId: "not-authorized" },
-        attachmentIndex: 0,
-      }),
-    ).rejects.toThrow("fault.attachment.shareStatNotAuthorized");
-    expect(stat).not.toHaveBeenCalled();
-    gateway.dispose();
-  });
   it.each(["topic-history", "clipboard-text"] as const)(
     "%s 文本按权威行授权预览，拒绝其他行及引用",
     async (sourceKind) => {
@@ -1075,7 +1056,7 @@ describe("gateway v4 chunked attachment transaction", () => {
     };
     const resolveSource = vi.fn().mockResolvedValue({
       kind: "local_path",
-      path: "/tmp/.zcode/video-cache/demo.mov",
+      path: "/tmp/.yzcode/video-cache/demo.mov",
       mediaType: "video/quicktime",
     });
     const gateway = makeGateway({ resolveSessionAttachmentPreviewSource: resolveSource });
@@ -1091,7 +1072,7 @@ describe("gateway v4 chunked attachment transaction", () => {
       }),
     ).resolves.toEqual({
       kind: "local_path",
-      path: "/tmp/.zcode/video-cache/demo.mov",
+      path: "/tmp/.yzcode/video-cache/demo.mov",
       mediaType: "video/quicktime",
     });
     expect(resolveSource).toHaveBeenCalledWith("s1", {

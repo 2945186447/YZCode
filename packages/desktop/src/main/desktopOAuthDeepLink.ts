@@ -12,11 +12,9 @@ import {
 } from "@zcode/shared";
 import {
   extractWorkspaceOpenPath,
-  extractShareImportCode,
   isOAuthCallbackUrl,
   isPaymentCallbackUrl,
   isWorkspaceOpenUrl,
-  isShareImportUrl,
 } from "./desktopDeepLinkUrl.js";
 import { registerLinuxDeepLinkProtocol } from "./desktopLinuxDeepLinkRegistration.js";
 
@@ -48,32 +46,9 @@ let pendingOpenWorkspaceRequest: {
   path: string;
   targetWebContentsId?: number;
 } | null = null;
-// 「用 ZCode 打开」的附件：目标窗口 renderer 未就绪时先存着，ready 后投递。
+// 「用 YZCode 打开」的附件：目标窗口 renderer 未就绪时先存着，ready 后投递。
 // 按目标窗口分开存：多个打开请求各自绑定事件到达时的窗口，不能合并成一个目标。
 const pendingOpenAttachmentRequests: { paths: string[]; targetWebContentsId?: number }[] = [];
-const pendingShareImports: { shareCode: string; targetWebContentsId?: number }[] = [];
-const MAX_PENDING_SHARE_IMPORTS = 8;
-
-function enqueuePendingShareImport(
-  payload: { shareCode: string },
-  targetWebContentsId?: number,
-): void {
-  if (
-    pendingShareImports.some(
-      (item) =>
-        item.shareCode === payload.shareCode && item.targetWebContentsId === targetWebContentsId,
-    )
-  ) {
-    return;
-  }
-  pendingShareImports.push(
-    targetWebContentsId === undefined ? { ...payload } : { ...payload, targetWebContentsId },
-  );
-  if (pendingShareImports.length > MAX_PENDING_SHARE_IMPORTS) {
-    pendingShareImports.shift();
-  }
-}
-
 export function parseOAuthStateRegistration(payload: unknown): OAuthStateRegistration | null {
   if (!payload || typeof payload !== "object") {
     return null;
@@ -148,16 +123,16 @@ export function resolveExternalWorkspaceOpenDialogCopy(
   if (locale === "zh-CN") {
     return {
       buttons: ["打开文件夹", "取消"],
-      title: "打开外部 ZCode 链接？",
-      message: "是否在 ZCode 中打开此文件夹？",
+      title: "打开外部 YZCode 链接？",
+      message: "是否在 YZCode 中打开此文件夹？",
       detail: (path) => `${path}\n\n只打开你信任来源的文件夹。项目设置可能影响 agent runtime。`,
     };
   }
 
   return {
     buttons: ["Open folder", "Cancel"],
-    title: "Open external ZCode link?",
-    message: "Open this folder in ZCode?",
+    title: "Open external YZCode link?",
+    message: "Open this folder in YZCode?",
     detail: (path) =>
       `${path}\n\nOnly open folders from sources you trust. Project settings may affect the agent runtime.`,
   };
@@ -256,7 +231,7 @@ function queueOpenAttachmentPaths(paths: string[], targetWebContentsId?: number)
 }
 
 /**
- * 系统「用 ZCode 打开」传来的文件：校验是本机普通文件后交给 renderer，
+ * 系统「用 YZCode 打开」传来的文件：校验是本机普通文件后交给 renderer，
  * 由当前聚焦会话的输入框按本地路径加成附件（不发送）。见 docs/desktop/open-file-with-zcode.md。
  */
 export async function handleOpenAttachmentPaths(
@@ -269,7 +244,7 @@ export async function handleOpenAttachmentPaths(
   },
 ): Promise<void> {
   // 评审 CR-01（第三轮）：目标窗口必须在事件到达时就定下来。原来等异步 stat / 授权完成后才取，
-  // 期间用户切换了 ZCode 窗口或又打开一个文件，附件会进到后来聚焦的窗口。
+  // 期间用户切换了 YZCode 窗口或又打开一个文件，附件会进到后来聚焦的窗口。
   const targetWindow = options.resolveApplicationWindow();
   const files: string[] = [];
   for (const path of paths) {
@@ -351,7 +326,7 @@ export function handleDeepLink(
       ? options.resolveApplicationWindow()
       : (BrowserWindow.getFocusedWindow() ?? BrowserWindow.getAllWindows()[0] ?? null);
     // zcode://workspace/open 来自浏览器/IM 等外部应用，不能等同于用户在
-    // ZCode 内部选择目录；确认必须发生在 statSync 之前，避免项目配置被静默信任。
+    // YZCode 内部选择目录；确认必须发生在 statSync 之前，避免项目配置被静默信任。
     if (
       !confirmExternalWorkspaceOpen(workspacePath, logger, targetWindow, options.confirmationCopy)
     ) {
@@ -384,43 +359,6 @@ export function handleDeepLink(
       host: parsedUrl.hostname,
       path: parsedUrl.pathname,
     });
-    return false;
-  }
-
-  if (isShareImportUrl(parsedUrl)) {
-    const shareCode = extractShareImportCode(parsedUrl);
-    if (!shareCode) {
-      logger.warn("[deep-link] share import code 无效，已忽略", {
-        host: parsedUrl.hostname,
-        path: parsedUrl.pathname,
-      });
-      return false;
-    }
-    const payload = { shareCode };
-    // share 分支也必须走 resolveApplicationWindow——聚焦兜底
-    // getAllWindows()[0] 会命中 CUA indicator 等辅助窗口；且 pending 队列必须绑定目标窗口，
-    // 否则多窗口时导入会投递给先 ready 的 renderer，写入错误 workspace 的 .zcode-share。
-    const targetWindow = options.resolveApplicationWindow
-      ? options.resolveApplicationWindow()
-      : (BrowserWindow.getFocusedWindow() ?? BrowserWindow.getAllWindows()[0] ?? null);
-    if (targetWindow) {
-      if (!rendererReadyWebContentsIds.has(targetWindow.webContents.id)) {
-        enqueuePendingShareImport(payload, targetWindow.webContents.id);
-        focusDeepLinkTargetWindow(targetWindow);
-        logger.info("[deep-link] share import 等待 renderer ready", {
-          windowId: targetWindow.webContents.id,
-        });
-        return true;
-      }
-      targetWindow.webContents.send(PlatformChannels.ShareImport, payload);
-      focusDeepLinkTargetWindow(targetWindow);
-      logger.info("[deep-link] share import 路由成功", {
-        windowId: targetWindow.webContents.id,
-      });
-      return true;
-    }
-    enqueuePendingShareImport(payload);
-    logger.info("[deep-link] share import 等待主窗口");
     return false;
   }
 
@@ -534,17 +472,6 @@ export function deliverPendingDeepLink(webContents: WebContents): boolean {
   rendererReadyWebContentsIds.add(webContents.id);
 
   const hasPendingOAuthCallback = pendingDeepLinkUrl != null;
-  // pending share import 绑定目标窗口后，只投递给目标窗口（或冷启动时未绑定目标的
-  // 条目）；非目标窗口 ready 时保留条目，否则导入会写进错误窗口的 workspace。
-  const undeliveredShareImports: typeof pendingShareImports = [];
-  for (const pending of pendingShareImports.splice(0)) {
-    if (pending.targetWebContentsId == null || pending.targetWebContentsId === webContents.id) {
-      webContents.send(PlatformChannels.ShareImport, { shareCode: pending.shareCode });
-    } else {
-      undeliveredShareImports.push(pending);
-    }
-  }
-  pendingShareImports.push(...undeliveredShareImports);
   if (hasPendingOAuthCallback) {
     webContents.send(PlatformChannels.OAuthCallback, pendingDeepLinkUrl);
     pendingDeepLinkUrl = null;
@@ -582,14 +509,6 @@ export function clearOAuthRoutesForWindow(windowId: number): void {
     // 目标窗口关了，改由下一个 ready 的窗口接收，不丢用户打开的文件。
     if (request.targetWebContentsId === windowId) delete request.targetWebContentsId;
   }
-  // pending share import 绑定目标窗口后，目标窗口关闭必须同步清理，
-  // 否则队列条目永不过期，可能投递给后续 ready 的其他窗口（错误 workspace）。
-  for (let index = pendingShareImports.length - 1; index >= 0; index -= 1) {
-    if (pendingShareImports[index]!.targetWebContentsId === windowId) {
-      pendingShareImports.splice(index, 1);
-    }
-  }
-
   for (const [state, routeTarget] of oauthStateToWindow) {
     if (routeTarget.windowId === windowId) {
       oauthStateToWindow.delete(state);

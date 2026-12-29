@@ -1,0 +1,9 @@
+
+ RUN  v4.1.7 C:/Users/24531/Desktop/Aias/YZCode_go/YZCode/apps/zcode-cli/packages/bootstrap
+
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  15:43:16
+   Duration  32.18s (transform 12.69s, setup 0ms, import 31.85s, tests 11ms, environment 0ms)
+

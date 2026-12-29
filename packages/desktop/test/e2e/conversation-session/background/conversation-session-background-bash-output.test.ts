@@ -2,7 +2,7 @@ import { copyFile, mkdir, readFile, readdir, rm, stat, writeFile } from "node:fs
 import { join } from "node:path";
 import { clearAppData, DEFAULT_WORKSPACE } from "#e2e/helpers/desktop-app";
 import { resolveE2ERuntimePath } from "#e2e/helpers/e2e-runtime-paths";
-import { ensureToolCrossProductFullAccessMode } from "#e2e/helpers/conversation-session-tool-cross-product";
+
 import { countUpstreamRequests } from "#e2e/helpers/conversation-session-network";
 import {
   getV4PaneSnapshot,
@@ -56,7 +56,7 @@ async function openRow() {
 }
 async function launch(name: string) {
   names.push(name);
-  // 合并适配：全局新任务落到独立聊天目录，Bash fixture 必须从 ZCodeProject 发起。
+  // 合并适配：全局新任务落到独立聊天目录，Bash fixture 必须从 YZCodeProject 发起。
   await startDraftFromProject(DEFAULT_WORKSPACE);
 
   // 项目新草稿恢复 build；显式选择 yolo，避免把模式切换动画中的旧文案当成已选中。
@@ -444,7 +444,7 @@ describe("后台 Bash 实时输出详情", () => {
   it("BGV04: 子会话冷恢复后仍能读取原后台 Bash，完成后保留最终输出", async function () {
     this.timeout(360000);
     names.push("CHILD");
-    // 合并适配：全局新任务落到独立聊天目录，Bash fixture 必须从 ZCodeProject 发起。
+    // 合并适配：全局新任务落到独立聊天目录，Bash fixture 必须从 YZCodeProject 发起。
     await startDraftFromProject(DEFAULT_WORKSPACE);
 
     await switchV4Mode("yolo");

@@ -547,7 +547,7 @@ async function setViewportOverride(
     const window = electron.BrowserWindow.getAllWindows().find(
       (candidate) => candidate.isVisible() && candidate.webContents.getURL().startsWith("file://"),
     );
-    if (!window) throw new Error("没有找到可见的 ZCode 窗口");
+    if (!window) throw new Error("没有找到可见的 YZCode 窗口");
     const debuggerApi = window.webContents.debugger;
     if (!debuggerApi.isAttached()) debuggerApi.attach("1.3");
     if (nextSize) {

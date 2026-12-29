@@ -5,6 +5,7 @@ import {
   type AccountProviderConfigSnapshot,
   type AccountProviderStates,
 } from "@zcode/provider";
+import type {EnterpriseModelPort} from "@zcode/shared/enterprise-auth";
 import {
   isBuiltinModelProviderId,
   resolveRuntimeZCodeEndpointOrigin,
@@ -31,6 +32,7 @@ import {
 } from "./standalone-account-provider-runtime.js";
 
 export interface ProcessProviderRegistryRuntimeOptions {
+  readonly enterpriseModelPort?:EnterpriseModelPort;
   /** Standalone Prompt CLI / TUI 自己拥有账号凭据与旧配置的一次性导入。 */
   readonly standalone?: {
     readonly credentialStore?: SharedZCodeCredentialStore;
@@ -48,7 +50,7 @@ export async function startProcessProviderRegistryRuntime(
 ) {
   const paths = resolveNodeProviderRuntimePaths(env);
   if (!paths) {
-    throw new Error("缺少进程 Provider Registry 的 ZCode Built-in / Personal Config 路径");
+    throw new Error("缺少进程 Provider Registry 的 YZCode Built-in / Personal Config 路径");
   }
 
   const accountSource = new MutableAccountProviderConfigSource();
@@ -61,6 +63,7 @@ export async function startProcessProviderRegistryRuntime(
     : undefined;
   const runtime = new NodeProviderRegistryRuntime({
     ...paths,
+    enterpriseModelPort:options.enterpriseModelPort,
     ...(bundledFile
       ? {
           zcodeBuiltinFilePath: bundledFile,

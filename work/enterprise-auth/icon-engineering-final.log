@@ -1,0 +1,13 @@
+
+> zcode@4.2.0 test:engineering C:\Users\24531\Desktop\Aias\YZCode_go\YZCode
+> vitest run --project engineering "packages/desktop/test/brandIconAssets.test.ts" "packages/desktop/test/devElectronAppBundle.test.ts" "packages/desktop/test/electronBuilderLinuxPackageTargets.test.ts"
+
+
+ RUN  v4.1.4 C:/Users/24531/Desktop/Aias/YZCode_go/YZCode
+
+
+ Test Files  3 passed (3)
+      Tests  22 passed | 1 skipped (23)
+   Start at  17:08:14
+   Duration  10.56s (transform 448ms, setup 178ms, import 2.02s, tests 7.12s, environment 1ms)
+

@@ -90,7 +90,7 @@ export function useAssistantPreviewCardsForAssistantTextRow({
             entityId: fileChangesTarget.entityId,
           }
         : null,
-    [fileChangesTarget?.entityId, fileChangesTarget?.rowId],
+    [fileChangesTarget],
   );
   const requestKey = target
     ? `${target.rowId}:${target.entityId}:${fileChangesState ?? "unknown"}`

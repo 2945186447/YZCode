@@ -1,0 +1,136 @@
+
+> zcode@4.2.0 architecture:context C:\Users\24531\Desktop\Aias\YZCode_go\YZCode
+> node scripts/architecture/architecture-check.mjs context "sqlite-migrations"
+
+# Architecture context: sqlite-migrations
+owner: persistence
+managed: true
+requires: none
+layers: adapters
+
+## Files
+- packages/shared/src/sqlite-migrations/module.ts
+- packages/shared/src/sqlite-migrations/contract.example.ts
+- packages/shared/src/sqlite-migrations/contract.ts
+- public: packages/shared/src/sqlite-migrations/index.ts
+- public: packages/shared/src/sqlite-migrations/contract.ts
+
+## Contract
+### packages/shared/src/sqlite-migrations/CONTRACT.md
+
+# sqlite-migrations
+
+CLI 与 Host 共用的 SQLite 升级基础设施；不理解 session、project 或业务归属。
+
+- 只由启动 composition 调用，业务服务不能自行触发恢复。调用时数据库不在事务中，连接已设置 busy_timeout。
+- BEGIN IMMEDIATE 先串行化迁移 admission，取得锁后重读版本；备份通过独立连接落盘，读取来源仍在同一快照内，失败回滚不丢备份。
+- 历史 checksum 只由 SQL.trim() 计算。新增 apply 必须以对应 sql 记录不可变版本，声明所有写入表，且加列步骤可在表级恢复后重入。
+- 只备份 touchedTables；调用者负责完整声明，fixture 哈希测试机械验证。schema_migration 由 runner 独占。
+- 备份、校验、恢复逐行处理；仅单行数据进入 JS，排序使用有界页缓存的临时 SQLite 文件。新备份 version=2 按排序后的行 SHA-256 摘要增量哈希，保留重复行；恢复兼容 version=1 的原排序/哈希格式。格式与大表验收见 [启动规格](../../../../docs/desktop/database-migration-startup-gate-plan.md)。
+- touchedTables 缺失、为空或含非法表名在任何 SQL 写入前拒绝。Host 可指定 tasks_schema_migration，保留其 time_applied 与无 app_version 的历史形状；备份元数据记录 journal，恢复只清理对应账本。
+- previousIds 仅用于开发分支迁移后移：所有已存在 ID 校验同一 SQL checksum，旧 ID 已完成时复制记账到新 ID，不重跑转换，不改旧记录。
+- 空间不足尝试后续卷；全部不足记录 skipped，调用者必须提示。正常读取及正常降级不消费备份。
+- 恢复保留加法 schema，新列取默认；恢复后删除相应 migration 记录。未知迁移 ID 保留。
+- 唯一副作用入口为 migrate / restore；index.ts 是启动组合入口，contract.ts 是稳定端口。SQLite 使用 Node 唯一可用的同步 API，文件系统操作均异步。
+
+启动进程共用 storage-migrate 命令名及 version=1 的严格 JSON 完成 schema；SQL 仍只由持库 CLI 的 runner 执行。完成结果传 applied / backupPath / backupSkipped，错误以非零退出呈现，不伪造完成帧。
+
+
+### packages/shared/src/sqlite-migrations/contract.ts
+
+```ts
+import { z } from "zod";
+import type { DatabaseSync } from "node:sqlite";
+
+/** 历史 SQL 是 checksum 输入，发布后不可修改；apply 只供带数据回填的迁移使用。 */
+export interface SqliteMigration {
+  id: string;
+  /** 开发分支迁移后移时沿用旧记账；所有已存在别名必须具有相同 SQL checksum。 */
+  previousIds?: readonly string[];
+  appVersion: string;
+  sql: string;
+  touchedTables: readonly string[];
+  apply?: (db: DatabaseSync) => void;
+}
+
+export interface MigrationBackupTable {
+  name: string;
+  columns: string[];
+  rows: number;
+  hash: string;
+}
+
+export interface MigrationBackup {
+  /** v2 按行摘要增量校验；恢复仍支持 v1 的排序 JSON 哈希。 */
+  version: 1 | 2;
+  database: string;
+  journalTable?: "schema_migration" | "tasks_schema_migration";
+  migrations: string[];
+  tables: MigrationBackupTable[];
+  skipped?: "insufficient-space";
+}
+
+export interface MigrationOptions {
+  database: string;
+  transactionOpen?: boolean;
+  onBeforeApply?: (migrationId: string) => void | Promise<void>;
+  onApplied?: (migrationId: string) => void;
+  onCommitting?: () => void | Promise<void>;
+  /** 保留已发布 Host 任务库的三列记账结构；默认使用 CLI/项目四列结构。 */
+  journalTable?: "schema_migration" | "tasks_schema_migration";
+  /** 按优先级排列的可写卷目录；首项通常是 ~/.yzcode/backup。 */
+  backupDirectories: readonly string[];
+  /** 首选卷失败后探测；默认枚举平台已挂载卷，测试可注入受控临时目录。 */
+  fallbackBackupDirectories?: () => Promise<readonly string[]>;
+  /** 兼容现有 CLI schema_migration 列名，app 采用 applied_at。 */
+  appliedAtColumn?: "time_applied" | "applied_at";
+  now?: () => number;
+  onBackupSkipped?: (backup: MigrationBackup) => void;
+}
+
+export interface MigrationResult {
+  applied: string[];
+  backupPath?: string;
+  backupSkipped: boolean;
+}
+
+export class MigrationChecksumError extends Error {
+  // 跨 Worker 只传结构化错误；kind 缺失会把校验失败误报为通用 sql_failed。
+  readonly kind = "checksum_mismatch" as const;
+  constructor(readonly migrationId: string) {
+    super(`Migration checksum mismatch: ${migrationId}`);
+    this.name = "MigrationChecksumError";
+  }
+}
+
+export interface SqliteMigrationsContract {
+  /** 串行 admission、校验 checksum、表级备份、单事务迁移；失败回滚并抛错。 */
+  migrate(
+    db: DatabaseSync,
+    migrations: readonly SqliteMigration[],
+    options: MigrationOptions,
+  ): Promise<MigrationResult>;
+  /** 工程恢复：停用业务写者后调用；关闭外键防级联，逐表验证，失败回滚。 */
+  restore(db: DatabaseSync, backupPath: string): Promise<void>;
+}
+
+/** 建窗前的一次性 CLI 命令；不进入会话/消息协议。 */
+export const STORAGE_MIGRATION_COMMAND = "storage-migrate";
+export const storageMigrationReportSchema = z
+  .object({
+    version: z.literal(1),
+    kind: z.literal("storage-migrated"),
+    applied: z.array(z.string()),
+    backupPath: z.string().optional(),
+    backupSkipped: z.boolean(),
+  })
+  .strict();
+```
+
+## Direct dependency contracts
+- none discovered
+
+## Boundaries
+- Cross-module imports must use declared requirements and public entrypoints.
+- Add a contract example and document invariants before exposing a new capability.
+- New source files must live inside a managed module (rule: unmanaged-new-file).

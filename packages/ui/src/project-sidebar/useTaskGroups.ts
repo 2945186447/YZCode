@@ -37,12 +37,13 @@ export function useTaskGroups(tree: ProjectTree) {
     }
   }, [service]);
   useEffect(() => {
+    const serialRef = serial;
     void refresh();
     const subscription = services.broadcastService.onMessage((event) => {
       if (event.channel === "state:task-groups") void refresh();
     });
     return () => {
-      serial.current++;
+      serialRef.current++;
       subscription.dispose();
     };
   }, [services.broadcastService, refresh]);

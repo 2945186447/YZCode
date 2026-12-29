@@ -26,29 +26,6 @@ export {
 // Accessor
 export type { IServiceAccessor } from "./accessor.js";
 export {
-  ConversationShareServiceError,
-  createUnsupportedConversationShareService,
-  IConversationShareService,
-} from "./conversation-share/conversationShare.js";
-export type {
-  ConversationShareSelection,
-  ConversationSharePublishProgress,
-  ConversationShareImportProgress,
-  ImportConversationShareInput,
-  ImportConversationShareResult,
-  ImportedConversationShare,
-  ConversationShareServiceErrorKind,
-  ConversationShareFailureIssue,
-  ConversationShareFailureIssueCode,
-  ConversationSharePreflightInput,
-  ConversationSharePreflightResult,
-  ConversationShareAllowedArtifact,
-  ConversationShareTurnPreflightResult,
-  PublishTextConversationInput,
-} from "./conversation-share/conversationShare.js";
-// Conversation share 的具体实现依赖 Node 文件系统，只能从 @zcode/services/node 引入；
-// 根入口必须保持 browser-safe，避免 renderer 解析到 node:* 模块。
-export {
   createConversationTelemetryService,
   type ConversationTelemetryWorkspaceTarget,
   type IConversationTelemetryService,
@@ -101,7 +78,7 @@ export type {
   BroadcastMessage,
 } from "./broadcast/broadcast.js";
 
-// ZCode task wrapper service — task 列表/置顶/归档等 app 侧包装状态入口。
+// YZCode task wrapper service — task 列表/置顶/归档等 app 侧包装状态入口。
 export { IZCodeTaskService } from "./session/zcodeTaskService.js";
 export type {
   ZCodeArchivedTaskDeletionResult,
@@ -132,12 +109,9 @@ export {
   type WindowProjectDirectoryServices,
 } from "#src/window-project-directory/contract.js";
 export {
-  createWebRemoteProjectTreeActivityBridge,
   createWindowProjectChangesService,
-  type WebRemoteProjectTask,
 } from "#src/window-project-directory/index.js";
 export type {
-  ProjectDisplayOrderKey,
   WindowHostControllerFrame,
   WindowHostControllerMutation,
   WindowHostControllerTaskListItem,
@@ -146,7 +120,7 @@ export type {
   WindowHostTasksRemovedSignal,
 } from "./window-controller/windowController.js";
 
-// ZCode agent service — IZCodeAgentService is both a type (interface) and value (descriptor)
+// YZCode agent service — IZCodeAgentService is both a type (interface) and value (descriptor)
 export {
   IZCodeAgentService,
   type ZCodeAgentLocalRuntimeChildProcesses,
@@ -195,7 +169,7 @@ export type {
   ZCodeAgentWorkspaceTarget,
 } from "./zcode-agent/zcodeAgent.js";
 
-// ZCode session service — app-facing session facade without ZCode Agent naming.
+// YZCode session service — app-facing session facade without YZCode Agent naming.
 export { IZCodeSessionService } from "./zcode-session/zcodeSession.js";
 export type {
   ZCodeSessionCreateParams,
@@ -367,8 +341,6 @@ export type {
   RemoteProjectEntry,
   RemoteProjectCache,
   RemoteProjectDirectory,
-  RemoteProjectHostUpdateOutcome,
-  RemoteProjectHostUpdateResult,
 } from "#src/remote-projects/contract.js";
 
 export { readProjectCatalog, projectSelectionId } from "#src/project-catalog/index.js";

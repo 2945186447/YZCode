@@ -1,0 +1,3 @@
+import esbuild from 'esbuild';
+import {resolve} from 'node:path';
+await esbuild.build({entryPoints:['packages/ui/test/browser/manual-review/pending/update-confirmation.fixture.tsx'],bundle:true,platform:'browser',format:'esm',outfile:'dist-release/enterprise-auth/confirmation.js',alias:{'@':resolve('packages/ui/src')},plugins:[{name:'fixture-css',setup(build){build.onResolve({filter:/\.css$/},()=>({path:'/\u0040fs/'+resolve('packages/ui/src/styles.css').replaceAll('\\','/'),external:true}))}}],define:{'process.env.NODE_ENV':'"development"',__ZCODE_VERSION__:'"4.2.0"',__ZCODE_ENV__:'"test"'},jsx:'automatic'});

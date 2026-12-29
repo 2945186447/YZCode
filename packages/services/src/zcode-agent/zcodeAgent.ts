@@ -22,7 +22,7 @@ import type {
   SessionDebugSnapshot,
   ZCodeSessionContentProfile,
 } from "@zcode/shared";
-/* eslint-disable max-lines -- ZCode agent service 接口集中声明 protocol/session/workspace 方法，拆分会增加 service descriptor 迁移成本。 */
+/* eslint-disable max-lines -- YZCode agent service 接口集中声明 protocol/session/workspace 方法，拆分会增加 service descriptor 迁移成本。 */
 import type { RemoteConversationTelemetryEvent } from "@zcode/shared/conversation-telemetry";
 import type { Event, IDisposable } from "@zcode/rpc";
 import { ServiceChannels } from "@zcode/shared";
@@ -126,12 +126,9 @@ import type {
   V4AttachmentCommitResult,
   V4AttachmentPreviewSourceResult,
   V4AttachmentReadResult,
-  V4ConversationAttachmentReadResult,
-  V4ConversationAttachmentStatResult,
   V4ConnectionFlowState,
   V4ConversationFileChangesResult,
   V4ConversationFileRewindPreviewResult,
-  V4ConversationInputPredictionResult,
   V4ConversationPlansResult,
   V4ConversationWorkflowRunEventsResult,
   V4ConversationWorkflowRunArtifactDataResult,
@@ -485,16 +482,6 @@ export interface ZCodeAgentConversationRowsRangeParams extends ZCodeAgentSession
 /** 当前有效分支里的终态 ExitPlanMode 目录。 */
 export type ZCodeAgentConversationPlansParams = ZCodeAgentSessionTarget;
 
-/** 手机远控输入预测（ghost hint）；线格式见 docs/web-remote-control/mobile-input-prediction.md。 */
-export interface ZCodeAgentConversationInputPredictionParams extends ZCodeAgentSessionTarget {
-  /** 手机当前看到的会话 revision；参与 CLI 侧缓存键，回包据此丢弃过期结果。 */
-  revision: number;
-  /** 当前草稿；缺省/空 = 预测下一条输入，非空 = 续写草稿。 */
-  draft?: string;
-  /** 手机侧请求 id，原样回声，用于丢弃过期回包。 */
-  requestId?: string;
-}
-
 /** workflow run 的事件日志分页（详情页审计面）；cursor = journal sequence。 */
 export interface ZCodeAgentConversationWorkflowRunEventsParams extends ZCodeAgentSessionTarget {
   runId: string;
@@ -610,20 +597,6 @@ export interface ZCodeAgentAttachmentReadParams extends ZCodeAgentSessionTarget 
   attachmentIndex?: number;
   offset: number;
   limit: number;
-}
-
-export interface ZCodeAgentConversationAttachmentReadParams extends ZCodeAgentSessionTarget {
-  ref: string;
-  target: ConversationRowTarget;
-  attachmentIndex: number;
-  offset: number;
-  limit: number;
-}
-
-export interface ZCodeAgentConversationAttachmentStatParams extends ZCodeAgentSessionTarget {
-  ref: string;
-  target: ConversationRowTarget;
-  attachmentIndex: number;
 }
 
 export interface ZCodeAgentAttachmentPreviewSourceParams extends ZCodeAgentSessionTarget {
@@ -844,7 +817,7 @@ export interface IZCodeAgentService {
   listPluginUiSurfaces(
     params: ZCodeAgentWorkspaceTarget,
   ): Promise<ZCodePluginsListUiSurfacesResult>;
-  // 已保存工作流的 GUI 中枢：workspace 级、无会话，每次调用现扫 `<cwd>/.zcode/workflows/`。
+  // 已保存工作流的 GUI 中枢：workspace 级、无会话，每次调用现扫 `<cwd>/.yzcode/workflows/`。
   // 全局档传 `scope: "global"`：带 workspace 就用它当载体，不带则由 services 层自选本机载体运行时。
   listSavedWorkflows(params: ZCodeAgentListSavedWorkflowsParams): Promise<ZCodeWorkflowsListResult>;
   getSavedWorkflow(params: ZCodeAgentGetSavedWorkflowParams): Promise<ZCodeWorkflowsGetResult>;
@@ -1032,10 +1005,6 @@ export interface IZCodeAgentService {
   conversationPlansV4(
     params: ZCodeAgentConversationPlansParams,
   ): Promise<V4ConversationPlansResult>;
-  /** 输入预测：只读、无状态；Host 开关关闭 / 无运行时 / 失败一律回空结果，不抛错。 */
-  conversationInputPredictionV4(
-    params: ZCodeAgentConversationInputPredictionParams,
-  ): Promise<V4ConversationInputPredictionResult>;
   /** workflow run 事件日志分页；与 plans 同族（只读、无状态、超时重发安全）。 */
   conversationWorkflowRunEventsV4(
     params: ZCodeAgentConversationWorkflowRunEventsParams,
@@ -1085,14 +1054,6 @@ export interface IZCodeAgentService {
   ): Promise<V4AttachmentPreviewSourceResult>;
   /** 已发送 image/video 只读分块查询；connection scope 注入可信 workspace 连接。 */
   attachmentReadV4(params: ZCodeAgentAttachmentReadParams): Promise<V4AttachmentReadResult>;
-  /** Share 读取 userInput 附件，允许 text/plain 等非媒体类型。 */
-  conversationAttachmentReadV4(
-    params: ZCodeAgentConversationAttachmentReadParams,
-  ): Promise<V4ConversationAttachmentReadResult>;
-  /** Share 选择阶段只读 userInput 附件元数据，不读取完整内容。 */
-  conversationAttachmentStatV4(
-    params: ZCodeAgentConversationAttachmentStatParams,
-  ): Promise<V4ConversationAttachmentStatResult>;
   getSessionLifecycle(
     params: ZCodeAgentSessionTarget,
   ): Promise<import("@zcode/shared").SessionLifecycleSnapshot | null>;

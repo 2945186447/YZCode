@@ -1,0 +1,41 @@
+{
+  "name": "@2945186447/enterprise-contracts",
+  "version": "3.0.0",
+  "type": "module",
+  "description": "Versioned enterprise Desktop/backend wire contracts",
+  "license": "Apache-2.0",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./model-config": {
+      "types": "./dist/model-config.d.ts",
+      "import": "./dist/model-config.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
+    "access": "restricted"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "prepack": "pnpm run build"
+  },
+  "dependencies": {
+    "zod": "4.6.5"
+  },
+  "devDependencies": {
+    "typescript": "^6.0.2"
+  },
+  "repository": {
+    "directory": "packages/enterprise-contracts",
+    "type": "git",
+    "url": "https://github.com/2945186447/enterprise-server.git"
+  }
+}

@@ -814,7 +814,7 @@ export function useComposerAttachments(
 
   useEffect(() => {
     if (!listenAddToChatEvents || disabled || !platform.onOpenAttachmentPaths) return;
-    // 系统「用 ZCode 打开」的文件只进聚焦会话的输入框，按本地路径加成附件、不发送
+    // 系统「用 YZCode 打开」的文件只进聚焦会话的输入框，按本地路径加成附件、不发送
     // （docs/desktop/open-file-with-zcode.md）。没有聚焦输入框时 preload 先缓存，订阅后回放。
     return platform.onOpenAttachmentPaths((paths) => {
       logger.info("[v4-composer-attachments] 收到系统打开的文件", { count: paths.length });

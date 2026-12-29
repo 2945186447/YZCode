@@ -1,6 +1,5 @@
 import {
   Archive,
-  Share2,
   Folders,
   FolderGit2,
   Monitor,
@@ -81,7 +80,7 @@ const BASE_SETTINGS_SECTIONS: SettingsSectionDefinition[] = [
     titleId: "settings.modelProviderTitle",
     groupId: "basics",
   },
-  // 个性化（用户自定义指令）是 Agent 能力组的第一项：编辑 ~/.zcode/AGENTS.md，
+  // 个性化（用户自定义指令）是 Agent 能力组的第一项：编辑 ~/.yzcode/AGENTS.md，
   // 对所有会话生效（spec：docs/ui/settings-personalization.md）。
   {
     id: "personalization",
@@ -214,13 +213,6 @@ const BASE_SETTINGS_SECTIONS: SettingsSectionDefinition[] = [
     titleId: "archives.nav",
     groupId: "dataAndStats",
   },
-  // 分享管理排在归档管理之后，仅桌面端（docs/conversation-share-v1.md「设置页分享管理」）。
-  {
-    id: "shares",
-    icon: Share2,
-    titleId: "conversationShare.manage.nav",
-    groupId: "dataAndStats",
-  },
   // 暂时隐藏设置页里的 Migration 入口，只保留页面实现，后续可以直接恢复这一项。
   // {
   //   id: "migration",
@@ -236,18 +228,21 @@ export const SETTINGS_SECTIONS = BASE_SETTINGS_SECTIONS.filter(
 );
 
 export interface SettingsPageConfigOptions {
+  enterprise?: boolean;
   isDesktop?: boolean;
   isMacDesktop?: boolean;
   isWindowsDesktop?: boolean;
 }
 
 export function createSettingsPageConfig({
+  enterprise = false,
   isDesktop = false,
   isMacDesktop = false,
   isWindowsDesktop = false,
 }: SettingsPageConfigOptions = {}) {
   const showComputerUse = isDesktop || isMacDesktop || isWindowsDesktop;
   const settingsSections = BASE_SETTINGS_SECTIONS.filter((section) => {
+    if (enterprise && section.id === "usage") return false;
     if (section.id === "computerUse" && !showComputerUse) return false;
     return isSettingsSectionEnabled(section.id);
   });
@@ -282,7 +277,6 @@ export type { SettingsSectionId };
 const DESKTOP_ONLY_SETTINGS_SECTIONS = new Set<SettingsSectionId>([
   "remoteDevices",
   "dataSync",
-  "shares",
   "worktrees",
 ]);
 

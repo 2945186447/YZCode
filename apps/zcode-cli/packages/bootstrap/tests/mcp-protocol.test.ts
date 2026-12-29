@@ -115,7 +115,7 @@ describe("mcp protocol contracts", () => {
           headers: [],
           oauth: {
             type: "authorization_code",
-            clientName: "ZCode",
+            clientName: "YZCode",
             redirectPath: "/oauth/callback/mcp/figma",
             scope: "mcp:connect",
           },
@@ -127,7 +127,7 @@ describe("mcp protocol contracts", () => {
       name: "figma",
       oauth: {
         type: "authorization_code",
-        clientName: "ZCode",
+        clientName: "YZCode",
         redirectPath: "/oauth/callback/mcp/figma",
         scope: "mcp:connect",
       },

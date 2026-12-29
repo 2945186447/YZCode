@@ -36,7 +36,7 @@ export const subagentRuntimeConfigSchema = z.discriminatedUnion("kind", [
         subagentRuntimeStateSchema.shape.pluginAgentModelSelectionOverrides,
     })
     .strict(),
-  z.object({ kind: z.literal("built-in-fallback") }).strict(),
+  z.object({ kind: z.literal("built-in-fallback"), enterpriseProfiles: z.array(agentProfileSchema.refine((profile) => profile.source === "enterprise")).optional() }).strict(),
 ]);
 export type SubagentRuntimeConfig = z.infer<typeof subagentRuntimeConfigSchema>;
 

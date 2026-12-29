@@ -10,8 +10,9 @@ export function useBotPrivateDeliveryRetry(botId: string, deliveryId: string) {
     ++generation.current;
     busy.current = false;
     setState("idle");
+    const currentGeneration = generation;
     return () => {
-      ++generation.current;
+      ++currentGeneration.current;
     };
   }, [botId, deliveryId]);
   const retry = useCallback(async () => {

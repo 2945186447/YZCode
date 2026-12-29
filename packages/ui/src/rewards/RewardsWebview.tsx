@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   buildRewardsUrl,
   createRewardsInjectionScript,
@@ -41,7 +41,10 @@ export function RewardsWebview({ onClose }: { onClose: () => void }) {
     ? "zai-dark"
     : "zai-light";
   const env = import.meta.env;
-  const policy = { dev: env.DEV, e2e: env.VITE_ZCODE_E2E_STORE_BRIDGE === "1" };
+  const policy = useMemo(
+    () => ({ dev: env.DEV, e2e: env.VITE_ZCODE_E2E_STORE_BRIDGE === "1" }),
+    [env.DEV, env.VITE_ZCODE_E2E_STORE_BRIDGE],
+  );
   const [url] = useState(() =>
     buildRewardsUrl(
       resolveRewardsOrigin({
@@ -150,7 +153,7 @@ export function RewardsWebview({ onClose }: { onClose: () => void }) {
         logger.warn("[rewards] context injection failed");
       }
     }
-  }, [oauthService, policy.dev, policy.e2e]);
+  }, [oauthService, policy]);
   const injectRef = useRef(inject);
   injectRef.current = inject;
   useEffect(() => {

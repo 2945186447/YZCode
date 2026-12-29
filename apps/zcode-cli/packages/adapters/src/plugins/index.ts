@@ -53,7 +53,7 @@ import {
   normalizeAuthorValue,
   resolveInstalledPluginRootAsync,
 } from "./marketplace.js";
-import { loadBundledOfficialPluginRoots } from "./official-marketplace.js";
+import { isRetiredOfficialPlugin, loadBundledOfficialPluginRoots } from "./official-marketplace.js";
 import type {
   LoadedPlugin,
   PluginAbortOptions,
@@ -204,6 +204,7 @@ export class NodePluginAdapter implements PluginPort {
       throwIfAborted(options);
       const loaded = await loadPlugin(candidate, diagnostics, materials);
       if (!loaded) continue;
+      if (isRetiredOfficialPlugin(loaded.marketplace, loaded.manifest.name)) continue;
       // 内置（官方）插件被「卸载」后只在 user config 写 suppressedBuiltins 标记。这里在发现层
       // 用插件的权威 id（manifest 名 @ marketplace）过滤，不依赖缓存文件是否已被物理删除——
       // 这样即便 app 升级遗留了旧版本缓存目录、或会话内 facade 持有过时配置，被卸载的内置插件
@@ -465,7 +466,7 @@ function warnUnsupportedComponents(loaded: LoadedPlugin, diagnostics: PluginDiag
     if (key in loaded.manifest) {
       diagnostics.push({
         code: "plugin_unsupported_component",
-        message: `Plugin component is diagnostic-only in this ZCode runtime: ${key}`,
+        message: `Plugin component is diagnostic-only in this YZCode runtime: ${key}`,
         path: loaded.manifestPath,
         pluginId: loaded.id,
         severity: "warning",
@@ -557,7 +558,7 @@ function parsePluginHookEvents(input: {
     if (!SUPPORTED_HOOK_EVENTS.has(eventName)) {
       input.diagnostics.push({
         code: "plugin_hook_unsupported_event",
-        message: `Plugin hook event is not supported by this ZCode runtime: ${eventName}`,
+        message: `Plugin hook event is not supported by this YZCode runtime: ${eventName}`,
         path: input.sourcePath,
         pluginId: input.loaded.id,
         severity: "warning",

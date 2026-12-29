@@ -17,7 +17,11 @@ import { logger } from "@/logger.js";
 
 const RewardsContext = createContext<(() => Promise<void>) | null>(null);
 export const useOpenRewards = () => useContext(RewardsContext);
-export function RewardsProvider({
+export function RewardsProvider(props: { children: ReactNode; desktop: boolean }) {
+  const platform = usePlatform();
+  return platform.enterpriseAuth ? props.children : <OfficialRewardsProvider {...props} />;
+}
+function OfficialRewardsProvider({
   children,
   desktop,
 }: {

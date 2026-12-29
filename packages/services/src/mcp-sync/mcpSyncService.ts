@@ -40,8 +40,8 @@ export interface UserMcpRecord {
 const ZCODE_MCP_DESCRIPTOR: DirectoryMcpDescriptor = {
   source: "zcode",
   directorySource: "zcode",
-  userConfigDirSegments: [".zcode", "cli"],
-  workspaceConfigDirSegments: [".zcode"],
+  userConfigDirSegments: [".yzcode", "cli"],
+  workspaceConfigDirSegments: [".yzcode"],
   fileName: "config.json",
   configKeyName: "mcp.servers",
 };

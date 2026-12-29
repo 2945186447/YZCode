@@ -84,10 +84,6 @@ async function loadMochaTimeoutConfig(holdMs = 0) {
 describe("desktop E2E environment-gated formal spec admission", () => {
   // 混合文件曾被 SSH 门禁整份排除；分开入口后，本地覆盖不能再依赖远端环境。
   it.each([
-    ...["terminal", "unread"].map((scenario) => {
-      const local = `conversation-session/remote/mobile/conversation-session-web-remote-${scenario}.test.ts`;
-      return [scenario, local, local.replace(".test.ts", "-ssh.test.ts")];
-    }),
     [
       "settings polish",
       "settings/general/settings-ui-polish.test.ts",
@@ -179,37 +175,12 @@ describe("desktop E2E environment-gated formal spec admission", () => {
   });
 
   it("applies actual worker budgets when macOS CI keeps its formal globs", async () => {
-    // GitLab 构建图测试核对这组原样入参；公开准入测试不依赖闭源 CI YAML。
-    const patterns = [
-      "./test/e2e/conversation-session/**/*.test.ts",
-      "./test/e2e/plugins/**/*.test.ts",
-      "./test/e2e/workspace/files/workspace-file-tree-refresh.test.ts",
-      "./test/e2e/feedback/logs/export-logs-jsonl-redaction.test.ts",
-      "./test/e2e/settings/general/settings-ui-polish.test.ts",
-    ];
-    const { readBudget, applyWorkerBudget } = await loadMochaTimeoutConfig();
-    const selected = resolveE2EScheduledSpecFiles({
-      baseDir: resolve("packages/desktop"),
-      specs: patterns,
-      exclude: [
-        MANUAL_REVIEW_SPEC_GLOB,
-        ...resolveEnvironmentGatedFormalSpecExcludes({ env: {}, targeted: false }),
-      ],
-    });
-    for (const scenario of ["terminal", "unread"]) {
-      const spec = `test/e2e/conversation-session/remote/mobile/conversation-session-web-remote-${scenario}.test.ts`;
-      expect(selected).toContain(spec);
-      const config = { mochaOpts: { timeout: readBudget(patterns) } };
-      applyWorkerBudget(config, [resolve("packages/desktop", spec)]);
-      expect(config.mochaOpts.timeout).toBe(15 * 60_000);
-    }
+    const { applyWorkerBudget } = await loadMochaTimeoutConfig();
     const config = { mochaOpts: { timeout: 30 * 60_000 } };
     applyWorkerBudget(config, ["test/e2e/infrastructure/smoke/smoke.test.ts"]);
     expect(config.mochaOpts.timeout).toBe(30 * 60_000);
     const unlimited = { mochaOpts: { timeout: 0 } };
-    applyWorkerBudget(unlimited, [
-      "test/e2e/conversation-session/remote/mobile/conversation-session-web-remote-terminal.test.ts",
-    ]);
+    applyWorkerBudget(unlimited, ["test/e2e/infrastructure/smoke/smoke.test.ts"]);
     expect(unlimited.mochaOpts.timeout).toBe(0);
   });
 
@@ -221,10 +192,8 @@ describe("desktop E2E environment-gated formal spec admission", () => {
     };
     applyWorkerBudget(config, ["test/e2e/infrastructure/smoke/smoke.test.ts"]);
     expect(config.mochaOpts).toEqual({ timeout: 123_000, grep: "example", rootHooks });
-    applyWorkerBudget(config, [
-      "test/e2e/conversation-session/remote/mobile/conversation-session-web-remote-terminal.test.ts",
-    ]);
-    expect(config.mochaOpts.timeout).toBe(903_000);
+    applyWorkerBudget(config, ["test/e2e/infrastructure/smoke/smoke.test.ts"]);
+    expect(config.mochaOpts.timeout).toBe(123_000);
     expect(config.mochaOpts.rootHooks).toBe(rootHooks);
   });
 

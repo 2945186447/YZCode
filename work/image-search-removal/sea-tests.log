@@ -1,0 +1,73 @@
+✔ includes the production YZCode Built-in Provider Config as a SEA asset (3136.5181ms)
+✔ defaults SEA target to the current host platform and arch (0.8786ms)
+✔ keeps package SEA build scripts aligned with the existing all-target contract (5.0473ms)
+✔ parses repeated and comma-separated SEA targets (0.5467ms)
+✔ parses all supported SEA targets (0.8896ms)
+✔ platform flags narrow the SEA target set (0.5135ms)
+✔ rejects platform flags that leave no SEA target (0.8337ms)
+✔ uses node-binary targets when no explicit target selector is provided (0.4565ms)
+✔ rejects unsupported SEA targets (0.3427ms)
+✔ rejects empty SEA target selectors (0.3821ms)
+✔ maps SEA targets to output binary names (0.2229ms)
+✔ prepares every SEA target in the desktop bundled-tools layout (0.6497ms)
+==> native search tools download
+    platform: darwin-arm64
+    target:   C:\Users\24531\AppData\Local\Temp\zcode-sea-runtime-prepare-G4vKMG\root\packages\desktop\bundled-tools\darwin-arm64
+    [download] http://127.0.0.1:64566/native/bfs-v4.1.1-1/bfs-v4.1.1-1-aarch64-apple-darwin.tar.gz
+    [download] http://127.0.0.1:64566/native/ugrep-v7.8.4-1/ugrep-v7.8.4-1-aarch64-apple-darwin.tar.gz
+    [skip] ripgrep v14.1.1-1 已存在
+==> Done! native search tools (darwin-arm64) -> C:\Users\24531\AppData\Local\Temp\zcode-sea-runtime-prepare-G4vKMG\root\packages\desktop\bundled-tools\darwin-arm64
+✔ downloads the complete SEA runtime tool set before asset collection (2834.6136ms)
+✔ maps SEA targets to OpenTUI native package names (0.5764ms)
+✔ includes target runtime tools for darwin-arm64 (1449.1473ms)
+✔ includes target runtime tools for darwin-x64 (1035.4412ms)
+✔ includes target runtime tools for linux-arm64 (990.8909ms)
+✔ includes target runtime tools for linux-x64 (955.2881ms)
+✔ includes target runtime tools for win-arm64 (1035.6623ms)
+✔ includes target runtime tools for win-x64 (1357.0922ms)
+✔ fails SEA packaging when a target runtime tool is missing (3.3789ms)
+✔ places conflicting versions of one runtime package under their consumer (0.9699ms)
+✔ includes TUI workspace runtime package assets (79772.5976ms)
+✔ loads TUI from an extracted SEA runtime dependency closure (16339.9999ms)
+✔ includes the pinned Playwright runtime required by headless Browser Use (13423.3144ms)
+✔ keeps the Browser Use SEA release at 0.5.3 with complete runtime assets (2.2328ms)
+✔ keeps SEA official plugin versions aligned with package and plugin manifests (15.9542ms)
+✖ includes bundled official plugin assets (164.7687ms)
+✔ includes the bundled skill pack as content-hashed SEA assets (154.1256ms)
+✔ rejects a bundled skill pack that lost a required file (33.3547ms)
+✔ allows skill-only official plugins when SEA runtime assets are required (511.6211ms)
+✔ requires SEA runtime assets for runtime-backed official plugins (137.0587ms)
+✔ requires the Browser Use client alongside the SEA MCP runtime (333.7625ms)
+✔ maps SEA targets to Node.js release artifacts and URLs (0.6571ms)
+✔ adds the Mach-O segment argument only for macOS targets (0.2326ms)
+✔ ad-hoc signs only macOS targets built on macOS hosts (0.1986ms)
+✔ resolves postject from a hoisted ancestor node_modules (13.7538ms)
+✔ removes and truncates a trailing Windows Authenticode certificate table (3.489ms)
+✔ removes a PE32 Authenticode directory without truncating non-certificate trailing data (1.1351ms)
+✔ leaves unsigned Windows PE binaries unchanged (1.0442ms)
+✔ rejects Windows Authenticode directories outside the file range (0.4994ms)
+✔ removes Windows Authenticode signatures from files (105.7321ms)
+✔ matches host targets using Node.js platform names (0.5383ms)
+(node:34236) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ builds SEA dependencies from the root workspace graph (2200.7368ms)
+✔ can be dynamically imported when argv[1] is missing (1214.6002ms)
+ℹ tests 45
+ℹ suites 0
+ℹ pass 44
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 128056.8379
+
+✖ failing tests:
+
+test at apps\zcode-cli\packages\cli\tests\build-sea.test.mjs:709:1
+✖ includes bundled official plugin assets (164.7687ms)
+  Error: Missing documents required seed asset at C:\Users\24531\Desktop\Aias\YZCode_go\YZCode\apps\zcode-cli\packages\documents-plugin\scripts\libreoffice-profile\user\basic\Standard\YZCode.xba
+      at assertPluginRequiredSeedAssets (file:///C:/Users/24531/Desktop/Aias/YZCode_go/YZCode/apps/zcode-cli/packages/cli/scripts/sea-official-plugin-assets.mjs:399:13)
+      at collectSeaOfficialPluginAssets (file:///C:/Users/24531/Desktop/Aias/YZCode_go/YZCode/apps/zcode-cli/packages/cli/scripts/sea-official-plugin-assets.mjs:316:5)
+      at async TestContext.<anonymous> (file:///C:/Users/24531/Desktop/Aias/YZCode_go/YZCode/apps/zcode-cli/packages/cli/tests/build-sea.test.mjs:714:34)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)

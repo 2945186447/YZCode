@@ -84,7 +84,7 @@ const DATA_DIRECTORY_COUNT = 16;
 const PE_SIGNATURE = 0x00004550;
 const DOS_MAGIC = 0x5a4d;
 
-test("includes the production ZCode Built-in Provider Config as a SEA asset", async () => {
+test("includes the production YZCode Built-in Provider Config as a SEA asset", async () => {
   const root = fileURLToPath(new URL("../../../../..", import.meta.url));
   const assets = await collectSeaProviderConfigAssets({ root, env: { ZCODE_ENV: "production" } });
   const zcodeBuiltinFilePath = assets[SEA_ZCODE_BUILTIN_PROVIDER_CONFIG_ASSET_KEY];
@@ -1390,7 +1390,7 @@ async function writeDocumentPluginFixtures(root) {
       "scripts/libreoffice-profile/user/basic/dialog.xlc",
       "scripts/libreoffice-profile/user/basic/Standard/script.xlb",
       "scripts/libreoffice-profile/user/basic/Standard/dialog.xlb",
-      "scripts/libreoffice-profile/user/basic/Standard/ZCode.xba",
+      "scripts/libreoffice-profile/user/basic/Standard/YZCode.xba",
     ]) {
       await writeTestFile(root, `packages/${name}-plugin/${path}`, "fixture");
     }
@@ -1400,8 +1400,6 @@ async function writeDocumentPluginFixtures(root) {
       await writeTestFile(root, `packages/${name}-plugin/${runtimePath}`, "");
     }
   }
-  await writeTestFile(root, "packages/image-search-plugin/.zcode-plugin/plugin.json", "{}");
-  await writeTestFile(root, "packages/image-search-plugin/.mcp.json", "{}");
 }
 
 async function writeVisualizePluginFixture(root) {

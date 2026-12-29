@@ -1,0 +1,9 @@
+
+> zcode@4.2.0 lint C:\Users\24531\Desktop\Aias\YZCode_go\YZCode
+> oxlint && node scripts/architecture/session-control-boundary.mjs && node scripts/check-document-libreoffice.mjs && node scripts/check-document-python.mjs
+
+Found 0 warnings and 0 errors.
+Finished in 18.6s on 5681 files using 12 threads.
+session-control: isolated core dependency checks passed
+Document LibreOffice launchers and profiles are identical.
+Document Python commands use the selected interpreter.

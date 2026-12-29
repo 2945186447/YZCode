@@ -47,7 +47,7 @@ const zhCN: Record<string, string> = {
   "preinstalledTools.delete": "删除",
   "preinstalledTools.deleteTitle": "删除 {name}？",
   "preinstalledTools.deleteDescription": "将释放约 {size} GB 磁盘空间。",
-  "preinstalledTools.deleteAutoNotice": "自动预装开启时，下次启动 ZCode 会重新下载。",
+  "preinstalledTools.deleteAutoNotice": "自动预装开启时，下次启动 YZCode 会重新下载。",
   "preinstalledTools.deleteNotice.python": "Agent 额外安装的 Python 包也会删除。",
   "preinstalledTools.deleteCancel": "取消",
   "preinstalledTools.deletionBlocked": "{name} 正在被 Agent 使用，请稍后再试。",
@@ -59,7 +59,7 @@ const zhCN: Record<string, string> = {
   "preinstalledTools.agentEnabled": "Agent 使用预装版本",
   "preinstalledTools.agentEnabledDescription": "关闭后，Agent 使用这台电脑上已有的 {name}。",
   "preinstalledTools.autoInstallDescription":
-    "启动 ZCode 时自动在后台准备。关闭后不再自动下载，已安装的工具仍可使用。",
+    "启动 YZCode 时自动在后台准备。关闭后不再自动下载，已安装的工具仍可使用。",
   "preinstalledTools.remoteNotice": "当前打开的是远端工作区。这里管理的是本机，不会安装到远端。",
   "preinstalledTools.download": "下载",
   "preinstalledTools.cancel": "取消下载",
@@ -70,7 +70,7 @@ const zhCN: Record<string, string> = {
   "preinstalledTools.purpose.libreoffice": "用于文档转 PDF、PPT 转换和表格公式重算",
   "preinstalledTools.loading": "正在读取…",
   "preinstalledTools.loadFailed":
-    "预装工具未能启动。请重启 ZCode 后再试；如果仍然失败，请通过“帮助 → 导出日志”反馈问题。",
+    "预装工具未能启动。请重启 YZCode 后再试；如果仍然失败，请通过“帮助 → 导出日志”反馈问题。",
   "preinstalledTools.unavailable": "当前版本暂未提供此工具。",
   "preinstalledTools.readyInfo": "版本 {version} · 占用 {size} GB",
   "preinstalledTools.downloadInfo": "正在下载 {loaded} / {total} MB",
@@ -133,54 +133,6 @@ const zhCN: Record<string, string> = {
   "preview.image.copied": "图片已复制",
   "preview.image.copyFailed": "复制图片失败，请检查剪贴板权限后重试。",
   "archives.nav": "归档管理",
-  "conversationShare.manage.nav": "分享管理",
-  "conversationShare.manage.loginTitle": "登录后管理分享",
-  "conversationShare.manage.loginDescription": "请使用创建分享时的账号登录，查看和管理你的分享。",
-  "conversationShare.manage.login": "登录",
-  "conversationShare.manage.loading": "正在加载…",
-  "conversationShare.manage.loadFailed": "分享列表加载失败。",
-  "conversationShare.manage.retry": "重试",
-  "conversationShare.manage.emptyTitle": "还没有生效中的分享",
-  "conversationShare.manage.emptyDescription": "在会话中分享后会显示在这里。已过期的分享不会显示。",
-  "conversationShare.manage.statusActive": "生效中",
-  "conversationShare.manage.statusRevoked": "已停止",
-  "conversationShare.manage.visibilityPrivate": "仅自己",
-  "conversationShare.manage.visibilityLink": "凭链接查看",
-  "conversationShare.manage.importReadonly": "仅查看",
-  "conversationShare.manage.importImportable": "可导入并继续",
-  "conversationShare.manage.remainingDay": "剩余 1 天",
-  "conversationShare.manage.remainingDays": "剩余 {count} 天",
-  "conversationShare.manage.remainingHour": "剩余 1 小时",
-  "conversationShare.manage.remainingHours": "剩余 {count} 小时",
-  "conversationShare.manage.remainingLessThanHour": "不足 1 小时",
-  "conversationShare.manage.createdAt": "创建于 {time}",
-  "conversationShare.manage.expiresAt": "到期 {time}",
-  "conversationShare.manage.openConversation": "跳转对话",
-  "conversationShare.manage.copyLink": "复制链接",
-  "conversationShare.manage.copied": "已复制",
-  "conversationShare.manage.open": "打开分享页",
-  "conversationShare.manage.more": "更多操作",
-  "conversationShare.manage.revoke": "停止分享",
-  "conversationShare.manage.restore": "恢复分享",
-  "conversationShare.manage.remove": "删除",
-  "conversationShare.manage.loadMore": "加载更多",
-  "conversationShare.manage.loadingMore": "正在加载…",
-  "conversationShare.manage.loadMoreFailed": "加载失败，请重试。",
-  "conversationShare.manage.cancel": "取消",
-  "conversationShare.manage.revokeTitle": "停止这个分享？",
-  "conversationShare.manage.revokeDescription":
-    "链接会立即失效，之后可以恢复。已打开页面中的下载链接会在短时间内自然失效，已导入的副本不受影响。",
-  "conversationShare.manage.removeTitle": "删除这个分享？",
-  "conversationShare.manage.revokeDescriptionNoArtifactAccess":
-    "链接会立即失效，之后可以恢复。已导入的副本不受影响。",
-  "conversationShare.manage.revokeDescriptionWithArtifactTtl":
-    "链接会立即失效，之后可以恢复。已打开过这个分享的访问者最长仍可在 {minutes} 分钟内下载其中的附件，已导入的副本不受影响。",
-  "conversationShare.manage.removeDescription": "删除后链接永久失效，分享内容会被清除，无法恢复。",
-  "conversationShare.manage.removeDescriptionWithArtifactTtl":
-    "删除后链接永久失效，分享内容会被清除，无法恢复。已打开过这个分享的访问者最长仍可在 {minutes} 分钟内下载其中的附件。",
-  "conversationShare.manage.rowFailed": "操作失败，请重试。",
-  "conversationShare.manage.rowRateLimited": "操作过于频繁，请稍后重试。",
-  "conversationShare.manage.rowRemovedNotice": "有分享已失效，已从列表中移除。",
   "archives.checking": "正在检查…",
   "archives.checkingProgress": "正在检查 {completed}/{total} 个会话…",
   "archives.checkingDescription": "检查期间不会删除任何内容。可随时取消，停止后续检查。",
@@ -298,8 +250,8 @@ const zhCN: Record<string, string> = {
     "只从本机移除，{device} 上的项目及其他客户端不受影响。",
   "projectManagement.confirm.restoreLocal": "本机项目之后可在本页的「已移除的项目」中恢复。",
   "projectManagement.confirm.restoreRemote": "远程项目之后可从对应设备重新添加。",
-  "projectManagement.confirm.data.option": "同时删除它们的 ZCode 数据",
-  "projectManagement.confirm.data.optionOne": "同时删除它的 ZCode 数据",
+  "projectManagement.confirm.data.option": "同时删除它们的 YZCode 数据",
+  "projectManagement.confirm.data.optionOne": "同时删除它的 YZCode 数据",
   "projectManagement.confirm.data.note": "这 {count} 个本机项目的会话、会话文件、检查点和记忆。",
   "projectManagement.confirm.data.noteOne": "这个本机项目的会话、会话文件、检查点和记忆。",
   "projectManagement.confirm.data.calculating": "正在计算…",
@@ -373,7 +325,7 @@ const zhCN: Record<string, string> = {
   "project.hasUnread": "项目有未读任务",
   "project.projectOrder": "项目排序",
   "project.taskOrder": "任务排序",
-  "project.browseHint": "ZCode 可读取和编辑这些文件夹",
+  "project.browseHint": "YZCode 可读取和编辑这些文件夹",
   "project.connectAndBrowseHint": "设备当前{status}，点击后先连接",
   "project.selectHost": "选择远程连接",
   "project.back": "返回",
@@ -387,7 +339,7 @@ const zhCN: Record<string, string> = {
   "project.trustFolderTitle": "信任此文件夹吗？",
   "project.trustFoldersTitle": "信任这些文件夹吗？",
   "project.trustFoldersDescription":
-    "ZCode 可在当前权限设置允许的范围内读取、编辑这些文件夹中的文件，并运行命令。请仅在你信任列出的所有文件夹时继续。",
+    "YZCode 可在当前权限设置允许的范围内读取、编辑这些文件夹中的文件，并运行命令。请仅在你信任列出的所有文件夹时继续。",
   "project.trustFoldersAndCreate": "信任文件夹并创建",
   "project.trustFoldersAndRestore": "信任文件夹并恢复",
   "project.existingOnDeviceHint": "这台设备上已有项目？",
@@ -415,7 +367,7 @@ const zhCN: Record<string, string> = {
   "git.managedWorktree.error.bucket-exhausted": "无法分配 worktree 目录",
   "git.managedWorktree.error.worktree-dirty": "worktree 有未提交的改动",
   "git.managedWorktree.error.worktree-in-use": "有任务正在使用这个 worktree",
-  "git.managedWorktree.error.not-managed": "这个目录不是 ZCode 管理的 worktree",
+  "git.managedWorktree.error.not-managed": "这个目录不是 YZCode 管理的 worktree",
   "git.managedWorktree.error.source-offline": "项目所在的设备未连接，请连接后再试",
   "git.managedWorktree.error.git-failed": "Git 操作失败",
   "git.managedWorktree.error.task-immovable": "worktree 任务不能移动到其他项目",
@@ -451,7 +403,7 @@ const zhCN: Record<string, string> = {
     "暂时无法确认任务是否已启动，未做任何删除，请稍后再试",
   "git.managedWorktree.error.removing": "这个 worktree 正在删除，请稍后再试",
   "git.managedWorktree.manage.unsupportedDevice":
-    "这台设备的 ZCode 版本不支持管理 worktree，请先更新远端服务。",
+    "这台设备的 YZCode 版本不支持管理 worktree，请先更新远端服务。",
   "git.managedWorktree.manage.summary.one": "{count} 个 · 约 {size}",
   "git.managedWorktree.manage.summaryCount.one": "{count} 个",
   "git.managedWorktree.manage.nav": "Worktrees",
@@ -490,7 +442,7 @@ const zhCN: Record<string, string> = {
   "git.managedWorktree.manage.confirm.ignored": "被忽略的文件（依赖、构建产物）也会一并删除。",
   "git.managedWorktree.manage.confirm.tasks": "使用它的任务会保留，但会变为只读。",
   "git.managedWorktree.manage.confirm.discardChanges":
-    "未提交的改动和未跟踪的文件将被永久删除，无法从 ZCode 恢复。",
+    "未提交的改动和未跟踪的文件将被永久删除，无法从 YZCode 恢复。",
   "git.managedWorktree.manage.confirm.sourceMissing":
     "源仓库已不存在，无法检查未提交的改动，删除后不能恢复。",
   "git.managedWorktree.manage.confirm.removalLeftover": "上次删除没有完成，将删除剩下的目录。",
@@ -626,7 +578,7 @@ const zhCN: Record<string, string> = {
   "remote.action.downgrade-server": "将远端切换到 {version}",
   "remote.downgradeConfirmTitle": "将远端切换到 {version}？",
   "remote.downgradeConfirmDescription":
-    "远端 ZCode 服务将从 {current} 切换到与本机桌面端相同的 {version}。仍在使用新版本桌面端的设备连接时，需要再次更新远端。旧版本可能无法完整显示新版本写入的内容。",
+    "远端 YZCode 服务将从 {current} 切换到与本机桌面端相同的 {version}。仍在使用新版本桌面端的设备连接时，需要再次更新远端。旧版本可能无法完整显示新版本写入的内容。",
   "remote.downgradeConfirm": "切换",
   "remote.downgradedHint": "该远端已由旧版桌面端从 {from} 切换到当前版本。确认后才会更新远端。",
   "remote.action.install": "安装并连接",
@@ -650,7 +602,7 @@ const zhCN: Record<string, string> = {
   "remote.error.hostKeyChanged.reason":
     "设备身份与保存的记录不一致。请向设备管理员核实后再修改本机的已知主机记录。",
   "remote.error.sourceServerReleaseDnsFailed": "无法解析远端服务下载域名",
-  "remote.error.sourceServerReleaseDnsFailed.reason": "请检查本机网络或 ZCode 的代理设置。",
+  "remote.error.sourceServerReleaseDnsFailed.reason": "请检查本机网络或 YZCode 的代理设置。",
   "remote.error.downloadFailed.reason": "下载安装包失败。请检查网络后重试。",
   "remote.error.uploadFailed.reason": "安装包未能传送到设备，请检查连接后重试。",
   "remote.error.preflightFailed.reason": "设备环境不满足安装要求，请查看详细信息。",
@@ -750,7 +702,7 @@ const zhCN: Record<string, string> = {
   "startPlan.recommendation.dismiss": "不再提示",
   "occupationOnboarding.stepMode": "UI 模式",
   "occupationOnboarding.modeTitle": "选择适合你的 UI 模式",
-  "occupationOnboarding.modeDescription": "你希望 ZCode 如何呈现工作过程？",
+  "occupationOnboarding.modeDescription": "你希望 YZCode 如何呈现工作过程？",
   "occupationOnboarding.coding": "编程模式",
   "occupationOnboarding.codingDescription":
     "我需要查看代码、命令输出和修改细节，掌握完整的开发过程。",
@@ -791,7 +743,7 @@ const zhCN: Record<string, string> = {
   "occupationOnboarding.heroTitle": "简单、迅捷、氛围十足！",
   "occupationOnboarding.heroDescription": "多智能体协作完成复杂目标，随时随地尽在掌控。",
   "occupationOnboarding.title": "你的主要工作方向是？",
-  "occupationOnboarding.description": "选择最接近你日常工作的一项，让 ZCode 更懂你的工作。",
+  "occupationOnboarding.description": "选择最接近你日常工作的一项，让 YZCode 更懂你的工作。",
   "occupationOnboarding.office": "白领 / 办公人群",
   "occupationOnboarding.developer": "软件开发/数据/AI",
   "occupationOnboarding.student": "学生/教师/科研",
@@ -801,12 +753,12 @@ const zhCN: Record<string, string> = {
   "occupationOnboarding.migration": "迁移会话数据",
   "occupationOnboarding.migrationDescription": "从 Claude Code 迁移历史会话数据",
   "occupationOnboarding.memory": "开启工作区记忆",
-  "occupationOnboarding.memoryDescription": "让 ZCode 记住你的偏好与工作上下文。",
+  "occupationOnboarding.memoryDescription": "让 YZCode 记住你的偏好与工作上下文。",
   "occupationOnboarding.suggestions": "开启主动任务推荐",
   "occupationOnboarding.suggestionsDescription": "在新对话中显示任务建议，点击后填入输入框。",
   "occupationOnboarding.close": "退出引导",
   "plugin.discovery.confirmTitle": "官方插件推荐",
-  "plugin.discovery.official": "ZCode 官方市场",
+  "plugin.discovery.official": "YZCode 官方市场",
   "plugin.discovery.workspaceEnable": "将在当前工作区启用此插件。",
   "plugin.discovery.userInstall": "插件安装到当前用户，使用前可能还需要配置或授权。",
   "plugin.discovery.responseFailed": "提交选择失败，请重试。",
@@ -814,22 +766,22 @@ const zhCN: Record<string, string> = {
   "plugin.discovery.install": "安装",
   "plugin.discovery.enable": "启用",
 
-  "startup.global.silent": "正在启动 ZCode",
+  "startup.global.silent": "正在启动 YZCode",
   "startup.global.upgrading": "正在升级本地数据",
   "startup.global.initializing": "正在初始化本地数据",
   "startup.global.waiting": "正在等待数据库准备",
   "startup.global.saving": "正在保存更新",
   "startup.global.finishing": "正在完成启动",
   "startup.global.servicesFailed":
-    "本地数据准备已完成，但应用服务启动失败。请复制诊断信息，退出并重新打开 ZCode。",
+    "本地数据准备已完成，但应用服务启动失败。请复制诊断信息，退出并重新打开 YZCode。",
   "startup.global.starting": "正在准备本地数据",
   "startup.global.preparing_host_storage": "正在更新任务索引",
   "startup.global.preparing_session_storage": "正在更新聊天记录",
-  "startup.global.starting_services": "正在启动 ZCode",
+  "startup.global.starting_services": "正在启动 YZCode",
   "startup.global.ready": "本地数据已就绪",
   "startup.global.failed": "无法完成启动准备",
   "startup.global.help":
-    "准备完成后将自动进入 ZCode。历史记录较多时可能需要较长时间，请保持应用运行。",
+    "准备完成后将自动进入 YZCode。历史记录较多时可能需要较长时间，请保持应用运行。",
   "startup.global.diagnostic": "诊断 ID",
   "startup.global.copy": "复制诊断信息",
   "startup.global.exportLogs": "导出日志",
@@ -852,15 +804,15 @@ const zhCN: Record<string, string> = {
   "startup.global.error.open_failed":
     "无法打开数据库。请检查数据目录是否存在且可访问，处理后点击重试。",
   "startup.global.error.lock_timeout":
-    "等待数据库写锁超时。请检查其他 ZCode 或 CLI 进程是否仍在更新数据，待其完成后点击重试。",
+    "等待数据库写锁超时。请检查其他 YZCode 或 CLI 进程是否仍在更新数据，待其完成后点击重试。",
   "startup.global.error.sql_failed":
     "准备过程未完成。请复制诊断信息查看日志，排除问题后手动重试。应用不会自动重试。",
   "startup.global.error.startup_status_timeout":
-    "未能收到启动状态。请退出并重新打开 ZCode；如果仍失败，请提供诊断信息。",
+    "未能收到启动状态。请退出并重新打开 YZCode；如果仍失败，请提供诊断信息。",
   "startup.global.error.transport_closed":
-    "数据准备进程意外退出或连接中断。请退出并重新打开 ZCode，应用会重新检查迁移记录。",
+    "数据准备进程意外退出或连接中断。请退出并重新打开 YZCode，应用会重新检查迁移记录。",
   "startup.global.error.unsupported_runtime":
-    "当前配置的 Agent 不支持独立存储准备。请恢复配套的 Agent 后重新打开 ZCode。",
+    "当前配置的 Agent 不支持独立存储准备。请恢复配套的 Agent 后重新打开 YZCode。",
 
   "startup.database.checking": "正在检查历史数据",
   "startup.database.waiting_for_lock": "数据库正被其他进程使用，正在等待",
@@ -915,7 +867,7 @@ const zhCN: Record<string, string> = {
   "offPeak.nav.listUnavailable": "闲时任务列表加载失败，请刷新后重试",
   "offPeak.boundSession.hint": "任务将在该会话中执行；执行期间停止会话会取消任务。",
   "offPeak.chatCreated.boundHint": "将在本会话中运行",
-  "settings.computerUse.disabledToast": "电脑控制已关闭，已有对话需重启 ZCode 后生效。",
+  "settings.computerUse.disabledToast": "电脑控制已关闭，已有对话需重启 YZCode 后生效。",
   "settings.modelProvider.connectionUnavailableNotice": "当前套餐已不可用。",
   "settings.modelProvider.switchConnection": "切换至「{connection}」",
   "settings.modelProvider.connectionSuggestionStale": "套餐状态已变化，请在模型设置中重新选择。",
@@ -1017,7 +969,7 @@ const zhCN: Record<string, string> = {
   "manualClaimPlan.claim.share.copyImageSucceeded": "图片已复制",
   "manualClaimPlan.claim.share.actionFailed": "操作失败，请重试",
   "manualClaimPlan.claim.share.twitterText":
-    "我在 ZCode 领取了 {subtitle}。邀请你也来下载安装即可领取。\nhttps://zcode.z.ai",
+    "我在 YZCode 领取了 {subtitle}。邀请你也来下载安装即可领取。\nhttps://zcode.z.ai",
   "manualClaimPlan.claim.share.twitterTextLabel": "Twitter/X 分享文案",
   // 通用
   "common.loading": "加载中...",
@@ -1037,297 +989,7 @@ const zhCN: Record<string, string> = {
   "common.saveChanges": "保存更改",
   "common.saving": "保存中...",
   "common.delete": "删除",
-  "conversationShare.popover.title": "分享对话",
-  "conversationShare.range.label": "分享内容",
-  "conversationShare.range.all": "全部已完成内容 · {count} 轮",
-  "conversationShare.range.selected": "已选 {count} 轮",
-  "conversationShare.range.exceeded": "超出上限 {count} 行",
-  "conversationShare.range.locate": "定位到对话",
-  "conversationShare.range.adjust": "调整",
-  "conversationShare.range.confirm": "确认",
-  "conversationShare.trigger": "分享",
-  "conversationShare.artifact.notIncluded": "此产物未包含在分享中",
-  "conversationShare.artifact.sourceUnavailable": "原始内容不可用",
-  "conversationShare.artifact.unsupported": "当前分享不支持此类型",
-  "conversationShare.artifact.limitExceeded": "超出分享大小限制",
-  "conversationShare.artifact.dashboardUnavailable": "看板数据不可用",
-  "conversationShare.artifact.dashboardInvalid": "无法显示此看板",
-  "conversationShare.artifact.openDownload": "打开 / 下载",
-  "conversationShare.artifact.openFile": "打开文件",
-  "conversationShare.artifact.resourceUnavailable": "资源不可用",
-  "conversationShare.artifact.previewFailed": "预览加载失败，可尝试打开文件",
-  "conversationShare.artifact.loading": "加载中…",
-  "conversationShare.workflowUnavailable": "工作流快照不可用",
-  "conversationShare.workflowPartial": "部分工作流数据未包含在此快照中",
-  "conversationShare.capturedSnapshot": "分享时快照",
-  "conversationShare.readonly.computerUse": "电脑操作",
-  "conversationShare.readonly.explore": "探索",
-  "conversationShare.readonly.execute": "执行",
-  "conversationShare.readonly.changes": "修改",
-  "conversationShare.readonly.artifactPreview": "下载文件",
-  "conversation.row.unreadable": "这条内容需要更新 ZCode 查看",
-  "conversationShare.readonly.unsupportedRows": "部分内容需要更新 ZCode 查看",
-  "conversationShare.workflowSnapshot": "工具调用时的快照，不会实时更新",
-  "conversationShare.shareTitle": "分享标题",
-  "conversationShare.permissionLabel": "访问权限",
-  "conversationShare.permission.private": "仅自己",
-  "conversationShare.permission.linkViewer": "凭链接查看",
-  "conversationShare.permission.linkViewerSummary": "凭链接查看",
-  "conversationShare.permission.linkEditor": "凭链接导入并继续",
-  "conversationShare.permission.linkEditorSummary": "凭链接导入并继续",
-  "conversationShare.permission.privateSummary": "仅自己",
-  "conversationShare.ttlLabel": "有效期",
-  "conversationShare.ttl.hour": "1 小时",
-  "conversationShare.ttl.hours": "{count} 小时",
-  "conversationShare.ttl.day": "1 天",
-  "conversationShare.ttl.days": "{count} 天",
-  "conversationShare.error.shareRevoked": "分享已被撤销，请重新生成链接。",
-  "conversationShare.openLink": "打开分享页",
-  "conversationShare.result.title": "分享已创建",
-  "conversationShare.result.openInBrowser": "浏览器查看",
-  "conversationShare.result.dismiss": "关闭分享结果",
-  "conversationShare.generatingLink": "正在生成分享链接",
-  "conversationShare.copyLink": "复制链接",
-  "conversationShare.copySucceeded": "分享链接已复制",
-  "conversationShare.publishSucceeded": "分享链接已生成",
-  "conversationShare.publishSucceededWithSkips": "分享链接已生成，部分内容未完整包含在分享中",
-  "conversationShare.copyFailed": "复制分享链接失败",
-  "conversationShare.error.serviceUnavailable": "分享服务暂时异常，请稍后重试。",
-  "conversationShare.error.safetyCheckRejected":
-    "内容未通过安全检查，请调整所选对话或文件后再分享。",
-  "conversationShare.error.safetyCheckUnavailable": "安全检查服务暂不可用，请稍后重试。",
-  "conversationShare.error.preparationNotFound": "分享准备记录已失效，请重新生成链接。",
-  "conversationShare.error.preparationExpired": "分享准备已过期，请重新生成链接。",
-  "conversationShare.import.notAllowed": "此分享仅支持查看，无法导入。请让分享者开放导入权限。",
-  "conversationShare.import.unsupportedVersion": "当前版本不支持此分享格式，请更新 ZCode。",
-  "conversationShare.issue.ruleLabel": "校验规则",
-  "conversationShare.issue.pathLabel": "字段位置",
-  "conversationShare.issue.fieldLabel": "字段",
-  "conversationShare.issue.rowLabel": "内容行（从 1 开始）",
-  "conversationShare.issue.rowKindLabel": "内容类型",
-  "conversationShare.publishFailed": "生成分享链接失败，请重试",
-  "conversationShare.error.authenticationRequired":
-    "请先登录 ZCode 后再分享。若已登录，请重新登录后重试。",
-  "conversationShare.error.featureDisabled": "分享功能当前不可用，请稍后再试。",
-  "conversationShare.error.artifactNotAllowed":
-    "某个预览文件的类型暂不支持分享，请取消选择对应对话后重试。",
-  "conversationShare.error.limitExceeded": "所选对话或文件超过分享限制，请减少选择的对话数量。",
-  "conversationShare.error.rateLimited": "分享操作过于频繁，请稍后再试。",
-  "conversationShare.error.rateLimitedWait": "分享操作过于频繁，请 {seconds} 秒后重试。",
-  "conversationShare.error.invalidContractHttp":
-    "分享服务接口异常（HTTP {status}），暂时无法完成发布。请重试；若仍失败，请提供错误详情。",
-  "conversationShare.error.invalidContract":
-    "ZCode 无法读取分享服务返回的结果，未能完成分享。请稍后重试；若仍失败，请在“错误详情”中复制请求 ID，并联系支持人员。",
-  "conversationShare.issue.clientRequestIdLabel": "客户端请求 ID",
-  "conversationShare.issue.codeLabel": "错误码",
-  "conversationShare.error.network": "分享请求连接中断或超时，请检查网络后重试。",
-  "conversationShare.error.safetyCheckTimeout": "分享安全检查超时，请稍后重试。",
-  "conversationShare.error.invalidSelection": "所选对话已发生变化，请重新打开分享面板并选择。",
-  "conversationShare.error.invalidConversation":
-    "所选对话内容暂时无法发布，请取消最近选择的轮次后重试；仍然失败请在错误详情中复制 request-id 反馈。",
-  "conversationShare.error.runningTurn":
-    "所选对话仍在运行，请取消选择运行中的轮次，等待完成后再分享。",
-  "conversationShare.error.streamingRow": "所选对话仍在生成中，请等待本轮输出完成后再分享。",
-  "conversationShare.error.activeToolCall": "所选对话仍有工具调用未完成，请等待工具结束后再分享。",
-  "conversationShare.error.activeSubagent":
-    "所选对话包含仍在运行的子任务，请等待子任务结束后再分享。",
-  "conversationShare.error.inputAttachment":
-    "用户输入附件当前无法完成分享，请确认附件仍存在后重试。",
-  "conversationShare.error.inlineToolImage":
-    "所选对话包含暂不支持的内嵌工具图片，请取消对应轮次后重试。",
-  "conversationShare.error.unsupportedTimeline":
-    "所选对话包含暂不支持的分支或恢复记录，请取消对应轮次后重试。",
-  "conversationShare.error.unsafeUrl": "所选内容包含本地或内联文件地址，请移除后再分享。",
-  "conversationShare.error.missingProductTurn":
-    "所选对话结构不完整，请重新打开分享面板并重新选择轮次。",
-  "conversationShare.error.artifactTypeNotAllowed":
-    "某个预览文件类型暂不支持分享，请取消对应轮次后重试。",
-  "conversationShare.error.artifactExtensionMissing":
-    "某个预览文件缺少有效扩展名，请检查文件后重试。",
-  "conversationShare.error.artifactOutsideWorkspace":
-    "某个预览文件不在当前工作区内，请重新生成或移动文件后重试。",
-  "conversationShare.error.artifactChanged":
-    "某个预览文件在分享前发生变化，请重新生成预览文件后重试。",
-  "conversationShare.error.artifactReadFailed":
-    "某个预览文件读取失败，请确认文件仍存在且可访问后重试。",
-  "conversationShare.error.artifactSizeLimit":
-    "某个文件超过单文件大小上限，请取消该轮或改用更小的文件后重试。",
-  "conversationShare.error.artifactManifest":
-    "预览文件清单不完整，请重新生成文件并刷新分享面板后重试。",
-  "conversationShare.error.payloadLimit": "所选对话或文件超过分享限制，请减少选择后重试。",
-  "conversationShare.error.disclosureRequired": "请先检查并确认分享内容，再生成链接。",
-  "conversationShare.error.uploadFailed": "文件上传未完成或分享状态已变化，请重试。",
-  "conversationShare.error.connectionUnavailable": "桌面连接尚未就绪，请重新打开分享面板后重试。",
-  "conversationShare.error.noShareableContent":
-    "当前选择没有可分享内容，请重新选择需要分享的轮次。",
-  "conversationShare.error.summary": "分享失败：发现 {count} 个问题，详情见分享面板。",
-  "conversationShare.issue.artifactTypeNotAllowed":
-    "第 {turnOrdinal} 轮的 {artifactDisplayName}（{artifactType}）暂不支持分享，将被跳过。当前支持：{allowedFormats}。",
-  "conversationShare.issue.artifactExtensionMissing":
-    "第 {turnOrdinal} 轮的预览文件缺少有效扩展名，请检查文件名后重试。",
-  "conversationShare.issue.artifactOutsideWorkspace":
-    "第 {turnOrdinal} 轮的预览文件不在当前工作区内，请重新生成或移动文件后重试。",
-  "conversationShare.issue.artifactChanged":
-    "第 {turnOrdinal} 轮的 {artifactDisplayName} 在读取期间发生变化，请重新生成文件后重试。",
-  "conversationShare.issue.contentUnavailable":
-    "部分工作流内容只能分享摘要，请查看分享页中的不可用说明。",
-  "conversationShare.issue.artifactReadFailed":
-    "第 {turnOrdinal} 轮的 {artifactDisplayName} 无法读取，请确认文件仍存在且可访问。",
-  "conversationShare.issue.inputAttachment":
-    "第 {turnOrdinal} 轮包含用户输入附件，当前版本不支持，请取消该轮。",
-  "conversationShare.issue.inputAttachmentUnavailable":
-    "第 {turnOrdinal} 轮的用户输入附件已不存在或无法读取。",
-  "conversationShare.issue.inlineToolImage": "第 {turnOrdinal} 轮包含无法公开承载的内嵌工具图片。",
-  "conversationShare.issue.runningTurn": "第 {turnOrdinal} 轮仍在运行，请等待完成或取消该轮。",
-  "conversationShare.issue.streamingRow": "第 {turnOrdinal} 轮仍在生成，请等待完成或取消该轮。",
-  "conversationShare.issue.activeToolCall": "第 {turnOrdinal} 轮仍有工具调用未完成，请取消该轮。",
-  "conversationShare.issue.activeSubagent":
-    "第 {turnOrdinal} 轮仍有子任务运行，请等待完成或取消该轮。",
-  "conversationShare.issue.unsupportedTimeline":
-    "第 {turnOrdinal} 轮包含当前无法公开承载的时间线记录。",
-  "conversationShare.issue.noShareableContent":
-    "当前选择没有可分享内容，请重新选择需要分享的轮次。",
-  "conversationShare.issue.unsafeUrl":
-    "第 {turnOrdinal} 轮包含本地或内联文件地址，当前版本不支持，请移除后重试。",
-  "conversationShare.issue.missingProductTurn": "所选内容缺少完整轮次身份，请重新选择对话。",
-  "conversationShare.issue.invalidSelection": "所选轮次已发生变化，请返回选择并重新勾选。",
-  "conversationShare.issue.invalidConversation": "所选对话结构不完整，请取消问题轮次后重试。",
-  "conversationShare.issue.staleConversation": "会话在准备分享期间发生变化，请返回选择后重试。",
-  "conversationShare.issue.rowsLimit": "对话行数为 {actual}，超过上限 {limit}，请减少选择的轮次。",
-  "conversationShare.issue.artifactCountLimit":
-    "产物数量为 {actual}，超过上限 {limit}，请减少选择的轮次。",
-  "conversationShare.issue.artifactSizeLimit":
-    "{artifactDisplayName} 大小为 {actual}，超过单文件上限 {limit}，请取消该轮或重新生成较小文件。",
-  "conversationShare.issue.artifactTotalSizeLimit":
-    "产物总大小为 {actual}，超过上限 {limit}，请减少产物或取消对应轮次。",
-  "conversationShare.issue.payloadSizeLimit":
-    "分享请求大小为 {actual}，超过上限 {limit}，请减少选择的轮次或产物。",
-  "conversationShare.issue.artifactManifest":
-    "预览文件清单存在重复或缺失，请重新生成文件并刷新分享面板。",
-  "conversationShare.issue.uploadIncomplete":
-    "{artifactDisplayName} 上传回执与文件不一致，请确认文件未变化后重试。",
-  "conversationShare.issue.invalidServiceResponse": "分享服务返回了无法识别的响应，请稍后重试。",
-  "conversationShare.issue.unknown":
-    "分享未能完成，暂时无法确定原因。请重试；若仍失败，请提供错误详情。",
-  "conversationShare.issue.unsupportedContent":
-    "第 {turnOrdinal} 轮的部分内容格式与分享服务不兼容，请更新 ZCode，或取消该轮后分享。",
-  "conversationShare.issue.artifactTypeRejected":
-    "第 {turnOrdinal} 轮的 {artifactDisplayName}（{artifactType}）暂不支持分享，请取消该轮后重试。",
-  "conversationShare.issue.artifactFormatMismatch":
-    "第 {turnOrdinal} 轮的 {artifactDisplayName} 扩展名与实际格式不符，请改成正确的扩展名或重新导出，或取消该轮。",
-  "conversationShare.issue.artifactDimensionsExceeded":
-    "第 {turnOrdinal} 轮的 {artifactDisplayName} 尺寸过大（单边不超过 8192 像素），请缩小后重试，或取消该轮。",
-  "conversationShare.issue.artifactCorrupted":
-    "第 {turnOrdinal} 轮的 {artifactDisplayName} 已损坏或格式不完整，请重新导出后重试，或取消该轮。",
-  "conversationShare.issue.artifactEncodingInvalid":
-    "第 {turnOrdinal} 轮的 {artifactDisplayName} 不是 UTF-8 编码，请转换编码后重试，或取消该轮。",
-  "conversationShare.issue.artifactUploadRejected":
-    "第 {turnOrdinal} 轮的 {artifactDisplayName} 无法上传，请取消该轮后重试；仍然失败请在错误详情中复制 request-id 反馈。",
-  "conversationShare.issue.artifactUploadMissing": "{artifactDisplayName} 未上传完成，请重试。",
-  "conversationShare.issue.artifactUploadMissingAny": "部分文件未上传完成，请重试。",
-  "conversationShare.issue.contentBlocksLimit":
-    "所选内容包含 {actual} 个内容块，超过上限 {limit}，请减少所选轮次。",
-  "conversationShare.issue.preparationStale": "本次分享的状态已变化，请重新生成链接。",
-  "conversationShare.issue.conversationSafetyRejected":
-    "所选对话的文字内容未通过安全检查，请减少或调整所选轮次后重试。",
-  "conversationShare.issue.artifactSafetyRejected":
-    "第 {turnOrdinal} 轮的 {artifactDisplayName} 未通过安全检查，请取消该轮或移除该文件后重试。",
-  "conversationShare.issue.details": "错误详情",
-  "conversationShare.issue.requestIdLabel": "服务端请求 ID",
-  "conversationShare.issue.requestId": "服务端请求 ID：{requestId}",
-  "conversationShare.issue.requestIdMissing": "未收到服务端 request-id。",
-  "conversationShare.issue.copyRequestId": "复制 request-id",
-  "conversationShare.issue.deselectTurn": "取消选择此轮",
-  "conversationShare.issue.retryPreflight": "重新检查",
-  "conversationShare.issue.more": "另有 {count} 个问题未列出。",
-  "conversationShare.warning.banner": "部分内容未完整包含在分享中",
-  "conversationShare.warning.details": "查看详情",
-  "conversationShare.warning.popoverTitle": "未完整包含的内容",
-  "conversationShare.warning.groupFiles": "未上传的文件",
-  "conversationShare.warning.groupDegraded": "以简化形式显示",
-  "conversationShare.warning.artifactSkipped":
-    "第 {turnOrdinal} 轮的 {artifactDisplayName} 无法读取，已跳过。如果确实需要分享该文件，请重新生成后再分享。",
-  "conversationShare.warning.inputAttachmentSkipped":
-    "第 {turnOrdinal} 轮的用户输入附件未包含在分享中，该轮文字内容照常分享。",
-  "conversationShare.warning.inputAttachmentUnavailable":
-    "第 {turnOrdinal} 轮的 {artifactDisplayName} 已不存在或无法读取，已跳过。",
-  "conversationShare.warning.artifactTypeSkipped":
-    "第 {turnOrdinal} 轮的 {artifactDisplayName}（{artifactType}）暂不支持分享，已跳过。当前支持：{allowedFormats}。",
-  "conversationShare.warning.artifactChangedSkipped":
-    "第 {turnOrdinal} 轮的 {artifactDisplayName} 在分享前发生变化，已跳过。",
-  "conversationShare.warning.toolPresentationUnavailable":
-    "第 {turnOrdinal} 轮有 {actual} 个工具结果（如文件 diff、终端输出）在分享页中只显示文字。",
-  "conversationShare.warning.toolPresentationLimit":
-    "有 {actual} 个工具结果超过分享展示上限（{limit} 个内容块），在分享页中只显示文字。",
-  "conversationShare.partial.panelLabel": "选择要分享的对话",
-  "conversationShare.partial.empty": "当前没有已完成、可分享的对话",
-  "conversationShare.preflight.reviewIssues": "有内容无法分享，查看问题",
-  "conversationShare.preflight.reviewSkipped": "部分内容将不完整，查看详情",
-  "conversationShare.preflight.reviewDeferred": "部分文件待确认，查看详情",
-  "conversationShare.partial.preflightChecking": "正在检查分享内容…",
-  "conversationShare.partial.preflightUnavailable": "暂时无法检查分享，请按下方提示处理。",
-  "conversationShare.partial.preflightBlocked": "发现无法分享的内容，请先处理下方问题。",
-  "conversationShare.partial.preflightDeferred": "部分文件暂时无法检查，发布时会再次确认。",
-  "conversationShare.publish.failedTitle": "分享发布失败",
-  "conversationShare.publish.failedDescription": "请查看下方失败原因和错误详情。",
-  "conversationShare.publish.retry": "重试生成链接",
-  "conversationShare.publish.footerMeta": "分享 {selected} 个对话轮次，{access}",
-  "conversationShare.publish.failedFooter": "选择已保留，可根据失败原因重试",
-  "conversationShare.publish.failedFooterNeedsChange":
-    "取消有问题的轮次或调整选择后，可重新生成链接",
-  "conversationShare.partial.selectAll": "全选",
-  "conversationShare.partial.selectionCount": "{selected}/{total}",
-  "conversationShare.partial.cancel": "取消",
-  "conversationShare.partial.confirm": "生成分享链接",
-  "conversationShare.partial.publishing": "生成中…",
-  "conversationShare.progress.collecting": "正在整理会话和产物…",
-  "conversationShare.progress.uploading": "正在上传产物…",
-  "conversationShare.progress.checking": "正在确认发布结果…",
-  "conversationShare.progress.collectingFailed": "整理会话和产物失败",
-  "conversationShare.progress.uploadingFailed": "上传产物失败",
-  "conversationShare.progress.checkingFailed": "发布确认失败",
-  "conversationShare.phase.collecting": "整理内容",
-  "conversationShare.phase.uploading": "上传产物",
-  "conversationShare.phase.checking": "发布确认",
-  "conversationShare.phase.collectingComplete": "会话和产物已准备",
-  "conversationShare.phase.uploadingComplete": "产物上传完成",
-  "conversationShare.phase.uploadingActive": "正在上传 {completed} / {total}",
-  "conversationShare.phase.collectingPending": "等待开始",
-  "conversationShare.phase.uploadingPending": "等待整理完成",
-  "conversationShare.phase.checkingPending": "等待上传完成",
-  "conversationShare.phase.failed": "失败",
-  "conversationShare.disclosure.description": "系统不自动检查",
-  "conversationShare.disclosure.checkbox": "已检查，确认无敏感信息",
-  "conversationShare.disclosure.scope.trigger": "检查范围",
-  "conversationShare.disclosure.scope.title": "检查范围",
-  "conversationShare.disclosure.scope.reviewLabel": "需要查看",
-  "conversationShare.disclosure.scope.conversation": "会话内容：用户消息、助手回复、任务标题",
-  "conversationShare.disclosure.scope.tools": "工具输入与输出：命令、参数、返回结果",
-  "conversationShare.disclosure.scope.generated": "生成内容：代码、文件、预览内容",
-  "conversationShare.disclosure.scope.sensitiveLabel": "重点排查",
-  "conversationShare.disclosure.scope.sensitive": "凭证、Token、密码、私钥、内部地址、个人信息",
-  "conversationShare.disclosure.scope.note": "系统不会自动扫描或脱敏，请逐项确认。",
-  "conversationShare.import.source": "已从分享导入：{title}",
-  "conversationShare.import.dividerLabel": "已从分享导入",
-  "conversationShare.import.fallbackRemoteWorkspace":
-    "已从分享导入：{title}。当前工作区是远程的，暂不支持导入，会话已创建在本地工作区 {workspacePath}。",
-  "conversationShare.import.fallbackDefaultWorkspace":
-    "已从分享导入：{title}。没有可用的目标工作区，会话已创建在默认工作区 {workspacePath}。",
-  "conversationShare.import.downloading": "正在下载分享文件：{completed}/{total}",
-  "conversationShare.import.installing": "正在安装分享文件",
-  "conversationShare.import.committing": "正在创建分享会话",
-  "conversationShare.import.complete": "分享导入完成",
-  "conversationShare.import.loginRequired": "该分享暂不支持匿名导入，请登录 ZCode 后重试",
-  "conversationShare.import.notFound": "分享不存在或当前账号无权访问，请检查链接和登录账号。",
-  "conversationShare.import.expired": "分享已过期，请让分享者重新生成",
-  "conversationShare.import.revoked": "分享已被撤销，请让分享者重新分享",
-  "conversationShare.import.integrityFailed": "分享内容校验失败，请让分享者重新生成链接。",
-  "conversationShare.import.failed": "分享导入失败，请稍后重试；若仍失败，请联系支持。",
-  "conversationShare.import.integrityFailedWithArtifact":
-    "分享文件 {artifactDisplayName} 校验失败，已停止导入，请让分享者重新生成链接。",
-  "conversationShare.import.failedWithArtifact":
-    "分享文件 {artifactDisplayName} 在下载阶段失败，请检查网络后重试。",
-  "conversationShare.import.retry": "重试",
+  "conversation.row.unreadable": "这条内容需要更新 YZCode 查看",
   "settings.resourceGroup.item.one": "{count} 项",
   "settings.resourceGroup.item.other": "{count} 项",
   "pluginCreator.add": "添加",
@@ -1540,7 +1202,7 @@ const zhCN: Record<string, string> = {
   "taskList.deleteAllArchivedError": "操作或列表刷新失败，请刷新后检查剩余任务。",
   "taskList.noArchivedTasks": "没有归档任务",
   "bots.title": "机器人",
-  "bots.description": "把外部聊天工具和 Webhook 接入 ZCode 机器人。",
+  "bots.description": "把外部聊天工具和 Webhook 接入 YZCode 机器人。",
   "bots.listTitle": "机器人",
   "bots.addBot": "新建机器人",
   "bots.addBinding": "添加新的绑定",
@@ -1586,9 +1248,9 @@ const zhCN: Record<string, string> = {
   "bots.setup.guide.telegram.bind.3": "收到绑定成功提示后回到这里继续下一步。",
   "bots.setup.guide.weixin.create.1": "点击微信扫码登录，用微信扫描二维码并在手机端确认。",
   "bots.setup.guide.weixin.create.2":
-    "ZCode 会直接保存 iLink 返回的 bot_token；扫码后请在微信里向 Bot 发送任意消息完成会话激活。",
+    "YZCode 会直接保存 iLink 返回的 bot_token；扫码后请在微信里向 Bot 发送任意消息完成会话激活。",
   "bots.setup.guide.weixin.create.3":
-    "ZCode 内置 iLink 客户端，通过 `/ilink/bot/getupdates` 长轮询收消息，通过 `/ilink/bot/sendmessage` 回复。",
+    "YZCode 内置 iLink 客户端，通过 `/ilink/bot/getupdates` 长轮询收消息，通过 `/ilink/bot/sendmessage` 回复。",
   "bots.setup.guide.weixin.bind.1": "在微信里打开要绑定的单聊。",
   "bots.setup.guide.weixin.bind.2": "发送 {command}。",
   "bots.setup.guide.weixin.bind.3": "看到绑定成功后回到这里继续配置默认 workspace 和 CLI。",
@@ -1601,12 +1263,12 @@ const zhCN: Record<string, string> = {
   "bots.setup.guide.feishu.bind.2": "在单聊中直接发送 {command}。",
   "bots.setup.guide.feishu.bind.3": "看到绑定成功后回到这里继续配置默认 workspace 和 CLI。",
   "bots.setup.guide.webhook.create.1":
-    "Webhook 模式不需要先在第三方平台创建原生机器人；你的系统只需要能向 ZCode 回调接口发消息。",
+    "Webhook 模式不需要先在第三方平台创建原生机器人；你的系统只需要能向 YZCode 回调接口发消息。",
   "bots.setup.guide.webhook.create.2":
     "先约定一个共享 secret；如果你还想接收异步回复，再填一个出站 Webhook URL。",
   "bots.setup.guide.webhook.create.3":
     "同一个外部用户要保持稳定的 userId，这样绑定和后续上下文才能对应到同一人。",
-  "bots.setup.guide.webhook.bind.1": "向 ZCode 的 `/api/bots/webhook` 发送一条私聊消息回调。",
+  "bots.setup.guide.webhook.bind.1": "向 YZCode 的 `/api/bots/webhook` 发送一条私聊消息回调。",
   "bots.setup.guide.webhook.bind.2":
     '请求体至少带上当前 botId、稳定的 userId、`chatType: "private"`，并把 text 设成 {command}。',
   "bots.setup.guide.webhook.bind.3":
@@ -1738,7 +1400,7 @@ const zhCN: Record<string, string> = {
   "bots.runtime.telegramLongPollingRunning": "Telegram 长轮询运行中。",
   "bots.runtime.telegramLongPollingStarting": "Telegram 长轮询启动中。",
   "bots.runtime.telegramLongPollingStopped": "Telegram 长轮询已停止。",
-  "bots.runtime.telegramLongPollingHandledElsewhere": "Telegram 长轮询由另一个 ZCode 窗口处理。",
+  "bots.runtime.telegramLongPollingHandledElsewhere": "Telegram 长轮询由另一个 YZCode 窗口处理。",
   "bots.runtime.telegramTokenMissing": "Telegram 机器人凭据缺失。",
   "bots.runtime.telegramPollingFailedRetrying": "Telegram 轮询失败，正在重试。",
   "bots.runtime.feishuWebSocketStarting": "飞书 WebSocket 启动中。",
@@ -1832,14 +1494,14 @@ const zhCN: Record<string, string> = {
   "bots.deleteFailed": "删除机器人失败：{error}",
 
   // 登录
-  "welcome.title": "Welcome to ZCode",
+  "welcome.title": "Welcome to YZCode",
   "welcome.username": "用户名",
   "welcome.password": "密码",
   "welcome.login": "登录",
   "welcome.loggingIn": "登录中...",
   "welcome.loginFailed": "登录失败",
-  "login.title": "欢迎来到 ZCode",
-  "login.description": "登录 Z.AI，开始使用 ZCode",
+  "login.title": "欢迎来到 YZCode",
+  "login.description": "登录 Z.AI，开始使用 YZCode",
   "login.copyright": "© 2026 北京智谱华章科技股份有限公司",
   "login.agreement.prefix": "登录即表示同意",
   "login.agreement.conjunction": "和",
@@ -1902,7 +1564,7 @@ const zhCN: Record<string, string> = {
   "app.currentTheme": "当前: {theme}",
   "app.login": "连接使用",
   "app.logout": "断开连接",
-  "logout.confirm.title": "断开连接并重启 ZCode？",
+  "logout.confirm.title": "断开连接并重启 YZCode？",
   "logout.confirm.descriptionWithRunningSessions":
     "检测到 {count} 个会话正在运行。断开连接会中断这些会话并重启 App。",
   "logout.confirm.descriptionDefault": "断开连接后会重启 App，之后需要重新连接账号。",
@@ -2251,7 +1913,7 @@ const zhCN: Record<string, string> = {
   "modelTrajectory.refresh": "刷新",
   "modelTrajectory.close": "关闭",
   "modelTrajectory.loading": "正在加载调用轨迹…",
-  "modelTrajectory.empty": "暂无模型调用记录（仅 ZCode Agent 会落盘 model-io）",
+  "modelTrajectory.empty": "暂无模型调用记录（仅 YZCode Agent 会落盘 model-io）",
   "modelTrajectory.error": "读取调用轨迹失败",
   "modelTrajectory.truncatedNotice": "记录过多，仅展示最近的调用",
   "modelTrajectory.summaryCalls": "{count} 次调用",
@@ -2732,7 +2394,7 @@ const zhCN: Record<string, string> = {
   "titleBar.menu.view.actualSize": "实际大小",
   "titleBar.menu.view.zoomIn": "放大",
   "titleBar.menu.view.zoomOut": "缩小",
-  "titleBar.menu.help.about": "关于 ZCode",
+  "titleBar.menu.help.about": "关于 YZCode",
   "titleBar.menu.help.checkForUpdates": "检查更新",
   "titleBar.menu.help.feedback": "问题上报",
   "sidebar.menu.community": "用户社群",
@@ -2794,7 +2456,7 @@ const zhCN: Record<string, string> = {
   "update.toast.ready": "v{version} 已下载，重启即可安装",
   "update.toast.devSkipped": "开发环境不检查更新",
   "update.toast.error": "检查更新失败：{error}",
-  "forceUpdate.title": "需要升级 ZCode 后继续使用",
+  "forceUpdate.title": "需要升级 YZCode 后继续使用",
   "forceUpdate.description":
     "当前版本 v{currentVersion} 低于最低可用版本 v{minimalVersion}。请先完成升级，升级前暂时无法继续使用当前客户端。",
   "forceUpdate.currentVersion": "当前版本",
@@ -2876,12 +2538,12 @@ const zhCN: Record<string, string> = {
   "workspaceSidebar.recoveringAutomaticAttempt": "正在自动恢复连接（{attempt}/{limit}）",
   "workspaceSidebar.reconnectingManual": "正在手动重新连接",
   "workspaceSidebar.notConnected": "未连接",
-  "remote.error.sourceServerInstallRequired": "远程设备尚未安装 ZCode Server，需要先确认安装。",
+  "remote.error.sourceServerInstallRequired": "远程设备尚未安装 YZCode Server，需要先确认安装。",
   "remote.error.sourceServerIdentityChangePending":
     "连接目标的身份已变化，请确认是否作为新设备使用。",
   "remote.error.credentialsRequired": "没有可用的 SSH 密码或私钥凭据，请返回配置后补充。",
   "remote.error.sourceServerUpgradeRequired":
-    "远程设备与当前 ZCode Desktop 版本不兼容，需要先升级。",
+    "远程设备与当前 YZCode Desktop 版本不兼容，需要先升级。",
   "remote.error.sourceServerRunningTasks": "远程设备仍有运行中的任务，请等待结束或确认强制更新。",
   "remote.error.sourceServerDowngradeUnconfirmed":
     "远程设备已更新到更高版本，本次操作没有降级远端。",
@@ -2918,7 +2580,7 @@ const zhCN: Record<string, string> = {
   "remote.error.retryableHint": "你可以稍后重试。",
   "remote.error.connectionClosed": "远程连接已断开",
   "workspaceSidebar.unavailableLocalDirectory":
-    "工作区目录不存在或无法访问，当前仅可查看历史记录。恢复该目录后重启 ZCode 即可继续使用。",
+    "工作区目录不存在或无法访问，当前仅可查看历史记录。恢复该目录后重启 YZCode 即可继续使用。",
   "workspaceSidebar.toggleSidebar": "切换侧边栏",
   "workspaceSidebar.resizeSidebar": "调整侧边栏宽度",
   "workspaceSidebar.showFileTree": "查看文件",
@@ -2955,7 +2617,7 @@ const zhCN: Record<string, string> = {
   "ssh.assetInstallMode.local-download-upload": "本地下载后上传",
   "ssh.assetInstallMode.remote-download": "远端服务器下载",
   "ssh.assetInstallModeDescription":
-    "远端服务器下载可减少上传等待，但服务器需要能访问 ZCode CDN，并具备下载、解压和校验工具。",
+    "远端服务器下载可减少上传等待，但服务器需要能访问 YZCode CDN，并具备下载、解压和校验工具。",
   "ssh.password": "密码",
   "ssh.passwordPlaceholder": "输入 SSH 密码",
   "ssh.privateKey": "私钥",
@@ -3044,7 +2706,7 @@ const zhCN: Record<string, string> = {
   "remote.phaseSub.restarting": "正在重启远端服务",
   "remote.phase.channel": "连接设备",
   "remote.phase.identify": "识别设备",
-  "remote.phase.deploy": "安装 ZCode Server",
+  "remote.phase.deploy": "安装 YZCode Server",
   "remote.phase.handshake": "启动并检查兼容性",
   "remote.phase.workspace": "打开项目目录",
   "remote.phaseSub.workspaceReading": "正在读取 {path}",
@@ -3054,7 +2716,7 @@ const zhCN: Record<string, string> = {
   "remote.progress.copyError": "复制错误详情",
   "remote.progress.copied": "已复制",
   "remote.link.local": "本机",
-  "remote.link.localVersion": "ZCode v{version}",
+  "remote.link.localVersion": "YZCode v{version}",
   "remote.link.deviceHint": "连接后显示设备信息",
   "remote.link.devicePending": "远程设备",
   "remote.recognizedDevice": "已连接到设备 {device}",
@@ -3084,7 +2746,7 @@ const zhCN: Record<string, string> = {
   "remote.phaseSub.channelEstablished.docker": "已连接容器",
   "remote.phaseSub.channelEstablished": "已连接到设备",
   "remote.phaseSub.identifyExisting": "已连接设备 {device}",
-  "remote.phaseSub.identifyNew": "新设备 · 尚未安装 ZCode Server",
+  "remote.phaseSub.identifyNew": "新设备 · 尚未安装 YZCode Server",
   "remote.phaseSub.deploySkipped": "远端已是 v{version} · 跳过部署",
   "remote.phaseSub.deployWaitingConfirm": "等待确认安装…",
   "remote.phaseSub.deployUploading": "上传 {file} · {sent} / {total}",
@@ -3204,7 +2866,7 @@ const zhCN: Record<string, string> = {
   "remote.kind.server": "Server",
   "remote.kind.wsl": "WSL",
   "remote.kind.docker": "Docker",
-  "remote.kind.server.note": "Server（直连已运行的 ZCode 服务）仅在开发模式下显示。",
+  "remote.kind.server.note": "Server（直连已运行的 YZCode 服务）仅在开发模式下显示。",
   "remote.addAndConnect": "添加并连接",
   "remote.connect": "连接",
   "remote.connecting": "正在连接...",
@@ -3215,15 +2877,15 @@ const zhCN: Record<string, string> = {
   "remote.connectionLog": "连接日志",
   "remote.connectionLogEmpty": "等待连接日志输出...",
   "remote.connectingConfirmTitle": "要中止当前连接吗？",
-  "remote.sourceServerInstallTitle": "需要安装 ZCode Server",
+  "remote.sourceServerInstallTitle": "需要安装 YZCode Server",
   "remote.sourceServerInstallDescription":
-    "ZCode 将上传匹配的发行包，安装到 ~/.zcode/server 并启动远端服务；现有旧远程文件会保留。",
+    "YZCode 将上传匹配的发行包，安装到 ~/.yzcode/server 并启动远端服务；现有旧远程文件会保留。",
   "remote.sourceServerInstallConfirm": "安装并继续",
   "remote.installTarget": "目标账号",
   "remote.installVersion": "安装版本",
   "remote.installLocation": "安装位置",
   "remote.sourceServerBoundaryTitle": "本地离线，任务照常运行",
-  "remote.sourceServerBoundaryDescription": "关闭 ZCode 或休眠本机，\n远程任务继续运行。",
+  "remote.sourceServerBoundaryDescription": "关闭 YZCode 或休眠本机，\n远程任务继续运行。",
   "remote.sourceServerBoundaryEyebrow": "新版远程连接",
   "remote.sourceServerBoundaryLocalDevice": "本地电脑",
   "remote.sourceServerBoundaryLocalStatus": "已休眠 / 已关闭",
@@ -3244,7 +2906,7 @@ const zhCN: Record<string, string> = {
   "settings.source.retiredReason.reinstalled": "因连接目标身份变化而归档，仅作记录",
   "settings.source.retiredEntryNote": "连接目标身份变化，新身份已确认",
   "settings.source.retiredNameSuffix": "（旧）",
-  "settings.source.reinstallRequired": "远端已卸载 ZCode Server；连接与任务记录仍保留在本机",
+  "settings.source.reinstallRequired": "远端已卸载 YZCode Server；连接与任务记录仍保留在本机",
   "settings.source.reinstallAndConnect": "重新安装并连接",
   "settings.source.copyDeviceId": "复制设备 ID",
   "common.justNow": "刚刚",
@@ -3265,7 +2927,7 @@ const zhCN: Record<string, string> = {
   "settings.source.reinstallRemoteServiceHint": "用本机版本重新安装，保留项目和任务",
   "settings.source.reinstallRemoteServiceTitle": "重新安装远端服务？",
   "settings.source.reinstallRemoteServiceDescription":
-    "将在 {source} 上重新安装 ZCode Server {version}。损坏的程序文件会被替换，项目、任务、设置和登录信息都会保留。",
+    "将在 {source} 上重新安装 YZCode Server {version}。损坏的程序文件会被替换，项目、任务、设置和登录信息都会保留。",
   "settings.source.reinstallRemoteServiceConfirm": "重新安装",
   "settings.source.stopRemoteService": "停止远端服务",
   "settings.source.stopRemoteServiceTitle": "停止远端服务？",
@@ -3274,9 +2936,9 @@ const zhCN: Record<string, string> = {
   "settings.source.remoteServiceRunningTasksUnavailable": "设备未提供任务清单。",
   "settings.source.remoteServiceNoRunningTasks": "此设备当前没有运行中的任务。",
   "settings.source.remoteServiceOtherClientsNotice":
-    "其他电脑上的 ZCode 若连着这台设备，可能会重新启动远端服务。",
+    "其他电脑上的 YZCode 若连着这台设备，可能会重新启动远端服务。",
   "settings.source.stopRemoteServiceStartupReconnectNotice":
-    "「启动时自动重连」已开启，下次打开 ZCode 时会重新启动远端服务。",
+    "「启动时自动重连」已开启，下次打开 YZCode 时会重新启动远端服务。",
   "settings.source.remoteServiceUpdateRequired": "更新远端服务后可用",
   "settings.source.removeOpenProjects": "将断开以下已打开的项目：\n{projects}",
   "settings.source.noOpenProjects": "这台设备没有已打开的项目。",
@@ -3284,7 +2946,7 @@ const zhCN: Record<string, string> = {
   "settings.machine.unknownRemote": "远程设备",
   "settings.source.connectionName": "连接名",
   "settings.source.connectionAddress": "地址",
-  "settings.source.connectionNameHint": "只用于在 ZCode 中区分这条连接。",
+  "settings.source.connectionNameHint": "只用于在 YZCode 中区分这条连接。",
   "settings.source.deviceNameRequired": "设备名不能为空。",
   "settings.source.error.connection-profile-unavailable": "此连接已不可用，请刷新后重试。",
   "settings.source.error.recent-project-unresolved": "无法确定原项目，请从侧栏选择项目。",
@@ -3318,15 +2980,15 @@ const zhCN: Record<string, string> = {
   "settings.source.hideMigrationReport": "收起迁移报告",
   "settings.source.online": "已连接",
   "settings.source.unknownDevice": "远程设备",
-  "settings.source.updateAvailable": "ZCode Server 有可用更新。",
-  "settings.source.updateRequired": "连接前需要更新 ZCode Server。",
-  "settings.source.updateInProgress": "正在更新 ZCode Server…",
-  "settings.source.updateProgress": "ZCode Server 更新进度",
+  "settings.source.updateAvailable": "YZCode Server 有可用更新。",
+  "settings.source.updateRequired": "连接前需要更新 YZCode Server。",
+  "settings.source.updateInProgress": "正在更新 YZCode Server…",
+  "settings.source.updateProgress": "YZCode Server 更新进度",
   "settings.source.updatePhase.preparing": "正在准备更新",
   "settings.source.updatePhase.checking": "正在检查设备和更新资源",
   "settings.source.updatePhase.downloading": "正在下载更新资源",
   "settings.source.updatePhase.uploading": "正在上传更新资源",
-  "settings.source.updatePhase.installing": "正在安装 ZCode Server",
+  "settings.source.updatePhase.installing": "正在安装 YZCode Server",
   "settings.source.updatePhase.reconnecting": "正在启动服务并重新连接",
   "settings.source.updatePhase.completed": "更新完成",
   "settings.source.updateLog": "更新日志（{count}）",
@@ -3388,13 +3050,13 @@ const zhCN: Record<string, string> = {
   "sourceServer.restartCompletedToast": "已重启 {source} 的远端服务并重新连接。",
   "sourceServer.restartFailedToast": "未能重启 {source} 的远端服务，请查看详情。",
   "sourceServer.controllerUpdateAvailableToast":
-    "{source} 需要更新 ZCode\nDesktop {current} → {available}，请更新 ZCode 后重新连接。",
+    "{source} 需要更新 YZCode\nDesktop {current} → {available}，请更新 YZCode 后重新连接。",
   "settings.source.forceUpdate": "强制更新",
   "settings.source.forceUpdateTitle": "强制更新此设备？",
   "settings.source.forceUpdateDescription":
     "强制更新会中断此设备上仍在运行的任务。请确认这些任务可以停止。",
   "settings.source.controllerUpdateRequired":
-    "需要先升级当前 ZCode Desktop，不能从这里更新 Server。",
+    "需要先升级当前 YZCode Desktop，不能从这里更新 Server。",
   "settings.source.neverConnected": "未连接",
   "settings.source.unidentifiedProfiles": "未连接",
   "settings.source.unidentifiedProfilesDescription":
@@ -3453,7 +3115,7 @@ const zhCN: Record<string, string> = {
   "remote.log.dockerTarget": "目标 Docker 容器：{container}",
   "remote.log.requestingSession": "正在请求宿主进程创建远程 session...",
   "remote.log.sessionReady": "远程 session 已创建完成，接下来可以选择目录。",
-  "server.description": "连接已经运行的 ZCode server。",
+  "server.description": "连接已经运行的 YZCode server。",
   "server.url": "Server URL",
   "server.urlPlaceholder": "例如 https://studio.example.com:3030",
   "server.name": "显示名称",
@@ -3658,7 +3320,7 @@ const zhCN: Record<string, string> = {
   "chat.previewCards.video": "视频",
   "chat.previewCards.audio": "音频",
   "chat.previewCards.openExternal": "在浏览器中打开",
-  "chat.message.link.openInZCode": "在 ZCode 中打开",
+  "chat.message.link.openInZCode": "在 YZCode 中打开",
   "chat.previewCards.previewInSidePane": "预览",
   "chat.previewCards.openDefaultApp": "使用默认应用打开",
   "chat.previewCards.openWith": "打开方式",
@@ -3793,7 +3455,7 @@ const zhCN: Record<string, string> = {
     "启动内置终端时尽量继承登录 shell 环境、代理、Kube 变量和本机终端字体。",
   "settings.terminalFontFamily": "终端字体",
   "settings.terminalFontFamilyDescription":
-    "留空时自动探测系统终端配置；填写后作为 ZCode 终端的字体覆盖。",
+    "留空时自动探测系统终端配置；填写后作为 YZCode 终端的字体覆盖。",
   "settings.terminalFontFamilyPlaceholder": "留空自动继承，例如 MesloLGS NF, monospace",
   "settings.integratedTerminalShell": "集成终端Shell",
   "settings.integratedTerminalShellDescription":
@@ -3907,9 +3569,6 @@ const zhCN: Record<string, string> = {
   "settings.notificationDescription": "任务完成、失败或需要确认时发送桌面通知。",
   "settings.notificationSound": "通知声音",
   "settings.notificationSoundDescription": "通知开启后，可单独关闭任务通知提示音。",
-  "settings.mobilePush": "手机推送通知",
-  "settings.mobilePushDescription":
-    "任务完成、失败或需要确认时，会推送到已登录此账户的手机端 App。",
   "notification.taskWithTitle": "任务：{title}",
   "notification.taskWaiting": "任务等待你的确认",
   "notification.completed": "任务已完成",
@@ -3936,7 +3595,7 @@ const zhCN: Record<string, string> = {
   "settings.messageStreamShowTodosDescription": "在消息流中展示 Todo 工具卡片。",
   "settings.zcodeInteractionBehavior": "交互行为",
   "settings.zcodeInteractionBehaviorDescription":
-    "在 ZCode 运行时将后续操作加入队列，或引导至下一轮工具调用后运行。",
+    "在 YZCode 运行时将后续操作加入队列，或引导至下一轮工具调用后运行。",
   "settings.zcodeInteractionBehavior.option.queue": "队列",
   "settings.zcodeInteractionBehavior.option.guide": "引导",
   "settings.pluginAutoRecommendation": "插件自动推荐",
@@ -3976,7 +3635,7 @@ const zhCN: Record<string, string> = {
   "settings.taskAutoArchiveDays.option.30": "30 天后归档",
   "settings.dataBaseDir": "数据存储路径",
   "settings.dataBaseDirDescription":
-    "应用数据的根目录（默认为用户主目录），修改后会将现有数据复制到新位置。路径后缀 .zcode/v2 不可更改。",
+    "应用数据的根目录（默认为用户主目录），修改后会将现有数据复制到新位置。路径后缀 .yzcode/v2 不可更改。",
   "settings.dataBaseDirPlaceholder": "默认：用户主目录",
   "settings.dataBaseDirBrowse": "选择文件夹",
   "settings.dataBaseDirSave": "保存",
@@ -3988,7 +3647,7 @@ const zhCN: Record<string, string> = {
   "settings.dataBaseDirMigrationUnverified":
     "无法确认迁移数据完整，路径未更改。请保留原有文件，检查后重试或选择其他目录。",
   "settings.dataBaseDirForbiddenInstallDir":
-    "不能选择 ZCode 安装目录作为数据存储路径。请选择安装目录之外的文件夹。",
+    "不能选择 YZCode 安装目录作为数据存储路径。请选择安装目录之外的文件夹。",
   "settings.dataBaseDirRestartRequired": "数据已保存，重启应用后生效。",
   "settings.locale.system": "系统默认",
   "settings.locale.zh-CN": "中文简体",
@@ -4004,7 +3663,7 @@ const zhCN: Record<string, string> = {
   "settings.migration.title": "迁移",
   "settings.migration.sectionTitle": "Claude 历史迁移",
   "settings.migration.sectionDescription":
-    "扫描本机 Claude Code 原生历史，可按 workspace 和时间范围筛选，再把选中的会话导入到对应的 ZCode 任务列表。",
+    "扫描本机 Claude Code 原生历史，可按 workspace 和时间范围筛选，再把选中的会话导入到对应的 YZCode 任务列表。",
   "settings.migration.badge.localOnly": "本机 Claude 记录",
   "settings.migration.badge.manualOnly": "手动执行",
   "settings.migration.currentWorkspace": "当前工作区",
@@ -4056,14 +3715,14 @@ const zhCN: Record<string, string> = {
     "源会话不存在，或已经不匹配当前 workspace 筛选。",
   "settings.usageTitle": "使用统计",
   "settings.usageDescription": "查看会话活跃度与模型用量的粗略统计。",
-  "resourceManager.storage.summaryTotal": "ZCode 总占用",
+  "resourceManager.storage.summaryTotal": "YZCode 总占用",
   "resourceManager.storage.scanning": "正在计算…",
   "resourceManager.storage.lastScanned": "上次计算 {time}",
   "resourceManager.storage.idle": "尚未计算",
   "resourceManager.storage.failed": "计算失败",
   "resourceManager.storage.rescan": "重新计算",
   "resourceManager.storage.disk": "磁盘",
-  "resourceManager.storage.diskUsage": "ZCode 占用 {used}",
+  "resourceManager.storage.diskUsage": "YZCode 占用 {used}",
   "resourceManager.storage.diskFree": "剩余 {free} / 共 {total}",
   "resourceManager.storage.diskUnknown": "无法读取磁盘容量",
   "resourceManager.storage.roots": "数据目录",
@@ -4131,7 +3790,7 @@ const zhCN: Record<string, string> = {
   "settings.embeddedBrowserAllowInsecureCertificatesSavedHint":
     "证书校验设置已保存，重启应用后生效",
   "settings.browser.data.section": "浏览器数据",
-  "settings.browser.desktopOnly": "浏览器数据只能在 ZCode 桌面端管理。",
+  "settings.browser.desktopOnly": "浏览器数据只能在 YZCode 桌面端管理。",
   "settings.browser.otherBrowser.defaultBrowser": "默认浏览器",
   "settings.browser.otherBrowser.defaultBrowserDescription":
     "选择使用内置浏览器，或者外部浏览器，比如 Google Chrome。",
@@ -4143,7 +3802,7 @@ const zhCN: Record<string, string> = {
   "settings.browser.otherBrowser.control.edge": "控制我的 Microsoft Edge",
   "settings.browser.otherBrowser.connected": "已连接",
   "settings.browser.otherBrowser.notInstalled":
-    "未检测到扩展。请在 {browser} 中安装「ZCode 浏览器连接器」扩展。",
+    "未检测到扩展。请在 {browser} 中安装「YZCode 浏览器连接器」扩展。",
   "settings.browser.otherBrowser.steps.chrome":
     "安装方法：在浏览器中打开 {url}，打开页面右上角的「开发者模式」，再点左上角出现的「加载未打包的扩展程序」，然后选择下面的文件夹。",
   "settings.browser.otherBrowser.steps.edge":
@@ -4154,7 +3813,7 @@ const zhCN: Record<string, string> = {
   "settings.browser.otherBrowser.openFolder": "打开扩展文件夹",
   "settings.browser.otherBrowser.openFailed": "无法打开扩展文件夹。",
   "settings.browser.otherBrowser.unavailable":
-    "连接端口被占用。请关闭多余的 ZCode 实例后重启 ZCode。",
+    "连接端口被占用。请关闭多余的 YZCode 实例后重启 YZCode。",
   "settings.browser.import.title": "导入 Chrome 登录状态",
   "settings.browser.import.description":
     "一次性把 Chrome 登录状态带到内置浏览器，AI 就能直接打开你已经登录的网站，操作更流畅。",
@@ -4170,12 +3829,12 @@ const zhCN: Record<string, string> = {
     "需要确认管理员授权后才能导入受 App-Bound 保护的 Chrome Cookie。",
   "settings.browser.import.elevationCancelled": "已取消 Windows 管理员授权，Cookie 未导入。",
   "settings.browser.import.helperVerificationFailed":
-    "ZCode 的 Windows 安全导入组件校验失败，Cookie 未导入。请重新安装或更新 ZCode。",
+    "YZCode 的 Windows 安全导入组件校验失败，Cookie 未导入。请重新安装或更新 YZCode。",
   "settings.browser.import.appBoundFailed":
     "Windows 未能解开 Chrome 的 App-Bound Cookie，Cookie 未导入。",
   "settings.browser.import.adminConfirmTitle": "允许管理员权限导入 Chrome Cookie？",
   "settings.browser.import.adminConfirmDescription":
-    "Chrome 在 Windows 上使用 App-Bound 加密保护 Cookie。ZCode 将为本次导入请求管理员权限，临时启动系统服务，完成后立即删除。不会读取或导入 Chrome 密码。",
+    "Chrome 在 Windows 上使用 App-Bound 加密保护 Cookie。YZCode 将为本次导入请求管理员权限，临时启动系统服务，完成后立即删除。不会读取或导入 Chrome 密码。",
   "settings.browser.import.adminConsent": "我确认只为本次 Cookie 导入授予管理员权限",
   "settings.browser.import.adminConfirmAction": "继续并请求授权",
   "settings.browser.import.cookieProtected":
@@ -4239,7 +3898,7 @@ const zhCN: Record<string, string> = {
   "settings.mcp.trust.pending": "当前声明待信任",
   "settings.mcp.trust.trusted": "当前声明已信任",
   "settings.mcp.trust.failed": "声明已变化或信任服务不可用，请刷新后重试。",
-  "settings.mcp.description": "管理 ZCode Agent 使用的 MCP 服务器配置。",
+  "settings.mcp.description": "管理 YZCode Agent 使用的 MCP 服务器配置。",
   "settings.mcp.create.open": "新建 MCP 服务器",
   "settings.mcp.import.open": "从外部 Agent 导入 MCP 服务器",
   "settings.mcp.import.action": "导入",
@@ -4271,7 +3930,7 @@ const zhCN: Record<string, string> = {
     "打开授权后即可完成该插件 MCP 服务器连接。",
   "settings.mcp.oauth.openAuthorization": "打开授权",
   "settings.mcp.statusOnlyUnsupported":
-    "当前 ZCode Agent 不支持 OAuth 状态刷新。请升级或重启 ZCode，然后重新打开 MCP 设置进行完整刷新。",
+    "当前 YZCode Agent 不支持 OAuth 状态刷新。请升级或重启 YZCode，然后重新打开 MCP 设置进行完整刷新。",
   "settings.mcp.refreshFailed": "刷新 MCP 状态失败：{error}",
   "settings.mcp.status.toolCount": "{count} 个工具",
   "settings.mcp.status.connectedReason": "已连接并可用。",
@@ -4291,7 +3950,7 @@ const zhCN: Record<string, string> = {
   "settings.mcp.failure.unexpected_disconnect": "MCP 连接已意外断开。",
   "settings.mcp.failure.oauth_authorization_failed": "MCP 授权未完成或已超时，请重新授权。",
   "settings.mcp.failure.official_origin_untrusted": "MCP 服务器地址未通过安全校验，连接已阻止。",
-  "settings.mcp.failure.not_authenticated": "当前未登录，请先登录 ZCode。",
+  "settings.mcp.failure.not_authenticated": "当前未登录，请先登录 YZCode。",
   "settings.mcp.failure.coding_plan_required":
     "当前账号没有 Coding Plan，请先购买或配置 Coding Plan。",
   "settings.mcp.failure.server_not_found": "找不到该 MCP 服务器，请检查插件或服务器配置。",
@@ -4304,7 +3963,7 @@ const zhCN: Record<string, string> = {
   "settings.mcp.failureAdvice.config_invalid":
     "请检查 MCP 配置中的命令、参数、地址和环境变量，修正后刷新状态。",
   "settings.mcp.failureAdvice.runtime_unavailable":
-    "请在运行该 MCP 的设备上安装或配置所需运行时，并确认 ZCode 可以找到其启动命令。",
+    "请在运行该 MCP 的设备上安装或配置所需运行时，并确认 YZCode 可以找到其启动命令。",
   "settings.mcp.failureAdvice.process_start_failed":
     "请在运行该 MCP 的设备上检查启动命令、工作目录、脚本路径和执行权限。Python 依赖须按插件的依赖清单（如 requirements.txt）安装到该命令使用的解释器或虚拟环境中；Node MCP 需检查 Node.js 和项目依赖。修复后刷新状态。",
   "settings.mcp.failureAdvice.network_unreachable":
@@ -4318,11 +3977,11 @@ const zhCN: Record<string, string> = {
   "settings.mcp.failureAdvice.unexpected_disconnect":
     "请查看下方错误和服务器日志，检查进程是否退出、依赖是否缺失或连接是否中断，然后刷新状态。",
   "settings.mcp.failureAdvice.oauth_authorization_failed":
-    "请重新打开该 MCP 的授权入口，完成浏览器授权后返回 ZCode 刷新状态。",
+    "请重新打开该 MCP 的授权入口，完成浏览器授权后返回 YZCode 刷新状态。",
   "settings.mcp.failureAdvice.official_origin_untrusted":
     "请核对插件和服务器地址是否来自可信配置。不要关闭安全校验或将登录凭证填入未知地址。",
   "settings.mcp.failureAdvice.not_authenticated":
-    "请先登录 ZCode，再刷新 MCP 状态。若账号仍显示已登录，请重新登录后重试。",
+    "请先登录 YZCode，再刷新 MCP 状态。若账号仍显示已登录，请重新登录后重试。",
   "settings.mcp.failureAdvice.coding_plan_required":
     "请在模型设置中核对当前账号的 Coding Plan 及所选团队或项目，确认权益有效后刷新状态。",
   "settings.mcp.failureAdvice.server_not_found":
@@ -4398,7 +4057,7 @@ const zhCN: Record<string, string> = {
   "settings.mcpServers.import.targetLabel": "导入目标",
   "settings.mcpServers.import.target.global": "导入到全局",
   "settings.mcpServers.import.target.project": "导入到项目",
-  "settings.mcpServers.import.importing": "正在导入 MCP 服务器到 ZCode",
+  "settings.mcpServers.import.importing": "正在导入 MCP 服务器到 YZCode",
   "settings.mcpServers.import.imported": "已导入",
   "settings.mcpServers.import.skipped": "已跳过",
   "settings.mcpServers.import.failed": "失败",
@@ -4531,7 +4190,7 @@ const zhCN: Record<string, string> = {
   "settings.modelProvider.startPlan.balance.used": "已用 {value}",
   "settings.modelProvider.startPlan.highlight.trial.label": "体验周期",
   "settings.modelProvider.startPlan.highlight.trial.value": "5 个自然日",
-  "settings.modelProvider.startPlan.highlight.trial.description": "登录 ZCode 3.x 后开始计时。",
+  "settings.modelProvider.startPlan.highlight.trial.description": "登录 YZCode 3.x 后开始计时。",
   "settings.modelProvider.startPlan.highlight.quota.label": "每日额度",
   "settings.modelProvider.startPlan.highlight.quota.value": "3M tokens/日",
   "settings.modelProvider.startPlan.highlight.quota.description":
@@ -4541,7 +4200,7 @@ const zhCN: Record<string, string> = {
   "settings.modelProvider.startPlan.highlight.metering.description":
     "仅在使用平台 GLM 旗舰模型后计量。",
   "settings.modelProvider.startPlan.compatibility":
-    "支持 BYOK、BYOA；Base URL、API Format 和 API Key 由 ZCode 自动维护，无需手动配置。",
+    "支持 BYOK、BYOA；Base URL、API Format 和 API Key 由 YZCode 自动维护，无需手动配置。",
   "settings.modelProvider.codingPlan.title": "{provider} - 编程套餐",
   "settings.modelProvider.codingPlan.webview.title": "升级套餐",
   "settings.modelProvider.codingPlan.webview.authInjectFailed": "无法登录到套餐页，请重试。",
@@ -4671,7 +4330,7 @@ const zhCN: Record<string, string> = {
   "settings.modelProvider.codingPlan.purchase.done": "完成",
   "settings.modelProvider.codingPlan.purchase.teamMemberNoticeTitle": "团队套餐需要分配成员",
   "settings.modelProvider.codingPlan.purchase.teamMemberNoticeDescription":
-    "请先在 BigModel 团队套餐管理页添加自己或其他成员，完成后即可在 ZCode 使用团队额度。",
+    "请先在 BigModel 团队套餐管理页添加自己或其他成员，完成后即可在 YZCode 使用团队额度。",
   "settings.modelProvider.codingPlan.purchase.manageTeamPlan": "管理团队套餐",
   "settings.modelProvider.codingPlan.manage": "管理",
   "settings.modelProvider.planCard.codingPlan": "编程套餐",
@@ -5024,7 +4683,7 @@ const zhCN: Record<string, string> = {
   "settings.modelProvider.resetForm": "重置表单",
   "settings.modelProvider.fieldHelp": "{field}说明",
   "settings.modelProvider.help.contextWindow":
-    "模型一次可处理的上下文容量，单位为 Token。ZCode 会据此管理上下文。\n请勿超过模型的实际上限。",
+    "模型一次可处理的上下文容量，单位为 Token。YZCode 会据此管理上下文。\n请勿超过模型的实际上限。",
   "settings.modelProvider.help.maxOutputTokens":
     "单次模型请求允许生成的最大 Token 数。\n请勿超过模型的实际上限。",
   "settings.modelProvider.help.inputModalities":
@@ -5040,7 +4699,7 @@ const zhCN: Record<string, string> = {
   "settings.modelProvider.help.advanced":
     "**MFJS 工具 Schema**：启用 Moonshot Flavored JSON Schema（Moonshot 的 JSON Schema 格式）兼容处理，常用于 Moonshot 的 Kimi 模型接口。仅在模型接口要求该格式时开启。",
   "settings.modelProvider.help.followRecommendedConfig":
-    "根据模型 ID、Base URL 和 API 格式，为您智能匹配推荐配置。ZCode 会持续更新推荐配置，并自动同步给您。\n如果手动修改某项配置，该项将转为手动管理，不再跟随推荐更新；其他配置仍由智能配置管理。",
+    "根据模型 ID、Base URL 和 API 格式，为您智能匹配推荐配置。YZCode 会持续更新推荐配置，并自动同步给您。\n如果手动修改某项配置，该项将转为手动管理，不再跟随推荐更新；其他配置仍由智能配置管理。",
   "settings.modelProvider.modelDefaultsLoaded": "已匹配到智能配置",
   "settings.modelProvider.modelConfigIncomplete": "模型配置不完整",
   "settings.modelProvider.models": "模型列表",
@@ -5135,7 +4794,7 @@ const zhCN: Record<string, string> = {
   "settings.usage.sourceProvider": "来源：{provider}",
   "settings.usage.billingBanner.title": "{provider} 编程套餐",
   "settings.usage.billingBanner.description":
-    "连接 {provider} 账号后查询编程套餐权益，购买或配置后回到 ZCode 即可继续编码。",
+    "连接 {provider} 账号后查询编程套餐权益，购买或配置后回到 YZCode 即可继续编码。",
   "settings.usage.billingBanner.compactDescription": "连接 {provider} 账号后即可同步用量。",
   "settings.usage.billingBanner.buy": "购买编程套餐",
   "settings.usage.billingBanner.apiKeys": "API 密钥",
@@ -5198,7 +4857,7 @@ const zhCN: Record<string, string> = {
   "settings.usage.entitlementFiveHourUsage": "5 小时剩余",
   "settings.usage.entitlementWeeklyUsage": "每周剩余",
   "settings.usage.entitlementMonthlyMcpUsage": "工具调用",
-  "settings.usage.entitlementServerMcpUsage": "ZCode MCP",
+  "settings.usage.entitlementServerMcpUsage": "YZCode MCP",
   "settings.usage.entitlementResetAt": "重置 {time}",
   "settings.usage.entitlementUsageDetails": "工具用量拆分",
   "settings.usage.entitlementPromptCap": "5 小时 Prompt 池",
@@ -5256,9 +4915,9 @@ const zhCN: Record<string, string> = {
   "sidebar.usage.plan.fiveHour": "5 小时",
   "sidebar.usage.plan.weekly": "每周",
   "sidebar.usage.plan.toolCalls": "工具调用",
-  "sidebar.usage.plan.mcp": "ZCode MCP",
-  "sidebar.usage.plan.zcodeMcp": "ZCode MCP",
-  "sidebar.usage.plan.zcodeMcpDescription": "ZCode 预置插件 MCP 每日合计额度",
+  "sidebar.usage.plan.mcp": "YZCode MCP",
+  "sidebar.usage.plan.zcodeMcp": "YZCode MCP",
+  "sidebar.usage.plan.zcodeMcpDescription": "YZCode 预置插件 MCP 每日合计额度",
   "chat.planUsage.title": "套餐用量",
   "chat.planUsage.titleWithPlan": "{plan} 套餐用量",
   "chat.planUsage.providerFallback": "当前供应商",
@@ -5407,7 +5066,7 @@ const zhCN: Record<string, string> = {
   "settings.skills.removeFailed": "移除技能失败。",
   "settings.skills.delete.title": "删除技能",
   "settings.skills.delete.description": "确定删除「{name}」？将从磁盘移除该技能目录，且无法撤销。",
-  "settings.skills.agent.glm": "ZCode Agent",
+  "settings.skills.agent.glm": "YZCode Agent",
   "settings.skills.agent.unknown": "未知来源",
   "settings.skills.create.open": "新建技能",
   "settings.skills.create.taskCreateFailed":
@@ -5446,10 +5105,10 @@ const zhCN: Record<string, string> = {
   "settings.skills.import.mode.copy": "直接复制",
   "settings.skills.import.mode.symlink": "软链",
   "settings.skills.import.mode.copy.description":
-    "将完整技能目录复制到 ZCode。外部 Agent 目录后续变更不会自动同步。",
+    "将完整技能目录复制到 YZCode。外部 Agent 目录后续变更不会自动同步。",
   "settings.skills.import.mode.symlink.description":
-    "创建指向外部 Agent 技能目录的链接。ZCode 会跟随来源目录后续变更，但该技能依赖来源路径持续可用。",
-  "settings.skills.import.importing": "正在导入技能到 ZCode",
+    "创建指向外部 Agent 技能目录的链接。YZCode 会跟随来源目录后续变更，但该技能依赖来源路径持续可用。",
+  "settings.skills.import.importing": "正在导入技能到 YZCode",
   "settings.skills.import.imported": "已导入",
   "settings.skills.import.skipped": "已跳过",
   "settings.skills.import.failed": "失败",
@@ -5492,7 +5151,7 @@ const zhCN: Record<string, string> = {
   "settings.skills.diagnostics.code.skill_too_large": "SKILL.md 体积过大已截断",
   "settings.skills.diagnostics.code.skill_not_found": "技能未找到",
   "settings.subagents.title": "子智能体",
-  "settings.subagents.description": "管理 ZCode Agent 运行时消费的用户级子智能体 Markdown 文件。",
+  "settings.subagents.description": "管理 YZCode Agent 运行时消费的用户级子智能体 Markdown 文件。",
   "settings.subagents.workspaceScopeUnsupported": "暂不支持工作区级创建或编辑",
   "settings.subagents.searchPlaceholder": "搜索子智能体...",
   "settings.subagents.empty": "没有找到子智能体",
@@ -5509,6 +5168,7 @@ const zhCN: Record<string, string> = {
   "settings.subagents.group.plugin.hint":
     "插件 profile 来自已启用插件，可覆盖模型与推理档位，其余字段只读。",
   "settings.subagents.group.builtIn": "内置子智能体",
+  "settings.subagents.group.enterprise": "企业子智能体",
   "settings.subagents.group.builtIn.hint": "内置 profile 是运行时默认能力，当前不可在这里编辑。",
   "settings.subagents.scope.builtIn": "内置",
   "settings.subagents.scope.plugin": "插件",
@@ -5526,6 +5186,7 @@ const zhCN: Record<string, string> = {
   "settings.subagents.toolsCount": "{count} 个工具",
   "settings.subagents.tools.inherit": "继承工具",
   "settings.subagents.tools.all": "全部工具",
+  "settings.subagents.tools.none": "无工具",
   "settings.subagents.toggleAria": "切换 {name}",
   "settings.subagents.delete.title": "删除子智能体",
   "settings.subagents.delete.description": "确定要删除子智能体「{name}」吗？此操作无法撤销。",
@@ -5562,9 +5223,7 @@ const zhCN: Record<string, string> = {
   "settings.subagents.reasoningUnavailable": "推理档位暂不可用",
   "settings.subagents.model.inherit": "继承默认",
   "settings.subagents.model.defaultBuiltIn": "默认",
-  "settings.subagents.model.defaultBuiltIn.tooltip":
-    "编程套餐的 GLM-5.4 / GLM-5.3 会话用 GLM-5.3-Flash，其余跟随主模型",
-  "settings.subagents.model.followMain": "跟随主模型",
+  "settings.subagents.model.defaultBuiltIn.tooltip": "跟随当前主模型，继承其推理档位和模型配置",
   "settings.subagents.model.defaultMain": "继承默认",
   "settings.subagents.model.select": "选择模型",
   "settings.subagents.model.main": "主模型",
@@ -5665,11 +5324,11 @@ const zhCN: Record<string, string> = {
   "settings.plugins.store.showLess": "收起",
   "settings.plugins.store.install": "安装",
   // 带扩展的插件（docs/plugins/plugin-publishing.md §4.3–4.4）。档位名与完全访问原文复用 extensions.grants.*。
-  "settings.plugins.store.extension.requiresUpdate": "需要更新 ZCode",
+  "settings.plugins.store.extension.requiresUpdate": "需要更新 YZCode",
   "settings.plugins.store.extension.incompatibleHint":
-    "这个插件需要更新版本的 ZCode。更新 ZCode 后再安装。",
+    "这个插件需要更新版本的 YZCode。更新 YZCode 后再安装。",
   "settings.plugins.store.extension.title": "含常驻代码",
-  "settings.plugins.store.extension.description": "启用后，插件的扩展代码在 ZCode 里常驻运行。",
+  "settings.plugins.store.extension.description": "启用后，插件的扩展代码在 YZCode 里常驻运行。",
   "settings.plugins.store.extension.grantsTitle": "申请的权限",
   "settings.plugins.store.extension.noGrants": "不申请权限",
   "settings.plugins.store.extension.consentNote":
@@ -5867,10 +5526,10 @@ const zhCN: Record<string, string> = {
   "settings.plugins.import.mode.copy": "直接复制",
   "settings.plugins.import.mode.symlink": "软链",
   "settings.plugins.import.mode.copy.description":
-    "将完整插件目录复制到 ZCode，并注册到 plugins.dirs。外部 Agent 目录后续变更不会自动同步。",
+    "将完整插件目录复制到 YZCode，并注册到 plugins.dirs。外部 Agent 目录后续变更不会自动同步。",
   "settings.plugins.import.mode.symlink.description":
-    "创建指向外部 Agent 插件目录的链接，并注册到 plugins.dirs。ZCode 会跟随来源目录后续变更，但该插件依赖来源路径持续可用。",
-  "settings.plugins.import.importing": "正在导入插件到 ZCode",
+    "创建指向外部 Agent 插件目录的链接，并注册到 plugins.dirs。YZCode 会跟随来源目录后续变更，但该插件依赖来源路径持续可用。",
+  "settings.plugins.import.importing": "正在导入插件到 YZCode",
   "settings.plugins.import.imported": "已导入",
   "settings.plugins.import.skipped": "已跳过",
   "settings.plugins.import.failed": "失败",
@@ -5879,9 +5538,9 @@ const zhCN: Record<string, string> = {
   "settings.plugins.import.finish": "完成",
   "settings.commands.title": "命令",
   "settings.commands.description":
-    "管理 ZCode Agent 的 .md 命令文件。命令可通过 /command-name 在聊天中调用。",
+    "管理 YZCode Agent 的 .md 命令文件。命令可通过 /command-name 在聊天中调用。",
   "settings.commands.sourceFilterLabel": "来源筛选",
-  "settings.commands.source.zcodeAgent": "ZCode Agent",
+  "settings.commands.source.zcodeAgent": "YZCode Agent",
   "settings.commands.add": "新建",
   "settings.commands.addNew": "新建命令",
   "settings.commands.addDescription": "填写命令名称和提示词，保存后返回列表。",
@@ -5936,10 +5595,10 @@ const zhCN: Record<string, string> = {
   "settings.commands.import.mode.copy": "直接复制",
   "settings.commands.import.mode.symlink": "软链",
   "settings.commands.import.mode.copy.description":
-    "将命令文件复制到 ZCode。外部 Agent 文件后续变更不会自动同步。",
+    "将命令文件复制到 YZCode。外部 Agent 文件后续变更不会自动同步。",
   "settings.commands.import.mode.symlink.description":
-    "创建指向外部 Agent 命令文件的链接。ZCode 会跟随来源文件后续变更，但该命令依赖来源路径持续可用。",
-  "settings.commands.import.importing": "正在导入命令到 ZCode",
+    "创建指向外部 Agent 命令文件的链接。YZCode 会跟随来源文件后续变更，但该命令依赖来源路径持续可用。",
+  "settings.commands.import.importing": "正在导入命令到 YZCode",
   "settings.commands.import.imported": "已导入",
   "settings.commands.import.skipped": "已跳过",
   "settings.commands.import.failed": "失败",
@@ -6027,7 +5686,7 @@ const zhCN: Record<string, string> = {
   "settings.hooks.customJson": "自定义字段 JSON",
   "settings.hooks.customJsonObjectError": "自定义字段必须是 JSON object。",
   "settings.hooks.customJsonParseError": "自定义字段 JSON 解析失败。",
-  "settings.plugins.zcodeOnly": "仅支持 ZCode Agent",
+  "settings.plugins.zcodeOnly": "仅支持 YZCode Agent",
   "settingsSync.dialog.title": "导入设置",
   "settingsSync.dialog.description": "仅导入缺失项；已存在配置会自动跳过。",
   "settingsSync.action.skip": "暂不导入",
@@ -6036,7 +5695,7 @@ const zhCN: Record<string, string> = {
   "settingsSync.action.importSelected": "一键导入已选内容",
   "settingsSync.action.importing": "导入进行中",
   "settingsSync.action.finish": "开始使用",
-  "settingsSync.agent.zcode": "ZCode Agent",
+  "settingsSync.agent.zcode": "YZCode Agent",
   "settingsSync.agent.claudeCode": "Claude Code",
   "settingsSync.agent.codexCli": "Codex CLI",
   "settingsSync.agent.openCode": "OpenCode",
@@ -6083,7 +5742,7 @@ const zhCN: Record<string, string> = {
   "settingsSync.complete.finished": "导入流程已经结束。",
   "settingsSync.discovery.title": "发现可导入的现有设置",
   "settingsSync.discovery.description": "不再自动扫描可导入的三方 Agent 设置。",
-  "settingsSync.discovery.helper": "仅导入缺失项，不会覆盖当前 ZCode 中已存在的配置。",
+  "settingsSync.discovery.helper": "仅导入缺失项，不会覆盖当前 YZCode 中已存在的配置。",
   "settingsSync.discovery.agentCount": "已发现 {count} 个 Agent",
   "settingsSync.discovery.categoryCount": "发现分类：{count}",
   "settingsSync.discovery.error": "检测失败：{error}",
@@ -6103,7 +5762,7 @@ const zhCN: Record<string, string> = {
   "onboarding.stepDescription.pluginsImport": "在最终迁移前，从外部 Agent 选择要导入的插件。",
   "onboarding.stepDescription.commandsImport": "在最终迁移前，从外部 Agent 选择要导入的命令。",
   "onboarding.stepDescription.agentSettings": "选择要导入的各 Agent 模型供应商。",
-  "onboarding.stepDescription.migration": "开始迁移并等待 ZCode 完成导入。",
+  "onboarding.stepDescription.migration": "开始迁移并等待 YZCode 完成导入。",
   "onboarding.sessions.empty": "暂无可迁移工作区。请先扫描本地历史，再勾选要迁移的工作区。",
   "onboarding.sessions.count": "{count} 个会话",
   "onboarding.sessions.unlimited": "不限制",
@@ -6119,7 +5778,7 @@ const zhCN: Record<string, string> = {
   "onboarding.agentsFile.error": "检测 AGENTS.md 迁移状态失败：{error}",
   "onboarding.agentsFile.confirmTitle": "覆盖默认 AGENTS.md？",
   "onboarding.agentsFile.confirmDescription":
-    "将从 {source} 复制到 {target}。\n如果目标文件已存在，ZCode 默认 AGENTS 配置会被覆盖。",
+    "将从 {source} 复制到 {target}。\n如果目标文件已存在，YZCode 默认 AGENTS 配置会被覆盖。",
   "onboarding.agentsFile.confirmAction": "覆盖并迁移",
   "onboarding.finish.summary.label.imported": "已导入",
   "onboarding.finish.summary.label.skipped": "已跳过",
@@ -6202,8 +5861,8 @@ const zhCN: Record<string, string> = {
   "chat.empty.createWorkspace.error.createFailed": "创建工作区失败。",
   "chat.emptyResult.title": "没有可展示内容",
   "chat.emptyResult.description": "这个任务没有生成聊天内容，可能是在模型返回正文前被停止了。",
-  "chat.placeholder.newTask": "向 ZCode 提问，使用 @ 添加上下文，使用 / 选择命令或能力",
-  "chat.placeholder.newTaskMobile": "向 ZCode 提问…",
+  "chat.placeholder.newTask": "向 YZCode 提问，使用 @ 添加上下文，使用 / 选择命令或能力",
+  "chat.placeholder.newTaskMobile": "向 YZCode 提问…",
   "chat.placeholder.followUpAsk": "提出后续修改要求",
   "chat.placeholder.followUpQueue": "继续输入以排队后续修改",
   "chat.placeholder.loading": "初始化任务中",
@@ -6502,10 +6161,10 @@ const zhCN: Record<string, string> = {
   "chat.toolbar.computerUse.label": "电脑操作",
   "chat.toolbar.computerUse.tooltip.idle": "电脑操作空闲——首次使用时自动启动",
   "chat.toolbar.computerUse.tooltip.starting": "正在启用电脑操作插件…",
-  "chat.toolbar.computerUse.tooltip.ready": "电脑操作已就绪 · 直接描述你想让 ZCode 做的事",
+  "chat.toolbar.computerUse.tooltip.ready": "电脑操作已就绪 · 直接描述你想让 YZCode 做的事",
   "chat.toolbar.computerUse.tooltip.permissionRequired": "缺少 macOS 权限，点击完成授权",
   "chat.toolbar.computerUse.tooltip.error":
-    "电脑操作启用失败 · 重启 ZCode 应用后重试，或让 ZCode 排查日志",
+    "电脑操作启用失败 · 重启 YZCode 应用后重试，或让 YZCode 排查日志",
   "chat.toolbar.computerUse.tooltip.sessionBusy":
     "会话进行中，暂不能切换电脑操作；任务结束后可再试",
   "chat.toolbar.mode.description": "切换当前任务的权限/执行模式，例如默认、计划或接受编辑。",
@@ -6914,7 +6573,7 @@ const zhCN: Record<string, string> = {
   "workflows.hub.global.noLocalRuntime": "无法连接本地 agent，全局工作流暂不可用。",
   "workflows.hub.empty.title": "已打开的项目里还没有保存的工作流",
   "workflows.hub.empty.hint":
-    "在对话里让 ZCode 设计工作流，跑通之后再让它保存到项目里。未打开的项目不会出现在这里。",
+    "在对话里让 YZCode 设计工作流，跑通之后再让它保存到项目里。未打开的项目不会出现在这里。",
   "workflows.hub.noWorkspace": "打开一个项目以查看它的工作流。",
   "workflows.hub.loadError": "读取工作流失败：{error}",
   "workflows.hub.invalid": "{count} 个文件无法读取",
@@ -6974,7 +6633,7 @@ const zhCN: Record<string, string> = {
   "workflows.hub.detail.basics": "基本信息",
   "workflows.hub.detail.description": "说明",
   "workflows.hub.detail.whenToUse": "使用时机",
-  "workflows.hub.detail.whenToUse.help": "给 ZCode 的路由提示：什么场景该选这个工作流。",
+  "workflows.hub.detail.whenToUse.help": "给 YZCode 的路由提示：什么场景该选这个工作流。",
   "workflows.hub.detail.args": "参数",
   "workflows.hub.detail.args.name": "名称",
   "workflows.hub.detail.args.type": "类型",
@@ -6993,7 +6652,7 @@ const zhCN: Record<string, string> = {
   "workflows.hub.detail.meta.saveFailed": "保存失败：{reason}",
   "workflows.hub.detail.meta.descriptionRequired": "说明不能为空",
   "workflows.hub.detail.script": "脚本",
-  "workflows.hub.detail.script.note": "脚本只读。要改脚本，在对话里让 ZCode 修订后另存一版。",
+  "workflows.hub.detail.script.note": "脚本只读。要改脚本，在对话里让 YZCode 修订后另存一版。",
   "workflows.hub.detail.script.copy": "复制脚本",
   "workflows.hub.detail.loadError": "无法读取这个工作流：{reason}",
   "workflows.hub.detail.notFound": "这个工作流已不在项目里。",
@@ -7193,7 +6852,7 @@ const zhCN: Record<string, string> = {
   // 「配置」弹层（docs/dynamic-workflow/presentation.md「The settings popover」）：改子代理模型与最大并发数，
   // 应用即一次 GUI 修订（新 run 接着跑，旧 run 停下，已完成的步骤作缓存带过去）。
   // 完成卡与 run 侧板上的「保存 / 再次运行」（docs/dynamic-workflow/transcript-and-notifications.md
-  // 「Saving the run, and running it again」）。两条路：交给 ZCode 提炼，或按原样直接写下去。
+  // 「Saving the run, and running it again」）。两条路：交给 YZCode 提炼，或按原样直接写下去。
   "chat.toolCall.workflow.saveRun.action": "保存",
   "chat.toolCall.workflow.saveRun.runAgain": "再次运行",
   "chat.toolCall.workflow.saveRun.starting": "启动中…",
@@ -7202,9 +6861,9 @@ const zhCN: Record<string, string> = {
   "chat.toolCall.workflow.saveRun.announce.project": "已保存到项目",
   "chat.toolCall.workflow.saveRun.announce.global": "已保存为全局工作流",
   "chat.toolCall.workflow.saveRun.title": "保存工作流",
-  "chat.toolCall.workflow.saveRun.lead": "让 ZCode 帮我提炼保存",
-  "chat.toolCall.workflow.saveRun.lead.hint": "ZCode 会帮你提炼出可复用的工作流，再交你确认。",
-  "chat.toolCall.workflow.saveRun.lead.sending": "已交给 ZCode…",
+  "chat.toolCall.workflow.saveRun.lead": "让 YZCode 帮我提炼保存",
+  "chat.toolCall.workflow.saveRun.lead.hint": "YZCode 会帮你提炼出可复用的工作流，再交你确认。",
+  "chat.toolCall.workflow.saveRun.lead.sending": "已交给 YZCode…",
   "chat.toolCall.workflow.saveRun.lead.unsupported": "当前 agent 不支持直接保存。",
   "chat.toolCall.workflow.saveRun.or": "或按原样直接保存",
   "chat.toolCall.workflow.saveRun.name": "名称",
@@ -7310,7 +6969,7 @@ const zhCN: Record<string, string> = {
   "chat.toolCall.workflow.run.artifacts.nextVersion": "下一版",
   "chat.toolCall.workflow.run.artifacts.open": "打开产物",
   // 动作。「下载」（存到用户挑的位置）仍缺席；「作为文件打开」
-  // 落的是宿主 ~/.zcode/tmp 下的副本，不是用户挑的位置。
+  // 落的是宿主 ~/.yzcode/tmp 下的副本，不是用户挑的位置。
   "chat.toolCall.workflow.run.artifacts.reveal": "在工作区显示",
   "chat.toolCall.workflow.run.artifacts.copy": "复制",
   "chat.toolCall.workflow.run.artifacts.copied": "已复制",
@@ -7599,7 +7258,7 @@ const zhCN: Record<string, string> = {
   "chat.slash.emptyResults": "没有匹配的 slash command",
   // 错误
   "chat.error.connectionLost": "与代理的连接已断开",
-  "chat.error.runtimeRecycledReconnectFailed": "ZCode agent runtime 已被回收，重连未成功",
+  "chat.error.runtimeRecycledReconnectFailed": "YZCode agent runtime 已被回收，重连未成功",
   "chat.error.processExited": "代理进程意外退出",
   "chat.error.dismiss": "关闭错误提示",
   "chat.error.retry": "重试",
@@ -7643,9 +7302,9 @@ const zhCN: Record<string, string> = {
     "当前系统繁忙，当前自动重试已达到最大次数，请稍后再试或切换到 Coding Plan 订阅。",
   "chat.quota.startPlan.concurrentLimit.switchModel":
     "当前模型请求已达到并发上限，请切换模型继续当前任务",
-  "chat.quota.mcp.quotaExhausted": "ZCode MCP「{server}」今日额度已用完，明天自动恢复。",
+  "chat.quota.mcp.quotaExhausted": "YZCode MCP「{server}」今日额度已用完，明天自动恢复。",
   "chat.quota.mcp.codingPlanRequired":
-    "当前无 ZCode MCP「{server}」额度，请登录或开通 Coding Plan 使用。",
+    "当前无 YZCode MCP「{server}」额度，请登录或开通 Coding Plan 使用。",
   "chat.quota.providerLimited": "当前账户额度或套餐已达到使用限制。请升级或调整套餐后继续。",
   "chat.quota.action.upgrade": "升级",
   "chat.quota.action.renew": "续期",
@@ -7842,7 +7501,7 @@ const zhCN: Record<string, string> = {
   "planTool.guidance.enterMode": "已开启 Plan Mode",
   "chat.permission.switchMode.placeholder": "实施计划",
 
-  // ZCode Agent
+  // YZCode Agent
   "zcode.unavailable": "AI 代理不可用",
   "zcode.initFailed": "启动 AI 代理失败",
   "zcode.error.TASK_OWNED_BY_OTHER_HOST": "该任务正在另一个已连接视图中运行。",
@@ -7911,7 +7570,7 @@ const zhCN: Record<string, string> = {
   "resourceManager.network.empty": "等待新的网络请求…",
   "resourceManager.network.noMatches": "没有匹配的请求",
   "resourceManager.storage": "存储",
-  "resourceManager.appUsage": "ZCode",
+  "resourceManager.appUsage": "YZCode",
   "resourceManager.systemUsage": "整机",
   "resourceManager.category.base": "基础服务",
   "resourceManager.category.task": "任务进程",
@@ -8140,7 +7799,7 @@ const zhCN: Record<string, string> = {
   "feedback.submit.template.section.errorSummaryLine": "报错摘要：{message}",
   "feedback.submit.template.section.errorDetail": "报错详情",
   "feedback.submit.template.section.errorTraceId": "TraceID: {traceId}",
-  "feedback.submit.template.section.copyErrorHeading": "ZCode 报错信息",
+  "feedback.submit.template.section.copyErrorHeading": "YZCode 报错信息",
   "feedback.submit.template.section.notProvided": "未提供",
   "feedback.submit.template.section.remoteLogEmpty": "未捕获到连接日志",
   "feedback.submit.template.section.taskFeedbackTitle": "反馈任务问题：{title}",
@@ -8284,7 +7943,7 @@ const zhCN: Record<string, string> = {
   "automations.statusFilter.completed": "已完成",
   "automations.statusFilter.failed": "失败",
   "automations.statusFilter.empty": "没有符合条件的任务",
-  "offPeak.keepAwakeBanner": "ZCode 运行会话时保持电脑唤醒。",
+  "offPeak.keepAwakeBanner": "YZCode 运行会话时保持电脑唤醒。",
   "offPeak.sectionTitle": "闲时任务",
   "offPeak.createButton": "创建闲时任务",
   "offPeak.templates.sectionTitle": "闲时任务模板",
@@ -8328,7 +7987,7 @@ const zhCN: Record<string, string> = {
   "offPeak.form.titlePlaceholder": "例如：夜间重构",
   "offPeak.form.instructionsLabel": "任务指令",
   "offPeak.form.instructionsPlaceholder":
-    "描述希望 ZCode 在后台完成的工作、预期结果和约束，例如整理本周代码改动并生成站会摘要…",
+    "描述希望 YZCode 在后台完成的工作、预期结果和约束，例如整理本周代码改动并生成站会摘要…",
   "offPeak.form.permissionWarning": "闲时执行时无人值守，需要确认的操作会暂停任务直到你响应。",
   "offPeak.form.modelLabel": "模型",
   "offPeak.thought.max": "最高",
@@ -8516,9 +8175,9 @@ const zhCN: Record<string, string> = {
   "automations.runs.nextPage": "下一页",
   // CUA (Computer Use)
   "chat.cuaReadiness.toolsNotLoaded":
-    "ZCode 电脑控制仍在准备中——工具尚未加载（已加载 {count} 个）。请先授予下方权限，Helper 就绪后工具会自动出现。",
+    "YZCode 电脑控制仍在准备中——工具尚未加载（已加载 {count} 个）。请先授予下方权限，Helper 就绪后工具会自动出现。",
   "chat.cuaReadiness.toolsPreparing":
-    "ZCode 电脑控制仍在准备中——工具尚未加载。请先授予下方权限，Helper 就绪后工具会自动出现。",
+    "YZCode 电脑控制仍在准备中——工具尚未加载。请先授予下方权限，Helper 就绪后工具会自动出现。",
   "chat.toolCall.cua.requestAccess": "检查 Computer Use 权限",
   "chat.toolCall.cua.appName": "电脑控制",
   "chat.toolCall.cua.listApps": "列出运行中的应用",
@@ -8638,9 +8297,9 @@ const zhCN: Record<string, string> = {
   "cuaPermission.modal.restartButton": "重启 Helper",
   "cuaPermission.modal.restarting": "正在重启 Helper…",
   "cuaPermission.modal.restartFailed": "无法重启 Helper：{error}",
-  "cuaPermission.modal.relaunchAppButton": "重启 ZCode",
+  "cuaPermission.modal.relaunchAppButton": "重启 YZCode",
   "cuaPermission.modal.relaunchAppHint":
-    "重启 Helper 后仍未生效？重启 ZCode 可彻底重载 Helper 进程。",
+    "重启 Helper 后仍未生效？重启 YZCode 可彻底重载 Helper 进程。",
   "cuaPermission.status.granted": "已授权",
   "cuaPermission.status.missing": "未授权",
   "cuaPermission.status.unknown": "未知",
@@ -8653,7 +8312,7 @@ const zhCN: Record<string, string> = {
   "cuaPermission.tools.agentUpdateRequired":
     "当前 Agent 版本过旧，无法安全检查工具就绪状态。请更新或重启 Agent 后重新检查。",
   "cuaPermission.tools.untrustedRuntime":
-    "检测到电脑控制工具，但它们并非来自已校验的 ZCode 官方插件。请检查插件安装后重新验证。",
+    "检测到电脑控制工具，但它们并非来自已校验的 YZCode 官方插件。请检查插件安装后重新验证。",
   "cuaPermission.perm.accessibility": "辅助功能 (Accessibility)",
   "cuaPermission.perm.accessibility.purpose": "读取/驱动 UI 元素 + 合成键鼠输入",
   "cuaPermission.perm.screenRecording": "屏幕录制 (Screen Recording)",
@@ -8663,7 +8322,7 @@ const zhCN: Record<string, string> = {
   "cuaPermission.osFloorDescription": "请先升级系统后再使用。授权设置在低版本系统上无法完成。",
   "cuaPermission.ready": "权限已就绪",
   "cuaPermission.ready.sessionValidationHint":
-    "首个会话启动时，ZCode 会针对该会话精确验证电脑控制工具。",
+    "首个会话启动时，YZCode 会针对该会话精确验证电脑控制工具。",
   "settings.computerUse.title": "电脑控制",
   "settings.computerUse.toggleLabel": "启用电脑控制",
   "settings.computerUse.toggleDescription": "开启后将启用电脑控制及其 MCP 与技能。",
@@ -8710,13 +8369,13 @@ const zhCN: Record<string, string> = {
   "globalNotice.highspeed.textCopied": "已复制分享文案",
   "globalNotice.highspeed.textCopyFailed": "复制分享文案失败，请重试",
   "globalNotice.highspeed.copyImage": "复制图片",
-  "globalNotice.highspeed.badge": "ZCode & Coding Plan 专属权益",
+  "globalNotice.highspeed.badge": "YZCode & Coding Plan 专属权益",
   "globalNotice.highspeed.standardTaskSpeed": "标准生成速度",
   "globalNotice.highspeed.relativeTaskDuration": "相对生成耗时",
   "globalNotice.highspeed.speedSummary": "HighSpeed · {duration}",
   "globalNotice.highspeed.lessWaiting": "减少等待 {percent}%",
   "globalNotice.highspeed.copySummary":
-    "我用 ZCode 高速卡节省了 {duration} 秒的时间，你也来试试吧。下载 ZCode https://zcode.z.ai",
+    "我用 YZCode 高速卡节省了 {duration} 秒的时间，你也来试试吧。下载 YZCode https://zcode.z.ai",
   "globalNotice.highspeed.imageSummary": "{tokens} tokens · 节省 {duration} 秒",
   "globalNotice.highspeed.close": "关闭加速分享卡片",
   "remoteSync.title": "数据同步",
@@ -8726,7 +8385,7 @@ const zhCN: Record<string, string> = {
   "remoteSync.device.status.online": "已连接",
   "remoteSync.empty.title": "暂无已连接设备",
   "remoteSync.empty.description":
-    "连接 SSH、WSL 或 Docker 设备后，可以把本机配置推送到该设备的 ~/.zcode 目录。",
+    "连接 SSH、WSL 或 Docker 设备后，可以把本机配置推送到该设备的 ~/.yzcode 目录。",
   "remoteSync.empty.connect": "连接远端设备",
   "remoteSync.device.neverSynced": "尚未同步",
   "remoteSync.device.lastSynced.today": "今天 {time} 已同步",
@@ -8789,7 +8448,7 @@ const zhCN: Record<string, string> = {
   "remoteSync.blocked.targetSymlink": "远端同名项是软链，不能覆盖",
   "remoteSync.blocked.compatDirectory": "远端同名项位于 ~/.agents 兼容目录，不能覆盖",
   "remoteSync.blocked.externalDirectory":
-    "远端同名插件位于 ~/.zcode/plugins 以外的目录（例如开发中的 checkout），不能更新",
+    "远端同名插件位于 ~/.yzcode/plugins 以外的目录（例如开发中的 checkout），不能更新",
   "remoteSync.blocked.targetCompatConfig": "远端使用 ~/.agents 兼容配置，推送会使其失效",
   "remoteSync.blocked.sourceRemoved": "来源已删除，不能同步",
   "remoteSync.blocked.remoteLatestMismatch": "远端来源的最新版本与本机不一致",
@@ -8844,12 +8503,12 @@ const zhCN: Record<string, string> = {
   "voiceInput.action.openSoundSettings": "打开声音设置",
   "voiceInput.permission.title": "需要麦克风权限",
   "voiceInput.permission.description.mac":
-    "点击「重新授权」，然后在系统弹框中选择「允许」。也可以在「系统设置 › 隐私与安全性 › 麦克风」中打开 ZCode。",
+    "点击「重新授权」，然后在系统弹框中选择「允许」。也可以在「系统设置 › 隐私与安全性 › 麦克风」中打开 YZCode。",
   "voiceInput.permission.reauthorize": "重新授权",
-  "voiceInput.permission.restartTitle": "需要重启 ZCode",
+  "voiceInput.permission.restartTitle": "需要重启 YZCode",
   "voiceInput.permission.restartDescription":
-    "已重置麦克风授权。重启 ZCode 后点击麦克风，在系统弹框中选择「允许」。",
-  "voiceInput.permission.relaunch": "重启 ZCode",
+    "已重置麦克风授权。重启 YZCode 后点击麦克风，在系统弹框中选择「允许」。",
+  "voiceInput.permission.relaunch": "重启 YZCode",
   "voiceInput.permission.granted": "已开启麦克风权限，点击麦克风开始语音输入。",
   "voiceInput.permission.description.windows":
     "请在「设置 › 隐私和安全性 › 麦克风」中同时打开「麦克风访问权限」和「允许桌面应用访问麦克风」。",

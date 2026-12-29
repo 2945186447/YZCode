@@ -34,7 +34,7 @@ import {
 const execGit = promisify(execFile);
 const TEST_TIMEOUT_MS = 180_000;
 // E2E 的 ZCODE_DATA_BASE_DIR 即 DEFAULT_WORKSPACE 的父目录；受管根目录与 Host 同一规则推导。
-const MANAGED_ROOT = join(dirname(DEFAULT_WORKSPACE), ".zcode", "worktrees");
+const MANAGED_ROOT = join(dirname(DEFAULT_WORKSPACE), ".yzcode", "worktrees");
 const BASELINE_FILE = join(".zcode-e2e", "managed-worktree", "baseline.md");
 const WORKTREE_MENU_ACTION = "worktrees";
 
@@ -47,7 +47,7 @@ async function prepareSourceRepository(): Promise<string> {
   await mkdir(dirname(join(DEFAULT_WORKSPACE, BASELINE_FILE)), { recursive: true });
   await execGit("git", ["init", "-q", "-b", "main"], { cwd: DEFAULT_WORKSPACE });
   await git(DEFAULT_WORKSPACE, "config", "user.email", "zcode-e2e@example.invalid");
-  await git(DEFAULT_WORKSPACE, "config", "user.name", "ZCode E2E");
+  await git(DEFAULT_WORKSPACE, "config", "user.name", "YZCode E2E");
   await writeFile(join(DEFAULT_WORKSPACE, BASELINE_FILE), "baseline\n", "utf8");
   await git(DEFAULT_WORKSPACE, "add", BASELINE_FILE);
   await git(DEFAULT_WORKSPACE, "commit", "-qm", "test: managed worktree baseline");
@@ -385,7 +385,7 @@ describe("受管 worktree 任务 manual-review E2E", () => {
     const orphanRepo = await mkdtemp(join(dirname(DEFAULT_WORKSPACE), "orphan-repo-"));
     await execGit("git", ["init", "-q", "-b", "main"], { cwd: orphanRepo });
     await git(orphanRepo, "config", "user.email", "zcode-e2e@example.invalid");
-    await git(orphanRepo, "config", "user.name", "ZCode E2E");
+    await git(orphanRepo, "config", "user.name", "YZCode E2E");
     await writeFile(join(orphanRepo, "orphan.md"), "orphan\n", "utf8");
     await git(orphanRepo, "add", "orphan.md");
     await git(orphanRepo, "commit", "-qm", "test: orphan baseline");

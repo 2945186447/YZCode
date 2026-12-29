@@ -310,6 +310,7 @@ export function FeedbackSubmitForm({
     description,
     feedbackService,
     formatMessage,
+    intl.formatMessage,
     includeLogs,
     locale,
     onCancel,

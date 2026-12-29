@@ -1,0 +1,13 @@
+
+> zcode@4.2.0 test:engineering C:\Users\24531\Desktop\Aias\YZCode_go\YZCode
+> vitest run --project engineering "packages/desktop/test/desktopProductIdentity.test.ts" "packages/desktop/test/devElectronAppBundle.test.ts" "packages/desktop/test/e2eRuntimePaths.test.ts" "packages/desktop/test/electronBuilderLinuxPackageTargets.test.ts" "packages/desktop/test/run-production-build.test.ts" "packages/desktop/test/macosReleaseAppDoctor.test.ts"
+
+
+ RUN  v4.1.4 C:/Users/24531/Desktop/Aias/YZCode_go/YZCode
+
+
+ Test Files  5 passed | 1 skipped (6)
+      Tests  28 passed | 10 skipped (38)
+   Start at  15:47:19
+   Duration  23.58s (transform 378ms, setup 232ms, import 1.45s, tests 19.89s, environment 1ms)
+

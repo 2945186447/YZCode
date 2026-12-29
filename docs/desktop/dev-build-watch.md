@@ -60,3 +60,9 @@ watch root 显式覆盖 `packages/desktop/src` 以及 `services`、`server`、`s
 - `tsup --watch` 日志显示每个黑名单路径在 `Ignoring changes` 中出现。
 - 在包含大体积生成目录的 checkout 中，watcher 不再因这些目录的扫描阻塞 ready marker。
 - `pnpm typecheck`、`pnpm lint` 和受影响单测通过。
+
+## 开发重启时的产物保留
+
+`pre-dev` 与 `pre-dev:local-cli` 只清除本轮构建就绪标记，不删除整个 `out`。Agent 编译可能较长；提前删除目录会让已有桌面进程或此时重新打开的 Electron 失去 `package.json.main`，出现 “Cannot find module out/main/index.js”。现有 Main/Host/Preload 等产物保留到各目标重编译替换；`dev.mjs` 仍等待本轮所有标记和 main 入口存在才启动。正式打包继续采用独立的全量清理规则。
+
+回归：临时桌面根预置 main/host 入口与全部 marker，执行重置后入口字节保持不变、marker 全部消失；无 out 目录和重复重置均可正常结束。

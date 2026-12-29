@@ -1,0 +1,1 @@
+PASS: HTTP login/me/bootstrap/version, OS keyring, token-free cache, offline/401/logout, employee isolation, stale-result cancellation

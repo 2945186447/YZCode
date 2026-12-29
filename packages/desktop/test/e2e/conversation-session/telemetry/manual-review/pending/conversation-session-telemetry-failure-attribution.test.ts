@@ -178,7 +178,7 @@ async function installRealSendRecorder(): Promise<ReportSource> {
 
 /** 设备身份取实际 Electron 实例目录下的 telemetry-state.json，不用查询进程的 HOME。 */
 async function readActualDeviceMid(): Promise<string> {
-  const statePath = join(resolveE2EHomeDir(), ".zcode", "v2", "telemetry-state.json");
+  const statePath = join(resolveE2EHomeDir(), ".yzcode", "v2", "telemetry-state.json");
   const state = JSON.parse(await readFile(statePath, "utf8")) as { deviceMid?: unknown };
   if (typeof state.deviceMid !== "string" || !state.deviceMid.trim()) {
     throw new Error("实际应用状态文件缺少有效 deviceMid");

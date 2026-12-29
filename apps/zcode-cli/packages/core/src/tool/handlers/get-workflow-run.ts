@@ -14,7 +14,7 @@
 //      没有模型参与。
 //
 // 刻意**不做** wait/block 语义：这里是即时快照。main 要等本会话启动的 run 时结束本轮、等完成通知
-//（main 没有 TaskOutput，见 07-subagent.md「ZCode 当前实现」）。
+//（main 没有 TaskOutput，见 07-subagent.md「YZCode 当前实现」）。
 
 import {
   GET_WORKFLOW_RUN_MAX_HOLES,

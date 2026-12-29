@@ -8,7 +8,7 @@ import {
   refreshSeededOpenAIProvidersThroughSettings,
   seedCustomOpenAIChatCompletionsProvider,
 } from "#e2e/helpers/custom-openai-provider";
-import { resolveSeededReplayBaseUrl } from "#e2e/helpers/custom-openai-provider-store";
+
 import {
   selectUpstreamProviderModelById,
   selectUpstreamThoughtLevelValue,
@@ -241,7 +241,7 @@ async function captureRuntimeLogCursor() {
 async function readProvisioningRecordCount(config: SSHRuntimeConfig): Promise<number> {
   const result = await runSSHCommand(
     config,
-    'if [ -f "$HOME/.zcode/v2/runtime/provider/provisioning.json" ]; then cat "$HOME/.zcode/v2/runtime/provider/provisioning.json"; else printf \'{"records":[]}\'; fi',
+    'if [ -f "$HOME/.yzcode/v2/runtime/provider/provisioning.json" ]; then cat "$HOME/.yzcode/v2/runtime/provider/provisioning.json"; else printf \'{"records":[]}\'; fi',
   );
   if (result.code !== 0) {
     throw new Error(`${CASE_MARKER}: 读取远端 Provisioning 状态失败：${result.stderr}`);

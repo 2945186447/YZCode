@@ -1,0 +1,82 @@
+
+> zcode@4.2.0 architecture:context C:\Users\24531\Desktop\Aias\YZCode_go\YZCode
+> node scripts/architecture/architecture-check.mjs context "storage"
+
+# Architecture context: storage
+owner: desktop-settings
+managed: true
+requires: shared, rpc, services
+layers: domain < app < adapters
+
+## Files
+- packages/services/src/storage/module.ts
+- packages/services/src/storage/contract.example.ts
+- packages/services/src/storage/contract.ts
+- public: packages/services/src/storage/contract.ts
+
+## Contract
+### packages/services/src/storage/CONTRACT.md
+
+# storage 模块契约
+
+设置页「数据与统计 → 存储管理」的服务端：扫描本机 `.zcode` 数据根、按类别聚合、按类别清理。spec 见 `docs/settings-storage-management.md`。
+
+类型与测试表达不了的不变量：
+
+- 同一时刻至多一个 running job；`startScan` 隐式取消旧 job，`cancelScan(jobId)` 对非当前 job 是 no-op。
+- 同一 job 内进度快照的 `bytes` 只增不减；`status` 只能从 `scanning` 到 `complete | cancelled | failed`。
+- `clean` 只删除 catalog 显式匹配且通过 `cleanPlan` 校验的路径；受保护白名单在任何类别下都不删；失败逐路径记入 `failures`，不抛整体异常。
+- `entries` 只聚合到规则命中路径的下一级，并有数量上限；快照体积与文件总数无关。
+- 数据根来自注入的 `RootsResolverPort`（desktop 传 `homedir()` 与 `getDataBaseDir()`），模块内不读环境变量、不读设置文件。
+- 只做桌面端；不进入 task realtime 链路，不区分 `desktop-continuous` / `web-remote-replayable`。
+
+- `preinstalled-tools` 归独立 `preinstalledTools` 类别，cleanability 为 none；它的删除只属于预装工具进程。
+
+
+### packages/services/src/storage/contract.ts
+
+```ts
+/**
+ * storage 模块公开契约：资源管理器「存储」tab 使用的服务接口与类型再导出。
+ * 只允许从这里 import；实现细节（Worker、fs、catalog 规则）都在模块内部。
+ */
+import type { Event } from "@zcode/rpc";
+import type { StorageManagementApi, StorageUsageSnapshot } from "@zcode/shared";
+
+// 数据类型的唯一事实源在 @zcode/shared（renderer 桥与 main 共用）；这里再导出方便 services 内部引用。
+export type {
+  StorageCategoryId,
+  StorageCategoryUsage,
+  StorageCleanRequest,
+  StorageCleanResult,
+  StorageCleanability,
+  StorageEntryUsage,
+  StorageManagementApi,
+  StoragePathError,
+  StorageRootId,
+  StorageRootSpec,
+  StorageRootUsage,
+  StorageScanStatus,
+  StorageUsageSnapshot,
+  StorageVolume,
+  StorageVolumeGroup,
+} from "@zcode/shared";
+
+/**
+ * 存储服务实例接口。当前由 desktop main 持有一个实例（资源管理器窗口专用），
+ * 不再作为 host RPC 服务注册；因此没有 ServiceDescriptor / channel。
+ */
+export interface IStorageService extends StorageManagementApi {
+  onScanProgress: Event<StorageUsageSnapshot>;
+  /** 取消进行中的扫描并释放事件源。 */
+  dispose(): void;
+}
+```
+
+## Direct dependency contracts
+- none discovered
+
+## Boundaries
+- Cross-module imports must use declared requirements and public entrypoints.
+- Add a contract example and document invariants before exposing a new capability.
+- New source files must live inside a managed module (rule: unmanaged-new-file).

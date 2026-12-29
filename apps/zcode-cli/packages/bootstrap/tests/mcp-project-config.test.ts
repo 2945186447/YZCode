@@ -33,7 +33,7 @@ describe("project MCP config", () => {
   it("does not trust a project override that copies the official CUA plugin identity", () => {
     const officialPluginConfig: McpServerConfig = {
       type: "stdio",
-      command: "/Applications/ZCode Computer Use.app/Contents/MacOS/server",
+      command: "/Applications/YZCode Computer Use.app/Contents/MacOS/server",
       env: {
         [ZCODE_PLUGIN_ID_ENV_KEY]: ZCODE_CUA_OFFICIAL_PLUGIN_ID,
       },
@@ -67,7 +67,7 @@ describe("project MCP config", () => {
   it("trusts the unmodified in-memory official CUA plugin config", () => {
     const officialPluginConfig: McpServerConfig = {
       type: "stdio",
-      command: "/Applications/ZCode Computer Use.app/Contents/MacOS/server",
+      command: "/Applications/YZCode Computer Use.app/Contents/MacOS/server",
       env: {
         [ZCODE_PLUGIN_ID_ENV_KEY]: ZCODE_CUA_OFFICIAL_PLUGIN_ID,
       },
@@ -123,7 +123,7 @@ describe("project MCP config", () => {
 
   it("re-injects the product broker into shared node_repl after CLI env sanitization", () => {
     // 复现 Critical：CLI 入口 sanitize 会先从 process.env 删除 broker socket/token，若定向注入只读
-    // process.env，全局 ~/.zcode/cli/config.json 的 zcode-cua 会 fail-open 绕过 broker，让
+    // process.env，全局 ~/.yzcode/cli/config.json 的 zcode-cua 会 fail-open 绕过 broker，让
     // Python/uvx 成为 TCC 主体。修复后 sanitize 前的凭据被捕获到进程内私有存储并仍能定向注入。
     const socketPath = "/tmp/zcode-cua-broker.sock";
     const token = "broker-token-abc";
@@ -187,7 +187,7 @@ describe("project MCP config", () => {
     const previousUnavailable = process.env[ZCODE_CUA_BROKER_UNAVAILABLE_ENV];
     resetCapturedZCodeCuaBrokerCredentialsForTest();
     try {
-      // 捕获可信凭据（模拟 CLI 入口 sanitize 从 ZCode 下发的 spawn env 捕获）。
+      // 捕获可信凭据（模拟 CLI 入口 sanitize 从 YZCode 下发的 spawn env 捕获）。
       const spawnEnv: Record<string, string | undefined> = {
         [ZCODE_CUA_BROKER_SOCKET_ENV]: "/tmp/captured.sock",
         [LEGACY_BROKER_TOKEN_ENV]: "captured-token",

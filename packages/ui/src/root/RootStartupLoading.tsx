@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "@/components/lib/utils.js";
+import { ZCodeAboutLogo } from "@/components/ui/ZCodeAboutLogo.js";
 
 interface RootStartupLoadingProps {
   label: string;
@@ -42,11 +43,8 @@ export function ZCodeStartupLogoBadge({
           : "size-24 rounded-3xl shadow-xl/20",
       )}
     >
-      {/* Button 会给 SVG 默认尺寸；紧凑 Logo 显式恢复自动高度，保持标志原始比例。 */}
-      <ZCodeStartupLogo
-        className={size === "titlebar" ? "size-auto w-3.25" : "h-auto w-14"}
-        animated={animated}
-      />
+      {/* 源 SVG 已包含品牌留白，填满底座以免二次缩小导致标识偏小。 */}
+      <ZCodeStartupLogo className="size-full" animated={animated} />
     </div>
   );
 }
@@ -58,35 +56,5 @@ export function ZCodeStartupLogo({
   className?: string;
   animated?: boolean;
 }) {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="118"
-      height="100"
-      fill="none"
-      viewBox="0 0 256 218"
-      className={cn("shrink-0 text-current", className)}
-      aria-hidden="true"
-      focusable="false"
-    >
-      {animated ? (
-        <animate
-          attributeName="opacity"
-          begin="3s"
-          dur="1.8s"
-          repeatCount="indefinite"
-          values="1;0.4;1"
-        />
-      ) : null}
-      <path
-        fill="currentColor"
-        d="M134.4 0.130152L116.48 25.6022C113.665 29.5699 109.054 32.0019 104.064 32.0019H6.3999V0C6.3999 0.130149 134.4 0.130152 134.4 0.130152Z"
-      />
-      <path fill="currentColor" d="M256 0.130127L102.401 217.732H0L153.599 0.130127H256Z" />
-      <path
-        fill="currentColor"
-        d="M121.601 217.732L139.65 192.134C142.465 188.166 147.076 185.734 152.067 185.734H249.604V217.736H121.601V217.732Z"
-      />
-    </svg>
-  );
+  return <ZCodeAboutLogo className={className} animated={animated} />;
 }

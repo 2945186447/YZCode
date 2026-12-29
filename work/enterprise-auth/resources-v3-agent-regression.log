@@ -1,0 +1,9 @@
+
+ RUN  v4.1.7 C:/Users/24531/Desktop/Aias/YZCode_go/YZCode/apps/zcode-cli/packages/core
+
+
+ Test Files  2 passed (2)
+      Tests  20 passed (20)
+   Start at  11:28:16
+   Duration  85.33s (transform 91.77s, setup 0ms, import 162.80s, tests 2.17s, environment 0ms)
+

@@ -1,3 +1,4 @@
+/* oxlint-disable eslint(max-lines) -- 连接向导协调 UI、Host 生命周期与恢复状态；拆分前需先建立独立状态契约。 */
 import { toast } from "@/components/ui/toast.js";
 import { RemoteConnectionSelection } from "@/remote-connection/RemoteConnectionSelection.js";
 import type { RemoteConnectionOpenPreference } from "@/app-shell/types.js";
@@ -138,6 +139,12 @@ export function useRemoteConnectionFlow(options: RemoteConnectionFlowOptions) {
   const [discardPending, setDiscardPending] = useState(false);
   const [completionRunning, setCompletionRunning] = useState(false);
   const [blockedCompletion, setBlockedCompletion] = useState<(() => Promise<void>) | null>(null);
+  const applyOpenState = useCallback((nextOpen: boolean) => {
+    onOpenChange?.(nextOpen);
+    if (controlledOpen === undefined) {
+      setUncontrolledOpen(nextOpen);
+    }
+  }, [controlledOpen, onOpenChange]);
   useEffect(() => {
     if (confirmationPending || discardPending || !blockedCompletion) return;
     // 在关闭确认的 owner 处理完选择后重入，避免确认关闭与完成回调抢跑。
@@ -154,7 +161,7 @@ export function useRemoteConnectionFlow(options: RemoteConnectionFlowOptions) {
       .finally(() => {
         if (entryEpochRef.current === epoch) setCompletionRunning(false);
       });
-  }, [confirmationPending, discardPending, blockedCompletion]);
+  }, [applyOpenState, confirmationPending, discardPending, blockedCompletion]);
   const pendingBackgroundCompletion = useRef<(() => Promise<void>) | null>(null);
   const [backgroundReady, setBackgroundReady] = useState(false);
   const [aliasCredentialsPending, setAliasCredentialsPending] = useState(false);
@@ -511,13 +518,6 @@ export function useRemoteConnectionFlow(options: RemoteConnectionFlowOptions) {
   );
   useEffect(() => () => onFlowTargetChange?.(null), [onFlowTargetChange]);
 
-  const applyOpenState = (nextOpen: boolean) => {
-    onOpenChange?.(nextOpen);
-    if (controlledOpen === undefined) {
-      setUncontrolledOpen(nextOpen);
-    }
-  };
-
   /** 连接成功后由本 flow 打开指定目录时才有“打开项目目录”这一步；设备管理和交给调用方的完成没有。 */
   const resolveWorkspaceStepPath = (path?: string) =>
     completion !== "device-management" && !onConnectionReady && path?.trim()
@@ -604,12 +604,15 @@ export function useRemoteConnectionFlow(options: RemoteConnectionFlowOptions) {
       addingDevice,
       cancelActiveTrace,
       cancelPendingRemoteConnection,
-      connectedSessionId,
       connectingRequestId,
       currentStep,
       handleCancelSession,
       loading,
+      resetDraft,
       resetDirectorySelectionState,
+      resetConnectionLogs,
+      setConnectedSessionId,
+      applyOpenState,
       updateConnectingRequestId,
       updatePendingRemoteTarget,
     ],
@@ -738,7 +741,7 @@ export function useRemoteConnectionFlow(options: RemoteConnectionFlowOptions) {
         if (isCurrent()) setUpgradeLoading(false);
       }
     },
-    [applySourceManagementSnapshot, confirmDialog, intl, sourceManagement, upgradeLoading],
+    [applySourceManagementSnapshot, intl, sourceManagement, upgradeLoading],
   );
 
   const startRemoteConnection = async (
@@ -1089,6 +1092,8 @@ export function useRemoteConnectionFlow(options: RemoteConnectionFlowOptions) {
       }
     }
   };
+  const startRemoteConnectionRef = useRef(startRemoteConnection);
+  startRemoteConnectionRef.current = startRemoteConnection;
 
   const resumeRequiredServerUpdate = async (
     target: Exclude<RemoteTarget, { kind: "server" }>,
@@ -1211,6 +1216,8 @@ export function useRemoteConnectionFlow(options: RemoteConnectionFlowOptions) {
       },
     );
   };
+  const handleConnectRef = useRef(handleConnect);
+  handleConnectRef.current = handleConnect;
 
   const handleConfirmInstall = useCallback(() => {
     logger.lifecycle.info("[remote-connection] 用户确认安装", {
@@ -1222,8 +1229,13 @@ export function useRemoteConnectionFlow(options: RemoteConnectionFlowOptions) {
     const target = pendingInstallConfirmation;
     const intent = pendingCompletionIntentRef.current;
     setPendingInstallConfirmation(null);
-    void startRemoteConnection(target, true, intent.preferredDirectoryPath, intent.options);
-  }, [pendingInstallConfirmation, startRemoteConnection, loading]);
+    void startRemoteConnectionRef.current(
+      target,
+      true,
+      intent.preferredDirectoryPath,
+      intent.options,
+    );
+  }, [pendingInstallConfirmation, loading]);
 
   const handleCancelInstall = useCallback(() => {
     if (completion === "device-management" && onCancelled) {
@@ -1284,6 +1296,8 @@ export function useRemoteConnectionFlow(options: RemoteConnectionFlowOptions) {
     completion,
     onCancelled,
     updateConnectingRequestId,
+    handleCancelSession,
+    setConnectedSessionId,
   ]);
 
   const handleCancelConnection = useCallback(() => {
@@ -1302,7 +1316,7 @@ export function useRemoteConnectionFlow(options: RemoteConnectionFlowOptions) {
   const handleStartPendingRemoteConnection = useCallback(
     (automaticServerUpdateAttempted = false) => {
       if (!pendingRemoteTarget) {
-        void handleConnect();
+        void handleConnectRef.current();
         return;
       }
 
@@ -1316,7 +1330,7 @@ export function useRemoteConnectionFlow(options: RemoteConnectionFlowOptions) {
         return;
       }
       const intent = pendingCompletionIntentRef.current;
-      void startRemoteConnection(
+      void startRemoteConnectionRef.current(
         pendingRemoteTarget,
         false,
         intent.preferredDirectoryPath,
@@ -1324,7 +1338,7 @@ export function useRemoteConnectionFlow(options: RemoteConnectionFlowOptions) {
         automaticServerUpdateAttempted,
       );
     },
-    [handleConnect, pendingRemoteTarget, startRemoteConnection],
+    [pendingRemoteTarget],
   );
 
   const handleUpgradeRequiredServer = useCallback(async () => {
@@ -1441,7 +1455,13 @@ export function useRemoteConnectionFlow(options: RemoteConnectionFlowOptions) {
     } catch (sessionError) {
       setError(getErrorMessage(sessionError));
     }
-  }, [connectedSessionId, onCancelSession, updateConnectingRequestId]);
+  }, [
+    connectedSessionId,
+    onCancelSession,
+    resetConnectionLogs,
+    setConnectedSessionId,
+    updateConnectingRequestId,
+  ]);
 
   const handleSelectDirectory = useCallback(
     async (path: string) => {
@@ -1492,8 +1512,11 @@ export function useRemoteConnectionFlow(options: RemoteConnectionFlowOptions) {
       localWorkspacePath,
       onSelectProject,
       resetDirectorySelectionState,
+      resetConnectionLogs,
+      setConnectedSessionId,
       updateConnectingRequestId,
       updatePendingRemoteTarget,
+      applyOpenState,
     ],
   );
 
@@ -1715,7 +1738,7 @@ export function useRemoteConnectionFlow(options: RemoteConnectionFlowOptions) {
     // Root 用 flowActive 拒绝新增意图；显式替换已有 openIntentId 仍需撤销等待中的完成动作。
     if (isRemoteConnectionFlowActive(flowSnapshot) || upgradeLoading) return;
     acceptOpenIntent();
-  }, [open, openIntentId, flowActive]);
+  }, [open, openIntentId, flowActive, flowSnapshot, upgradeLoading]);
 
   const applyKindPreference = useEffectEvent(() => {
     if (!preferredKind || !availableKinds.includes(preferredKind)) return;

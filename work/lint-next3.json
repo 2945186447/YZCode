@@ -1,0 +1,9 @@
+{ "diagnostics": [{"message": "eval can be harmful.","code": "eslint(no-eval)","severity": "warning","causes": [],"url": "https://oxc.rs/docs/guide/usage/linter/rules/eslint/no-eval.html","help": "Avoid eval(). For JSON parsing use JSON.parse(); for dynamic property access use bracket notation (obj[key]); for other cases refactor to avoid evaluating strings as code.","filename": "apps/zcode-cli/packages/dynamic-workflow/tests/lowering/expected/holes.js","labels": [{"span": {"offset": 225,"length": 4,"line": 2,"column": 108}}],"related": []},
+{"message": "eval can be harmful.","code": "eslint(no-eval)","severity": "warning","causes": [],"url": "https://oxc.rs/docs/guide/usage/linter/rules/eslint/no-eval.html","help": "Avoid eval(). For JSON parsing use JSON.parse(); for dynamic property access use bracket notation (obj[key]); for other cases refactor to avoid evaluating strings as code.","filename": "apps/zcode-cli/packages/dynamic-workflow/tests/lowering/expected/holes.js","labels": [{"span": {"offset": 633,"length": 4,"line": 8,"column": 83}}],"related": []},
+{"message": "eval can be harmful.","code": "eslint(no-eval)","severity": "warning","causes": [],"url": "https://oxc.rs/docs/guide/usage/linter/rules/eslint/no-eval.html","help": "Avoid eval(). For JSON parsing use JSON.parse(); for dynamic property access use bracket notation (obj[key]); for other cases refactor to avoid evaluating strings as code.","filename": "apps/zcode-cli/packages/dynamic-workflow/tests/lowering/expected/holes.js","labels": [{"span": {"offset": 877,"length": 4,"line": 10,"column": 88}}],"related": []}],
+              "number_of_files": 5618,
+              "number_of_rules": null,
+              "threads_count": 12,
+              "start_time": 0.9360824
+            }
+            

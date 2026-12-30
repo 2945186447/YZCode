@@ -2,7 +2,7 @@
 // 已结束的运行行要一直挂着直到用户打开那个会话——没有计时器、没有 settledAt，只有这一份有界、
 // 持久化的 runId 集合：打开会话时把它当时所有已结束的 run 整批放进来。桌面走 localStorage，
 // 手机远控在自己的浏览器里走同一份代码、自己的存储。
-import { useMemo, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 
 interface StorageLike {
   getItem(key: string): string | null;
@@ -17,8 +17,8 @@ export interface WorkflowRunAckStore {
   isAcknowledged(runId: string): boolean;
   acknowledge(runIds: readonly string[]): void;
   subscribe(listener: () => void): () => void;
-  /** 版本号快照：每次集合变化 +1，供 useSyncExternalStore 判等。 */
   getVersion(): number;
+  getSnapshot(): (runId: string) => boolean;
 }
 
 function readStored(storage: StorageLike | null): string[] {
@@ -39,6 +39,12 @@ export function createWorkflowRunAckStore(storage: StorageLike | null): Workflow
   const acknowledged = new Set<string>(readStored(storage).slice(-WORKFLOW_RUN_ACK_LIMIT));
   const listeners = new Set<() => void>();
   let version = 0;
+  // 快照直接作为行选择谓词。集合有变化时才替换引用，旧渲染仍读取自己的快照。
+  const snapshot = () => {
+    const ids = new Set(acknowledged);
+    return (runId: string) => ids.has(runId);
+  };
+  let current = snapshot();
   const persist = () => {
     if (storage === null) return;
     try {
@@ -63,6 +69,7 @@ export function createWorkflowRunAckStore(storage: StorageLike | null): Workflow
         acknowledged.delete(oldest);
       }
       version += 1;
+      current = snapshot();
       persist();
       for (const listener of listeners) listener();
     },
@@ -73,6 +80,7 @@ export function createWorkflowRunAckStore(storage: StorageLike | null): Workflow
       };
     },
     getVersion: () => version,
+    getSnapshot: () => current,
   };
 }
 
@@ -97,12 +105,8 @@ export function setWorkflowRunAckStoreForTesting(store: WorkflowRunAckStore | nu
   defaultStore = store;
 }
 
-/** 订阅确认集合的版本；返回的谓词随版本变化换引用，调用方据此重算行选择。 */
+/** 订阅确认集合；谓词随快照变化换引用，调用方据此重算行选择。 */
 export function useWorkflowRunAcknowledged(): (runId: string) => boolean {
   const store = getWorkflowRunAckStore();
-  const version = useSyncExternalStore(store.subscribe, store.getVersion, store.getVersion);
-  // 谓词随版本换引用：调用方把它放进 useMemo 依赖，集合一变行选择就重算。
-  // Version intentionally changes the predicate identity so consumer memos recalculate.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  return useMemo(() => (runId: string) => store.isAcknowledged(runId), [store, version]);
+  return useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
 }

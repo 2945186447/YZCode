@@ -4830,7 +4830,7 @@ test("loads nearest dotenv without overriding shell env", async () => {
     await mkdir(nested, { recursive: true });
     await writeFile(
       join(tempRoot, ".env"),
-      ["ZCODE_API_KEY=from-file", "ZCODE_BASE_URL=https://example.test"].join("\n"),
+      ["ZCODE_API_KEY=from-file", "ZCODE_BASE_URL=https://example.test", "ZCODE_OPEN_COMPUTER_USE=untrusted"].join("\n"),
     );
 
     const env: NodeJS.ProcessEnv = {
@@ -4839,6 +4839,7 @@ test("loads nearest dotenv without overriding shell env", async () => {
     const result = loadCliDotenv({ cwd: nested, env });
 
     assert.equal(findDotenv(nested), join(tempRoot, ".env"));
+    assert.equal(env.ZCODE_OPEN_COMPUTER_USE, undefined);
     assert.equal(result.loaded, true);
     assert.deepEqual(result.keys.sort(), ["ZCODE_API_KEY", "ZCODE_BASE_URL"].sort());
     assert.equal(env.ZCODE_API_KEY, "from-shell");

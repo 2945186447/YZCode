@@ -18,7 +18,7 @@ Host → 独立空配置文件 → Agent 保留桌面基础能力，不恢复旧
 按依赖边界分阶段替换认证与配置来源，避免把模型 runtime 和 UI 页面一起删除：
 
 1. **认证适配层**：新增企业 HTTP auth/bootstrap client、响应校验、Token 安全存储与会话恢复；桌面入口及 provider 注入切换到企业登录。
-2. **配置投影层**：把企业 employee、MCP/Agent、modelCapabilities、featureFlags、desktopUpdate 投影为 UI 现有契约；维护 configRevision 与最近一次有效 bootstrap 快照。
+2. **配置投影层**：把企业 employee、MCP/Agent、modelCapabilities、featureFlags 投影为 UI 现有契约；维护 configRevision 与最近一次有效 bootstrap 快照。
 3. **页面剥离层**：移除官方 profile、usage、Coding Plan、entitlement、权益和营销入口；保留普通设置、用户自填 API Key 和会话模型 selector。
 4. **官方认证拆除层**：企业认证完整可用后，移除 Z.ai/BigModel OAuth provider、浏览器回调、官方账号同步和 CLI OAuth 初始化/轮询。
 5. **数据清理层**：从 OS credential store 删除官方 OAuth access/refresh token；清除官方账号和套餐缓存，不触碰 provider API Key 与普通设置。
@@ -36,7 +36,7 @@ Host → 独立空配置文件 → Agent 保留桌面基础能力，不恢复旧
 
 - **Desktop Main / preload / platform**：安全凭据写入、读取、删除；认证 IPC；登录、退出和 deep-link 旧 OAuth 路由移除。
 - **UI auth/session**：登录表单、启动恢复、401/离线状态和员工资料投影；清理官方头像、账号、个人套餐视图。
-- **bootstrap/config**：`mcpAgents`、`modelCapabilities`、`featureFlags`、`desktopUpdate` 与配置版本；最近有效快照持久化及失效策略。
+- **bootstrap/config**：`mcpAgents`、`modelCapabilities`、`featureFlags` 与配置版本；最近有效快照持久化及失效策略。
 - **CLI/bootstrap**：移除官方浏览器 OAuth 初始化与轮询；保留 CLI provider API Key 和普通模型配置能力，后续由企业运行模式适配 bootstrap。
 - **官方套餐/营销域**：移除官方用量、subscription、entitlement、benefit、Coding Plan 页面/入口及专用事件追踪，不删除通用 token usage 统计（它用于上下文管理和会话呈现）。
 - **模型 runtime**：第一阶段保持现有 provider/API 请求实现；selector 数据源改接企业目录并加授权可调用状态门。企业模型代理待独立契约。
@@ -50,7 +50,7 @@ Host → 独立空配置文件 → Agent 保留桌面基础能力，不恢复旧
 | `POST /api/desktop/auth/login` | username、password、deviceName、platform、desktopVersion | 200 `data.accessToken` 与 employee；Token 写 OS credential store |
 | `GET /api/desktop/auth/me` | Bearer Token | 200 校验会话；401 清 Token 并回登录 |
 | `POST /api/desktop/auth/logout` | Bearer Token | 本地先清 Token；撤销失败进入安全重试队列 |
-| `GET /api/desktop/bootstrap` | Bearer Token | employee、configRevision、mcpAgents、modelCapabilities、featureFlags、desktopUpdate |
+| `GET /api/desktop/bootstrap` | Bearer Token | employee、configRevision、mcpAgents、modelCapabilities、featureFlags |
 | `GET /api/desktop/config/version` | Bearer Token | 返回 configRevision；每 5 分钟轮询，变化后拉 bootstrap |
 
 响应统一为 `{code,msg,data}`。成功 `code=0`；失败码与 HTTP 状态码一致。401 视为会话无效；500/网络失败保留 Token 与上次有效配置并重试。模型目录不含 provider 凭据，API Key 不由企业 bootstrap 下发。

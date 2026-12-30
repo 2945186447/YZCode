@@ -1,5 +1,14 @@
 # Computer Use producer 检测
 
+YZCode 桌面版使用独立的 Open Computer Use MCP。下文检测只适用于上游私有 Helper，
+不会禁用此 MCP。桌面设置验收时开启电脑控制，在新对话中确认出现插件的 ocu 工具；
+关闭电脑控制后确认工具移除。macOS 显示 Open Computer Use 的系统权限说明，
+不向上游 Helper 查询权限。详见 CLI 的 00-tool-change-chain.md。
+
+开发构建和发布构建必须在 glm/packages/zcode-cua-plugin 同时提供当前版本清单与 Skill。
+回归检查使用全新临时插件目录，确认工作目录不在仓库内时也能从 Agent 入口发现原生 MCP，
+并验证 0.6.6 的缓存不会继续提供 node_repl 指令。
+
 ## 规则
 
 Computer Use 的真实实现来自 workspace 包 `@zcode/zcode-cua`（producer）。开源导出用 `packages/zcode-cua`

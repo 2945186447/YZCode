@@ -1,10 +1,6 @@
 # 桌面端服务端 Manifest 自动更新
 
-## 背景
-
-旧版桌面端直接让 `electron-updater` 读取 CDN 上的 `latest*.yml`。这种方式适合静态全量发布，但不适合按设备灰度、区分 stable / preview 或在服务端把 preview 提升为 stable。新版客户端改为先请求 ZCode 服务端 manifest 接口，再把服务端返回的 `latest.yml` 同格式内容交给 `electron-updater` 执行下载、校验和安装。
-
-CDN 仍保存安装包、blockmap 和更新清单文件，但这些文件只进入版本化目录，不再由 CI 覆盖全局 stable feed。服务端 manifest 根据 release API 中的 stable / preview 状态选择版本，并下发指向版本化平台目录的绝对 CDN URL。
+版本由企业后台发布，清单、强更门槛和托管下载由同一个后端提供。详见[企业桌面在线更新](../../specs/enterprise-desktop-updates.md)。
 
 ## 更新网络出口
 
@@ -40,79 +36,9 @@ CA PEM 文件可以包含完整服务链或“根 CA + 服务端叶证书”。�
 
 ## Manifest 接口
 
-客户端检查更新时请求：
+请求 `GET /api/desktop/updates/manifest?platform=windows-x86_64&channel=stable`。平台含 CPU 架构，渠道只接受 stable 和 preview。preview 同时接收稳定版。登录前可读取，不发送登录凭据和设备标识。响应遵循 enterprise-contracts 的 desktopManifestSchema。
 
-```text
-GET /api/v1/releases/electron/manifest
-```
-
-客户端同时通过 query 和 header 传递更新选择参数：
-
-| query        | header              | 取值                                                                             |
-| ------------ | ------------------- | -------------------------------------------------------------------------------- |
-| `platform`   | `X-Platform`        | `darwin-aarch64` 等发布服务平台名；服务端也兼容 `win32-x64` 这类 Node 风格平台名 |
-| `channel`    | `X-Release-Channel` | 标准通道 `1`；抢先体验/preview 通道 `3`                                          |
-| `device_mid` | `X-Device-Mid`      | 桌面端 telemetry 复用的 uuidv4 风格设备 ID                                       |
-
-已登录时，manifest 请求携带 `Authorization: Bearer <zcodejwttoken>`。每次请求前通过
-注入的凭据读取函数获取当前 ZCode JWT，不缓存启动时的登录状态；未登录或 Token 为空时
-省略该 header。退出或切换账号后的下一次检查使用新的凭据状态。
-更新检查与 telemetry 共用 `@zcode/shared` 的 `toBearerAuthorization`：先 trim，再检查
-Token 是否全部为可见 ASCII 字符（`0x21–0x7e`），合法时生成 Bearer 头，否则返回空值。
-这是请求头字符校验，不校验 JWT 签名、有效期或登录身份。
-Token 只用于 manifest 请求，不写入 URL、日志或 updater 全局请求头，安装包与 blockmap
-下载不携带该 Token。凭据读取失败时，只记录固定、不含异常正文的 warn，继续发送不带
-Authorization 的 manifest 请求；不清理登录态。Token 内容不合法时也省略该头。
-
-回归入口 `node packages/desktop/scripts/auto-update-source-security-smoke.mjs` 使用隔离
-Electron 和本地 HTTP 服务，检查未登录、登录、切账号、退出、非法字符、读取抛错及恢复后的
-请求头，并确认下载请求不携带登录 Token、降级日志不含异常正文；同一场景也随
-`--appimage`、`--nsis` 运行。
-
-响应体保持 electron-builder 生成的 `latest*.yml` 格式，例如：
-
-```yaml
-version: 3.4.0
-files:
-  - url: https://cdn.example.com/zcode/electron/releases/3.4.0/macos-arm64/ZCode-3.4.0-mac-arm64.zip
-    sha512: ...
-    size: 123456
-path: https://cdn.example.com/zcode/electron/releases/3.4.0/macos-arm64/ZCode-3.4.0-mac-arm64.zip
-sha512: ...
-releaseDate: "2026-07-09T00:00:00.000Z"
-```
-
-下载文件 URL 推荐服务端下发绝对 CDN URL。若服务端下发相对路径，客户端使用 endpoint origin 作为兜底 base URL；因此生产响应不要依赖旧 CDN feed 目录作为隐式 base。
-
-Electron 发布产物在 OSS 上的版本化目录固定按平台和架构分层：
-
-```text
-<path-prefix>/<version>/macos-arm64/
-<path-prefix>/<version>/macos-x64/
-<path-prefix>/<version>/windows-x64/
-<path-prefix>/<version>/windows-arm64/
-<path-prefix>/<version>/linux-x64/
-<path-prefix>/<version>/linux-arm64/
-```
-
-版本化平台目录内统一使用包含 `releaseNotesByLocale` 的 `latest.yml`，安装包和 `.blockmap` 都随对应平台/架构一起上传。remote `manifest-*.json` 仍保留在 `<path-prefix>/<version>/` 根目录，`components/...` 仍保留在跨版本目录，避免 remote runtime 资产 URL 发生不必要变化。当前 CI 不再生成 locale 或旧客户端 generic feed 的更新清单副本。
-
-## 发布通道
-
-- stable：面向正式用户。CI 全量阶段把 release API 状态置为 `status=1` 后，服务端 manifest 对 stable 返回该版本。
-- preview：面向主动开启预览更新的用户。CI 灰度阶段把 release API 状态置为 `status=3` 后，服务端按 `device_mid` 灰度策略决定 preview manifest 是否返回该版本。
-- preview 可被服务端标记/提升为 stable。提升后无需重新上传安装包，stable manifest 返回同一批 CDN 产物即可。
-
-客户端只负责传递 channel 和 device_mid，不在本地实现灰度比例或通道提升判断。
-
-## CI 两阶段
-
-发布流水线拆成两个明确阶段：
-
-1. 灰度阶段：沿用现有安装包上传、CDN 预热和 release metadata 产物，调用 release API 时发送 `status=3`。此阶段不覆盖 stable CDN feed 的 `latest*.yml`。
-2. 全量阶段：人工或规则触发后，复用同一批 release metadata，调用 release API 时发送 `status=1`。全量阶段不再上传 stable CDN feed，服务端 manifest 直接返回同一批版本化平台目录中的文件。
-
-安装包、blockmap、`latest*.yml` 上传和 CDN 预热都只针对版本化平台目录执行。stable / preview 的可见性由 release API 状态和服务端 manifest 控制，CI 不再通过覆盖 CDN feed 表达发布状态。
+后台上传后生成 SHA-512 和安装包大小。JSON 清单使用 release.file 下发一个平台对应的安装包。客户端只在 electron-updater 边界转换类型。空版本用 null 表示，网络错误或清单校验失败保留之前的状态。
 
 ## 客户端状态机
 
@@ -168,10 +94,10 @@ skippedElectronUpdateVersions?: Partial<Record<"stable" | "preview", string>>;
 - 设置页切换 `receivePreviewUpdates` 后，renderer 通过 `syncAppSettings` 即时通知 main 进程。main 若当前处于 `update-available` / `idle` / `checking` 的可切换状态，会清理旧通道的可用版本并重新请求服务端 manifest；例如 preview `3.3.3` 已提示时关闭开关，应重新拉取 `channel=stable` 并展示 stable `3.3.2`。下载中或已下载待安装时不打断当前安装流程。
 - `skippedElectronUpdateVersions` 由 main 进程维护，renderer 只通过 IPC 请求跳过当前版本，避免 UI 直接拼写 channel 语义。
 
-## 兼容与迁移
+## 更新源与安装验证
 
-- 旧安装包若仍按包内 `app-update.yml` 从 CDN stable feed 检查更新，不再由当前 CI 全量阶段自动刷新对应 feed。需要兼容旧包时，应由服务端 manifest 迁移策略、单独的应急发布动作或旧 feed 运维流程承接，避免把新 release 状态再次绑定到 CI 的静态 feed 覆盖。
-- 新安装包默认使用服务端 manifest provider。打包态更新入口只允许既有官方生产或测试 HTTPS 域名，其他通用后端覆盖不会授权更新源，回到官方生产入口。打包后的应用忽略 `ZCODE_UPDATE_FEED_URL`、`--zcode-update-feed-url` 以及内部传入的自定义 manifest URL；深链或启动参数不得改变更新源。未打包的开发态可指定完整 manifest 接口 URL，仍由客户端覆盖 `platform` / `device_mid` / `channel` 查询参数和对应 header。`--` 后的参数不再作为更新器开关解析。
+打包应用仅信任构建期企业地址，允许内网 HTTP 和 HTTPS。仅开发模式可用 ZCODE_UPDATE_FEED_URL 指向测试清单。启动参数中双连字符后的内容不作为开关解析。
+
 - Windows 签名构建仍读取应用的有效 Authenticode 签名，并写入 `app-update.yml` 的 `publisherName`。该字段记录构建签名身份，不作为未来更新的 DN 白名单；签名或配置读取失败时构建失败。
 - 打包版 Windows NSIS 更新的下载阶段只校验官方清单的文件哈希；下载完成表示文件完整，并不表示已验签。`electron-updater` 的下载阶段不再验数字签名。所有安装入口统一在退出 Host/Agent 前对实际将交给 NSIS 的 EXE 验签，以 `WinVerifyTrust` 为主路径；只接受有效签名及该签名的非空主签名者，不比较旧 DN。
 - 原生组件无法完成查询，或 Windows 明确表示暂时无法查询证书吊销信息时，同一次安装请求内可对同一文件用 Windows PowerShell 的 `Get-AuthenticodeSignature` 尝试一次。两条路径都必须获得 Windows 的有效签名结果和非空签名者；不关闭证书信任检查。原生返回明确无效或未识别的信任状态时不切换到后备，不能用其他工具覆盖 Windows 的拒绝。
@@ -225,29 +151,7 @@ critical 扩展还必须无 PKIjs `parsingError` 标记；DER 可解码但不符
 
 ## 本地调试启动
 
-本地测试服务端 manifest 自动更新时，先确认发布服务的 manifest 接口可访问，例如：
-
-```bash
-curl "http://intranet.example.invalid:3011/api/v1/releases/electron/manifest?platform=darwin-aarch64&channel=stable&device_mid=00000000-0000-4000-8000-000000000000"
-```
-
-然后在仓库根目录启动桌面端。`ZCODE_UPDATE_FEED_URL` 必须传完整 manifest 接口 URL，客户端会在请求时覆盖 `platform`、`channel`、`device_mid` query 和对应 header；`ZCODE_AUTO_UPDATE_DEV=1` 用于在 dev Electron 内打开更新链路，`ZCODE_AUTO_UPDATE_DEV_VERSION` 用于把本地应用版本压低到服务端版本以下，方便触发“发现更新”：
-
-```bash
-ZCODE_UPDATE_FEED_URL="http://intranet.example.invalid:3011/api/v1/releases/electron/manifest" \
-ZCODE_AUTO_UPDATE_DEV=1 \
-ZCODE_AUTO_UPDATE_DEV_VERSION=3.3.3 \
-pnpm dev:desktop:prod
-```
-
-如果要测试 preview 通道，在设置页打开“抢先体验/preview 更新”后重新检查更新即可；不要把 channel 固定写进 `ZCODE_UPDATE_FEED_URL`，否则容易和 renderer 设置态不一致。
-
-## 验证要求
-
-- 单元测试覆盖 manifest provider 请求参数、stable/preview channel 选择、跳过版本、发现不下载、点击后下载、强制更新仍自动下载。
-- CI 配置测试覆盖灰度 `status=3` 与全量 `status=1` 两个 job，上传脚本测试覆盖版本化平台/架构目录以及 stable feed 不再上传。
-- 必须执行 `pnpm typecheck` 和 `pnpm lint`。
-- 若无法在当前环境完成真实安装器升级验证，提交说明中列出待补的打包包体升级验证项。
+参考[开发态自动更新验证](./dev-auto-update-test.md)。验收覆盖清单、下载、撤回、缓存恢复与签名，正式安装须使用真实签名产物。
 
 ## 普通更新窗口关闭回归
 

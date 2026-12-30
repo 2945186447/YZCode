@@ -7,6 +7,7 @@ import type {
 } from "@zcode/contracts";
 import {
   getCapturedZCodeCuaBrokerCredentials,
+  OPEN_COMPUTER_USE_SERVER,
   isZCodeCuaMcpCommand,
   isZCodeCuaMcpPackageArg,
   ZCODE_CUA_BROKER_SOCKET_ENV_KEY,
@@ -49,6 +50,7 @@ export function resolveTrustedOfficialCuaServerNames(
     Object.entries(pluginServers)
       .filter(
         ([name, config]) =>
+          name !== OPEN_COMPUTER_USE_SERVER &&
           configuredServers[name] === config &&
           config.type === "stdio" &&
           config.env?.[ZCODE_PLUGIN_ID_ENV_KEY]?.trim().toLowerCase() ===
@@ -187,8 +189,15 @@ function isZCodeCuaStdioServer(
 }
 
 function isRetiredCuaMcpServer(name: string, config: McpServerConfig | undefined): boolean {
-  // node_repl is the single supported CUA host and may share the CUA plugin's
-  // authority marker; all other CUA-shaped MCP entries are retired.
+  // 新版插件声明独立的原生 MCP，旧版 zcode-cua 入口仍保持退役。
+  if (name === OPEN_COMPUTER_USE_SERVER) {
+    return (
+      config !== undefined &&
+      (config.type !== "stdio" ||
+        config.source?.kind !== "builtin" ||
+        config.env?.[ZCODE_PLUGIN_ID_ENV_KEY] !== ZCODE_CUA_OFFICIAL_PLUGIN_ID)
+    );
+  }
   return (
     name !== NODE_REPL_SERVER_NAME && config !== undefined && isZCodeCuaStdioServer(name, config)
   );
@@ -226,6 +235,10 @@ export function resolveEffectiveMcpConfiguration(input: {
     ...(input.explicit?.servers ?? input.servers),
     ...input.builtInServers,
   };
+  // 保留插件命名空间，防止项目同名配置在关闭插件时冒充本机控制服务。
+  const desktop = input.pluginServers?.[OPEN_COMPUTER_USE_SERVER];
+  if (desktop) configured[OPEN_COMPUTER_USE_SERVER] = desktop;
+  else delete configured[OPEN_COMPUTER_USE_SERVER];
   const trusted = resolveTrustedOfficialCuaServerNames(configured, input.pluginServers ?? {});
   const bridgeNames = new Set(trusted);
   if (input.computerUse && configured.node_repl) bridgeNames.add("node_repl");

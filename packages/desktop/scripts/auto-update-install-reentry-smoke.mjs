@@ -21,7 +21,6 @@ if (process.platform !== "darwin") {
 }
 
 const desktopDir = resolve(import.meta.dirname, "..");
-const repoRoot = resolve(desktopDir, "../..");
 const require = createRequire(resolve(desktopDir, "package.json"));
 await mkdir(resolve(desktopDir, ".e2e-artifacts"), { recursive: true });
 const artifactDir = await mkdtemp(resolve(desktopDir, ".e2e-artifacts/update-install-reentry-"));
@@ -121,6 +120,7 @@ await build({
 
       await app.whenReady();
       await initAutoUpdater({
+        enterpriseOrigin: "http://127.0.0.1:1",
         onBeforeQuitAndInstall: async () => {
           prepareCalls++;
           order.push("prepare");
@@ -179,12 +179,14 @@ await build({
   format: "cjs",
   // 在 macOS 的真实 Electron 中执行 DebUpdater；只替换平台判断和系统命令边界。
   // 这验证 Linux 安装器调用顺序，不代表 Linux 实机文件替换验收。
-  ...(linuxDeb ? { define: { "process.platform": '"linux"' } } : {}),
+  define: {
+    __ZCODE_DESKTOP_APP__: JSON.stringify({ productName: "YZCode" }),
+    ...(linuxDeb ? { "process.platform": '"linux"' } : {}),
+  },
   banner: {
     js: `globalThis.__smokeUpdater = ${linuxDeb ? 'new (require("electron-updater").DebUpdater)()' : 'require("electron-updater").autoUpdater'};`,
   },
   external: ["electron", "electron-updater", "semver"],
-  alias: { "@zcode/shared": resolve(repoRoot, "packages/shared/src/index.ts") },
   plugins: [
     {
       name: "isolated-sudo-probe",

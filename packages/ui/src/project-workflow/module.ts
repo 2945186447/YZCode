@@ -7,6 +7,11 @@ export const projectWorkflowModule = {
   requires: ["shared", "ui", "project-sidebar"],
   provides: ["project-workflow"],
   publicEntrypoints: [
+    "../app-shell/useWorkflowRunPaneSettings.ts",
+    "../components/workflow-timeline/WorkflowSavePopover.tsx",
+    "../components/workflow-timeline/workflowRunSave.ts",
+    "../lib/workflowRunAckStore.ts",
+    "../store/workflowRunSavedStore.ts",
     "contract.ts",
     "useWorkflowRunSave.ts",
     "WorkflowRunSaveControls.tsx",

@@ -11,8 +11,10 @@ import {
   windowsUpdateSignatureFilename,
 } from "../../scripts/build-windows-runtime-host.mjs";
 import { loadBuiltinProviderConfig } from "../../scripts/builtin-provider-config.mjs";
+import { resolveDesktopAppConfig } from "../../scripts/build-time-config.mjs";
 import { noticesFileName, stageElectronNotices } from "../../scripts/third-party-notices.mjs";
 import { resolveNativeSearchReleasePlan } from "../../scripts/native-search-tools-config.mjs";
+import { verifyDesktopBuild } from "./scripts/desktop-build-stamp.mjs";
 import { getBuildMetadata } from "./scripts/build-metadata.mjs";
 import { collectRuntimeModuleClosureEntries } from "./scripts/runtime-dependency-closure.mjs";
 import {
@@ -56,17 +58,15 @@ import {
   restoreNsisInstallSectionFileSync,
 } from "./scripts/patch-nsis-install-section.mjs";
 
-const buildMetadata = getBuildMetadata();
+const appConfig = await resolveDesktopAppConfig({ production: true });
+const buildMetadata = getBuildMetadata(appConfig.APP_VERSION);
 const targetPlatform = getTargetPlatform();
 // 修复原因：Windows Chrome 导入入口已暂时隐藏，默认安装包不应继续携带、签名或校验原生 helper。
 // 代码和完整供应链保留在显式 opt-in 后，便于未来恢复而不影响当前发布流程。
 const shouldPackageWindowsBrowserImportHelper =
   targetPlatform.os === "win32" && process.env.ZCODE_ENABLE_WINDOWS_BROWSER_IMPORT === "1";
 const builtinProviderConfig = await loadBuiltinProviderConfig();
-const desktopProductIdentity = resolveDesktopProductIdentity({
-  ...process.env,
-  ZCODE_ENV: builtinProviderConfig.environment,
-});
+const desktopProductIdentity = resolveDesktopProductIdentity(appConfig);
 const nativeSearchReleasePlan = resolveNativeSearchReleasePlan({
   platform: targetPlatform.os,
   arch: targetPlatform.arch,
@@ -77,6 +77,26 @@ const macSigningIdentity =
 const shouldEnableMacSigning =
   process.env.ZCODE_ENABLE_MAC_SIGN === "1" && Boolean(macSigningIdentity);
 const workspaceRoot = resolve(import.meta.dirname, "../..");
+const ocuRoot = join(workspaceRoot, "node_modules", "open-computer-use");
+const ocuResources = [];
+if (targetPlatform.os === "darwin" || targetPlatform.os === "win32") {
+  const mac = targetPlatform.os === "darwin";
+  const file = mac ? "Open Computer Use.app" : "open-computer-use.exe";
+  const source = mac
+    ? join(ocuRoot, "dist", file)
+    : join(ocuRoot, "dist", "windows", targetPlatform.arch === "arm64" ? "arm64" : "amd64", file);
+  // electron-builder 会静默跳过缺失的 extraResources，发布前先检查入口和许可。
+  const license = join(ocuRoot, "LICENSE");
+  if (
+    !existsSync(mac ? join(source, "Contents", "MacOS", "OpenComputerUse") : source) ||
+    !existsSync(license)
+  )
+    throw new Error("Missing Open Computer Use runtime or license");
+  ocuResources.push(
+    { from: source, to: `tools/open-computer-use/${file}` },
+    { from: license, to: "tools/open-computer-use/LICENSE" },
+  );
+}
 const desktopPackageRoot = import.meta.dirname;
 // Computer Use Helper（macOS .app、Windows runtime）只随真实 producer 打包；开源占位包下跳过随包资源与校验。
 const shouldPackageComputerUseHelper = isRealComputerUseProducerInstalled({ desktopPackageRoot });
@@ -91,7 +111,7 @@ const runtimeModuleLookupRoots = [
   resolve(desktopPackageRoot, "node_modules", ".pnpm", "node_modules"),
   resolve(workspaceRoot, "node_modules", ".pnpm", "node_modules"),
 ];
-const desktopDistDir = process.env.ZCODE_DESKTOP_DIST_DIR || "dist";
+const desktopDistDir = appConfig.APP_DIST_DIR;
 const bundledCuaHelperSource = resolve(
   desktopPackageRoot,
   "bundled-cua-helper",
@@ -349,7 +369,7 @@ async function runTimedAsync(label, fn) {
 
 function resolveAppAsarPath(context) {
   if (context.electronPlatformName === "darwin") {
-    const appName = `${context.packager?.appInfo?.productFilename ?? "YZCode"}.app`;
+    const appName = `${context.packager?.appInfo?.productFilename ?? desktopProductIdentity.productName}.app`;
     return resolve(context.appOutDir, appName, "Contents", "Resources", "app.asar");
   }
 
@@ -358,7 +378,7 @@ function resolveAppAsarPath(context) {
 
 function resolvePackagedResourcesDir(context) {
   if (context.electronPlatformName === "darwin") {
-    const appName = `${context.packager?.appInfo?.productFilename ?? "YZCode"}.app`;
+    const appName = `${context.packager?.appInfo?.productFilename ?? desktopProductIdentity.productName}.app`;
     return resolve(context.appOutDir, appName, "Contents", "Resources");
   }
 
@@ -652,10 +672,12 @@ export default {
   // CI 环境下若这些字段缺失会在产物阶段直接失败。这里统一在构建配置补齐，避免依赖外部注入。
   extraMetadata: {
     version: buildMetadata.appVersion,
+    productName: desktopProductIdentity.productName,
+    description: appConfig.APP_DESCRIPTION,
     zcodeProductFlavor: desktopProductIdentity.flavor,
     homepage: "https://zcode.z.ai",
     author: {
-      name: "YZCode",
+      name: appConfig.APP_AUTHOR,
       email: "dev@zcode.z.ai",
     },
   },
@@ -686,6 +708,7 @@ export default {
   },
   files: [
     "out/**/*",
+    "!out/metadata/desktop-config.sha256",
     "package.json",
     // app.asar 会把桌面端运行时 node_modules 一并打进去，依赖包自带的 .map / README
     // 默认也会原样进入安装包。这里统一在主包层做一次裁剪，只移除非运行时文件，LICENSE 继续保留。
@@ -702,6 +725,7 @@ export default {
     `node_modules/node-pty/prebuilds/${targetPlatform.key}/**`,
   ],
   beforePack: async (context) => {
+    await verifyDesktopBuild(desktopPackageRoot);
     runTimedSync("beforePack:restoreTargetNodePtyPrebuild", () =>
       restoreTargetNodePtyPrebuild({ desktopPackageRoot, targetPlatform }),
     );
@@ -850,6 +874,7 @@ export default {
     }
   },
   extraResources: [
+    ...ocuResources,
     ...(targetPlatform.os === "win32"
       ? [
           {
@@ -919,17 +944,11 @@ export default {
           },
         ]
       : []),
-    {
-      // Windows 独立图标：开发态和打包态都统一走同一套任务栏/窗口图标资源。
-      from: "build/icon_windows.png",
-      to: "icon_windows.png",
-    },
     ...(targetPlatform.os === "win32"
       ? [
           {
-            // Windows 托盘图标：Tray 在打包态只能稳定读取 resources 下的独立资源。
-            // 这里不复用窗口 PNG，避免通知区域在高 DPI 下退化成模糊缩放图。
-            from: "build/icon.ico",
+            // Windows 各窗口和托盘共用与可执行文件一致的多尺寸 ICO。
+            from: appConfig.APP_ICON,
             to: "tray_icon.ico",
           },
         ]
@@ -1045,7 +1064,7 @@ export default {
     ],
   },
   win: {
-    icon: "build/icon.ico",
+    icon: appConfig.APP_ICON,
     target: ["nsis"],
     artifactName: buildDesktopArtifactName("win"),
     verifyUpdateCodeSignature: true,
@@ -1072,7 +1091,7 @@ export default {
     // 与 /usr/share/icons/hicolor/*/apps/zcode.png 保持一致。
     executableName: desktopProductIdentity.linuxExecutableName,
     category: "Development",
-    maintainer: "YZCode <dev@zcode.z.ai>",
+    maintainer: `${appConfig.APP_AUTHOR} <dev@zcode.z.ai>`,
   },
   deb: {
     // 生产版与 Preview 必须是两个 dpkg package；只改可执行名仍会让安装器把另一版本当成升级替换。
@@ -1122,9 +1141,9 @@ export default {
     oneClick: false,
     allowToChangeInstallationDirectory: true,
     // Windows 安装流程使用独立安装图标，和应用运行时图标解耦。
-    installerIcon: "build/icon_installer.ico",
-    uninstallerIcon: "build/icon_installer.ico",
-    installerHeaderIcon: "build/icon_installer.ico",
+    installerIcon: appConfig.APP_INSTALLER_ICON,
+    uninstallerIcon: appConfig.APP_INSTALLER_ICON,
+    installerHeaderIcon: appConfig.APP_INSTALLER_ICON,
   },
   detectUpdateChannel: false,
   publish: {

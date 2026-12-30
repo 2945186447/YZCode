@@ -16,7 +16,7 @@ let app;try{
  await app.evaluate(({ipcMain})=>{
   // 仅此隔离测试进程注入合成员工状态，生产认证实现和真实凭据均不参与。
   ipcMain.removeHandler('enterprise-auth:state');
-  ipcMain.handle('enterprise-auth:state',()=>({revision:10,status:'ready',bootstrap:{employee:{id:'synthetic',username:'synthetic',realName:'Synthetic',status:'active'},configRevision:1,mcpAgents:[],modelCapabilities:[],featureFlags:{},desktopUpdate:{latestVersion:null}},error:null,syncedAt:new Date().toISOString()}));
+  ipcMain.handle('enterprise-auth:state',()=>({revision:10,status:'ready',bootstrap:{employee:{id:'synthetic',username:'synthetic',realName:'Synthetic',status:'active'},configRevision:1,mcpAgents:[],modelCapabilities:[],featureFlags:{}},error:null,syncedAt:new Date().toISOString()}));
  });
  await page.reload();
  const result=await Promise.race([

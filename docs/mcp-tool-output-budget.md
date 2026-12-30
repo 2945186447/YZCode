@@ -8,6 +8,7 @@ MCP server 是外部输入源，工具结果不能默认信任其体积。之前
 
 - MCP 文本结果继续受 `resultBudget` 约束。
 - 普通第三方 MCP 图片 base64 payload 超过 200 KiB 时，不再 inline 进模型请求。
+- 保存超限 PNG 后，在模型可见的文件摘要中提供 IHDR 记录的像素宽高。头部无效或不支持时省略尺寸，不从工具入参推断。
 - 保留的 `node_repl/js` 是 browser use 的可信宿主工具；其 `nodeRepl.emitImage(...)` 图片超过
   200 KiB 时先压缩到预算内，成功后继续作为 image block 进入模型，而不是直接丢失视觉能力。
 - 无法压缩的超限 MCP 图片保存一份本地 artifact 副本，模型只收到 artifact path/URI 和尺寸说明。

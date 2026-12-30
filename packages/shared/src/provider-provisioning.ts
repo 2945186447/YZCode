@@ -15,22 +15,6 @@ export const providerProvisioningTriggerSchema = z.enum([
 ]);
 export type ProviderProvisioningTrigger = z.infer<typeof providerProvisioningTriggerSchema>;
 
-/** Provisioning 中允许跨 Environment 传输的凭据类别。 */
-export const providerProvisioningCredentialScopeSchema = z.enum([
-  "oauth-session",
-  "account-provider",
-]);
-
-export type ProviderProvisioningCredentialScope = z.infer<
-  typeof providerProvisioningCredentialScopeSchema
->;
-
-/** 仅供校验 schema v1 旧信封；新 Source 不导出、新 Target 不应用这些历史 Key。 */
-export function isProviderProvisioningAccountCredentialKey(key: string): boolean {
-  const normalized = key.trim();
-  return normalized === key && /^account-provider:.+:api-key$/.test(normalized);
-}
-
 /** Personal Config 的 Envelope；具体字段由 @zcode/provider 在目标 Environment 再校验。 */
 export const providerProvisioningPersonalConfigSchema = z
   .object({
@@ -63,7 +47,7 @@ export type ProviderProvisioningAccountSettings = z.infer<
 
 export const providerProvisioningCredentialEntrySchema = z
   .object({
-    scope: providerProvisioningCredentialScopeSchema,
+    scope: z.literal("oauth-session"),
     key: nonEmptyString,
     value: z.string(),
   })
@@ -75,20 +59,13 @@ export type ProviderProvisioningCredentialEntry = z.infer<
 
 export const providerProvisioningEnvelopeSchema = z
   .object({
-    // v3 整组携带国内/关联会话；旧 Target 必须在任何写入前拒绝未知版本。
-    schemaVersion: z.union([z.literal(1), z.literal(2), z.literal(3)]),
+    schemaVersion: z.literal(3),
     syncId: nonEmptyString,
     personalConfig: providerProvisioningPersonalConfigSchema,
     accountSettings: providerProvisioningAccountSettingsSchema,
     credentials: z.array(providerProvisioningCredentialEntrySchema).max(256),
   })
-  .strict()
-  .refine(
-    (value) =>
-      value.schemaVersion === 1 ||
-      value.credentials.every((entry) => entry.scope === "oauth-session"),
-    { message: "Provisioning v2/v3 only accepts OAuth credentials", path: ["credentials"] },
-  );
+  .strict();
 
 export type ProviderProvisioningEnvelope = z.infer<typeof providerProvisioningEnvelopeSchema>;
 

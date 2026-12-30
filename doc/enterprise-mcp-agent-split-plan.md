@@ -220,7 +220,7 @@ bootstrap 仅列目录和平台可用性。运行前调用现有 `connection-aut
 | `/api/admin/agent-profile-capabilities` | 支持的字段、工具、枚举和客户端门槛 | 新增；来自维护的客户端能力清单，不宣称实时知道全部员工设备插件 |
 | `/api/desktop/bootstrap` | 员工可见模型/MCP/智能体配置 | 版本化拆分数组，见第 7 节 |
 | 现有 `/api/desktop/mcp-services/{id}/mcp` | HTTP MCP 网关 | 保持员工身份与上游授权链路 |
-| 现有 `/connection-authorization` 和 `/status` | stdio 授权与状态 | 只属于 MCP；后续阶段完善 |
+| `/connection-authorization` | stdio 授权 | 仅供 MCP 使用 |
 
 智能体没有 `test-connection`、`secrets` 或 `/{id}/mcp` 接口。需要效果预览时另设计受权限控制的测试会话，不把静态校验变成真实业务执行。
 
@@ -230,7 +230,7 @@ bootstrap 仅列目录和平台可用性。运行前调用现有 `connection-aut
 
 本节旧版建议已由后端当前唯一对接文档取代。Desktop bootstrap 不带 schema 版本字段，也不发送或读取 schema 协商 Header。`configRevision`、资源 `version` 和 `executionConfigRevision` 是配置数据版本，用于刷新和授权检查。字段以 `enterprise-server/docs/对接/YZCode-Desktop对接.md` 及其 OpenAPI 为准。
 
-以下为资源部分示例；现有 employee、modelCapabilities、featureFlags、desktopUpdate 等字段保持既有契约，不在示例中展开：
+以下为资源部分示例；现有 employee、modelCapabilities、featureFlags 等字段保持既有契约，不在示例中展开：
 
 ```json
 {
@@ -330,7 +330,7 @@ sequenceDiagram
 | 智能体 | active / disabled、发布范围 | ready / unavailable，附 reasonCode 和 dependencyIds | 不显示“连接成功”，也不做 MCP 握手 |
 | 智能体任务 | 不属于资源发布状态 | queued / running / completed / failed / cancelled，沿用实际任务状态映射 | 一个任务结束不等于目录里的智能体停用 |
 
-MCP 连接状态必须对应员工、设备会话、配置版本和最后上报时间。沿用已有 MCP 状态接口时可增加版本；过期上报显示未知/已过期，不永久显示绿色。有效期建议 120 秒，需与心跳频率一起定稿。
+MCP 连接状态由 Desktop Main 在本机维护，随握手、关闭、失败和撤权更新。
 
 新目录原子替换后：新增任务采用最新配置；运行中任务的提示词保持启动快照，避免半途替换。权限撤销、员工退出或资源禁用则立即阻止后续受影响的工具/模型请求，并取消依赖任务。MCP 后端每次请求校验，Desktop 同步更新也要通知 Host；已提交给上游的调用不能承诺撤回，只能尽力取消并记录结果。
 
@@ -377,7 +377,7 @@ MCP 连接状态必须对应员工、设备会话、配置版本和最后上报�
 - toolPolicy.none 不获得业务工具，MCP none 不继承父会话 MCP；allowlist 只开放指定项；拒绝清单和父权限不会被提示词、技能或企业配置绕过。
 - 新目录里空数组清理旧目录；请求失败不伪装成功；退出/换员工/换企业无配置串用或 Token 泄漏。
 - 后端部门发布生效；只授权智能体但未授权其 MCP/模型时不可调用，管理端能看到依赖缺口。
-- MCP 显示真实连接结果；智能体显示可用性与原因，任务状态独立；连接状态过期不保留假绿色。
+- MCP 显示真实连接结果；智能体显示可用性与原因，任务状态独立；断开后及时更新本机连接状态。
 - 更新 snapshot 与运行中任务配置顺序明确；撤销后后续请求受阻；取消可传播到模型和 MCP。
 - 当前 bootstrap 严格校验、配置冲突、401/403/404/409/503 均有可重复验证场景，不能白屏。
 - stdio 若进入本期：Windows/macOS 平台选择、依赖缺失、启动信任、短期授权续取、进程退出/取消、秘密隔离全部单独验收。

@@ -20,7 +20,6 @@ interface EnterpriseBootstrapCache {
   mcpAgents: McpAgent[];
   modelCapabilities: ModelCapability[];
   featureFlags: Record<string, boolean>;
-  desktopUpdate: DesktopUpdate;
 }
 ```
 

@@ -32,4 +32,5 @@ packages/desktop/mock-cdn
 *.local
 .env
 .env.*
+!.env.app
 package-lock.json

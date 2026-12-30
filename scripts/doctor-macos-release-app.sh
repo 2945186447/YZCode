@@ -3,7 +3,11 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-APP_PATH="${1:-${ZCODE_MACOS_RELEASE_APP_PATH:-/Applications/YZCode.app}}"
+APP_PATH="${1:-${ZCODE_MACOS_RELEASE_APP_PATH:-}}"
+if [ -z "$APP_PATH" ]; then
+  APP_DISPLAY_NAME="$(cd "$SCRIPT_DIR" && node --input-type=module -e 'import { resolveDesktopAppConfig } from "./build-time-config.mjs"; console.log((await resolveDesktopAppConfig({ production: true })).APP_NAME)')"
+  APP_PATH="/Applications/$APP_DISPLAY_NAME.app"
+fi
 ZCODE_HOME_DIR="${ZCODE_HOME:-${HOME:+$HOME/.yzcode}}"
 CUA_HELPER_INSTALL_VARIANT="${ZCODE_CUA_HELPER_INSTALL_VARIANT:-}"
 # 后端环境与历史 Preview 开关均不改变 YZCode 的 Helper 默认目录。

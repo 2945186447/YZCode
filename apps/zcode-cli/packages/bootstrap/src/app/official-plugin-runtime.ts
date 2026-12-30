@@ -67,10 +67,10 @@ export async function writeOfficialPluginRuntimeManifest(
   const hostPrefixArgs = officialPluginHostPrefixArgs();
   if (!hostPrefixArgs) return;
 
-  // 保留对其他历史 official plugin MCP 的通用重写；zcode-cua 当前是 skill/SDK-only，
-  // 不会进入这个分支，也不会生成独立的 CUA MCP server。
   for (const [serverKey, serverRaw] of Object.entries(mcpServers)) {
     const mcpServer = asRecord(serverRaw);
+    // 原生 stdio 程序由本地 Desktop Host 定位，不能重写成 Electron 执行 JS 的入口。
+    if (input.pluginName === "computer-use" && serverKey === "ocu") continue;
     // HTTP/SSE 插件没有本地入口；按 stdio 校验会让远程 MCP 插件阻断整个会话初始化。
     if (mcpServer.type !== undefined && mcpServer.type !== "stdio") continue;
     const mcpServerEnv = isRecord(mcpServer.env) ? mcpServer.env : {};

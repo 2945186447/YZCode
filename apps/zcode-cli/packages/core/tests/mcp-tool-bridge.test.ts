@@ -1466,6 +1466,10 @@ describe("MCP tool bridge", () => {
   it("stores oversized MCP image content before projecting model-visible output", async () => {
     const registry = createToolRegistry();
     const originalImage = Buffer.alloc(MCP_IMAGE_INLINE_BASE64_BYTES, 7);
+    // PNG 的实际宽高由 IHDR 决定，不能沿用模型请求的预设分辨率。
+    Buffer.from("89504e470d0a1a0a0000000d49484452", "hex").copy(originalImage);
+    originalImage.writeUInt32BE(941, 16);
+    originalImage.writeUInt32BE(1672, 20);
     const largeBase64 = originalImage.toString("base64");
     const mcpPort = createMockMcpPort({
       callTool: async () => ({
@@ -1529,6 +1533,7 @@ describe("MCP tool bridge", () => {
     expect(artifactWrites[0]?.content).toEqual(originalImage);
     expect(modelContent).toContain("screenshots/latest.png");
     expect(modelContent).toContain("/tmp/mcp-image.png");
+    expect(modelContent).toContain("Actual image dimensions: 941×1672 px");
     expect(JSON.stringify(modelContent)).not.toContain(largeBase64);
   });
 
@@ -1587,6 +1592,7 @@ describe("MCP tool bridge", () => {
       type: "mcp-image-artifact",
     });
     expect(modelContent).toContain("/tmp/mcp-image.json");
+    expect(modelContent).not.toContain("Actual image dimensions");
     expect(JSON.stringify(modelContent)).not.toContain(largeBase64);
   });
 

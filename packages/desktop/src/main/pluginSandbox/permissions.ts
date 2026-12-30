@@ -1,4 +1,4 @@
-import type { Locale } from "@zcode/shared";
+import { ZCODE_APP_NAME, type Locale } from "@zcode/shared";
 import type { McpAppsResourcePermission } from "@zcode/shared/mcp-apps";
 import { PLUGIN_SANDBOX_SCHEME } from "./contract.js";
 
@@ -115,7 +115,7 @@ export function formatPluginSandboxPermissionDialogText(
       title: "应用权限请求",
       message: `「${input.serverName}」的应用请求使用${list}`,
       detail:
-        "该页面运行在 YZCode 的沙箱中。允许后，本次运行期间这个 MCP server 的应用可继续使用这些权限；重启桌面端后会再次询问。",
+        `该页面运行在 ${ZCODE_APP_NAME} 的沙箱中。允许后，本次运行期间这个 MCP server 的应用可继续使用这些权限；重启桌面端后会再次询问。`,
       allowButton: "允许",
       denyButton: "拒绝",
     };
@@ -125,7 +125,7 @@ export function formatPluginSandboxPermissionDialogText(
     title: "App permission request",
     message: `The "${input.serverName}" app wants to use your ${list}`,
     detail:
-      "This page runs in the YZCode sandbox. If you allow it, apps from this MCP server can keep using these permissions until YZCode restarts.",
+      `This page runs in the ${ZCODE_APP_NAME} sandbox. If you allow it, apps from this MCP server can keep using these permissions until ${ZCODE_APP_NAME} restarts.`,
     allowButton: "Allow",
     denyButton: "Deny",
   };

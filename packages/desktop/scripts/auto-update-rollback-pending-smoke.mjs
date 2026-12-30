@@ -99,9 +99,9 @@ async function listen(version) {
       return;
     }
     const respond = () => {
-      res.writeHead(200, { 'Content-Type': 'text/yaml' });
+      res.writeHead(200, { 'Content-Type': 'application/json' });
       // pending 版本说明以 releaseNotes 为载体；manifest 缺它时产品走清除分支，不会留下 pending。
-      res.end('version: ' + version + '\\nreleaseNotes: fixture release notes\\nfiles:\\n  - url: YZCode-3.19.1.AppImage\\n    sha512: ' + packageSha512 + '\\n    size: ' + packageBytes.length + '\\n');
+      res.end(JSON.stringify({minimumVersion:null,release:{version,releaseNotes:'fixture release notes',file:{url:'http://127.0.0.1:'+server.address().port+'/YZCode-3.19.1.AppImage',sha512:packageSha512,size:packageBytes.length}}}));
     };
     if (phase === 'B' && scenario.clickTiming === 'startup') void manifestHeld.then(respond);
     else respond();
@@ -161,7 +161,7 @@ async function clickInstall() {
   await initAutoUpdater({
     settingService,
     onBeforeQuitAndInstall: async () => { installOrder.push('prepare'); },
-    updateFeedSource: { url: feed.url },
+    enterpriseOrigin: new URL(feed.url).origin,
     deviceMid: '00000000-0000-4000-8000-000000000000',
     resolveZcodeJwtToken: async () => null,
     resolveEndpointOrigin: () => feed.url,
@@ -237,6 +237,7 @@ await build({
   bundle: true,
   platform: "node",
   format: "cjs",
+  define: { __ZCODE_DESKTOP_APP__: JSON.stringify({ productName: "YZCode" }) },
   external: ["electron", "electron-updater", "semver"],
   plugins: [
     {

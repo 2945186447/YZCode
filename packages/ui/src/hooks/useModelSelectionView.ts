@@ -236,7 +236,12 @@ export function useModelSelectionServiceView(
 
   const projectedState = useMemo((): ModelSelectionState => {
     if (!enterprise) return visibleState;
-    if (visibleState.status === "loading") return { status: "loading" };
+    if (visibleState.status === "loading" && visibleState.catalog) {
+      // 调档和选模都会重读选择。丢掉同 Host 目录会让工具栏切到“管理模型”，卸载再重建弹窗。
+      // 按当前授权重新过滤，只投影目录；解析结果仍须等待 ready，不能提前放行提交。
+      const { revision, providers } = projectEnterpriseModelView(visibleState.catalog, enterprise);
+      return { status: "loading", catalog: { revision, providers } };
+    }
     if (visibleState.status !== "ready") return visibleState;
     return { ...visibleState, view: projectEnterpriseModelView(visibleState.view, enterprise) };
   }, [enterprise, visibleState]);

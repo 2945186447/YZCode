@@ -1,7 +1,19 @@
 {
   "name": "computer-use",
-  "version": "0.6.6",
-  "description": "Computer Use: automate desktop apps with mouse, keyboard, and UI element control.",
+  "version": "0.6.8",
+  "description": "Control local desktop apps with Open Computer Use MCP.",
+  "mcpServers": {
+    "ocu": {
+      "type": "stdio",
+      "command": "${ZCODE_OPEN_COMPUTER_USE}",
+      "args": ["mcp"],
+      "env": {
+        "OPEN_COMPUTER_USE_WINDOWS_ALLOW_APP_LAUNCH": "1"
+      },
+      "isolation": "session",
+      "timeoutMs": 60000
+    }
+  },
   "author": {
     "name": "Z.ai"
   },

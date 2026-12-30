@@ -43,6 +43,7 @@ const REQUIRED_OUTPUTS = E2E_DESKTOP_REQUIRED_OUTPUT_PATHS.map((path) =>
 
 export const DEFAULT_E2E_DESKTOP_BUILD_INPUTS = [
   ".env",
+  ".env.app",
   ".env.local",
   ".env.production",
   ".env.production.local",
@@ -51,7 +52,11 @@ export const DEFAULT_E2E_DESKTOP_BUILD_INPUTS = [
   "pnpm-workspace.yaml",
   "tsconfig.base.json",
   "packages/desktop/scripts/build-metadata.mjs",
+  "packages/desktop/scripts/desktop-build-stamp.mjs",
+  "packages/desktop/build/icon.ico",
+  "packages/desktop/scripts/desktop-product-identity.mjs",
   "scripts/builtin-provider-config.mjs",
+  "scripts/build-time-config.mjs",
   "config/provider/zcode-builtin.json",
   "config/provider/zcode-builtin.test.json",
   "packages/provider-node/src/zcode-builtin-release.ts",
@@ -68,12 +73,25 @@ export const DEFAULT_E2E_DESKTOP_BUILD_INPUTS = [
 ];
 
 export const E2E_DESKTOP_BUILD_ENV_NAMES = [
+  "APP_NAME",
+  "APP_ID",
+  "APP_VERSION",
+  "APP_AUTHOR",
+  "APP_DESCRIPTION",
+  "APP_ICON",
+  "APP_INSTALLER_ICON",
+  "APP_DIST_DIR",
+  "ZCODE_DESKTOP_DIST_DIR",
   "CDN_DOMAIN",
   // Bugfix: tsup 会根据 CI 分支或 Tag 判断是否为正式发布构建；这些值必须参与缓存指纹，
   // 否则可能把未注入 Agent OTLP 配置的普通构建错误复用到发布场景。
   "CI",
   "CI_COMMIT_BRANCH",
   "CI_COMMIT_TAG",
+  "ENTERPRISE_API_BASE_URL",
+  "ENTERPRISE_API_TIMEOUT_MS",
+  "ENTERPRISE_SYNC_INTERVAL_MS",
+  "ENTERPRISE_SYNC_RETRY_MS",
   "NODE_ENV",
   "OSS_PATH_PREFIX",
   "VITE_CODING_PLAN_WEBVIEW_ORIGIN",

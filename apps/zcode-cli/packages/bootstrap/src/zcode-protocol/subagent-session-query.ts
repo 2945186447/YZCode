@@ -7,6 +7,8 @@ import {
   type MessageWithParts,
   type SessionEvent,
   type SessionInfo,
+  type SessionId,
+  type SessionStorePort,
   type SessionProjection,
   type ToolPart,
   STREAM_RECOVERY_DISCARDED_ERROR_NAME,
@@ -17,6 +19,7 @@ import {
   readSubagentRunMetadata,
   type SubagentRunMetadata,
 } from "@zcode/core";
+import { extractMarkdownArtifactImageRefs } from "@zcode/shared";
 import type { ZCodeSessionEndedSubagent, ZCodeSessionRunningSubagent } from "@zcode/shared";
 
 const SUBAGENT_TOOL_NAMES = new Set(["Agent", "Task", "subagent"]);
@@ -347,6 +350,41 @@ function lastChildOutcome(messages: readonly MessageWithParts[] | undefined): {
         ? { status: "success" }
         : {}),
   };
+}
+
+// 只接受存储器生成的完整工具 ID，禁止前缀、URL 别名和路径片段命中其他文件。
+const SUBAGENT_IMAGE_URI =
+  /^zcode-artifact:\/\/(sess_subagent_[a-zA-Z0-9_-]+)\/tool-result-[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/u;
+
+export async function isDeliveredSubagentImage(
+  store: Pick<SessionStorePort, "getSession" | "messages"> | undefined,
+  parentSessionId: string,
+  ref: string,
+): Promise<boolean> {
+  const childId = SUBAGENT_IMAGE_URI.exec(ref)?.[1];
+  if (!store || !childId) return false;
+  const child = await store.getSession(childId as SessionId);
+  if (
+    !child ||
+    child.id !== childId ||
+    child.parentID !== parentSessionId ||
+    child.taskType !== "subagent_child" ||
+    child.time.deleted !== undefined
+  )
+    return false;
+
+  // 子代理交付后仍可能继续对话。按有效分支的每次成功回复核对原始图片引用，
+  // 不信任父回复自报的 URI，也不把工具中间输出、失败轮次或撤回分支作为授权。
+  const messages = await store.messages({ sessionID: child.id, contentProfile: "index" });
+  return activeBranchMessages(child, messages).some((message) => {
+    if (message.info.sessionID !== child.id || message.info.role !== "assistant") return false;
+    const outcome = lastChildOutcome([message]);
+    return (
+      outcome.status === "success" &&
+      !!outcome.summary?.includes(ref) &&
+      extractMarkdownArtifactImageRefs(outcome.summary).includes(ref)
+    );
+  });
 }
 
 function findBackgroundTask(

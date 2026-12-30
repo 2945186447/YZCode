@@ -12,11 +12,18 @@ import {
   type EnterpriseAuthState,
   type EnterpriseLogin,
 } from "@zcode/shared/enterprise-auth";
-import { startEnterpriseStdio } from "./stdioMcp.js";
+import {
+  assertStdioTarget,
+  startEnterpriseStdio,
+  reconcileStdioDirectory,
+  type StdioAttempt,
+  type RunningStdio,
+} from "./stdioMcp.js";
+import { type McpArtifactCache, syncMcpArtifacts } from "./mcpArtifacts.js";
 import { openEnterpriseHttpMcpRequest } from "./httpMcp.js";
 import { EnterpriseApiTransport, RequestFailure } from "./transport.js";
 
-import type { EnterpriseSessionOptions } from "./contract.js";
+import type { EnterpriseModelCredential, EnterpriseSessionOptions } from "./contract.js";
 export type { EnterpriseSessionStorage } from "./contract.js";
 const loginResponse = z.object({
   tokenType: z.literal("Bearer"),
@@ -26,16 +33,9 @@ const loginResponse = z.object({
 
 /** 唯一会话 owner：命令串行、epoch 撤销迟到结果，Token 永不进入状态投影。 */
 export class EnterpriseSession {
-  private readonly stdio = new Map<
-    string,
-    {
-      version: number;
-      executionConfigRevision: number;
-      attempt: object;
-      connection: Awaited<ReturnType<typeof startEnterpriseStdio>>;
-    }
-  >();
-  private readonly connecting = new Map<string, object>();
+  private readonly stdio = new Map<string, RunningStdio>();
+  private readonly connecting = new Map<string, StdioAttempt>();
+  private readonly paused = new Set<string>();
   private readonly recovering = new Set<string>();
   private state: EnterpriseAuthState = {
     revision: 0,
@@ -50,17 +50,18 @@ export class EnterpriseSession {
   private employeeId: string | null = null;
   private pending: Promise<unknown> = Promise.resolve();
   private readonly api: EnterpriseApiTransport;
+  private packages?: McpArtifactCache;
   private timer: ReturnType<typeof setTimeout> | undefined;
   private readonly listeners = new Set<(state: EnterpriseAuthState) => void>();
   private generation = 0;
-  private modelCredential: { apiKey: string; baseUrl: string; configRevision: number } | null =
-    null;
+  private modelCredential: EnterpriseModelCredential | null = null;
   private readonly modelRequests = new Set<AbortController>();
   private modelRefresh: Promise<void> | undefined;
   constructor(private readonly options: EnterpriseSessionOptions) {
     this.api = new EnterpriseApiTransport({
       baseUrl: options.baseUrl,
       desktopVersion: options.device.desktopVersion,
+      timeoutMs: options.timeoutMs,
       fetch: options.fetch,
     });
   }
@@ -70,19 +71,33 @@ export class EnterpriseSession {
     return () => this.listeners.delete(listener);
   }
   private publish(patch: Partial<EnterpriseAuthState>): EnterpriseAuthState {
+    const previous = this.state;
     this.state = { ...this.state, ...patch, revision: this.state.revision + 1 };
-    for (const [id, running] of this.stdio) {
-      const entry = this.state.bootstrap?.mcpServices.find((item) => item.id === id);
-      if (
-        this.state.status !== "ready" ||
-        !entry ||
-        entry.connectionType !== "stdio" ||
-        entry.version !== running.version ||
-        entry.executionConfigRevision !== running.executionConfigRevision
-      ) {
-        this.stdio.delete(id);
-        void running.connection.close().catch(() => {});
-      }
+    if (patch.bootstrap || patch.status) {
+      const epoch = this.epoch;
+      this.packages = syncMcpArtifacts(
+        this.packages,
+        this.state,
+        this.options,
+        this.api,
+        this.token,
+        (error) => void this.handleMcpFailure(error, epoch).catch(() => {}),
+      );
+      const pending = reconcileStdioDirectory(
+        previous,
+        this.state,
+        this.stdio,
+        this.connecting,
+        this.paused,
+      );
+      // 不等待包下载，也不依赖设置页挂载。先发布目录，再异步发布各服务连接状态。
+      if (this.packages && pending.length)
+        queueMicrotask(() => {
+          if (epoch !== this.epoch) return;
+          for (const id of pending) {
+            if (!this.recovering.has(id)) void this.connectMcp(id, true).catch(() => {});
+          }
+        });
     }
     for (const listener of this.listeners) listener(this.state);
     return this.state;
@@ -94,11 +109,14 @@ export class EnterpriseSession {
   }
   private cancel(): number {
     this.api.cancel();
+    this.packages?.close();
+    this.packages = undefined;
     clearTimeout(this.timer);
     this.revokeModels();
     for (const running of this.stdio.values()) void running.connection.close().catch(() => {});
     this.stdio.clear();
     this.connecting.clear();
+    this.paused.clear();
     this.recovering.clear();
     return ++this.epoch;
   }
@@ -132,7 +150,7 @@ export class EnterpriseSession {
       () => {
         void this.retry();
       },
-      failed ? 30_000 : (this.options.pollMs ?? 300_000),
+      failed ? (this.options.retryMs ?? 30_000) : (this.options.pollMs ?? 300_000),
     );
     this.timer.unref?.();
   }
@@ -176,6 +194,10 @@ export class EnterpriseSession {
           .parse(await this.request("config/version", token));
         this.assertCurrent(epoch);
         if (version.configRevision === this.state.bootstrap.configRevision) {
+          // 借用现有在线轮询恢复临时失败，不为每个服务单独轮询。
+          for (const [id, service] of Object.entries(this.state.mcpConnections ?? {})) {
+            if (service.status === "failed") void this.connectMcp(id, true).catch(() => {});
+          }
           if (this.state.models?.status !== "ready") await this.synchronizeModels(epoch);
           this.schedule(
             this.state.models?.status !== "ready" && this.state.models?.status !== "empty-catalog",
@@ -242,20 +264,6 @@ export class EnterpriseSession {
     try {
       let candidate = bootstrap;
       for (let attempt = 0; attempt < 3; attempt++) {
-        if (!candidate.modelCapabilities.length) {
-          this.assertCurrent(epoch);
-          const syncedAt = new Date().toISOString();
-          await this.options.storage.saveCache(candidate, syncedAt);
-          this.assertCurrent(epoch);
-          if (this.state.bootstrap?.configRevision !== candidate.configRevision)
-            this.revokeModels();
-          this.publish({
-            bootstrap: candidate,
-            syncedAt,
-            models: this.modelState("empty-catalog"),
-          });
-          return;
-        }
         const credential = modelCredentialsSchema.parse(
           await this.request("model-credentials", token),
         );
@@ -281,7 +289,11 @@ export class EnterpriseSession {
           )
             this.revokeModels();
           this.modelCredential = credential;
-          this.publish({ bootstrap: candidate, syncedAt, models: this.modelState("ready") });
+          this.publish({
+            bootstrap: candidate,
+            syncedAt,
+            models: this.modelState(candidate.modelCapabilities.length ? "ready" : "empty-catalog"),
+          });
           return;
         }
         const next = enterpriseBootstrapSchema.parse(await this.request("bootstrap", token));
@@ -322,6 +334,15 @@ export class EnterpriseSession {
       state: this.state.models ?? this.modelState("unavailable"),
       resources: bootstrap,
       resourcesReady: this.state.status === "ready",
+      availableMcpServiceIds:
+        this.state.status === "ready"
+          ? bootstrap.mcpServices
+              .filter(
+                (item) =>
+                  item.enabled && (item.connectionType === "http" || this.stdio.has(item.id)),
+              )
+              .map((item) => item.id)
+          : [],
     };
   }
   /** 员工 Token 只在 Main 注入 MCP 网关请求；不经 IPC 返回身份头。 */
@@ -330,33 +351,13 @@ export class EnterpriseSession {
     const epoch = this.epoch;
     if (!device || !this.token || this.state.status !== "ready")
       throw new Error("MCP authorization unavailable");
-    let result: EnterpriseStdioAuthorization;
-    try {
-      result = stdioAuthorizationSchema.parse(
-        await this.request(`mcp-services/${id}/connection-authorization`, this.token, {
-          expectedVersion: version,
-          platform: device.platform,
-          arch: device.arch,
-        }),
-      );
-    } catch (error) {
-      if (!(error instanceof RequestFailure && [404, 409].includes(error.status)))
-        await this.handleMcpFailure(error, epoch);
-      throw error;
-    }
+    const result = stdioAuthorizationSchema.parse(
+      await this.request(`mcp-services/${id}/connection-authorization`, this.token, {
+        expectedVersion: version,
+      }),
+    );
     this.assertCurrent(epoch);
-    const current = this.state.bootstrap?.mcpServices.find((item) => item.id === id);
-    if (
-      this.state.status !== "ready" ||
-      result.mcpId !== id ||
-      result.version !== version ||
-      result.platform !== device.platform ||
-      result.arch !== device.arch ||
-      current?.version !== version ||
-      current.connectionType !== "stdio" ||
-      current.executionConfigRevision !== result.executionConfigRevision
-    )
-      throw new Error("MCP authorization changed");
+    assertStdioTarget(this.state, id, version, result);
     return result;
   }
   private async handleMcpFailure(error: unknown, epoch: number, id?: string): Promise<void> {
@@ -365,7 +366,7 @@ export class EnterpriseSession {
       this.cancel();
       await this.enqueue(() => this.invalidate());
     } else if (error instanceof RequestFailure) {
-      if (id && [403, 404].includes(error.status)) await this.disconnectMcp(id);
+      if (id && [403, 404].includes(error.status)) await this.disconnectMcp(id, false);
       if (error.status === 409 && id) void this.recoverMcp(id, epoch).catch(() => {});
       else if (error.status === 404 || error.status === 409) void this.refreshBootstrap();
       if (error.status === 503) this.schedule(true);
@@ -375,55 +376,54 @@ export class EnterpriseSession {
     if (epoch !== this.epoch || this.recovering.has(id)) return;
     this.recovering.add(id);
     try {
-      await this.disconnectMcp(id);
+      await this.disconnectMcp(id, false);
       if (epoch !== this.epoch) return;
       await this.refreshBootstrap();
-      if (epoch === this.epoch) await this.connectMcp(id);
+      if (epoch === this.epoch) await this.connectMcp(id, true);
     } finally {
       this.recovering.delete(id);
     }
   }
-  async connectMcp(id: string): Promise<EnterpriseAuthState> {
+  async connectMcp(id: string, automatic = false): Promise<EnterpriseAuthState> {
+    if (automatic && this.paused.has(id)) return this.state;
+    if (!automatic) this.paused.delete(id);
     if (this.connecting.has(id) || this.stdio.has(id)) return this.state;
     const entry = this.state.bootstrap?.mcpServices.find((item) => item.id === id);
     const device = this.options.stdio;
     if (!entry || entry.connectionType !== "stdio" || !device || this.state.status !== "ready")
       return this.state;
-    if (
-      !entry.platformTargets.some(
-        (target) => target.platform === device.platform && target.arch === device.arch,
-      )
-    )
+    if (!this.packages)
       return this.publish({
         mcpConnections: {
           ...this.state.mcpConnections,
-          [id]: { status: "failed", message: "当前设备平台或架构不受支持，请联系管理员。" },
+          [id]: { status: "failed", message: "程序包缓存尚未就绪，请重试。" },
         },
       });
-    const attempt = {};
+    const attempt = {
+      version: entry.version,
+      executionConfigRevision: entry.executionConfigRevision,
+    };
     this.connecting.set(id, attempt);
     const epoch = this.epoch;
     this.publish({
       mcpConnections: { ...this.state.mcpConnections, [id]: { status: "connecting" } },
     });
-    let authorization: EnterpriseStdioAuthorization | undefined;
     let conflict = false;
     try {
-      authorization = await this.authorizeStdio(id, entry.version);
-      const config = authorization;
+      const authorization = await this.authorizeStdio(id, entry.version);
+      // 授权返回前若已断开或切换会话，不再继续。
+      if (epoch !== this.epoch || this.connecting.get(id) !== attempt) return this.state;
       const connection = await startEnterpriseStdio({
         authorization,
+        packages: this.packages,
         root: device.root,
         authorize: () =>
-          this.authorizeStdio(id, entry.version).catch(async (error: unknown) => {
-            await this.handleMcpFailure(error, epoch, id);
+          this.authorizeStdio(id, entry.version).catch((error: unknown) => {
+            // 断开时要等待初始化结束，启动前续签失败不能在初始化内部等待断开。
+            if (this.stdio.get(id)?.attempt === attempt)
+              void this.handleMcpFailure(error, epoch, id).catch(() => {});
             throw error;
           }),
-        trust: async (input) => {
-          const trusted = await device.trust(input);
-          this.assertCurrent(epoch);
-          return trusted && this.connecting.get(id) === attempt;
-        },
         status: (status) => {
           if (
             epoch !== this.epoch ||
@@ -433,15 +433,6 @@ export class EnterpriseSession {
           if (this.state.mcpConnections?.[id]?.status !== status)
             this.publish({ mcpConnections: { ...this.state.mcpConnections, [id]: { status } } });
           if (status === "failed" || status === "disconnected") this.stdio.delete(id);
-          if (status !== "authorized" && this.token)
-            void this.request(`mcp-services/${id}/status`, this.token, {
-              status,
-              desktopVersion: this.options.device.desktopVersion,
-              configVersion: entry.version,
-              platformConfigId: config.platformConfigId,
-            }).catch((error) => {
-              void this.handleMcpFailure(error, epoch, id);
-            });
         },
       });
       const current = this.state.bootstrap?.mcpServices.find((item) => item.id === id);
@@ -456,36 +447,31 @@ export class EnterpriseSession {
         await connection.close();
         return this.state;
       }
-      this.stdio.set(id, {
-        version: entry.version,
-        executionConfigRevision: entry.executionConfigRevision,
-        attempt,
-        connection,
-      });
+      this.stdio.set(id, { ...attempt, attempt, connection });
       this.publish({
         mcpConnections: { ...this.state.mcpConnections, [id]: { status: "authorized" } },
       });
     } catch (error) {
+      if (epoch !== this.epoch || this.connecting.get(id) !== attempt) return this.state;
       conflict = error instanceof RequestFailure && error.status === 409;
+      if (error instanceof RequestFailure && error.status === 503) this.schedule(true);
       if (error instanceof RequestFailure && error.status === 404) void this.refreshBootstrap();
-      if (epoch === this.epoch && this.connecting.get(id) === attempt) {
-        if (error instanceof RequestFailure && error.status === 401) {
-          this.cancel();
-          await this.enqueue(() => this.invalidate());
-        } else {
-          this.publish({
-            mcpConnections: {
-              ...this.state.mcpConnections,
-              [id]: {
-                status: "failed",
-                message:
-                  error instanceof RequestFailure
-                    ? (error.errorCode ?? "MCP_AUTHORIZATION_FAILED")
-                    : "本机授权、依赖或信任检查未通过，请检查运行环境后重试。",
-              },
+      if (error instanceof RequestFailure && error.status === 401) {
+        this.cancel();
+        await this.enqueue(() => this.invalidate());
+      } else {
+        this.publish({
+          mcpConnections: {
+            ...this.state.mcpConnections,
+            [id]: {
+              status: "failed",
+              message:
+                error instanceof RequestFailure
+                  ? (error.errorCode ?? "MCP_AUTHORIZATION_FAILED")
+                  : "本机连接失败，请检查企业授权和程序包后重试。",
             },
-          });
-        }
+          },
+        });
       }
     } finally {
       if (this.connecting.get(id) === attempt) this.connecting.delete(id);
@@ -493,14 +479,16 @@ export class EnterpriseSession {
     if (conflict && epoch === this.epoch) await this.recoverMcp(id, epoch);
     return this.state;
   }
-  async disconnectMcp(id: string): Promise<EnterpriseAuthState> {
+  async disconnectMcp(id: string, manual = true): Promise<EnterpriseAuthState> {
+    if (manual) this.paused.add(id);
     this.connecting.delete(id);
     const running = this.stdio.get(id);
     this.stdio.delete(id);
-    await running?.connection.close();
-    return this.publish({
+    this.publish({
       mcpConnections: { ...this.state.mcpConnections, [id]: { status: "disconnected" } },
     });
+    await running?.connection.close();
+    return this.state;
   }
   releaseMcpClient(clientId: string): void {
     for (const running of this.stdio.values())
@@ -522,7 +510,7 @@ export class EnterpriseSession {
     if (!entry) throw new Error("Enterprise MCP is not authorized");
     if (entry.connectionType === "stdio") {
       const connection = this.stdio.get(entry.id)?.connection;
-      if (!connection) throw new Error("Enterprise MCP requires local trust");
+      if (!connection) throw new Error("Enterprise MCP is not connected");
       return connection.request(
         input.body ?? "",
         input.signal,

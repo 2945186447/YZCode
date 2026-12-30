@@ -68,7 +68,7 @@ function resolveCreditsPurchaseReason(
   if (purchase.maxPurchaseNum <= 0) return "limit";
   if (!purchase.purchasable) return "purchaseIneligible";
   if (!purchase.hasProducts) return "purchaseNoProducts";
-  if (!["V1", "V2", "V3"].includes(purchase.subscriptionVersion ?? "")) {
+  if (purchase.subscriptionVersion !== "V3") {
     return "purchaseUnsupportedVersion";
   }
   return null;

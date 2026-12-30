@@ -1,6 +1,7 @@
 /* eslint-disable max-lines -- 权限频道注册、拖拽浮窗与前台应用返回等待共享同一 main 进程会话状态 */
 import { execFile } from "node:child_process";
 import { join } from "node:path";
+import { resolveDesktopIconPath } from "../../scripts/desktop-product-identity.mjs";
 import { promisify } from "node:util";
 import { app, BrowserWindow, ipcMain, nativeImage, screen } from "electron";
 import { PlatformChannels, type CuaPermissionKind, type Locale } from "@zcode/shared";
@@ -30,15 +31,13 @@ const CUA_DRAG_ICON_SIZE = 64;
  *
  * 不能用 `nativeImage.createFromNamedImage("NSApplicationIcon")`：那取的是**当前宿主 app** 的
  * 图标，dev 下宿主是 Electron.app，于是拖拽时显示 Electron 默认图标。
- * 改为显式读随包的 YZCode 图标（electron-builder 已把 build/icon.png 打进 resources/icon.png）。
+ * 改为与主窗口共用图标路径。
  */
 let cachedZCodeIcon: Electron.NativeImage | null = null;
 
 function resolveZCodeIcon(): Electron.NativeImage {
   if (cachedZCodeIcon && !cachedZCodeIcon.isEmpty()) return cachedZCodeIcon;
-  const iconPath = app.isPackaged
-    ? join(process.resourcesPath, "icon.png")
-    : join(import.meta.dirname, "..", "..", "build", "icon.png");
+  const iconPath = resolveDesktopIconPath(app.isPackaged);
   const image = nativeImage.createFromPath(iconPath);
   cachedZCodeIcon = image.isEmpty()
     ? nativeImage.createFromDataURL(CUA_HELPER_DRAG_ICON_DATA_URL)

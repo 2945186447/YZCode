@@ -3,6 +3,17 @@
 Hooks 保持独立的设置入口，不并入插件页。页面复用 Plugins、MCPs、Skills、Commands 的
 Scope、搜索、分组标题、列表容器和空状态信息架构。
 
+## 加载与回归验收
+
+- Scope 的路径、identity、authority、服务或 RPC 就绪状态变化时初始化列表；`hooks`、
+  `loading`、`error` 等加载结果只更新展示，不得再次触发初始化。
+- `hooksStore` 仍是列表及写操作的唯一状态所有者；页面按字段和稳定 action 订阅，
+  初始化 effect 不依赖整个 store 快照。
+- 打开“设置 → 钩子”、手动刷新、打开新建表单后取消，再切回钩子页，列表应可操作，
+  不出现 `Maximum update depth exceeded`。已加载的配置项及插件分组继续显示。
+- 自动回归复用 `conversation-session-hooks-lifecycle.test.ts` 的设置页验收：加载全部配置项，
+  刷新后检查列表内容，打开/取消新建，再从其他设置分区返回并检查列表。
+
 ## Scope 与来源
 
 - 顶部为 `<Scope> | Hooks {count}`，右侧为搜索框。

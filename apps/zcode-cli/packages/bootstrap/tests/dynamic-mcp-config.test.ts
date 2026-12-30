@@ -11,6 +11,122 @@ import { createAppMcpConfigurationSource } from "../src/app/dynamic-mcp-config.j
 import { resolveStartupPlugins } from "../src/app/startup-marks.js";
 import { resolveEffectiveMcpConfiguration } from "../src/mcp-config.js";
 import { resolveAppRuntimeConfig } from "../src/app/runtime-config.js";
+import type { EnterpriseModelSnapshot, EnterpriseModelReply } from "@zcode/shared/enterprise-auth";
+import type { McpConfigurationSnapshot, McpConfigurationSource } from "@zcode/contracts";
+
+it("chat loads enterprise MCP without explicit UI servers and follows authorization changes", async () => {
+  const root = await mkdtemp(join(tmpdir(), "mcp-enterprise-source-"));
+  const httpId = "11111111-1111-4111-8111-111111111111";
+  const stdioId = "22222222-2222-4222-8222-222222222222";
+  const snapshot: EnterpriseModelSnapshot = {
+    employeeId: "employee",
+    models: [],
+    state: { status: "ready", generation: 1, configRevision: 1, errorCode: null },
+    resourcesReady: true,
+    availableMcpServiceIds: [httpId],
+    resources: {
+      mcpServices: [
+        { id: httpId, name: "Finance", enabled: true, connectionType: "http", version: 1 },
+        { id: stdioId, name: "Local", enabled: true, connectionType: "stdio", version: 1 },
+      ],
+    } as EnterpriseModelSnapshot["resources"],
+  };
+  let reply: EnterpriseModelReply = { kind: "snapshot", snapshot };
+  const port = vi.fn(async () => reply);
+  let base: McpConfigurationSnapshot = {
+    enabled: true,
+    servers: { personal: { type: "stdio", command: "personal" } },
+  };
+  const baseListeners = new Set<() => void>();
+  const baseSource: McpConfigurationSource = {
+    getSnapshot: () => base,
+    subscribe(listener) {
+      baseListeners.add(listener);
+      return () => {
+        baseListeners.delete(listener);
+      };
+    },
+    close: vi.fn(),
+  };
+  let source: McpConfigurationSource | undefined;
+  let second: McpConfigurationSource | undefined;
+  vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+  try {
+    const createSource = () =>
+      createAppMcpConfigurationSource({
+        options: {
+          skipUserConfig: true,
+          enterpriseModelPort: port,
+          mcpConfigSourceRegistry: { acquire: async () => baseSource, close() {} },
+        },
+        configResult: { sources: {} } as ConfigResult,
+        runtimeFeatures: {},
+        pluginOutcome: { plugins: [] } as unknown as PluginLoadOutcome,
+        builtInMcpServers: {},
+        cliStorageRoot: root,
+        workingDirectory: root,
+        logger: { warn: vi.fn(), debug: vi.fn() } as unknown as Logger,
+      });
+    source = await createSource();
+    expect(port).toHaveBeenCalledTimes(1);
+    expect(port).toHaveBeenCalledWith({ operation: "snapshot" });
+    second = await createSource();
+    expect(port).toHaveBeenCalledTimes(2);
+    const httpName = `enterprise:${httpId}:Finance`;
+    const stdioName = `enterprise:${stdioId}:Local`;
+    expect(source.getSnapshot().servers[httpName]).toMatchObject({ type: "http" });
+    expect(source.getSnapshot().servers[stdioName]).toBeUndefined();
+    expect(source.getSnapshot().servers.personal).toBeDefined();
+    const changed = vi.fn();
+    source.subscribe(changed);
+    await vi.advanceTimersByTimeAsync(29_999);
+    expect(port).toHaveBeenCalledTimes(2);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(port).toHaveBeenCalledTimes(3);
+    expect(changed).not.toHaveBeenCalled();
+
+    snapshot.availableMcpServiceIds = [httpId, stdioId];
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(source.getSnapshot().servers[stdioName]).toBeDefined();
+    expect(changed).toHaveBeenCalledTimes(1);
+    expect(second.getSnapshot().servers[stdioName]).toBeDefined();
+    expect(port).toHaveBeenCalledTimes(4);
+    second.close();
+    base = { ...base, servers: { next: { type: "stdio", command: "next" } } };
+    baseListeners.forEach((listener) => listener());
+    expect(source.getSnapshot().servers.next).toBeDefined();
+    expect(source.getSnapshot().servers[httpName]).toBeDefined();
+
+    snapshot.resourcesReady = false;
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(Object.keys(source.getSnapshot().servers)).toEqual(["next"]);
+    snapshot.resourcesReady = true;
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(source.getSnapshot().servers[httpName]).toBeDefined();
+    port.mockRejectedValueOnce(new Error("unavailable"));
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(Object.keys(source.getSnapshot().servers)).toEqual(["next"]);
+
+    const delayed = Promise.withResolvers<EnterpriseModelReply>();
+    port.mockReturnValueOnce(delayed.promise);
+    await vi.advanceTimersByTimeAsync(30_000);
+    const reads = port.mock.calls.length;
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(port).toHaveBeenCalledTimes(reads);
+    const beforeClose = changed.mock.calls.length;
+    source.close();
+    delayed.resolve(reply);
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(port).toHaveBeenCalledTimes(reads);
+    expect(changed).toHaveBeenCalledTimes(beforeClose);
+    expect(baseSource.close).toHaveBeenCalledTimes(2);
+  } finally {
+    second?.close();
+    source?.close();
+    vi.useRealTimers();
+    await rm(root, { recursive: true, force: true });
+  }
+});
 
 it("workspace snapshots reload disk configuration while explicit maps and children stay scoped", async () => {
   const root = await mkdtemp(join(tmpdir(), "mcp-app-source-"));

@@ -1,7 +1,6 @@
 /* eslint-disable max-lines -- 强制升级提示窗口包含内联 HTML/CSS 和状态脚本，启动前不能依赖 renderer 包 */
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
-import { type Locale } from "@zcode/shared";
+import { resolveDesktopIconPath } from "../../scripts/desktop-product-identity.mjs";
+import { ZCODE_APP_NAME, type Locale } from "@zcode/shared";
 import type { ForceUpdateDialogText, ForceUpdateGuardLogger } from "./forceUpdateGuard.js";
 import type { ForceAutoUpdateState } from "./autoUpdater.js";
 
@@ -28,28 +27,18 @@ function escapeHtml(value: string): string {
     .replaceAll("'", "&#39;");
 }
 
-function readForceUpdatePromptIcon(): string | null {
-  try {
-    const iconPath = resolve(process.cwd(), "build/icon.png");
-    const icon = readFileSync(iconPath).toString("base64");
-    return `data:image/png;base64,${icon}`;
-  } catch {
-    return null;
-  }
-}
-
 function buildForceUpdatePromptMessages(locale: Locale) {
   if (locale === "zh-CN") {
     return {
       checkingTitle: "正在检查更新",
-      checkingMessage: "请保持此窗口打开，YZCode 正在查找可用更新。",
+      checkingMessage: `请保持此窗口打开，${ZCODE_APP_NAME} 正在查找可用更新。`,
       downloadingTitle: "正在下载更新",
       downloadingVersionTitle: "正在下载更新 v{version}",
       downloadingMessage: "下载完成后会自动安装，请勿关闭应用。",
       readyTitle: "更新已下载",
-      readyMessage: "YZCode 正在准备重启并安装更新。",
+      readyMessage: `${ZCODE_APP_NAME} 正在准备重启并安装更新。`,
       installingTitle: "正在安装更新",
-      installingMessage: "YZCode 即将重启完成安装。",
+      installingMessage: `${ZCODE_APP_NAME} 即将重启完成安装。`,
       errorTitle: "自动升级失败",
       errorMessage: "你可以重试自动升级，或改用手动升级。",
       devSkippedTitle: "调试环境无法自动升级",
@@ -67,14 +56,14 @@ function buildForceUpdatePromptMessages(locale: Locale) {
 
   return {
     checkingTitle: "Checking for updates",
-    checkingMessage: "Keep this window open while YZCode checks for updates.",
+    checkingMessage: `Keep this window open while ${ZCODE_APP_NAME} checks for updates.`,
     downloadingTitle: "Downloading update",
     downloadingVersionTitle: "Downloading update v{version}",
-    downloadingMessage: "YZCode will install the update automatically after download.",
+    downloadingMessage: `${ZCODE_APP_NAME} will install the update automatically after download.`,
     readyTitle: "Update downloaded",
-    readyMessage: "YZCode is preparing to restart and install the update.",
+    readyMessage: `${ZCODE_APP_NAME} is preparing to restart and install the update.`,
     installingTitle: "Installing update",
-    installingMessage: "YZCode will restart to finish installing the update.",
+    installingMessage: `${ZCODE_APP_NAME} will restart to finish installing the update.`,
     errorTitle: "Auto update failed",
     errorMessage: "You can retry auto update or use manual update.",
     devSkippedTitle: "Auto update unavailable in development",
@@ -90,8 +79,7 @@ function buildForceUpdatePromptMessages(locale: Locale) {
   };
 }
 
-function renderForceUpdatePromptHtml(text: ForceUpdateDialogText, locale: Locale): string {
-  const icon = readForceUpdatePromptIcon();
+function renderForceUpdatePromptHtml(text: ForceUpdateDialogText, locale: Locale, icon: string): string {
   const messages = buildForceUpdatePromptMessages(locale);
   const detailLines = text.detail
     .split("\n")
@@ -303,8 +291,8 @@ function renderForceUpdatePromptHtml(text: ForceUpdateDialogText, locale: Locale
     <main class="panel" role="dialog" aria-modal="true" aria-labelledby="title">
       <header class="titlebar">
         <div class="brand">
-          <div class="brand-icon">${icon ? `<img src="${icon}" alt="" />` : "Z"}</div>
-          <div class="brand-title">YZCode</div>
+          <div class="brand-icon">${icon ? `<img src="${icon}" alt="" />` : escapeHtml(Array.from(ZCODE_APP_NAME)[0] ?? "")}</div>
+          <div class="brand-title">${escapeHtml(ZCODE_APP_NAME)}</div>
         </div>
         <button class="close" type="button" data-action="quit" aria-label="${escapeHtml(text.quitButton)}">×</button>
       </header>
@@ -488,7 +476,8 @@ export async function showForceUpdatePrompt(
   logger: ForceUpdateGuardLogger,
   options: ShowForceUpdatePromptOptions = {},
 ): Promise<ForceUpdatePromptAction> {
-  const { BrowserWindow, nativeTheme } = await import("electron");
+  const { app, BrowserWindow, nativeImage, nativeTheme } = await import("electron");
+  const icon = nativeImage.createFromPath(resolveDesktopIconPath(app.isPackaged));
   const parentWindow = BrowserWindow.getFocusedWindow() ?? BrowserWindow.getAllWindows()[0] ?? undefined;
   return new Promise<ForceUpdatePromptAction>((resolvePrompt) => {
     let resolved = false;
@@ -517,6 +506,7 @@ export async function showForceUpdatePrompt(
       skipTaskbar: false,
       paintWhenInitiallyHidden: true,
       title: text.title,
+      icon,
       backgroundColor: nativeTheme.shouldUseDarkColors ? "#2b2b2b" : "#f8f8f8",
       webPreferences: {
         nodeIntegration: false,
@@ -629,6 +619,7 @@ export async function showForceUpdatePrompt(
       showPromptWindow("did-fail-load");
     });
     fallbackTimer = setTimeout(() => showPromptWindow("timeout"), 1000);
-    win.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(renderForceUpdatePromptHtml(text, locale))}`);
+    const html = renderForceUpdatePromptHtml(text, locale, icon.isEmpty() ? "" : icon.toDataURL());
+    win.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(html)}`);
   });
 }

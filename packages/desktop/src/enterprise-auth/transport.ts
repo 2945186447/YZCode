@@ -19,9 +19,14 @@ export class EnterpriseApiTransport {
     private readonly options: {
       baseUrl: string;
       desktopVersion: string;
+      timeoutMs?: number;
       fetch?: typeof fetch;
     },
   ) {}
+
+  private timeoutSignal(): AbortSignal {
+    return AbortSignal.timeout(this.options.timeoutMs ?? 10_000);
+  }
 
   cancel(): void {
     for (const controller of this.requests) controller.abort();
@@ -38,7 +43,7 @@ export class EnterpriseApiTransport {
             redirect: "error",
             cache: "no-store",
             headers: { Authorization: `Bearer ${token}` },
-            signal: AbortSignal.timeout(10_000),
+            signal: this.timeoutSignal(),
           },
         );
         await response.body?.cancel();
@@ -66,7 +71,7 @@ export class EnterpriseApiTransport {
             ...(token ? { Authorization: `Bearer ${token}` } : {}),
           },
           ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-          signal: AbortSignal.any([controller.signal, AbortSignal.timeout(10_000)]),
+          signal: AbortSignal.any([controller.signal, this.timeoutSignal()]),
         },
       );
       if (!response.ok) {

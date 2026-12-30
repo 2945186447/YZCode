@@ -4,7 +4,6 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { createRequire } from "node:module";
 import { createInterface } from "node:readline";
-import { z } from "zod";
 import { providerProvisioningEnvelopeSchema } from "@zcode/shared";
 
 const KEYS = [
@@ -99,8 +98,6 @@ describe("OAuth provisioning runtime", () => {
     this.timeout(90_000);
     const envelope = await source.call("source", { syncId: "e2e-v3" });
     expect(envelope.schemaVersion).toBe(3);
-    const oldSchema = z.object({ schemaVersion: z.union([z.literal(1), z.literal(2)]) });
-    expect(oldSchema.safeParse(envelope).success).toBe(false);
     expect(providerProvisioningEnvelopeSchema.safeParse(envelope).success).toBe(true);
     const applied = await target.call("apply", { envelope });
     expect(applied.status).toBe("applied");
@@ -157,37 +154,25 @@ describe("OAuth provisioning runtime", () => {
       zcodejwttoken: "e2e-concurrent-primary",
     });
   });
-  it("旧 v2 不继承目标关联和 revision，手工 Key 保留", async function () {
-    this.timeout(90_000);
-    const sourceEnvelope = await source.call("source", { syncId: "e2e-legacy" });
-    const credentials = [
-      { scope: "oauth-session", key: "oauth:active_provider", value: "bigmodel" },
-      { scope: "oauth-session", key: "oauth:bigmodel:access_token", value: "e2e-legacy-business" },
-      {
-        scope: "oauth-session",
-        key: "oauth:bigmodel:user_info",
-        value: JSON.stringify({ id: "e2e-legacy", username: "legacy" }),
-      },
-      { scope: "oauth-session", key: "zcodejwttoken", value: "e2e-legacy-primary" },
-    ];
-    const result = await target.call("apply", {
-      envelope: { ...sourceEnvelope, schemaVersion: 2, credentials },
-    });
-    expect(result.status).toBe("applied");
-    const saved = await target.call("read", { keys: [...KEYS, "manual:e2e:key"] });
-    expect(saved["oauth:linked_bigmodel"]).toBeNull();
-    expect(saved["oauth:zai_cn:access_token"]).toBeNull();
-    expect(saved["oauth:session_revision"]).toBeTruthy();
-    expect(saved["oauth:session_revision"]).not.toBe("e2e-concurrent-revision");
-    expect(saved["manual:e2e:key"]).toBe("e2e-manual");
-  });
-  it("拒绝旧版本夹带新字段和重复字段，保持目标零写入", async function () {
+  it("拒绝旧版本、非 OAuth 凭据和重复字段，保持目标零写入", async function () {
     this.timeout(90_000);
     const envelope = await source.call("source", { syncId: "e2e-invalid" });
     const before = await target.call("read", { keys: KEYS });
+    for (const schemaVersion of [1, 2]) {
+      await expect(
+        target.call("apply", { envelope: { ...envelope, schemaVersion, credentials: [] } }),
+      ).rejects.toThrow("schemaVersion");
+    }
     await expect(
-      target.call("apply", { envelope: { ...envelope, schemaVersion: 2 } }),
-    ).rejects.toThrow("不允许同步");
+      target.call("apply", {
+        envelope: {
+          ...envelope,
+          credentials: [
+            { scope: "account-provider", key: "account-provider:test:api-key", value: "test" },
+          ],
+        },
+      }),
+    ).rejects.toThrow("scope");
     await expect(
       target.call("apply", {
         envelope: {

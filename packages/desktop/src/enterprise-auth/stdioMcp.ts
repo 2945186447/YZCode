@@ -1,17 +1,69 @@
-import { execFile } from "node:child_process";
 import { mkdtemp, rm } from "node:fs/promises";
 import { join } from "node:path";
-import { promisify } from "node:util";
 import { randomUUID } from "node:crypto";
-import { satisfies, valid, coerce } from "semver";
 import { JSONRPCMessageSchema } from "@modelcontextprotocol/core";
 import type { z } from "zod";
-import { type EnterpriseStdioAuthorization } from "@zcode/shared/enterprise-auth";
+import type {
+  EnterpriseAuthState,
+  EnterpriseStdioAuthorization,
+} from "@zcode/shared/enterprise-auth";
 import { EnterpriseStdioTransport, MCP_MAX_BYTES } from "./stdioTransport.js";
+import { ENTERPRISE_MCP_REQUEST_TIMEOUT_MS } from "./contract.js";
+import { extractMcpArtifact, type McpArtifactCache } from "./mcpArtifacts.js";
 
-const execute = promisify(execFile);
 type JSONRPCMessage = z.infer<typeof JSONRPCMessageSchema>;
 type Authorization = EnterpriseStdioAuthorization;
+export type RunningStdio = {
+  version: number;
+  executionConfigRevision: number;
+  attempt: object;
+  connection: Awaited<ReturnType<typeof startEnterpriseStdio>>;
+};
+export type StdioAttempt = Pick<RunningStdio, "version" | "executionConfigRevision">;
+
+/** 只有在线目录可触发连接。撤权和换版同时淘汰运行中与授权中的旧连接。 */
+export function reconcileStdioDirectory(
+  previous: EnterpriseAuthState,
+  state: EnterpriseAuthState,
+  running: Map<string, RunningStdio>,
+  connecting: Map<string, StdioAttempt>,
+  paused: ReadonlySet<string>,
+): string[] {
+  const directory = new Map<string, StdioAttempt>();
+  if (state.status === "ready") {
+    for (const entry of state.bootstrap?.mcpServices ?? []) {
+      if (entry.enabled && entry.connectionType === "stdio") directory.set(entry.id, entry);
+    }
+  }
+  const statuses = { ...state.mcpConnections };
+  for (const id of Object.keys(statuses)) {
+    if (!directory.has(id)) delete statuses[id];
+  }
+  for (const [id, attempt] of [...running, ...connecting]) {
+    const current = directory.get(id);
+    if (
+      current?.version === attempt.version &&
+      current.executionConfigRevision === attempt.executionConfigRevision
+    )
+      continue;
+    const active = running.get(id);
+    running.delete(id);
+    connecting.delete(id);
+    delete statuses[id];
+    if (active) void active.connection.close().catch(() => {});
+  }
+  for (const id of paused) {
+    if (directory.has(id)) statuses[id] = { status: "disconnected" };
+  }
+  state.mcpConnections = statuses;
+  // 模型凭据同步和 404 刷新可能重复发布同一目录，不能递归发起连接。
+  if (
+    previous.status === "ready" &&
+    previous.bootstrap?.configRevision === state.bootstrap?.configRevision
+  )
+    return [];
+  return [...directory.keys()].filter((id) => !running.has(id) && !connecting.has(id));
+}
 type Session = {
   clientId: string;
   transport: EnterpriseStdioTransport;
@@ -28,27 +80,14 @@ type Pending = {
 function validateAuthorization(value: Authorization): void {
   const strings = [
     value.mcpId,
-    value.platformConfigId,
-    value.platform,
-    value.arch,
     value.trustFingerprint,
     value.authorizationToken,
     value.authorizationMetadataKey,
-    value.connection.command,
-    ...value.connection.args,
-    ...Object.entries(value.connection.env).flatMap(([key, item]) => [key, item]),
-    ...value.connection.runtimeRequirements.flatMap((item) => [
-      item.executable,
-      ...(item.minimumVersion ? [item.minimumVersion] : []),
-    ]),
   ];
   if (
     strings.some(
       (item) => typeof item !== "string" || item.length > 16384 || item.includes("\0"),
     ) ||
-    value.connection.args.length > 256 ||
-    Object.keys(value.connection.env).length > 128 ||
-    Object.keys(value.connection.env).some((key) => !key || key.includes("=")) ||
     !Number.isFinite(Date.parse(value.expiresAt)) ||
     Date.parse(value.expiresAt) <= Date.now() + 60_000
   )
@@ -60,43 +99,49 @@ function validateAuthorization(value: Authorization): void {
   )
     throw new Error("MCP execution policy is not supported");
 }
-/** Main 内的短期授权边界；员工 Token 与 stdio 短 JWT 都不离开 Main。 */
+export function assertStdioTarget(
+  state: EnterpriseAuthState,
+  id: string,
+  version: number,
+  result: Authorization,
+) {
+  const current = state.bootstrap?.mcpServices.find((item) => item.id === id);
+  if (
+    state.status !== "ready" ||
+    result.mcpId !== id ||
+    result.version !== version ||
+    current?.version !== version ||
+    current.connectionType !== "stdio" ||
+    current.executionConfigRevision !== result.executionConfigRevision
+  )
+    throw new Error("MCP authorization changed");
+}
+/** 员工 Token 留在 Main，子进程只通过请求元数据接收该 MCP 的短期 JWT。 */
 export async function startEnterpriseStdio(options: {
   authorization: Authorization;
+  packages: McpArtifactCache;
   root: string;
   authorize(): Promise<Authorization>;
-  trust(config: { command: string; args: string[]; fingerprint: string }): Promise<boolean>;
   status(status: "authorized" | "connected" | "failed" | "disconnected"): void;
 }) {
   let authorization = options.authorization;
   validateAuthorization(authorization);
-  for (const dependency of authorization.connection.runtimeRequirements) {
-    if (!["node", "python", "python3"].includes(dependency.executable))
-      throw new Error("MCP runtime dependency unsupported");
-    const result = await execute(dependency.executable, ["--version"], {
-      timeout: 5000,
-      maxBuffer: 8192,
-      windowsHide: true,
-      shell: false,
-    });
-    const version = coerce(result.stdout || result.stderr)?.version;
+  async function renew() {
+    const next = await options.authorize();
+    validateAuthorization(next);
     if (
-      dependency.minimumVersion &&
-      (!version ||
-        !valid(dependency.minimumVersion) ||
-        !satisfies(version, `>=${dependency.minimumVersion}`))
+      next.trustFingerprint !== authorization.trustFingerprint ||
+      next.executionConfigRevision !== authorization.executionConfigRevision ||
+      next.mcpId !== authorization.mcpId ||
+      next.version !== authorization.version ||
+      JSON.stringify(next.artifact) !== JSON.stringify(authorization.artifact)
     )
-      throw new Error("MCP runtime dependency unavailable");
+      throw new Error("MCP authorization changed");
+    return next;
   }
-  if (
-    !(await options.trust({
-      command: authorization.connection.command,
-      args: [...authorization.connection.args],
-      fingerprint: authorization.trustFingerprint,
-    }))
-  )
-    throw new Error("MCP trust declined");
-  validateAuthorization(authorization);
+  const { packages } = options;
+  await packages.get(authorization);
+  authorization = await renew();
   let closed = false;
   let sequence = 0;
   let creating = 0;
@@ -108,7 +153,6 @@ export async function startEnterpriseStdio(options: {
   const creationFlights = new Set<Promise<string>>();
   let renewal: ReturnType<typeof setTimeout> | undefined;
   let expiry: ReturnType<typeof setTimeout> | undefined;
-  let heartbeat: ReturnType<typeof setInterval> | undefined;
   function closeSession(id: string): Promise<void> {
     const closing = closingSessions.get(id);
     if (closing) return closing;
@@ -139,7 +183,6 @@ export async function startEnterpriseStdio(options: {
     lifecycle++;
     clearTimeout(renewal);
     clearTimeout(expiry);
-    clearInterval(heartbeat);
     for (const request of pending.values()) {
       clearTimeout(request.timer);
       request.cleanup();
@@ -149,7 +192,7 @@ export async function startEnterpriseStdio(options: {
     options.status(failed ? "failed" : "disconnected");
     closePromise = (async () => {
       const cleanup = [...sessions.keys()].map(closeSession);
-      await Promise.allSettled([...creationFlights]);
+      await Promise.allSettled(creationFlights);
       const results = await Promise.allSettled([...cleanup, ...closingSessions.values()]);
       if (results.some((result) => result.status === "rejected")) {
         options.status("failed");
@@ -171,8 +214,15 @@ export async function startEnterpriseStdio(options: {
       directory = await mkdtemp(join(options.root, "enterprise-mcp-"));
       if (closed || generation !== lifecycle || signal.aborted)
         throw new Error("MCP authorization revoked");
+      const bytes = await packages.get(authorization);
+      const entryPath = await extractMcpArtifact(bytes, directory, authorization.artifact, signal);
+      const current = await renew();
+      if (closed || generation !== lifecycle || signal.aborted)
+        throw new Error("MCP authorization revoked");
+      authorization = current;
+      schedule();
       sessionId = randomUUID();
-      const transport = new EnterpriseStdioTransport(authorization.connection, directory);
+      const transport = new EnterpriseStdioTransport(entryPath, directory);
       const session = { clientId, transport, directory, initialized: false };
       sessions.set(sessionId, session);
       transport.onerror = () => {
@@ -235,25 +285,9 @@ export async function startEnterpriseStdio(options: {
     expiry = setTimeout(fail, Math.max(0, Date.parse(authorization.expiresAt) - Date.now()));
     renewal = setTimeout(
       () => {
-        void options
-          .authorize()
+        void renew()
           .then((next) => {
             if (closed || generation !== lifecycle) return;
-            validateAuthorization(next);
-            if (
-              next.trustFingerprint !== authorization.trustFingerprint ||
-              next.platformConfigId !== authorization.platformConfigId ||
-              next.executionConfigRevision !== authorization.executionConfigRevision ||
-              next.mcpId !== authorization.mcpId ||
-              next.platform !== authorization.platform ||
-              next.arch !== authorization.arch ||
-              next.version !== authorization.version ||
-              JSON.stringify(next.connection) !== JSON.stringify(authorization.connection) ||
-              Date.parse(next.expiresAt) <= Date.now() + 60_000
-            ) {
-              fail();
-              return;
-            }
             authorization = next;
             schedule();
           })
@@ -265,10 +299,6 @@ export async function startEnterpriseStdio(options: {
     expiry.unref?.();
   }
   schedule();
-  heartbeat = setInterval(() => {
-    if ([...sessions.values()].some((session) => session.initialized)) options.status("connected");
-  }, 30_000);
-  heartbeat.unref?.();
   return {
     close,
     releaseClient: async (clientId: string) => {
@@ -365,7 +395,7 @@ export async function startEnterpriseStdio(options: {
           sessionId,
           resolve,
           reject,
-          timer: setTimeout(cancel, 300_000),
+          timer: setTimeout(cancel, ENTERPRISE_MCP_REQUEST_TIMEOUT_MS),
           cleanup: () => signal.removeEventListener("abort", cancel),
         });
         signal.addEventListener("abort", cancel, { once: true });

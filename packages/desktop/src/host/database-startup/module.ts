@@ -7,6 +7,7 @@ export const hostDatabaseStartupModule = {
   requires: ["project-storage", "shared", "desktop"],
   provides: ["host-database-startup"],
   publicEntrypoints: [
+    "../startupDiskSampler.ts",
     "contract.ts",
     "tasksStorageWorker.ts",
     "hostDatabaseStartup.ts",

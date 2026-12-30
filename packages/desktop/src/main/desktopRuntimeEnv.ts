@@ -26,6 +26,7 @@ import {
   type ZCodeRuntimeEnv,
 } from "@zcode/shared";
 import { resolvePlatformKeyForPackagedApp } from "../../scripts/target-platform.mjs";
+import { desktopApp } from "../../scripts/desktop-product-identity.mjs";
 import {
   getAppConfigDir,
   getDataBaseDir,
@@ -60,7 +61,7 @@ function isTruthyRuntimeEnvOverride(name: string): boolean {
 // 触发 Electron 单实例锁后只激活已有窗口，Chromedriver 无法接管测试进程。
 // 这里允许测试显式隔离运行时身份，正常桌面/远控路径保持原来的默认值。
 export const runtimeApplicationName =
-  readRuntimeEnvOverride("ZCODE_DESKTOP_APPLICATION_NAME") ?? "YZCode";
+  readRuntimeEnvOverride("ZCODE_DESKTOP_APPLICATION_NAME") ?? desktopApp.productName;
 // Electron 的 app.getPath("home") 不一定跟随测试进程里的 HOME 覆盖。
 // e2e 默认工作区依赖 home 路径，因此提供显式覆盖，避免测试写到开发者真实 ~/YZCodeProject。
 export const runtimeHomePath = readRuntimeEnvOverride("ZCODE_DESKTOP_HOME_DIR");
@@ -199,6 +200,23 @@ export function loadHostProcessEnvFromLocalFiles(): Record<string, string> {
     Object.assign(merged, parsed);
   }
 
+  // 构建配置由 tsup 固定到 Main。工具子进程不能误用开发文件中的应用身份和企业地址。
+  for (const key of [
+    "APP_NAME",
+    "APP_ID",
+    "APP_VERSION",
+    "APP_AUTHOR",
+    "APP_DESCRIPTION",
+    "APP_ICON",
+    "APP_INSTALLER_ICON",
+    "APP_DIST_DIR",
+    "ENTERPRISE_API_BASE_URL",
+    "ENTERPRISE_API_TIMEOUT_MS",
+    "ENTERPRISE_SYNC_INTERVAL_MS",
+    "ENTERPRISE_SYNC_RETRY_MS",
+  ]) {
+    delete merged[key];
+  }
   return applySelectedZCodeEnvLinks(merged);
 }
 
@@ -522,6 +540,25 @@ export function resolveDynamicWorkflowModeHostEnv(options: {
   return {};
 }
 
+// 本机电脑控制只从受信的开发依赖或安装资源定位，禁止工作区、PATH 和外部环境替换。
+function resolveOpenComputerUsePath(packaged: boolean): string | undefined {
+  if (process.platform !== "win32" && process.platform !== "darwin") return undefined;
+  const workspace = packaged ? null : resolveWorkspaceRootForEnvFiles();
+  if (!packaged && !workspace) return undefined;
+  const root = workspace
+    ? join(workspace, "node_modules", "open-computer-use", "dist")
+    : join(process.resourcesPath, "tools", "open-computer-use");
+  const entry =
+    process.platform === "darwin"
+      ? join(root, "Open Computer Use.app", "Contents", "MacOS", "OpenComputerUse")
+      : join(
+          root,
+          ...(workspace ? ["windows", process.arch === "arm64" ? "arm64" : "amd64"] : []),
+          "open-computer-use.exe",
+        );
+  return existsSync(entry) ? entry : undefined;
+}
+
 export function buildHostProcessEnv(hostProcessLocalEnv: Record<string, string>) {
   const glmBinaryPath = resolveBundledGlmBinaryPath();
   const larkCliBinaryPath = resolveBundledLarkCliBinaryPath();
@@ -541,6 +578,7 @@ export function buildHostProcessEnv(hostProcessLocalEnv: Record<string, string>)
     ...readDefinedProcessEnv(),
   };
   const packagedDesktop = isElectronAppPackaged();
+  const openComputerUse = resolveOpenComputerUsePath(packagedDesktop);
   const bundledCuaHelperAppPath =
     process.platform !== "darwin"
       ? undefined
@@ -592,9 +630,11 @@ export function buildHostProcessEnv(hostProcessLocalEnv: Record<string, string>)
   // 三层里有两层不写这个键，空对象无法覆盖 inheritedEnv，所以先无条件删掉继承值再按决策 spread 回去。
   // 少了这一行，production 包和 dev 的非法取值都会原样穿透到 Host。
   delete inheritedEnv[ZCODE_DYNAMIC_WORKFLOW_MODE_ENV];
+  delete inheritedEnv.ZCODE_OPEN_COMPUTER_USE;
 
   return {
     ...inheritedEnv,
+    ...(openComputerUse ? { ZCODE_OPEN_COMPUTER_USE: openComputerUse } : {}),
     // OTLP 凭据只定向传到 host；host 初始化 services 时会立即捕获并从 process.env 清除，
     // 后续只在启动 Agent 时短暂注入，不会进入 Bash/MCP/tool env。
     ...agentTelemetryEnv,

@@ -49,6 +49,18 @@ function getDefines(configName: string): Record<string, string> {
 }
 
 describe("desktop tsup chunk isolation", () => {
+  it("企业连接配置只注入 Main", () => {
+    const key = "__ZCODE_ENTERPRISE_CONFIG__";
+    expect(JSON.parse(getDefines("main")[key])).toMatchObject({
+      baseUrl: expect.stringMatching(/^https?:\/\//),
+      timeoutMs: expect.any(Number),
+      pollMs: expect.any(Number),
+      retryMs: expect.any(Number),
+    });
+    expect(getDefines("host")).not.toHaveProperty(key);
+    expect(getDefines("scheduler")).not.toHaveProperty(key);
+  });
+
   it("阻止同名旧 JavaScript 覆盖 TypeScript，同时保留独立 JS 模块", () => {
     const root = mkdtempSync(join(tmpdir(), "yzcode-source-shadow-"));
     try {

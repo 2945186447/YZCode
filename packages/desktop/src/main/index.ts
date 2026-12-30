@@ -113,6 +113,7 @@ import {
   getAutoUpdaterState,
   hydratePendingPostUpdateReleaseNotes,
   initAutoUpdater,
+  isDevAutoUpdateEnabled,
   onAutoUpdaterStateChanged,
   refreshAutoUpdaterReleaseChannel,
   resolveUpdateFeedSourceFromStartupConfig,
@@ -161,7 +162,10 @@ import {
   guardWindowNavigation,
 } from "./desktopWindowChrome.js";
 import { buildWindowsTitleBarOverlayColors } from "./desktopWindowButtonPosition.js";
-import { resolveWindowsAppUserModelIdForFlavor } from "../../scripts/desktop-product-identity.mjs";
+import {
+  resolveDesktopIconPath,
+  resolveWindowsAppUserModelIdForFlavor,
+} from "../../scripts/desktop-product-identity.mjs";
 import type { DesktopWindowSize } from "./desktopWindowSize.js";
 import { maybeWarnArchitectureMismatch } from "./desktopArchitectureGuard.js";
 import { maybeBlockStartupForForceUpdate } from "./forceUpdateGuard.js";
@@ -242,7 +246,7 @@ import {
 } from "./resourceManagerWindow.js";
 import { createDesktopHelpConfigReader } from "./desktopHelpConfig.js";
 import { registerPlatformIpcHandlers } from "./desktopMainIpcPlatform.js";
-import { registerEnterpriseAuth } from "../enterprise-auth/index.js";
+import { getEnterpriseApiOrigin, registerEnterpriseAuth } from "../enterprise-auth/index.js";
 import { createExecutableFileOpenConfirmer } from "@desktop/main/file-open-apps/index.js";
 import { registerAppControlNavigationIpc } from "#src/app-control-navigation/main.js";
 
@@ -370,14 +374,7 @@ process.on("unhandledRejection", (reason) => {
   logger.error("unhandledRejection:", reason);
 });
 
-const iconPath =
-  process.platform === "win32"
-    ? app.isPackaged
-      ? join(process.resourcesPath, "icon_windows.png")
-      : join(import.meta.dirname, "../../build/icon_windows.png")
-    : app.isPackaged
-      ? join(process.resourcesPath, "icon.png")
-      : join(import.meta.dirname, "../../build/icon.png");
+const iconPath = resolveDesktopIconPath(app.isPackaged);
 const linuxDesktopIntegrationIconPath =
   process.platform === "linux"
     ? app.isPackaged
@@ -962,6 +959,7 @@ let updateStatusWindow: BrowserWindow | null = null;
 const closingUpdateStatusWindows = new WeakSet<BrowserWindow>();
 const UPDATE_STATUS_WINDOW_WIDTH = 512;
 const UPDATE_STATUS_WINDOW_COMPACT_HEIGHT = 205;
+const UPDATE_STATUS_WINDOW_NOTES_HEIGHT = 310;
 const UPDATE_STATUS_WINDOW_PROGRESS_HEIGHT = 224;
 const UPDATE_STATUS_WINDOW_READY_HEIGHT = UPDATE_STATUS_WINDOW_PROGRESS_HEIGHT - 54;
 const UPDATE_STATUS_WINDOW_TRAFFIC_LIGHT_POSITION = { x: 10, y: 10 } as const;
@@ -1947,6 +1945,9 @@ function syncUpdateStatusWindowChrome(win: BrowserWindow) {
 }
 
 function resolveUpdateStatusWindowHeight(state: UpdateStatePayload) {
+  if (state.kind === "update-available" && state.releaseNotes?.markdown.trim()) {
+    return UPDATE_STATUS_WINDOW_NOTES_HEIGHT;
+  }
   if (state.kind === "download-progress") {
     return UPDATE_STATUS_WINDOW_PROGRESS_HEIGHT;
   }
@@ -2023,7 +2024,7 @@ function openUpdateStatusWindow() {
           minWidth: UPDATE_STATUS_WINDOW_WIDTH,
           minHeight: UPDATE_STATUS_WINDOW_READY_HEIGHT,
           maxWidth: UPDATE_STATUS_WINDOW_WIDTH,
-          maxHeight: UPDATE_STATUS_WINDOW_PROGRESS_HEIGHT,
+          maxHeight: UPDATE_STATUS_WINDOW_NOTES_HEIGHT,
         }),
     resizable: false,
     minimizable: true,
@@ -2600,11 +2601,13 @@ app.whenReady().then(async () => {
   logWindowsBundledRuntimeIntegrityDiagnostic();
 
   // 启动自动更新检查（后台执行，不阻塞主界面）
-  // Preview 身份无论连接哪个后端都不自动更新：stable feed 上只分发正式 YZCode 安装包，
-  // 不向 Preview 渠道提供更新。构建期未启用自动更新时同样不更新
-  // （见 docs/desktop/build-time-optional-capabilities.md）。
+  // 正式包仅使用构建期开关和固定企业地址。未打包时允许显式开启更新联调。
+  const enterpriseUpdateOrigin = getEnterpriseApiOrigin();
+  const updatesEnabled =
+    ZCODE_PRODUCT_FLAVOR === "production" &&
+    (app.isPackaged ? ZCODE_AUTO_UPDATE_ENABLED : isDevAutoUpdateEnabled());
   void initAutoUpdater({
-    enabled: ZCODE_PRODUCT_FLAVOR === "production" && ZCODE_AUTO_UPDATE_ENABLED,
+    enabled: updatesEnabled,
     onInstallVerificationFailed: () => openUpdateStatusWindow(),
     onBeforeQuitAndInstall: async () => {
       // 更新安装不弹第二个退出框。若迁移先获准，保留已下载更新，等用户稍后重试。
@@ -2622,9 +2625,8 @@ app.whenReady().then(async () => {
     },
     settingService: mainSettingService,
     locale: currentApplicationLocale,
-    deviceMid,
-    resolveEndpointOrigin: resolveCurrentZCodeEndpointOrigin,
-    resolveZcodeJwtToken: () => autoUpdateCredentialService.load("zcodejwttoken"),
+    // 更新恢复通道可在登录前使用，不能把旧账号令牌和设备标识发给企业或开发清单。
+    enterpriseOrigin: enterpriseUpdateOrigin,
     updateFeedSource: resolveUpdateFeedSourceFromStartupConfig({
       argv: process.argv,
       env: process.env,
@@ -2925,20 +2927,14 @@ app.whenReady().then(async () => {
   });
   registerDesktopNetworkTelemetry(logger);
 
-  // 本地未打包 dev 构建（app.isPackaged === false）必须跳过远端强制升级 gate。
-  // 原因：force-update gate 只看 ZCODE_ENV === "production"，但 dev 构建（如 dev:desktop:cua
-  // 连真实后端测 computer use）虽指向 production 后端，版本号却滞后于线上 release（feature
-  // 分支不 bump 版本），会被 release minimalVersion 误判为"需强制升级"而启动秒退。force-update
-  // 是面向打包发布客户端的安全门，对未打包 dev 运行时无意义。打包版 app.isPackaged === true，
-  // gate 照常生效，对真实用户零影响。
+  // 开发运行时可检查和下载更新，只有正式安装的应用会执行启动强更。
   const skipForceUpdateForLocalDevRuntime = !app.isPackaged;
   const forceUpdateGuardResult =
-    ZCODE_PRODUCT_FLAVOR === "production" && !skipForceUpdateForLocalDevRuntime
+    updatesEnabled && !skipForceUpdateForLocalDevRuntime
       ? await maybeBlockStartupForForceUpdate({
-          resolveZcodeJwtToken: () => autoUpdateCredentialService.load("zcodejwttoken"),
           locale: currentApplicationLocale,
           logger,
-          endpointOrigin: await resolveCurrentZCodeEndpointOrigin(),
+          endpointOrigin: enterpriseUpdateOrigin,
           onBlocked: () => {
             forceUpdateMainWindowCreationBlocked = true;
           },
@@ -2955,6 +2951,9 @@ app.whenReady().then(async () => {
 
   logger.info("[startup] 创建主窗口");
   await primaryWindowCoordinator.ensurePrimaryWindow("app-ready");
+  if (!app.isPackaged && updatesEnabled && process.env.ZCODE_UPDATE_DEMO === "1") {
+    openUpdateStatusWindow();
+  }
 
   const primaryWindow = getApplicationWindowsExcludingCuaIndicator()[0];
   if (primaryWindow) {

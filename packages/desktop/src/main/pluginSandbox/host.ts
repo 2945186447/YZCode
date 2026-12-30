@@ -1,4 +1,4 @@
-import { resolveLocaleFromLanguageTag, toZhOrEnLocale, type Locale } from "@zcode/shared";
+import { ZCODE_APP_NAME, resolveLocaleFromLanguageTag, toZhOrEnLocale, type Locale } from "@zcode/shared";
 import { PlatformChannels } from "@zcode/shared";
 import type { PluginSandboxHandle, PluginSandboxRegisterInput } from "@zcode/shared/mcp-apps";
 import {
@@ -164,7 +164,7 @@ export function installPluginSandboxHost(input: {
     registry,
     async prompt({ record, permissions: pending }) {
       const text = formatPluginSandboxPermissionDialogText(
-        { serverName: record.serverName ?? "YZCode Gen UI", permissions: pending },
+        { serverName: record.serverName ?? `${ZCODE_APP_NAME} Gen UI`, permissions: pending },
         resolveLocale(),
       );
       const owner = electronWebContents.fromId(record.ownerWebContentsId);

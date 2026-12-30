@@ -10,7 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import type { EnterpriseAuthPort, EnterpriseAuthState } from "@zcode/shared/enterprise-auth";
-import { DesktopCommandIds } from "@zcode/shared";
+import { ZCODE_APP_NAME, DesktopCommandIds } from "@zcode/shared";
 import { usePlatform } from "@/hooks/usePlatform.js";
 import { useZCodeStore } from "@/store/StoreProvider.js";
 import { DesktopOverlayWindowControls } from "@/DesktopOverlayWindowControls.js";
@@ -203,7 +203,7 @@ function ActiveEnterpriseGate({
         <main className="relative flex h-dvh flex-col bg-background text-foreground">
           <div className="absolute left-0 right-0 top-0 h-12 [app-region:drag] platform-windows-desktop:right-[134px] platform-linux-desktop:right-[134px]">
             <div className="flex h-full items-center gap-2.5 px-5 text-ui-sm text-foreground-subtle platform-macos-desktop:pl-24">
-              <span className="font-medium text-foreground">YZCode</span>
+              <span className="font-medium text-foreground">{ZCODE_APP_NAME}</span>
               <span aria-hidden="true" className="h-3 w-px bg-border" />
               <span>企业工作区</span>
             </div>
@@ -219,7 +219,7 @@ function ActiveEnterpriseGate({
                   <ZCodeStartupLogo animated={false} className="size-full" />
                 </div>
                 <h1 id="enterprise-login-title" className="text-ui-xl font-semibold tracking-tight">
-                  欢迎使用 YZCode
+                  欢迎使用 {ZCODE_APP_NAME}
                 </h1>
                 <p className="mt-2 text-ui-sm leading-relaxed text-foreground-subtle">
                   登录企业账号，继续你的工作。

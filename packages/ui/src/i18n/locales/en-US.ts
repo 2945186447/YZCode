@@ -948,8 +948,7 @@ const enUS: Record<string, string> = {
   "offPeak.chatCreated.queued": "Queued for idle-time compute",
   "offPeak.chatCreated.queuedAt": "#{position} in queue",
   "offPeak.chatCreated.open": "Go to idle-time tasks",
-  "settings.computerUse.disabledToast":
-    "Computer Use is disabled. Existing conversations require a YZCode restart to take effect.",
+  "settings.computerUse.disabledToast": "Computer Use is disabled.",
   "settings.modelProvider.connectionUnavailableNotice": "The current plan is unavailable.",
   "settings.modelProvider.switchConnection": "Switch to “{connection}”",
   "settings.modelProvider.connectionSuggestionStale":
@@ -8796,7 +8795,9 @@ const enUS: Record<string, string> = {
   "settings.computerUse.title": "Computer Use",
   "settings.computerUse.toggleLabel": "Enable Computer Use",
   "settings.computerUse.toggleDescription":
-    "Turning this on enables Computer Use — its MCP server and skills.",
+    "Use local Open Computer Use MCP to inspect windows, capture screenshots and control the mouse and keyboard. Screenshots may be sent to the selected model.",
+  "settings.computerUse.macDescription":
+    "Open Computer Use requires macOS 14 or later. Allow Accessibility and Screen Recording in System Settings → Privacy & Security. Screenshots may be sent to the selected model.",
   "settings.computerUse.composerEntry.label": "Show Computer Use button in the composer",
   "settings.computerUse.composerEntry.description": "When off, the composer button is hidden.",
   "settings.computerUse.composerEntry.requiresEnabled":

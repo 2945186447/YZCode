@@ -187,11 +187,6 @@ export async function startClientScenesMockServer(): Promise<ClientScenesMockSer
       return;
     }
 
-    if (request.method === "GET" && url.pathname === "/api/v2/releases/latest") {
-      writeJson(response, { config_version: "e2e-client-scenes-v1", version: "0.0.0" });
-      return;
-    }
-
     if (request.method === "GET" && url.pathname === "/api/v1/zcode-plan/billing/balance") {
       writeJson(response, { code: 0, data: { balances: [], plans: [] }, msg: "", success: true });
       return;

@@ -1,11 +1,11 @@
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
-import { request } from "node:http";
 import { createRequire } from "node:module";
 import { resolve } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { prepareDevElectronAppBundle } from "./devElectronAppBundle.mjs";
+import { probeHttpUrl, rendererUrl } from "./devRendererServer.mjs";
 import { ensureElectronRuntime } from "./ensure-electron-runtime.mjs";
 
 const root = resolve(import.meta.dirname, "..");
@@ -19,25 +19,6 @@ const buildReadyMarkers = [
 ];
 const waitLogIntervalMs = 3_000;
 const require = createRequire(import.meta.url);
-
-function probeHttpUrl(url) {
-  return new Promise((resolveProbe) => {
-    const req = request(url, { method: "HEAD", timeout: 1_000 }, (res) => {
-      res.resume();
-      resolveProbe({ ok: true });
-    });
-    req.on("timeout", () => {
-      req.destroy(new Error("timeout"));
-    });
-    req.on("error", (error) => {
-      resolveProbe({
-        ok: false,
-        reason: `${error.code ? `${error.code} ` : ""}${error.message}`,
-      });
-    });
-    req.end();
-  });
-}
 
 // Wait for both Vite dev server and main bundle to be ready
 async function waitForReady() {
@@ -67,31 +48,21 @@ async function waitForReady() {
     await sleep(300);
   }
 
-  // Wait for Vite dev server
-  // Vite 在不同本机 DNS/IPv6 配置下可能只监听 localhost/::1 或 127.0.0.1 其中之一。
-  // 这里轮询多个 loopback 地址，避免 dev 脚本和 Vite 实际监听地址不一致导致 Electron 永远不启动。
-  const viteUrls = ["http://localhost:5174", "http://127.0.0.1:5174", "http://[::1]:5174"];
   let lastViteWaitLogAt = 0;
   while (true) {
-    const failures = [];
-    for (const viteUrl of viteUrls) {
-      const result = await probeHttpUrl(viteUrl);
-      if (result.ok) {
-        return viteUrl;
-      }
-      failures.push(`${viteUrl}: ${result.reason}`);
-    }
+    const result = await probeHttpUrl(rendererUrl);
+    if (result.ok) return;
     const now = Date.now();
     if (now - lastViteWaitLogAt >= waitLogIntervalMs) {
-      console.log(`[dev] Waiting for Vite dev server... ${failures.join(" | ")}`);
+      console.log(`[dev] Waiting for Vite dev server at ${rendererUrl}... ${result.reason}`);
       lastViteWaitLogAt = now;
     }
     await sleep(300);
   }
 }
 
-const rendererUrl = await waitForReady();
-console.log("[dev] Starting Electron...");
+await waitForReady();
+console.log(`[dev] Starting Electron with ${rendererUrl}...`);
 
 const electronBinary = await ensureElectronRuntime();
 let electronCommand = electronBinary;
@@ -110,7 +81,7 @@ if (process.platform === "darwin" && existsSync(electronBinary)) {
     arch: process.arch,
   });
   electronCommand = devBundle.executablePath;
-  console.log(`[dev] Prepared macOS YZCode bundle: ${devBundle.appPath}`);
+  console.log(`[dev] Prepared macOS app bundle: ${devBundle.appPath}`);
 }
 
 const electron = spawn(electronCommand, ["."], {

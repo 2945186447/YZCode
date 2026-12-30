@@ -3,8 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>YZCode</title>
-    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <title>__YZCODE_APP_NAME__</title>
+    <link rel="icon" href="data:image/x-icon;base64,__YZCODE_APP_ICON__" sizes="any" />
     <style>
       html,
       body,
@@ -36,6 +36,14 @@
       body.zcode-startup-ready #loading {
         pointer-events: none;
         opacity: 0;
+      }
+
+      #loading button {
+        -webkit-app-region: no-drag;
+        padding: 10px 16px;
+        border-radius: 8px;
+        cursor: pointer;
+        font: 14px system-ui;
       }
 
       .startup-logo-shell {
@@ -108,16 +116,39 @@
   </head>
   <body>
     <div id="root"></div>
-    <div id="loading" class="[app-region:drag]" role="status" aria-busy="true" aria-label="Loading...">
+    <div
+      id="loading"
+      class="[app-region:drag]"
+      role="status"
+      aria-busy="true"
+      aria-label="Loading..."
+    >
       <div class="startup-logo-shell">
-        <svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120" fill="currentColor" aria-hidden="true" focusable="false" class="startup-logo"><g transform="translate(60 60) scale(0.78) translate(-60 -60)">
-    <path fill-rule="evenodd" clip-rule="evenodd" d="M116 9H63L61 11L59 15V17H101L102 18L100 22L98 24L96 29L94 31L92 36L87 43L85 48L83 50L81 55L76 62L75 65H104L105 66V76L104 77H56L55 76L57 72L59 70L61 65L63 63L64 60L66 58L68 53L70 51L72 46L77 39L79 34L81 32L82 28H52L50 30L48 35L46 37L45 40L42 44L40 43L35 33L31 28H1L4 35L6 37L8 42L10 44L11 47L13 49L15 54L17 56L19 61L21 63L22 66L24 68L26 72L22 80L17 87L15 92L13 94L11 99L9 101L8 104H51L56 97L55 96H23L22 95L35 72L33 68L31 66L30 63L28 61L26 56L24 54L22 49L20 47L18 42L16 40L15 38L16 36H27L30 40L31 43L33 45L35 50L37 52L39 57L42 61L44 56L46 54L48 49L50 47L52 42L54 40L56 36H68L69 37L67 39L65 44L63 46L61 51L59 53L57 58L52 65L50 70L48 72L46 77L44 79L41 85H113V58H90L89 56Z" />
-  </g></svg>
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="120"
+          height="120"
+          viewBox="0 0 120 120"
+          fill="currentColor"
+          aria-hidden="true"
+          focusable="false"
+          class="startup-logo"
+        >
+          <g transform="translate(60 60) scale(0.78) translate(-60 -60)">
+            <path
+              fill-rule="evenodd"
+              clip-rule="evenodd"
+              d="M116 9H63L61 11L59 15V17H101L102 18L100 22L98 24L96 29L94 31L92 36L87 43L85 48L83 50L81 55L76 62L75 65H104L105 66V76L104 77H56L55 76L57 72L59 70L61 65L63 63L64 60L66 58L68 53L70 51L72 46L77 39L79 34L81 32L82 28H52L50 30L48 35L46 37L45 40L42 44L40 43L35 33L31 28H1L4 35L6 37L8 42L10 44L11 47L13 49L15 54L17 56L19 61L21 63L22 66L24 68L26 72L22 80L17 87L15 92L13 94L11 99L9 101L8 104H51L56 97L55 96H23L22 95L35 72L33 68L31 66L30 63L28 61L26 56L24 54L22 49L20 47L18 42L16 40L15 38L16 36H27L30 40L31 43L33 45L35 50L37 52L39 57L42 61L44 56L46 54L48 49L50 47L52 42L54 40L56 36H68L69 37L67 39L65 44L63 46L61 51L59 53L57 58L52 65L50 70L48 72L46 77L44 79L41 85H113V58H90L89 56Z"
+            />
+          </g>
+        </svg>
       </div>
     </div>
-    <script type="module">
+    <!-- 启动保护直接随 HTML 执行，避免本地网络变化同时中断 Vite 的内联模块请求。 -->
+    <script>
       const startupLogoShell = document.querySelector(".startup-logo-shell");
       const startupLoading = document.getElementById("loading");
+      const startupRoot = document.getElementById("root");
       const isUpdateStatusWindow =
         new URLSearchParams(window.location.search).get("windowKind") === "update-status";
       const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -144,6 +175,50 @@
         tryFinishStartupAnimation();
       };
 
+      // Vite 的静态依赖被 ERR_NETWORK_CHANGED 中断时，HTML 仍会加载完毕，但 main.tsx 没有执行。
+      // 等模块图加载结束再判断，避免慢启动时刷新窗口。只在本地开发服务器上重试。
+      const localDevWindow =
+        location.protocol === "http:" &&
+        ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
+      if (localDevWindow && !isUpdateStatusWindow) {
+        document.addEventListener(
+          "DOMContentLoaded",
+          () => {
+            const retryKey = "yzcode:desktop:startup-retries";
+            const started = () =>
+              reactReady || window.__ZCODE_RENDERER_START__ || startupRoot.hasChildNodes();
+            try {
+              if (started()) {
+                sessionStorage.removeItem(retryKey);
+                return;
+              }
+              const attempts = Number(sessionStorage.getItem(retryKey));
+              if (attempts < 2) {
+                sessionStorage.setItem(retryKey, String(attempts + 1));
+                window.setTimeout(
+                  () => {
+                    if (!started()) location.reload();
+                  },
+                  1000 * (attempts + 1),
+                );
+                return;
+              }
+            } catch {
+              // 无法记录重试次数时只允许手动重试，避免无限刷新。
+            }
+            if (started()) return;
+            const retry = document.createElement("button");
+            retry.textContent = navigator.language.startsWith("zh")
+              ? `${document.title} 加载失败，点击重试`
+              : `${document.title} failed to load. Retry`;
+            retry.addEventListener("click", () => location.reload());
+            startupLoading.setAttribute("aria-busy", "false");
+            startupLoading.replaceChildren(retry);
+          },
+          { once: true },
+        );
+      }
+
       if (isUpdateStatusWindow) {
         // Bugfix: 更新状态窗口本身就是一个轻量弹窗，复用主入口 HTML 时不应再显示启动壳。
         // 否则透明独立窗口里的启动 logo 会短暂或持续盖在更新按钮上，看起来像弹窗 UI 异常。
@@ -162,7 +237,10 @@
       }
 
       if (!isUpdateStatusWindow) {
-        window.setTimeout(markReactReady, 3000);
+        // 开发入口未执行时保留启动壳，不能把空根节点当作首屏。
+        window.setTimeout(() => {
+          if (!localDevWindow || startupRoot.hasChildNodes()) markReactReady();
+        }, 3000);
       }
     </script>
     <script type="module" src="./src/main.tsx"></script>

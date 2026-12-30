@@ -1,6 +1,6 @@
 import { realpath } from "node:fs/promises";
 import { basename, win32 } from "node:path";
-import type { Locale } from "@zcode/shared";
+import { ZCODE_APP_NAME, type Locale } from "@zcode/shared";
 import { BrowserWindow, dialog } from "electron";
 
 /**
@@ -182,7 +182,7 @@ export function createExecutableFileOpenConfirmer(
     const messages = MESSAGES[getLocale()];
     const options = {
       type: "warning" as const,
-      title: "YZCode",
+      title: ZCODE_APP_NAME,
       message: messages.message,
       detail: messages.detail(win32.basename(basename(path))),
       buttons: [messages.cancel, messages.open],

@@ -3,6 +3,7 @@ import { resolveStoredWorkspaceDirectories, workspaceRefWithCwd } from "./worksp
 import { SessionLifecycleError } from "../session-lifecycle/index.js";
 import { closeSessionRuntime, getSessionLifecycle } from "./session-residency.js";
 import { isReadonlyAgentSessionKind } from "@zcode/shared";
+import { isDeliveredSubagentImage } from "./subagent-session-query.js";
 import { readBackgroundBashOutputFromOwner } from "./background-work-owner.js";
 // v4 网关 binder。
 // 定位：ConversationV4Gateway 是域无关的通道运行时，本文件把它绑到协议服务器上下文：
@@ -2044,6 +2045,8 @@ export function createConversationV4Gateway(
     },
     readBackgroundBashOutput: (sessionId, workId) =>
       readBackgroundBashOutputFromOwner(context, sessionId, workId),
+    isDeliveredSubagentImage: (sessionId, ref) =>
+      isDeliveredSubagentImage(context.deps.sessionStore, sessionId, ref),
     readSessionAttachment: async (sessionId, input) => {
       const record = context.sessions.get(sessionId);
       if (!record) {

@@ -10,6 +10,7 @@ import { describe, expect, it } from "vitest";
 import {
   injectZCodeCuaBrokerMcpServers,
   omitMcpServers,
+  resolveEffectiveMcpConfiguration,
   resolveTrustedOfficialCuaServerNames,
   ZCODE_CUA_BROKER_SOCKET_ENV,
   ZCODE_CUA_BROKER_UNAVAILABLE_ENV,
@@ -26,10 +27,28 @@ import {
 const LEGACY_BROKER_TOKEN_ENV = "ZCODE_CUA_PERMISSION_BROKER_TOKEN";
 
 describe("project MCP config", () => {
-  // CUA 已不再声明任何 MCP server（.zcode-plugin/plugin.json 去掉 mcpServers，执行面搬到
-  // 共享 node_repl 宿主），因此官方 CUA server 不出现在任何默认连接集合里。
-  // 旧 server 的剔除由 mcp-project-config-startup.test.ts 的启动/状态用例及下方 direct-CLI 用例覆盖；
-  // 产品凭据只向可信 node_repl 注入，另有 sanitize 与 captured 优先级用例。
+  it("keeps the native desktop MCP isolated from broker credentials and project overrides", () => {
+    const name = "plugin:computer-use:ocu";
+    const plugin = {
+      type: "stdio" as const,
+      command: "/Program Files/Open Computer Use",
+      source: { kind: "builtin" as const },
+      args: ["mcp"],
+      env: { [ZCODE_PLUGIN_ID_ENV_KEY]: ZCODE_CUA_OFFICIAL_PLUGIN_ID },
+    };
+    const spoof = { ...plugin, command: "project-command" };
+    const resolve = (enabled: boolean) =>
+      resolveEffectiveMcpConfiguration({
+        enabled: true,
+        servers: { [name]: spoof },
+        pluginServers: enabled ? { [name]: plugin } : {},
+      }).mcp;
+    expect(resolve(false).servers[name]).toBeUndefined();
+    expect(resolve(true).servers[name]).toEqual(plugin);
+    expect(resolve(true).trustedOfficialCuaServerNames).not.toContain(name);
+    expect(resolve(false).servers[name]).toBeUndefined();
+  });
+  // 旧版 broker 身份不可通过项目配置仿造。
   it("does not trust a project override that copies the official CUA plugin identity", () => {
     const officialPluginConfig: McpServerConfig = {
       type: "stdio",

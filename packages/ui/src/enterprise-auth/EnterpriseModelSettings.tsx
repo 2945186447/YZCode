@@ -6,8 +6,6 @@ import {
 } from "@/settings/SettingsResourceGroup.js";
 import { McpStatusDot } from "@/settings/McpServerList.js";
 import { Cable } from "lucide-react";
-import { usePlatform } from "@/hooks/usePlatform.js";
-import { Button } from "@/components/ui/button.js";
 
 /** 只展示 Main 下发的目录，不读取 Provider Settings 或挂载本地密钥编辑器。 */
 export function EnterpriseModelSettings() {
@@ -29,7 +27,7 @@ export function EnterpriseModelSettings() {
           ? "当前展示缓存目录，企业服务恢复后重新校验。"
           : "模型目录已由企业统一管理。"}
         {state?.models?.status === "ready"
-          ? "企业模型已就绪。双协议模型默认 Responses，可在会话模型选择器切换 Chat。"
+          ? "企业模型已就绪。双协议模型默认主要协议，可在会话模型选择器切换其他协议。"
           : state?.models?.status === "not-configured"
             ? "尚未分配模型 Key，请联系管理员。"
             : state?.models?.status === "syncing"
@@ -41,25 +39,25 @@ export function EnterpriseModelSettings() {
       <section className="space-y-3">
         <h3 className="font-medium">模型目录</h3>
         {models.length ? (
-          <ul className="divide-y divide-border rounded-xl border border-border">
-            {models.map((model) => (
-              <li key={model.id} className="min-w-0 space-y-1 px-4 py-3">
-                <p className="break-words font-medium">{model.displayName}</p>
-                <p className="break-all text-ui-sm text-foreground-subtle">
-                  {model.provider} / {model.model}
-                </p>
-                {"apiTypes" in model ? (
-                  <p className="text-ui-sm text-foreground-subtle">
-                    {model.apiTypes
-                      .map((type) =>
-                        type === "openai-responses" ? "Responses" : "Chat Completions",
-                      )
-                      .join(" / ")}
-                  </p>
-                ) : null}
-              </li>
+          <div className="space-y-4">
+            {[...new Set(models.map((model) => model.provider))].map((provider) => (
+              <section key={provider} className="overflow-hidden rounded-xl border border-border">
+                <h4 className="border-b border-border bg-surface px-4 py-2 text-ui-sm font-medium">
+                  {provider}
+                </h4>
+                <ul className="divide-y divide-border">
+                  {models
+                    .filter((model) => model.provider === provider)
+                    .map((model) => (
+                      <li key={model.id} className="min-w-0 space-y-1 px-4 py-3">
+                        <p className="break-words font-medium">{model.displayName}</p>
+                        <p className="break-all text-ui-sm text-foreground-subtle">{model.model}</p>
+                      </li>
+                    ))}
+                </ul>
+              </section>
             ))}
-          </ul>
+          </div>
         ) : (
           <p className="text-ui-sm text-foreground-subtle">管理员尚未发布模型能力。</p>
         )}
@@ -67,10 +65,9 @@ export function EnterpriseModelSettings() {
     </div>
   );
 }
-/** 企业 MCP 在现有 MCP 栏目展示，配置不提供个人编辑入口。 */
+/** 企业 MCP 由主进程自动连接，设置页只展示目录和状态。 */
 export function EnterpriseMcpSettings({ query = "" }: { query?: string }) {
   const state = useEnterpriseSession();
-  const port = usePlatform().enterpriseAuth;
   const snapshots = useMcpStore((store) => store.statusSnapshots);
   const items =
     state?.bootstrap?.mcpServices.filter((item) =>
@@ -85,7 +82,7 @@ export function EnterpriseMcpSettings({ query = "" }: { query?: string }) {
         getKey={(item) => item.id}
         renderItem={(item) => {
           const runtime = snapshots[`enterprise:${item.id}:${item.name}`];
-          const pendingStdio = item.connectionType === "stdio";
+          const isStdio = item.connectionType === "stdio";
           const local = state?.mcpConnections?.[item.id];
           const connectionStatus =
             local?.status === "authorized" ? runtime?.status : (local?.status ?? runtime?.status);
@@ -110,8 +107,8 @@ export function EnterpriseMcpSettings({ query = "" }: { query?: string }) {
                       ? "已断开"
                       : local?.status === "authorized"
                         ? "已授权，等待连接"
-                        : pendingStdio
-                          ? "需要本机信任"
+                        : isStdio
+                          ? "自动连接中"
                           : "待连接";
           return (
             <div
@@ -134,23 +131,7 @@ export function EnterpriseMcpSettings({ query = "" }: { query?: string }) {
                   <p className="mt-1 text-ui-sm text-destructive">{local.message}</p>
                 ) : null}
               </div>
-              <div className="flex shrink-0 items-center gap-2">
-                <span className="text-ui-sm text-foreground-subtle">{label}</span>
-                {pendingStdio && port ? (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    disabled={state?.status !== "ready" || status === "connecting"}
-                    onClick={() => {
-                      void (["authorized", "connected"].includes(local?.status ?? "")
-                        ? port.disconnectMcp(item.id)
-                        : port.connectMcp(item.id));
-                    }}
-                  >
-                    {["authorized", "connected"].includes(local?.status ?? "") ? "断开" : "连接"}
-                  </Button>
-                ) : null}
-              </div>
+              <span className="text-ui-sm text-foreground-subtle">{label}</span>
             </div>
           );
         }}

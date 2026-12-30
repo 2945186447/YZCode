@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { CircleXIcon, InfoIcon, SearchIcon } from "lucide-react";
 import { Input } from "@/components/ui/input.js";
 import { Button } from "@/components/ui/button.js";
@@ -32,6 +32,16 @@ const HIGHSPEED_BUBBLES = Array.from({ length: 32 }, (_, index) => ({
   duration: (8 + (index % 5)) / 10,
   delay: -index * 0.137,
 }));
+
+function sliderPosition(event: PointerEvent<HTMLInputElement>, count: number) {
+  const { left, width } = event.currentTarget.getBoundingClientRect();
+  // 首尾圆点距边缘各半个滑块。指针移出轨道后仍按边界值预览和提交。
+  const travel = Math.max(1, width - 28);
+  const offset = event.clientX - left - 14;
+  const ratio = Math.min(1, Math.max(0, offset / travel));
+  const index = Math.round(ratio * (count - 1));
+  return { ratio, index, nearStop: Math.abs(offset - (travel * index) / (count - 1)) <= 10 };
+}
 
 export interface ComposerModelOptions {
   providerMenu?: {
@@ -139,6 +149,33 @@ export function ComposerModelMenu({
     menuGroups[0];
   const [search, setSearch] = useState({ groupKey: group?.key, query: "" });
   if (search.groupKey !== group?.key) setSearch({ groupKey: group?.key, query: "" });
+  const [sliderPreview, setSliderPreview] = useState<{
+    value: string;
+    submitted: boolean;
+  } | null>(null);
+  // 保存失败时原档位不会变化。只有手势中和等待回执时才显示预览，
+  // 同步拒绝（没有进入 pending）与异步失败都立即回到 Composer 的确认值。
+  const pending = Boolean(options.providerMenu?.pending);
+  const sliderPreviewValue = sliderPreview?.submitted && !pending ? null : sliderPreview?.value;
+  if (sliderPreview?.submitted && !pending) setSliderPreview(null);
+  const sliderRef = useRef<HTMLDivElement>(null);
+  const dragPointer = useRef<number | null>(null);
+  const stopDragging = () => {
+    dragPointer.current = null;
+    sliderRef.current?.removeAttribute("data-dragging");
+    sliderRef.current?.style.removeProperty("--drag-ratio");
+  };
+  const cancelDrag = (event: PointerEvent<HTMLInputElement>) => {
+    if (dragPointer.current !== event.pointerId) return;
+    stopDragging();
+    setSliderPreview(null);
+  };
+  const levelsKey = JSON.stringify(options.levels.map((level) => level.value));
+  useEffect(() => {
+    // 外部档位变化（含别处切换）后清理暂存预览，防止旧模型临时值串入新目录。
+    stopDragging();
+    setSliderPreview(null);
+  }, [group?.key, normalizedValue, options.value, levelsKey]);
   const query = search.groupKey === group?.key ? search.query : "";
   const filteredItems =
     group?.items.filter((item) => item.name.toLowerCase().includes(query.trim().toLowerCase())) ??
@@ -150,7 +187,11 @@ export function ComposerModelMenu({
   const highspeed = isGlmHighspeedModel(modelName);
   const currentGroupSelected = group?.key === selected?.key && Boolean(selected);
   const currentIndex = options.levels.findIndex((level) => level.value === options.value);
-  const { label } = getComposerThoughtDisplay(options);
+  const previewIndex = options.levels.findIndex((level) => level.value === sliderPreviewValue);
+  const displayIndex = previewIndex >= 0 ? previewIndex : currentIndex;
+  const displayValue = options.levels[displayIndex]?.value ?? options.value;
+  const displayOptions = { ...options, value: displayValue };
+  const { label } = getComposerThoughtDisplay(displayOptions);
   // 档位为空或浏览其他分组时没有当前档位：标题、无障碍文字显示占位文案，不画滑块。
   // 旧版显示「—」且滑块停在首格，看起来像已选第一档。
   const thoughtSelected = currentGroupSelected && label !== undefined;
@@ -158,18 +199,36 @@ export function ComposerModelMenu({
   const catalogPending = groups.length === 0 && Boolean(normalizedValue);
   const showEffort = options.levels.length > 0 || catalogPending;
   const [hoveredStop, setHoveredStop] = useState<string | null>(null);
-  const sliderDisabled =
-    Boolean(options.providerMenu?.pending) || !currentGroupSelected || options.levels.length < 2;
+  const sliderDisabled = pending || !currentGroupSelected || options.levels.length < 2;
   const sliderProgress =
-    options.levels.length > 1 && currentIndex >= 0 && currentGroupSelected
-      ? (currentIndex / (options.levels.length - 1)) * 100
+    options.levels.length > 1 && displayIndex >= 0 && currentGroupSelected
+      ? (displayIndex / (options.levels.length - 1)) * 100
       : 0;
   const sliderFilled =
-    currentGroupSelected && currentIndex >= 0 && !isNoThoughtLevel(options.levels[currentIndex]!);
-  const selectSliderValue = (index: number) => {
+    currentGroupSelected && displayIndex >= 0 && !isNoThoughtLevel(options.levels[displayIndex]!);
+  const sliderOffset = `(100% - 28px) * ${sliderProgress / 100}`;
+  const fillWidth = sliderFilled ? `calc(14px + ${sliderOffset})` : "0px";
+  const previewSliderValueAt = (index: number) => {
     const level = options.levels[index];
-    if (!sliderDisabled && level && level.value !== options.value)
+    if (!sliderDisabled && level && level.value !== displayValue)
+      setSliderPreview({ value: level.value, submitted: false });
+  };
+  const previewDrag = (event: PointerEvent<HTMLInputElement>) => {
+    const { ratio, index } = sliderPosition(event, options.levels.length);
+    // 原生 step=1 会逐格跳动。只让视觉层逐像素跟手，跨档时才更新 React 文案和读屏值。
+    sliderRef.current?.style.setProperty("--drag-ratio", String(ratio));
+    previewSliderValueAt(index);
+  };
+  const commitSliderValue = (index: number) => {
+    const level = options.levels[index];
+    if (!sliderDisabled && level && level.value !== options.value) {
+      // 提交到 owner 后继续显示该档，直到 owner 回传权威值或外部模型变化。
+      // ACK 在途时菜单可保持打开；提前清预览会让受控 range 闪回旧位置。
+      setSliderPreview({ value: level.value, submitted: true });
       options.onValueChange(level.value);
+    } else {
+      setSliderPreview(null);
+    }
   };
   return (
     <>
@@ -294,16 +353,13 @@ export function ComposerModelMenu({
                   shortcut={options.effortShortcutLabel}
                 />
                 <div
+                  ref={sliderRef}
                   className="composer-thought-slider relative h-8 w-full rounded-full"
                   data-disabled={sliderDisabled}
                 >
                   <div
                     // 模型或档位目录变化时只重置视觉层，避免跨模型补间，同时保留 input 焦点。
-                    key={JSON.stringify([
-                      normalizedValue,
-                      group?.key,
-                      options.levels.map((level) => level.value),
-                    ])}
+                    key={JSON.stringify([normalizedValue, group?.key, levelsKey])}
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0"
                   >
@@ -316,16 +372,12 @@ export function ComposerModelMenu({
                       <div className="absolute inset-0 rounded-full border border-foreground/10" />
                       <div
                         className="composer-thought-slider-fill absolute inset-y-0 left-0 overflow-hidden rounded-full"
-                        data-max={sliderFilled && currentIndex === options.levels.length - 1}
+                        data-max={sliderFilled && displayIndex === options.levels.length - 1}
                         data-highspeed={highspeed && currentGroupSelected}
-                        style={{
-                          width: sliderFilled
-                            ? `calc(14px + (100% - 28px) * ${sliderProgress / 100})`
-                            : 0,
-                        }}
+                        style={{ width: `var(--drag-fill, ${fillWidth})` }}
                       >
                         {sliderFilled &&
-                        currentIndex === options.levels.length - 1 &&
+                        displayIndex === options.levels.length - 1 &&
                         !sliderDisabled ? (
                           <div
                             data-testid="composer-thought-bubbles"
@@ -358,7 +410,7 @@ export function ComposerModelMenu({
                         <span
                           key={level.value}
                           data-composer-thought-stop
-                          data-filled={sliderFilled && index <= currentIndex}
+                          data-filled={sliderFilled && index <= displayIndex}
                           data-hovered={
                             !sliderDisabled && hoveredStop === `${normalizedValue}:${level.value}`
                           }
@@ -369,7 +421,7 @@ export function ComposerModelMenu({
                     {thoughtSelected ? (
                       <div
                         className="composer-thought-slider-thumb absolute top-0.5 size-7 rounded-full shadow-sm"
-                        style={{ left: `calc((100% - 28px) * ${sliderProgress / 100})` }}
+                        style={{ left: `var(--drag-offset, calc(${sliderOffset}))` }}
                       />
                     ) : null}
                   </div>
@@ -378,36 +430,39 @@ export function ComposerModelMenu({
                     min={0}
                     max={Math.max(0, options.levels.length - 1)}
                     step={1}
-                    value={Math.max(0, currentIndex)}
+                    value={Math.max(0, displayIndex)}
                     // 目录在调档后会短暂重读；原生 disabled 会移走焦点，后续方向键落到菜单。
                     // 用 aria-disabled 保留焦点，等待期间通过事件与提交入口阻止交互。
                     aria-disabled={sliderDisabled}
                     aria-label={options.effortLabel}
                     aria-valuetext={effortValue}
                     data-testid="composer-thought-slider"
-                    data-levels={JSON.stringify(options.levels.map((level) => level.value))}
+                    data-levels={levelsKey}
                     className="composer-thought-range absolute inset-0 m-0 h-8 w-full cursor-pointer appearance-none bg-transparent outline-none aria-disabled:cursor-default"
                     onPointerDown={(event) => {
                       // 拦截冒泡会让 Radix 的内部点击标记残留，导致第一次外部点击无法关闭菜单。
-                      if (sliderDisabled) event.preventDefault();
+                      if (!event.isPrimary || event.button !== 0) return;
+                      event.preventDefault();
+                      if (sliderDisabled || dragPointer.current !== null) return;
+                      event.currentTarget.focus({ preventScroll: true });
+                      event.currentTarget.setPointerCapture(event.pointerId);
+                      dragPointer.current = event.pointerId;
+                      sliderRef.current?.setAttribute("data-dragging", "true");
+                      setHoveredStop(null);
+                      previewDrag(event);
                     }}
+                    onPointerCancel={cancelDrag}
+                    onLostPointerCapture={cancelDrag}
                     onPointerLeave={() => setHoveredStop(null)}
                     onPointerMove={(event) => {
-                      // 原生 range 覆盖圆点，用坐标反馈悬停，避免圆点截获拖拽事件。
-                      const rect = event.currentTarget.getBoundingClientRect();
-                      const trackWidth = rect.width - 28;
-                      const index = Math.round(
-                        ((event.clientX - rect.left - 14) / trackWidth) *
-                          (options.levels.length - 1),
-                      );
+                      if (dragPointer.current !== null) {
+                        if (dragPointer.current === event.pointerId) previewDrag(event);
+                        return;
+                      }
+                      const { index, nearStop } = sliderPosition(event, options.levels.length);
                       const level = options.levels[index];
-                      const center =
-                        rect.left + 14 + (trackWidth * index) / (options.levels.length - 1);
                       setHoveredStop(
-                        !sliderDisabled &&
-                          event.pointerType !== "touch" &&
-                          level &&
-                          Math.abs(event.clientX - center) <= 10
+                        !sliderDisabled && event.pointerType !== "touch" && level && nearStop
                           ? `${normalizedValue}:${level.value}`
                           : null,
                       );
@@ -431,12 +486,18 @@ export function ComposerModelMenu({
                           "PageDown",
                         ].includes(event.key)
                       )
-                        selectSliderValue(Number(event.currentTarget.value));
+                        commitSliderValue(Number(event.currentTarget.value));
                     }}
                     onPointerUp={(event) => {
-                      selectSliderValue(Number(event.currentTarget.value));
+                      if (dragPointer.current !== event.pointerId) return;
+                      const { index } = sliderPosition(event, options.levels.length);
+                      stopDragging();
+                      commitSliderValue(index);
                     }}
-                    onChange={(event) => selectSliderValue(Number(event.currentTarget.value))}
+                    onChange={(event) => {
+                      if (dragPointer.current === null)
+                        previewSliderValueAt(Number(event.currentTarget.value));
+                    }}
                   />
                 </div>
               </div>

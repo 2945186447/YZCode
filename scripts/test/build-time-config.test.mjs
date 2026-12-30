@@ -4,7 +4,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test } from "node:test";
 
-import { createBuildTimeConfigDefines, resolveBuildTimeConfig } from "../build-time-config.mjs";
+import {
+  createBuildTimeConfigDefines,
+  resolveBuildTimeConfig,
+  resolveDesktopAppConfig,
+  resolveDesktopMainBuildConfig,
+} from "../build-time-config.mjs";
 
 const dir = await mkdtemp(join(tmpdir(), "zcode-build-time-config-"));
 after(() => rm(dir, { recursive: true, force: true }));
@@ -14,6 +19,130 @@ async function writeDefaults(name, content) {
   await writeFile(path, typeof content === "string" ? content : JSON.stringify(content));
   return path;
 }
+
+test("桌面打包读取共享应用配置，隔离开发覆盖，并保留 CI 输出目录", async () => {
+  const root = await mkdtemp(join(dir, "app-"));
+  await writeFile(
+    join(root, ".env.app"),
+    [
+      "APP_NAME=Demo Desktop",
+      "APP_ID=dev.example.demo",
+      "APP_VERSION=7.2.1",
+      "APP_AUTHOR=Example",
+      "APP_DESCRIPTION=Example Desktop",
+      "APP_ICON=build/demo.ico",
+      "APP_INSTALLER_ICON=build/setup.ico",
+      "APP_DIST_DIR=release",
+      "UNRELATED=value",
+    ].join("\n"),
+  );
+  await writeFile(join(root, ".env.development.local"), "APP_NAME=Local");
+  await writeFile(join(root, ".env.production.local"), "APP_VERSION=7.2.2");
+  const load = (env = {}, production = false) => resolveDesktopAppConfig({ root, env, production });
+  assert.equal((await load()).APP_NAME, "Local");
+  const app = await load({ APP_AUTHOR: "CI" }, true);
+  assert.deepEqual(app, {
+    APP_NAME: "Demo Desktop",
+    APP_ID: "dev.example.demo",
+    APP_VERSION: "7.2.2",
+    APP_AUTHOR: "CI",
+    APP_DESCRIPTION: "Example Desktop",
+    APP_ICON: "build/demo.ico",
+    APP_INSTALLER_ICON: "build/setup.ico",
+    APP_DIST_DIR: "release",
+  });
+  assert.equal((await load({ ZCODE_DESKTOP_DIST_DIR: "ci" })).APP_DIST_DIR, "ci");
+  assert.equal((await load({ APP_VERSION: "" })).APP_VERSION, "");
+  for (const [key, value] of Object.entries({
+    APP_NAME: "../other",
+    APP_ID: "bad id",
+    APP_VERSION: "1.2",
+    APP_ICON: "icon.txt",
+    APP_INSTALLER_ICON: "folder/*",
+    APP_DIST_DIR: ".",
+  })) {
+    await assert.rejects(load({ [key]: value }), new RegExp(key));
+  }
+});
+
+test("企业构建隔离开发与生产文件，模式本地文件和进程变量优先", async () => {
+  const root = await mkdtemp(join(dir, "desktop-"));
+  const load = (env = {}) => resolveDesktopMainBuildConfig({ root, env });
+  await writeFile(
+    join(root, ".env.development"),
+    [
+      'ENTERPRISE_API_BASE_URL="http://localhost:8000/" # dev',
+      "ENTERPRISE_API_TIMEOUT_MS=10000",
+      "ENTERPRISE_SYNC_INTERVAL_MS=300000",
+      "ENTERPRISE_SYNC_RETRY_MS=30000",
+      "UNRELATED=value",
+    ].join("\n"),
+  );
+  const production = { NODE_ENV: "production" };
+  const dev = await load({ ZCODE_ENV: "production" });
+  assert.deepEqual(dev.enterprise, {
+    baseUrl: "http://localhost:8000",
+    timeoutMs: 10000,
+    pollMs: 300000,
+    retryMs: 30000,
+  });
+  await writeFile(join(root, ".env.local"), "ENTERPRISE_API_BASE_URL=http://localhost:8001");
+  assert.equal((await load()).enterprise.baseUrl, "http://localhost:8001");
+  await writeFile(
+    join(root, ".env.development.local"),
+    "ENTERPRISE_API_BASE_URL=http://localhost:8002",
+  );
+  assert.equal((await load()).enterprise.baseUrl, "http://localhost:8002");
+  await writeFile(
+    join(root, ".env.production"),
+    "ENTERPRISE_API_BASE_URL=\nENTERPRISE_SYNC_RETRY_MS=20000",
+  );
+  await assert.rejects(load(production), /ENTERPRISE_API_BASE_URL/);
+  await writeFile(join(root, ".env"), "ENTERPRISE_API_BASE_URL=https://common.example");
+  assert.equal((await load(production)).enterprise.baseUrl, "https://common.example");
+  await writeFile(
+    join(root, ".env.production.local"),
+    "ENTERPRISE_API_BASE_URL=https://local.example",
+  );
+  assert.equal((await load(production)).enterprise.baseUrl, "https://local.example");
+  const ci = await load({
+    ...production,
+    ENTERPRISE_API_BASE_URL: "https://ci.example",
+    ENTERPRISE_API_TIMEOUT_MS: "5000",
+  });
+  assert.equal(ci.enterprise.baseUrl, "https://ci.example");
+  assert.equal(ci.enterprise.timeoutMs, 5000);
+  assert.equal(ci.enterprise.retryMs, 20000);
+  assert.equal(ci.enterprise.pollMs, undefined);
+});
+
+test("企业配置拒绝含凭据、路径或参数的地址和无效的计时器值", async () => {
+  const root = await mkdtemp(join(dir, "invalid-"));
+  const load = (env) => resolveDesktopMainBuildConfig({ root, env });
+  for (const baseUrl of [
+    "",
+    "bad",
+    "file:///tmp",
+    "https://user@host",
+    "https://host/api",
+    "https://host?q",
+    "https://host/#hash",
+  ]) {
+    await assert.rejects(load({ ENTERPRISE_API_BASE_URL: baseUrl }), /ENTERPRISE_API_BASE_URL/);
+  }
+  for (const key of [
+    "ENTERPRISE_API_TIMEOUT_MS",
+    "ENTERPRISE_SYNC_INTERVAL_MS",
+    "ENTERPRISE_SYNC_RETRY_MS",
+  ]) {
+    for (const value of ["0", "-1", "1.5", "100ms", "2147483648"]) {
+      await assert.rejects(
+        load({ ENTERPRISE_API_BASE_URL: "https://api.example", [key]: value }),
+        new RegExp(key),
+      );
+    }
+  }
+});
 
 test("没有私有默认配置也没有环境变量时三项能力都关闭", async () => {
   const config = await resolveBuildTimeConfig({}, { defaultsPath: join(dir, "missing.json") });

@@ -10,15 +10,13 @@ const { autoUpdater } = pkg;
 const execFileAsync = promisify(execFile);
 const LINUX_SUDO_PROBE_TIMEOUT_MS = 3_000;
 import {
+  ZCODE_APP_NAME,
   DEFAULT_LOCALE,
-  DEFAULT_ZCODE_ENDPOINT_ORIGIN,
-  TEST_ZCODE_ENDPOINT_ORIGIN,
   PlatformChannels,
   ZCODE_VERSION,
   desktopMenuMessageIds,
   formatDesktopMenuMessage,
   getDesktopMenuMessage,
-  resolveRuntimeZCodeEndpointOrigin,
   type ElectronReleaseChannel,
   type Locale,
   type PostUpdateReleaseNotesPayload,
@@ -27,7 +25,10 @@ import {
 } from "@zcode/shared";
 import { logger } from "./logger.js";
 import { readWindowsAuthenticodeSignature } from "../../scripts/powershell-command.mjs";
-import { ManifestUpdateProvider, getElectronReleasePlatform } from "./manifestUpdateProvider.js";
+import {
+  createManifestUpdateProvider,
+  getElectronReleasePlatform,
+} from "./manifestUpdateProvider.js";
 
 export const CHECK_FOR_UPDATE_MENU_ID = "check-for-update";
 const AUTO_UPDATE_POLL_INTERVAL_MS = 15 * 60 * 1000;
@@ -119,15 +120,14 @@ const autoUpdaterStateListeners = new Set<(state: UpdateStatePayload) => void>()
 let forceAutoUpdateLastLoggedProgressBucket: number | null = null;
 
 interface InitAutoUpdaterOptions {
+  /** 仅由 Main 传入已校验的构建期企业地址，不读取用户设置。 */
+  enterpriseOrigin: string;
   enabled?: boolean;
   onBeforeQuitAndInstall?: () => void | boolean | Promise<void | boolean>;
   onInstallVerificationFailed?: () => void;
   settingService?: SettingServiceLike;
   locale?: Locale;
   updateFeedSource?: RuntimeUpdateFeedSource;
-  deviceMid?: string;
-  resolveEndpointOrigin?: () => string | Promise<string>;
-  resolveZcodeJwtToken?: () => Promise<string | null | undefined>;
 }
 
 let quitAndInstallState: "idle" | "preparing" | "installing" | "recovering" = "idle";
@@ -174,7 +174,7 @@ function readCommandLineSwitchValue(name: string): string | null {
   return null;
 }
 
-function isDevAutoUpdateEnabled(): boolean {
+export function isDevAutoUpdateEnabled(): boolean {
   return (
     isTruthyRuntimeFlag(process.env[DEV_AUTO_UPDATE_ENV]) ||
     readCommandLineSwitchValue(DEV_AUTO_UPDATE_SWITCH) !== null
@@ -501,8 +501,8 @@ async function confirmLinuxPackageAuthorization(): Promise<boolean> {
     title: isZh ? "可能需要系统授权" : "System authorization may be required",
     message: isZh ? "更新可能需要管理员权限" : "This update may require administrator permission",
     detail: isZh
-      ? "请留意系统授权窗口；如果你从终端启动 YZCode，请查看启动 YZCode 的终端。YZCode 不会读取或保存密码。"
-      : "Watch for a system authorization dialog. If you started YZCode from a terminal, check that terminal. YZCode does not read or store your password.",
+      ? `请留意系统授权窗口；如果你从终端启动 ${ZCODE_APP_NAME}，请查看启动 ${ZCODE_APP_NAME} 的终端。${ZCODE_APP_NAME} 不会读取或保存密码。`
+      : `Watch for a system authorization dialog. If you started ${ZCODE_APP_NAME} from a terminal, check that terminal. ${ZCODE_APP_NAME} does not read or store your password.`,
     buttons: isZh ? ["继续", "稍后"] : ["Continue", "Later"],
     defaultId: 0,
     cancelId: 1,
@@ -1068,35 +1068,20 @@ async function syncAutoUpdateCheckChannelFromSettings(
 }
 
 function applyManifestUpdateProvider(options: InitAutoUpdaterOptions): void {
+  const enterpriseOrigin = options.enterpriseOrigin;
   // 在更新器装配边界再次约束，避免内部调用绕过启动配置解析。
   const manifestUrl = app.isPackaged ? undefined : options.updateFeedSource?.url.trim();
   autoUpdater.setFeedURL({
     provider: "custom",
-    updateProvider: ManifestUpdateProvider,
-    endpointOrigin: DEFAULT_ZCODE_ENDPOINT_ORIGIN,
-    ...(manifestUrl ? { manifestUrl } : {}),
-    releasePlatform: getElectronReleasePlatform(),
-    deviceMid: options.deviceMid,
-    resolveZcodeJwtToken: options.resolveZcodeJwtToken,
-    resolveEndpointOrigin: async () => {
-      const origin = await (
-        options.resolveEndpointOrigin ?? (() => resolveRuntimeZCodeEndpointOrigin(process.env))
-      )();
-      // 通用后端覆盖不是更新发布授权；正式包只允许既有官方 HTTPS 入口。
-      if (
-        app.isPackaged &&
-        origin !== DEFAULT_ZCODE_ENDPOINT_ORIGIN &&
-        origin !== TEST_ZCODE_ENDPOINT_ORIGIN
-      ) {
-        return DEFAULT_ZCODE_ENDPOINT_ORIGIN;
-      }
-      return origin;
-    },
-    resolveReleaseChannel: async () => {
-      const channel = await resolveUpdateReleaseChannel(options.settingService);
-      if (!isUpdateTargetLocked()) availableUpdateChannel = channel;
-      return channel;
-    },
+    updateProvider: createManifestUpdateProvider({
+      endpointOrigin: enterpriseOrigin,
+      manifestUrl,
+      resolveReleaseChannel: async () => {
+        const channel = await resolveUpdateReleaseChannel(options.settingService);
+        if (!isUpdateTargetLocked()) availableUpdateChannel = channel;
+        return channel;
+      },
+    }),
   });
   logger.info(
     manifestUrl
@@ -1872,7 +1857,7 @@ export async function acknowledgePostUpdateReleaseNotes(
   await clearPendingPostUpdateReleaseNotes(settingService, "renderer-acknowledged");
 }
 
-export async function initAutoUpdater(options: InitAutoUpdaterOptions = {}): Promise<void> {
+export async function initAutoUpdater(options: InitAutoUpdaterOptions): Promise<void> {
   if (options.enabled === false) {
     autoUpdaterDisabledForProductFlavor = true;
     if (autoUpdatePollTimer) {
@@ -1924,6 +1909,8 @@ export async function initAutoUpdater(options: InitAutoUpdaterOptions = {}): Pro
   }
   applyManifestUpdateProvider(options);
 
+  // 失败后的即时复查只对新版本自动下载，防止损坏的安装包被连续请求。
+  let failedRecheck: { id: number; version: string } | undefined;
   const triggerCheckForUpdates = (reason: string) => {
     if (quitAndInstallState !== "idle") return;
     if (checkForUpdatesInFlight) {
@@ -1938,6 +1925,10 @@ export async function initAutoUpdater(options: InitAutoUpdaterOptions = {}): Pro
     }
 
     const checkId = beginAutoUpdateCheck();
+    failedRecheck =
+      reason === "download-failed" && menuState.kind === "update-available"
+        ? { id: checkId, version: menuState.version }
+        : undefined;
     const checkForUpdatesPromise = options.settingService
       ? (async () => {
           await syncAutoUpdateCheckChannelFromSettings(checkId, options.settingService, reason);
@@ -1977,6 +1968,27 @@ export async function initAutoUpdater(options: InitAutoUpdaterOptions = {}): Pro
     setAutoUpdaterMenuState({ kind: "checking", enabled: false });
   });
 
+  function discardWithdrawnEnterpriseUpdate(remoteVersion?: string) {
+    // 原更新器保留本次已下载的包。企业撤回后继续展示该包会让用户安装已下架版本。
+    // 只接受当前通道成功返回的清单，不因网络失败、迟到响应或已开始安装而清理。
+    if (downloadCancellationToken || isUpdateTargetLocked()) return;
+    if (
+      readyUpdateVersion &&
+      (!remoteVersion || isVersionGreaterThan(readyUpdateVersion, remoteVersion))
+    ) {
+      const withdrawn = readyUpdateVersion;
+      clearReadyUpdateState();
+      clearPersistedPostUpdateReleaseNotesForVersion(withdrawn, "enterprise-withdrawn");
+    }
+    if (
+      hasVisibleUpdateTarget(menuState) &&
+      (!remoteVersion || (menuState.kind === "update-downloaded" && !readyUpdateVersion))
+    ) {
+      clearAvailableUpdateState();
+      setAutoUpdaterMenuState({ kind: "idle", enabled: true });
+    }
+  }
+
   autoUpdater.on("update-available", (info: UpdateDownloadedInfoLike) => {
     if (isUpdateTargetLocked()) return;
     logger.info(`[auto-update] new version available: ${info.version}`);
@@ -1991,6 +2003,7 @@ export async function initAutoUpdater(options: InitAutoUpdaterOptions = {}): Pro
     }
 
     void settleAutoUpdateCheckResult("update available", async () => {
+      discardWithdrawnEnterpriseUpdate(info.version);
       if (!shouldDownloadAvailableUpdate(info.version)) {
         const readyVersion = readyUpdateVersion ?? info.version;
         logger.info(
@@ -2036,7 +2049,10 @@ export async function initAutoUpdater(options: InitAutoUpdaterOptions = {}): Pro
 
       const autoDownload = await shouldAutoDownloadAndInstallUpdates(options.settingService);
       if (isUpdateTargetLocked()) return;
-      if (autoDownload) {
+      if (
+        autoDownload &&
+        !(failedRecheck?.id === activeAutoUpdateCheckId && failedRecheck.version === info.version)
+      ) {
         // 功能原因：自动下载偏好属于 main 进程更新状态机，不能依赖 renderer 弹窗是否打开。
         // 检测到更新后复用手动下载入口，保持取消、缓存命中、失败恢复等行为完全一致。
         downloadAvailableUpdate("auto-download");
@@ -2056,7 +2072,9 @@ export async function initAutoUpdater(options: InitAutoUpdaterOptions = {}): Pro
 
   autoUpdater.on("update-not-available", (info) => {
     if (isUpdateTargetLocked()) return;
+    if (shouldIgnoreStaleAvailableUpdate(readUpdateInfoReleaseChannel(info))) return;
     void settleAutoUpdateCheckResult("update not available", () => {
+      discardWithdrawnEnterpriseUpdate();
       logger.info(
         `[auto-update] already up to date (local=${getCurrentAppVersionForUpdate()}, remote=${info.version})`,
       );

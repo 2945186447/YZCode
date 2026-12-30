@@ -1,3 +1,4 @@
+import { ZCODE_APP_NAME } from "./version.js";
 export interface DefaultPluginMarketplace {
   id: string;
   source: string;
@@ -42,7 +43,7 @@ export const DEFAULT_PLUGIN_MARKETPLACES: DefaultPluginMarketplace[] = [
     id: ZCODE_OFFICIAL_PLUGIN_MARKETPLACE_ID,
     source: "https://cdn-zcode.z.ai/zcode/official-plugin/marketplace.json",
     name: ZCODE_OFFICIAL_PLUGIN_MARKETPLACE_ID,
-    description: "Official YZCode plugins marketplace: built-in and community plugins for YZCode.",
+    description: `Official ${ZCODE_APP_NAME} plugins marketplace: built-in and community plugins for ${ZCODE_APP_NAME}.`,
     pluginCount: 0,
   },
   {

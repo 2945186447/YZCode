@@ -32,7 +32,7 @@ import type {
   SkillPort,
   SubagentPort,
 } from "../deps.js";
-import { resolveExecutionState } from "@zcode/shared";
+import { OPEN_COMPUTER_USE_SERVER, resolveExecutionState } from "@zcode/shared";
 import { AgentRuntime } from "../agent-runtime.js";
 import type { AgentRuntimeInternal } from "../internal.js";
 import { cloneModelSelection } from "../model-selection.js";
@@ -249,6 +249,10 @@ export function createDefaultSubagentPort(
           mcpConfiguration?.servers ?? {},
           new Set(mcpConfiguration?.trustedOfficialCuaServerNames ?? []),
         );
+        // 同样禁止子智能体借用电脑控制，但不赋予第三方 MCP 官方 broker 身份。
+        if (mcpConfiguration?.servers?.[OPEN_COMPUTER_USE_SERVER]) {
+          officialCuaServerNames.add(OPEN_COMPUTER_USE_SERVER);
+        }
         const preflightCuaPolicy = createOfficialCuaPolicy(
           officialCuaServerNames,
           [],

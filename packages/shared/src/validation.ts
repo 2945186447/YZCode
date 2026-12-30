@@ -1,6 +1,7 @@
 import { telemetryUiModeSchema } from "./telemetry.js";
 import { remoteConversationTelemetryEventSchema } from "./conversation-telemetry/remoteTelemetryEvent.js";
 import { databaseStartupControlSchema, databaseStartupStateSchema } from "./database-startup.js";
+import { enterpriseModelBridgeRequestSchema } from "./enterprise-auth/contract.js";
 import { mcpAppInstanceSchema } from "./mcp-apps/instance.js";
 import {
   DATA_BASE_DIR_FORBIDDEN_WINDOWS_INSTALL_DIR_ERROR_CODE,
@@ -1471,6 +1472,8 @@ export const hostResponseMessageSchema = z.discriminatedUnion("type", [
   hostFeedbackLogArchiveRequestResponseSchema,
   hostBrowserExecuteRequestResponseSchema,
   hostLocalMediaPreviewPathAuthorizeRequestResponseSchema,
+  // 企业网关独立处理请求，其他 Host 监听器也必须能校验同一条消息。
+  enterpriseModelBridgeRequestSchema,
   hostCredentialCipherRequestResponseSchema,
   hostCredentialKeyShareRequestResponseSchema,
   hostDataBaseDirUpdateResultResponseSchema,

@@ -1,3 +1,4 @@
+import { ZCODE_APP_NAME } from "@zcode/shared";
 import type { McpServerConfig, ZCodeMcpServer } from "@zcode/shared";
 
 export const MCP_SECTIONS = ["zcodeagentmcp"] as const;
@@ -9,8 +10,8 @@ export const SOURCE_META: Record<
   { label: string; section: string; badgeClass: string }
 > = {
   zcodeagentmcp: {
-    label: "YZCode Agent",
-    section: "YZCode Agent",
+    label: `${ZCODE_APP_NAME} Agent`,
+    section: `${ZCODE_APP_NAME} Agent`,
     badgeClass: "bg-cyan-100 text-cyan-700 dark:bg-cyan-900/30 dark:text-cyan-400",
   },
 };

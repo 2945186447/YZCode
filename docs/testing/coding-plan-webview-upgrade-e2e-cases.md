@@ -40,7 +40,6 @@
 
 - WDIO mock server 负责：
   - `/coding-plan`：模拟官网 embedded 页面。
-  - `/api/v2/releases/latest`
   - `/api/v1/client/configs`
   - `/api/biz/customer/getCustomerInfo`
   - `/api/biz/v1/organization/:organizationId/projects/:projectId/api_keys`

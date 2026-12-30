@@ -1,10 +1,12 @@
 import { readFileSync } from "node:fs";
 import { mkdtemp, mkdir, writeFile, readFile, access, rm } from "node:fs/promises";
+import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import tsupConfig from "../tsup.config";
 import { resetDevReadyMarkers } from "../scripts/write-dev-ready-marker.mjs";
+import { probeHttpUrl, rendererUrl } from "../scripts/devRendererServer.mjs";
 
 const desktopPackageJsonPath = resolve(import.meta.dirname, "../package.json");
 const devScriptPath = resolve(import.meta.dirname, "../scripts/dev.mjs");
@@ -22,6 +24,36 @@ function getConfig(name: string) {
 }
 
 describe("desktop dev startup ready state", () => {
+  it("探测与 Electron 首次导航使用同一个固定回环地址", () => {
+    expect(rendererUrl).toBe("http://127.0.0.1:5174");
+    expect(devScriptSource).toContain("probeHttpUrl(rendererUrl)");
+    expect(devScriptSource).toContain("ELECTRON_RENDERER_URL: rendererUrl");
+    expect(devScriptSource).not.toContain("http://localhost:5174");
+  });
+
+  it("仅在入口返回 HTML 且状态为 200 时放行", async () => {
+    const server = createServer((req, res) => {
+      res.writeHead(req.url === "/error" ? 503 : 200, {
+        "Content-Type": req.url === "/json" ? "application/json" : "text/html; charset=utf-8",
+      });
+      res.end();
+    });
+    await new Promise<void>((ready, reject) => {
+      server.once("error", reject);
+      server.listen(0, "127.0.0.1", ready);
+    });
+    try {
+      const address = server.address();
+      if (!address || typeof address === "string") throw new Error("Missing test port");
+      const base = `http://127.0.0.1:${address.port}`;
+      expect(await probeHttpUrl(base)).toMatchObject({ ok: true });
+      expect(await probeHttpUrl(`${base}/error`)).toMatchObject({ ok: false });
+      expect(await probeHttpUrl(`${base}/json`)).toMatchObject({ ok: false });
+    } finally {
+      await new Promise<void>((done) => server.close(() => done()));
+    }
+  });
+
   it("开发准备只重置 marker，保留现有入口且可重复执行", async () => {
     const root = await mkdtemp(join(tmpdir(), "yzcode-dev-markers-"));
     try {

@@ -538,6 +538,28 @@ async function assertHooksSettingsPage(): Promise<void> {
   ]) {
     expect(settingsText).toContain(event);
   }
+  // 回归：初始化 effect 曾依赖整个 hooksStore 快照；加载/刷新写回状态就会再次
+  // 初始化，最终 Maximum update depth。验证真实入口和刷新后的列表、表单与重挂载。
+  const getHooksSection = () => $('[data-testid="hooks-settings-section"]');
+  await getHooksSection().$('button[aria-label="刷新"]').click();
+  await browser.waitUntil(
+    async () => (await getHooksSection().$$('[data-testid="configured-hook-row"]').length) === 13,
+    { timeout: 15_000, timeoutMsg: "Hooks list did not recover after manual refresh" },
+  );
+  expect(await getHooksSection().getText()).toBe(settingsText);
+  await getHooksSection().$('[data-settings-create-action="settings.hooks.add"]').click();
+  const form = $('[data-testid="hooks-form"]');
+  await form.waitForDisplayed({ timeout: 15_000 });
+  await form.$("button=取消").click();
+  await getHooksSection().waitForDisplayed({ timeout: 15_000 });
+  await clickTestIdByDom(testId(TID_SETTINGS_SECTION_NAV, "general"), { timeout: 15_000 });
+  await clickTestIdByDom(testId(TID_SETTINGS_SECTION_NAV, "hooks"), { timeout: 15_000 });
+  await getHooksSection().waitForDisplayed({ timeout: 15_000 });
+  await browser.waitUntil(
+    async () => (await getHooksSection().$$('[data-testid="configured-hook-row"]').length) === 13,
+    { timeout: 15_000, timeoutMsg: "Hooks list did not recover after reopening the section" },
+  );
+  expect(await getHooksSection().getText()).toBe(settingsText);
   await clickTestIdByDom(TID_SETTINGS_BACK_BUTTON, {
     timeout: 15000,
     timeoutMsg: "Hooks settings did not expose the back button",

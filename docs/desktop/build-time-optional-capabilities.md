@@ -32,7 +32,7 @@ desktop tsup（main、host、preload）与 desktop vite（renderer）的 define
 ```
 
 - 未注入 define 的环境（测试、其他 bundle）得到关闭值；vitest 为测试注入固定的事件上报端点，以便验证上报链路。
-- 自动更新在 Desktop Main 启动时判定：`ZCODE_PRODUCT_FLAVOR === "production" && ZCODE_AUTO_UPDATE_ENABLED`。
+- 正式包自动更新在 Desktop Main 启动时判定 `ZCODE_PRODUCT_FLAVOR === "production" && ZCODE_AUTO_UPDATE_ENABLED`。未打包时由开发态显式开关启用，详见[开发验证](dev-auto-update-test.md)。
 - Agent 的 OTLP 遥测沿用既有机制，由打包环境的 `ZCODE_PACKAGED_AGENT_OTEL_*` 注入，不在本文件范围内。
 
 ## 验收

@@ -19,7 +19,10 @@ import {
   type SessionEvent,
   type ToolCallProgressPayload,
 } from "@zcode/contracts";
-import { ZCODE_CUA_OFFICIAL_MCP_NAMESPACE_NAME as ZCODE_CUA_OFFICIAL_MCP_SERVER_NAME } from "@zcode/shared";
+import {
+  OPEN_COMPUTER_USE_SERVER,
+  ZCODE_CUA_OFFICIAL_MCP_NAMESPACE_NAME as ZCODE_CUA_OFFICIAL_MCP_SERVER_NAME,
+} from "@zcode/shared";
 import { OFFICIAL_CUA_FRAME_MODEL_CONTENT_PROTECTION } from "@zcode/zcode-cua/frame-contract";
 import { randomUUID } from "node:crypto";
 import type { ToolRegistry } from "../tool/registry.js";
@@ -186,8 +189,10 @@ export function createMcpToolEntry(
   const isCuaAppObservation = isZCodeCuaGetAppState(descriptor);
   // 宿主 node_repl 的 js 能执行本机 Node 代码，不能沿用普通未知 MCP 的 medium/network
   // 默认值；否则权限 UI 会把文件/进程级能力错误描述成普通网络调用。
-  const sideEffectScope: ModelToolSideEffectScope = isHostNodeReplExecution ? "system" : "network";
-  const riskLevel: RiskLevel = isHostNodeReplExecution
+  const desktopControl = descriptor.serverName === OPEN_COMPUTER_USE_SERVER;
+  const systemAccess = isHostNodeReplExecution || desktopControl;
+  const sideEffectScope: ModelToolSideEffectScope = systemAccess ? "system" : "network";
+  const riskLevel: RiskLevel = systemAccess
     ? "high"
     : destructive
       ? "high"
@@ -243,7 +248,8 @@ export function createMcpToolEntry(
       shouldDefer: true,
       alwaysLoad: descriptor.alwaysLoad,
       searchHint: descriptor.searchHint,
-      concurrentSafe: readOnly || descriptor.annotations?.idempotentHint === true,
+      concurrentSafe:
+        !desktopControl && (readOnly || descriptor.annotations?.idempotentHint === true),
       destructive,
       // 必须把 MCP tool 的 description 透传到 metadata，让 registry 把它带进模型输入，
       // 否则模型侧只看到 name + inputSchema，调用 MCP 工具时缺乏判断依据。

@@ -2,9 +2,12 @@
 // 非构建环境（如 e2e 测试的 mocha）下 define 不存在，
 // 用 typeof 检查 + fallback 避免 ReferenceError。
 declare const __ZCODE_VERSION__: string;
+declare const __ZCODE_DESKTOP_APP__: { productName: string };
 declare const __ZCODE_COMMIT__: string;
 declare const __ZCODE_BUILD_TIME__: string;
 
+export const ZCODE_APP_NAME =
+  typeof __ZCODE_DESKTOP_APP__ === "undefined" ? "YZCode" : __ZCODE_DESKTOP_APP__.productName;
 export const ZCODE_VERSION: string =
   typeof __ZCODE_VERSION__ !== "undefined" ? __ZCODE_VERSION__ : "0.0.0-dev";
 export const ZCODE_COMMIT: string =

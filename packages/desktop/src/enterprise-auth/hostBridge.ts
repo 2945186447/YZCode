@@ -4,6 +4,7 @@ import {
   type EnterpriseModelPort,
   type EnterpriseModelReply,
 } from "@zcode/shared/enterprise-auth";
+import { ENTERPRISE_MCP_REQUEST_TIMEOUT_MS } from "./contract.js";
 
 export function createEnterpriseModelHostBridge(send: (message: unknown) => void) {
   const pending = new Map<
@@ -20,7 +21,7 @@ export function createEnterpriseModelHostBridge(send: (message: unknown) => void
       const timer = setTimeout(() => {
         pending.delete(requestId);
         reject(new Error("Enterprise model bridge timeout"));
-      }, 120_000);
+      }, input.operation === "mcp-open" ? ENTERPRISE_MCP_REQUEST_TIMEOUT_MS : 120_000);
       pending.set(requestId, { resolve, reject, timer });
       try {
         send({ type: "enterprise-model-request", requestId, input });

@@ -1,9 +1,10 @@
+import { ZCODE_APP_NAME } from "./version.js";
 import { z } from "zod";
 import type { CommandAgentSource } from "./command-types.js";
 import type { ZCodeProvider } from "./zcode-task-types-core.js";
 
 export const ZCODE_AGENT_PROVIDER = "glm" satisfies ZCodeProvider;
-export const ZCODE_AGENT_PROVIDER_LABEL = "YZCode Agent";
+export const ZCODE_AGENT_PROVIDER_LABEL = `${ZCODE_APP_NAME} Agent`;
 export const ZCODE_COMMAND_AGENT_SOURCE = "zcodeAgent" satisfies CommandAgentSource;
 
 /**

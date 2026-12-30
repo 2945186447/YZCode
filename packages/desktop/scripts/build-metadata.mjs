@@ -79,15 +79,21 @@ function resolveCommitId() {
   }
 }
 
-export function collectBuildMetadata() {
+function resolveVersions(version) {
   const rootPackageJson = readJson(resolve(workspaceDir, "package.json"));
-  const desktopPackageJson = readJson(resolve(desktopDir, "package.json"));
-
+  const appVersion = version || normalizeVersion(rootPackageJson.version);
   return {
-    appVersion: normalizeVersion(rootPackageJson.version),
+    appVersion,
     minCompatibleVersion: normalizeVersion(
-      rootPackageJson.zcodeCompatibility?.minCompatibleVersion ?? rootPackageJson.version,
+      rootPackageJson.zcodeCompatibility?.minCompatibleVersion ?? appVersion,
     ),
+  };
+}
+
+export function collectBuildMetadata(version) {
+  const desktopPackageJson = readJson(resolve(desktopDir, "package.json"));
+  return {
+    ...resolveVersions(version),
     buildCommitId: resolveCommitId(),
     buildTime: new Date().toISOString(),
     electronBuilderVersion: resolveInstalledPackageVersion(
@@ -116,15 +122,17 @@ export function readBuildMetadata() {
   }
 }
 
-export function getBuildMetadata() {
-  return readBuildMetadata() ?? collectBuildMetadata();
+export function getBuildMetadata(version) {
+  // 开发态可能复用上次生产包的提交与时间，版本必须按本次配置重新解析。
+  const cached = readBuildMetadata();
+  return cached ? { ...cached, ...resolveVersions(version) } : collectBuildMetadata(version);
 }
 
-export function writeBuildMetadata() {
+export function writeBuildMetadata(version) {
   // About 之前分别在 tsup、vite 里各算一份 commit 和时间。
   // 问题原因：两次构建是独立进程，时间点天然不一致；后面再打包时，最终安装包里展示的信息也不一定对应同一次产物。
   // 这里先统一落盘成 build-meta.json，再让构建和运行时都复用同一份数据，保证 about 可追溯。
-  const metadata = collectBuildMetadata();
+  const metadata = collectBuildMetadata(version);
   mkdirSync(metadataDir, { recursive: true });
   writeFileSync(metadataPath, `${JSON.stringify(metadata, null, 2)}\n`, "utf-8");
   return metadata;
@@ -138,7 +146,9 @@ const entryFilePath = process.argv[1] ? resolve(process.argv[1]) : null;
 const currentFilePath = fileURLToPath(import.meta.url);
 
 if (entryFilePath === currentFilePath) {
-  const metadata = writeBuildMetadata();
+  const { resolveDesktopAppConfig } = await import("../../../scripts/build-time-config.mjs");
+  const app = await resolveDesktopAppConfig({ production: true });
+  const metadata = writeBuildMetadata(app.APP_VERSION);
   process.stdout.write(`[build-meta] wrote ${metadataPath}\n`);
   process.stdout.write(
     `[build-meta] commit=${metadata.buildCommitId} time=${metadata.buildTime}\n`,

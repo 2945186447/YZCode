@@ -1,4 +1,4 @@
-import type { Locale } from "@zcode/shared";
+import { ZCODE_APP_NAME, type Locale } from "@zcode/shared";
 
 /**
  * Windows CUA 操作提示条的呈现层：文案、尺寸与 HTML。
@@ -12,9 +12,10 @@ export const INDICATOR_CARD_TOP_OFFSET = 12;
 export const INDICATOR_SHADOW_INSET = { top: 6, right: 8, bottom: 12, left: 8 } as const;
 
 export function indicatorCopy(locale: Locale): { text: string; width: number } {
+  const extra = Math.min(300, Math.max(0, Array.from(ZCODE_APP_NAME).length - 6) * 12);
   return locale === "zh-CN"
-    ? { text: "YZCode 正在操作电脑", width: 234 }
-    : { text: "YZCode is controlling your computer", width: 308 };
+    ? { text: `${ZCODE_APP_NAME} 正在操作电脑`, width: 234 + extra }
+    : { text: `${ZCODE_APP_NAME} is controlling your computer`, width: 308 + extra };
 }
 
 export function indicatorWindowSize(locale: Locale): { width: number; height: number } {

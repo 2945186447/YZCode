@@ -50,6 +50,14 @@ describe("Agent 行为与工具设置", () => {
     await clearAppData();
   });
 
+  it("本地电脑控制说明标明 Open Computer Use，macOS 展示系统授权指引", async () => {
+    if (process.platform !== "win32" && process.platform !== "darwin") return;
+    await clickTestIdByDom(testId(TID_SETTINGS_SECTION_NAV, "computerUse"));
+    await browser.waitUntil(async () => (await page().getText()).includes("Open Computer Use"));
+    if (process.platform === "darwin") expect(await page().getText()).toContain("屏幕录制");
+    await clickTestIdByDom(agentNav);
+  });
+
   it("SAB01：常规移除重复标签和 Agent 配置，新分类归属 Agent 能力", async () => {
     await clickTestIdByDom(testId(TID_SETTINGS_SECTION_NAV, "general"));
     await $(`[data-testid="${TID_SETTINGS_LOCALE_SELECT_TRIGGER}"]`).waitForDisplayed();

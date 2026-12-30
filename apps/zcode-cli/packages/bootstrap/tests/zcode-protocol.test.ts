@@ -992,7 +992,7 @@ describe("ZCodeProtocolAgentServer", () => {
         2,
         {
           toolCallId: "call-1",
-          toolName: "mcp__computer-use__left_click",
+          toolName: "mcp__plugin_computer-use_ocu__click",
           input: { target: "Calculator" },
         },
         "turn-1",
@@ -1028,6 +1028,7 @@ describe("ZCodeProtocolAgentServer", () => {
       "turn-completed",
       "session-closed",
     ]);
+    expect(params[1]).toHaveProperty("computerUse", true);
     expect(params[1]).not.toHaveProperty("input");
     expect(params[2]).not.toHaveProperty("result");
     expect(ingest).toHaveBeenCalledTimes(events.length);

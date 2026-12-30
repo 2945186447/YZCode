@@ -68,7 +68,6 @@ const server = createServer(async (request, response) => {
       agentProfiles: [],
       modelCapabilities: [],
       featureFlags: { smoke: true },
-      desktopUpdate: { latestVersion: null },
     });
   }
   response.writeHead(404).end();

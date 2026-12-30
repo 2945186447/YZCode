@@ -13,7 +13,21 @@
   outline-offset: 2px;
 }
 
-/* 拖拽也是离散档位切换，禁用过渡会造成跳动；保留与点击一致的短过渡。 */
+.composer-thought-range {
+  touch-action: none;
+}
+
+/* 拖动时不能让 120ms 过渡追赶指针。松手移除临时位置，恢复吸附动画。 */
+.composer-thought-slider[data-dragging] {
+  --drag-offset: calc((100% - 28px) * var(--drag-ratio));
+  --drag-fill: calc(14px + var(--drag-offset));
+}
+
+.composer-thought-slider[data-dragging] .composer-thought-slider-thumb,
+.composer-thought-slider[data-dragging] .composer-thought-slider-fill {
+  transition: none;
+}
+
 .composer-thought-slider-thumb {
   background: var(--composer-thought-slider-thumb);
   transition: left 120ms ease-out;

@@ -1,4 +1,14 @@
 import { z } from "zod";
+export {
+  desktopManifestPath,
+  desktopDownloadPath,
+  desktopManifestSchema,
+  mcpPackageEntryMaxBytes,
+  mcpPackageManifestMaxBytes,
+  mcpPackageManifestSchema,
+  mcpArtifactManifestSchema,
+  type McpArtifact,
+} from "@2945186447/enterprise-contracts";
 import {
   enterpriseBootstrapSchema as currentEnterpriseBootstrapSchema,
   mcpServiceDirectorySchema,
@@ -66,6 +76,7 @@ export interface EnterpriseModelSnapshot {
   state: EnterpriseModelState;
   resources?: EnterpriseBootstrap;
   resourcesReady?: boolean;
+  availableMcpServiceIds?: readonly string[];
 }
 export const enterpriseModelSnapshotSchema = z.object({
   employeeId: z.string(),
@@ -73,6 +84,7 @@ export const enterpriseModelSnapshotSchema = z.object({
   state: enterpriseModelStateSchema,
   resources: enterpriseBootstrapSchema.optional(),
   resourcesReady: z.boolean().optional(),
+  availableMcpServiceIds: z.array(z.string().uuid()).optional(),
 });
 export const enterpriseModelOperationSchema = z.discriminatedUnion("operation", [
   z.object({ operation: z.literal("snapshot") }).strict(),

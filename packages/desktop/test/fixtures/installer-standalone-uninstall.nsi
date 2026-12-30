@@ -13,6 +13,7 @@ SilentUnInstall silent
 !include "${NSIS_UPDATED_FLAG_INCLUDE}"
 
 !define APP_EXECUTABLE_FILENAME "fixture.exe"
+!define PRODUCT_NAME "YZCode"
 !include "${ZCODE_INSTALLER_NSH}"
 ; 与 electron-builder 保持相同的常量定义顺序。
 !define UNINSTALL_FILENAME "uninstaller.exe"

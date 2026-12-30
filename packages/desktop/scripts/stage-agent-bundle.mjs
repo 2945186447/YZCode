@@ -84,6 +84,16 @@ export async function stageAgentBundle({ repoRoot, platformKey, log = console.lo
     }
     log(`[stage:agent-bundle] staged node-repl-host runtime for dev self-seed`);
   }
+  // dev 的 Agent 从 glm/packages 自举。只暂存 node-repl-host 会让电脑控制继续读旧 SDK 缓存。
+  if (platformKey.startsWith("win32-") || platformKey.startsWith("darwin-")) {
+    const plugin = "zcode-cua-plugin";
+    const source = resolve(repoRoot, "apps", "zcode-cli", "packages", plugin);
+    const target = resolve(glmDir, "packages", plugin);
+    mkdirSync(target, { recursive: true });
+    for (const entry of [".zcode-plugin", "package.json", "skills", "docs", "scripts"]) {
+      cpSync(resolve(source, entry), resolve(target, entry), { recursive: true });
+    }
+  }
   await stageCredentialKeyring({
     sourceRoot: resolve(repoRoot, "packages/shared"),
     targetRoot: glmDir,

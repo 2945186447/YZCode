@@ -1,3 +1,4 @@
+import { ZCODE_APP_NAME } from "@zcode/shared";
 import type { GlobalNoticeEnvelope } from "@/global-notice/globalNoticeStore.js";
 import type { HighspeedShareMetrics } from "@/highspeed/highspeedTurnStore.js";
 import { calculateHighspeedSavedDurationMs } from "@/highspeed/highspeedSavedTime.js";
@@ -131,7 +132,7 @@ export async function copyHighspeedCardImage(
   const speedup = highspeedSpeedup(metrics);
   const savedPercent = highspeedSavedPercent(metrics);
   const imageLabels: HighspeedShareImageLabels = labels ?? {
-    benefit: "YZCode & Coding Plan Exclusive Benefits",
+    benefit: `${ZCODE_APP_NAME} & Coding Plan Exclusive Benefits`,
     standardSpeed: "standard generation speed",
     speedSummary: `HighSpeed · ${formatHighspeedDurationShort(metrics.durationMs)}`,
     lessWaiting: `${savedPercent}% less waiting`,

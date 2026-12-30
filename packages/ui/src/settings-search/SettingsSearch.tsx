@@ -11,7 +11,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
-import enUS from "@/i18n/locales/en-US.js";
+import { LOCALE_MESSAGES } from "@/i18n/localeMessages.js";
 import type { SettingsSearchResult } from "@/settings-search/contract.js";
 import {
   isSettingsSectionAvailable,
@@ -27,6 +27,8 @@ import {
 } from "@/settings-search/settingsNavigationSearch.js";
 import { useDynamicWorkflowAvailability } from "@/hooks/useDynamicWorkflowAvailability.js";
 import { resolveDynamicWorkflowModeSettingView } from "@/settings/DynamicWorkflowModeSetting.js";
+
+const enUS = LOCALE_MESSAGES["en-US"];
 
 export function SettingsSearch({
   sections,

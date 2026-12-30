@@ -1,4 +1,5 @@
 import type { EnterpriseMcpService } from "@zcode/shared/enterprise-auth";
+import { ENTERPRISE_MCP_REQUEST_TIMEOUT_MS } from "./contract.js";
 
 const MAX_MCP_BYTES = 10 * 1024 * 1024;
 
@@ -102,7 +103,7 @@ export async function openEnterpriseHttpMcpRequest(options: {
       body: input.method === "POST" ? input.body : undefined,
       redirect: "error",
       cache: "no-store",
-      signal: AbortSignal.any([input.signal, AbortSignal.timeout(300_000)]),
+      signal: AbortSignal.any([input.signal, AbortSignal.timeout(ENTERPRISE_MCP_REQUEST_TIMEOUT_MS)]),
     });
     if (!options.isCurrent()) {
       await response.body?.cancel();

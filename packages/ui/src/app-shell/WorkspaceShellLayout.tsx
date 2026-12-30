@@ -59,6 +59,7 @@ import {
   useWorktreeSupport,
 } from "@/managed-worktrees/index.js";
 import {
+  ZCODE_APP_NAME,
   remoteHostIdFromWorkspaceIdentity,
   type ManagedWorktreeCreationSettlement,
 } from "@zcode/shared";
@@ -2775,7 +2776,7 @@ const WorkspaceShellLayoutContent = memo(function WorkspaceShellLayoutComponent(
   );
   return (
     <DesktopWindowFrame
-      title={`YZCode / ${getPathLeaf(workspaceAbsPath)}`}
+      title={`${ZCODE_APP_NAME} / ${getPathLeaf(workspaceAbsPath)}`}
       showHeader
       isDesktop={isDesktop}
       isMacDesktop={isMacDesktop}

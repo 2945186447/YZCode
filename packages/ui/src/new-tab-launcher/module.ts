@@ -6,5 +6,5 @@ export const newTabLauncherModule = {
   id: "new-tab-launcher",
   requires: ["ui", "shared", "plugin-ui"],
   provides: ["new-tab-launcher"],
-  publicEntrypoints: ["index.ts", "contract.ts"],
+  publicEntrypoints: ["../v4/officeSuggestedPrompts.ts", "index.ts", "contract.ts"],
 } as const;

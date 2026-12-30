@@ -101,7 +101,6 @@ const server = createServer(async (req, res) => {
                 model: "fixture-model",
                 displayName: "验收模型",
                 apiTypes: ["openai-responses", "openai-chat-completions"],
-                sortOrder: 0,
                 modelConfig: config,
                 updatedAt: new Date().toISOString(),
               },
@@ -113,18 +112,15 @@ const server = createServer(async (req, res) => {
           name: "stdio directory",
           description: "directory only",
           version: 1,
-          sortOrder: 0,
           enabled: true,
           updatedAt: new Date().toISOString(),
           connectionType: "stdio",
           executionLocation: "desktop",
           executionConfigRevision: 1,
-          platformTargets: [{ platform: "win32", arch: "x64" }],
         },
       ],
       agentProfiles: [],
       featureFlags: {},
-      desktopUpdate: { latestVersion: null },
     });
   }
   if (req.url.endsWith("model-credentials")) {

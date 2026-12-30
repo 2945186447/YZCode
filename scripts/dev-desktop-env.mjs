@@ -9,6 +9,28 @@ import { quoteArgsForWindowsShell } from "./spawn-command.mjs";
 
 const requestedEnv = process.argv[2]?.trim().toLowerCase();
 const agentBytecode = process.argv.slice(3).includes("--agent-bytecode");
+if (process.argv.slice(3).includes("--updates")) {
+  process.env.ZCODE_AUTO_UPDATE = "1";
+  process.env.ZCODE_AUTO_UPDATE_DEV = "1";
+  // 未显式指定演示版本时，autoUpdater 使用本次编译的桌面版本。
+  if (process.argv.slice(3).includes("--demo")) {
+    const demoRoot = fileURLToPath(
+      new URL("../packages/desktop/.e2e-artifacts/update-demo/", import.meta.url),
+    );
+    const { resolveDesktopAppConfig } = await import("./build-time-config.mjs");
+    const app = await resolveDesktopAppConfig({ production: false });
+    process.env.ZCODE_DESKTOP_APPLICATION_NAME = `${app.APP_NAME} Update Demo`;
+    process.env.ZCODE_DISABLE_FIXED_REMOTE_DEBUGGING_PORT = "1";
+    process.env.ZCODE_UPDATE_DEMO = "1";
+    process.env.ZCODE_REACT_SCAN = "0";
+    process.env.ZCODE_DESKTOP_USER_DATA_DIR = join(demoRoot, "user-data");
+    process.env.ZCODE_DESKTOP_SESSION_DATA_DIR = join(demoRoot, "session");
+    process.env.ZCODE_DATA_BASE_DIR = demoRoot;
+    process.env.ZCODE_UPDATE_FEED_URL = "http://127.0.0.1:8788/api/desktop/updates/manifest";
+    // 仅 --demo 模拟旧版本，便于校验专用的更新清单。普通开发及安装包使用 APP_VERSION。
+    process.env.ZCODE_AUTO_UPDATE_DEV_VERSION ||= "4.3.0";
+  }
+}
 if (requestedEnv !== "test" && requestedEnv !== "production") {
   console.error("Usage: node scripts/dev-desktop-env.mjs <test|production> [--agent-bytecode]");
   process.exit(1);
@@ -106,6 +128,11 @@ try {
       resolve(repoRoot, "scripts/build-cua-helper-app.mjs"),
       "--allow-unsigned-launcher-local-dev",
     ]);
+  }
+  if (process.argv.includes("--updates") && process.argv.includes("--reuse")) {
+    // 已有开发服务时只启动独立 Electron，不重置正在使用的构建标记或抢占 Vite 端口。
+    await run(pnpmCommand, ["--filter", "@zcode/desktop", "exec", "node", "scripts/dev.mjs"]);
+    process.exit(0);
   }
   // The public dev scripts delegate here instead of invoking the package's
   // `dev` lifecycle directly, so pnpm will not run `pre-dev` automatically.

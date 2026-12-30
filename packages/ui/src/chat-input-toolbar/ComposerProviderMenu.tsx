@@ -67,6 +67,7 @@ export function ComposerProviderMenu({
   const openedByHover = useRef(false);
   useEffect(() => {
     if (!open || narrow) return;
+    let previous: { x: number; y: number } | undefined;
     // 标题与子面板之间存在间隙，按真实几何区域判断离开，避免靠延时维持展开。
     const onPointerMove = (event: PointerEvent) => {
       if (!openedByHover.current || event.pointerType !== "mouse") return;
@@ -84,7 +85,18 @@ export function ComposerProviderMenu({
         top: Math.min(trigger.top, content.top),
         bottom: Math.max(trigger.bottom, content.bottom),
       };
-      if (!inside(trigger) && !inside(content) && !inside(gap)) setOpen(false);
+      const from = previous;
+      previous = { x: event.clientX, y: event.clientY };
+      if (inside(trigger) || inside(content) || inside(gap)) return;
+      // 斜向第二项时指针会先越过标题底边。仅当移动方向仍指向子菜单近边时保持展开，
+      // 从子菜单返回搜索框或垂直离开标题时仍立即收起。
+      if (from && event.clientX !== from.x) {
+        const edge = content.left >= trigger.right ? content.left : content.right;
+        const scale = (edge - from.x) / (event.clientX - from.x);
+        const y = from.y + (event.clientY - from.y) * scale;
+        if (scale >= 1 && y >= content.top && y <= content.bottom) return;
+      }
+      setOpen(false);
     };
     document.addEventListener("pointermove", onPointerMove);
     return () => document.removeEventListener("pointermove", onPointerMove);

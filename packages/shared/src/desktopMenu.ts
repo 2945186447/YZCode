@@ -1,3 +1,4 @@
+import { ZCODE_APP_NAME } from "./version.js";
 import type { Locale } from "./protocol.js";
 
 export const desktopMenuMessageIds = {
@@ -92,13 +93,13 @@ export const desktopMenuMessages: Record<"zh-CN" | "en-US", DesktopMenuLocaleMes
     "titleBar.menu.app.hideOthers": "隐藏其他",
     "titleBar.menu.app.showAll": "全部显示",
     "titleBar.menu.app.quit": "退出 {appName}",
-    "titleBar.menu.help.about": "关于 YZCode",
+    "titleBar.menu.help.about": `关于 ${ZCODE_APP_NAME}`,
     "titleBar.menu.help.whatsNew": "更新日志",
     "titleBar.menu.help.checkForUpdates": "检查更新",
     "titleBar.menu.help.toggleDevTools": "切换开发者工具",
     "titleBar.menu.help.resourceManager": "资源管理器",
     "titleBar.menu.help.toggleZCodeStdioTap": "抓取 Agent stdio 通信",
-    "titleBar.menu.help.zcodeEndpoint": "YZCode Endpoint",
+    "titleBar.menu.help.zcodeEndpoint": `${ZCODE_APP_NAME} Endpoint`,
     "titleBar.menu.help.zcodeEndpoint.production": "Production（默认）",
     "titleBar.menu.help.zcodeEndpoint.test": "Test",
     "titleBar.menu.help.zcodeEndpoint.custom": "自定义...",
@@ -112,8 +113,8 @@ export const desktopMenuMessages: Record<"zh-CN" | "en-US", DesktopMenuLocaleMes
     "desktopMenu.help.downloadingUpdateProgress": "正在下载更新... {progress}",
     "desktopMenu.help.restartToUpdate": "重启以更新（{version}）",
     "dock.menu.showCurrentWindow": "显示当前窗口",
-    "tray.tooltip": "YZCode",
-    "tray.menu.openZCode": "打开 YZCode",
+    "tray.tooltip": ZCODE_APP_NAME,
+    "tray.menu.openZCode": `打开 ${ZCODE_APP_NAME}`,
     "tray.menu.quit": "退出",
   },
   "en-US": {
@@ -144,13 +145,13 @@ export const desktopMenuMessages: Record<"zh-CN" | "en-US", DesktopMenuLocaleMes
     "titleBar.menu.app.hideOthers": "Hide others",
     "titleBar.menu.app.showAll": "Show all",
     "titleBar.menu.app.quit": "Quit {appName}",
-    "titleBar.menu.help.about": "About YZCode",
+    "titleBar.menu.help.about": `About ${ZCODE_APP_NAME}`,
     "titleBar.menu.help.whatsNew": "What's new",
     "titleBar.menu.help.checkForUpdates": "Check for updates",
     "titleBar.menu.help.toggleDevTools": "Toggle developer tools",
     "titleBar.menu.help.resourceManager": "Resource manager",
     "titleBar.menu.help.toggleZCodeStdioTap": "Capture agent stdio traffic",
-    "titleBar.menu.help.zcodeEndpoint": "YZCode Endpoint",
+    "titleBar.menu.help.zcodeEndpoint": `${ZCODE_APP_NAME} Endpoint`,
     "titleBar.menu.help.zcodeEndpoint.production": "Production (default)",
     "titleBar.menu.help.zcodeEndpoint.test": "Test",
     "titleBar.menu.help.zcodeEndpoint.custom": "Custom...",
@@ -164,8 +165,8 @@ export const desktopMenuMessages: Record<"zh-CN" | "en-US", DesktopMenuLocaleMes
     "desktopMenu.help.downloadingUpdateProgress": "Downloading update... {progress}",
     "desktopMenu.help.restartToUpdate": "Restart to update ({version})",
     "dock.menu.showCurrentWindow": "Show current window",
-    "tray.tooltip": "YZCode",
-    "tray.menu.openZCode": "Open YZCode",
+    "tray.tooltip": ZCODE_APP_NAME,
+    "tray.menu.openZCode": `Open ${ZCODE_APP_NAME}`,
     "tray.menu.quit": "Quit",
   },
 };

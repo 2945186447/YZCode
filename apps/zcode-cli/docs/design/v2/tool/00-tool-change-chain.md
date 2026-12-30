@@ -1,5 +1,50 @@
 # Tool Change Chain Spec
 
+## 子代理图片交付
+
+工具把二进制图片写入子会话的 artifact store。子代理成功回复中明确展示的图片可由直接父会话
+在自己的助手 Markdown 中引用。交付依据见[消息附件](../message-attachments.md)，
+不向模型或客户端授予读取整个子会话目录的能力，不改变工具审批和返回格式。
+超限 PNG 写入文件后，工具在路径和 URI 旁附上实际像素尺寸，依据 PNG 文件头读取，
+不采用生成请求中的尺寸。无法识别时省略尺寸，不修改原始文件。
+
+## YZCode Desktop 电脑控制
+
+本地 Windows 和 macOS 使用 MIT 许可的 Open Computer Use 1.1.7。桌面打包从锁定的 npm
+开发依赖选取当前架构的原生程序和许可证。开发态从同一依赖定位。Desktop Local Host 仅向
+本地 Agent 传入 ZCODE_OPEN_COMPUTER_USE 绝对路径，发布态以 resources/tools 下的程序为准。
+未提供入口时不从 PATH、工作区或网络查找替代程序。macOS 14+ 由系统管理辅助功能与屏幕录制。
+
+    设置开关 → computer-use 插件清单 → 动态 MCP 目录 → 会话独立 stdio → 原生程序 mcp
+    关闭插件 → 原目录移除工具 → 会话释放连接
+
+插件默认关闭。插件声明的 plugin:computer-use:ocu 仅走标准 MCP 审批，每项操作标为系统高风险，
+不继承官方 broker 凭据、项目授权或子智能体访问。工具延迟发现，参数和截图沿用 MCP schema
+和结果通道。Browser Use 的 node_repl 独立，不再注入电脑控制 SDK。手机、远端不新增控制入口。
+输入框显隐只改变入口。旧版对话中的 SDK 指令不得作为回退。
+
+内置插件只在 ocu 子进程的 env 设置上游 OPEN_COMPUTER_USE_WINDOWS_ALLOW_APP_LAUNCH=1，
+优先于继承环境。Windows 在找不到匹配窗口时可尝试启动应用，macOS 沿用原生行为。
+不修改全局环境、焦点或物理输入开关。Skill 要求仅在用户明确要求打开应用时使用
+可执行文件名启动，沿用系统高风险审批。先查运行窗口，启动后核实结果。读取主窗口省略
+window_id，指定窗口须使用 list_windows 返回的句柄，失效时刷新列表，禁止猜测序号。
+验收时验证旧插件缓存可更新、启用后环境变量生效、关闭后移除服务。用户在 Windows
+请求打开未运行的 Edge 时应尝试 msedge.exe，若未确认可见窗口则如实提示。
+
+验收覆盖关闭、开启、关闭后重载、缺少本地程序、并用 Browser Use、子智能体隔离、启动参数含空格、
+Windows x64 与 ARM64、macOS 通用程序及许可文件。协议冒烟只做 initialize 和 tools/list，
+桌面实机验收由用户执行，核对系统授权、当前窗口识别及拒绝授权后的提示。
+
+## 企业 MCP 会话目录同步
+
+设置页探测与聊天会话必须读取 Main 的同一份授权目录。会话动态 MCP 配置源合并
+Main 快照中可用的 MCP UUID。已启用的 HTTP 服务可直接进入。企业目录就绪后，Main 自动连接启用的 stdio 服务，授权和程序包校验通过后即进入会话目录。用户主动断开的服务在本次登录中保持断开，直至主动恢复。
+创建会话时立即读快照，同一进程内共用同一 Host 桥的会话每 30 秒合并读取一次。
+并发读取复用进行中的请求，最后一个会话关闭时停止定时器。文件和插件仍走原订阅，不新增后端轮询。
+目录撤销、离线或快照读取失败时移除企业配置，执行时仍由 Main 校验当前身份和授权。
+模型、MCP schema、工具权限、ToolSearch 与连接 owner 不变，不写入个人配置。
+验收覆盖无显式 mcpServers 的会话初始目录、共享刷新与释放、既有会话增删、企业 stdio 授权、撤权、关闭后迟到结果。
+
 ## 企业智能体目录 v3
 
 Host 通过 Main 无秘密资源快照投影 enterprise profile，不写 Markdown。运行标识 runtimeName，身份 UUID，冲突与缺依赖禁止启动。Agent 工具输入不变；profile 增加独立 enterprisePolicy，显式表示内置 none/inherit/allowlist 与 MCP none/references。最终工具表必须取父可用表的交集并应用 denied；MCP 原始工具名在 descriptor 边界过滤。企业配置禁止权限提升、技能继承和本地模型回退。启动保留 prompt 快照，执行工具前重新校验当前企业版本/授权；撤销时停止 child。见根 doc/enterprise-resources-v3.md。

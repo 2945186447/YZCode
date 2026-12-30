@@ -23,7 +23,7 @@ const policy = (): EnterpriseAgentProfile => ({
   runtimeName: "enterprise-fixture", description: "隔离验收", executionType: "desktop-profile",
   systemPrompt: "ENTERPRISE_PROMPT", modelPolicy: {mode: "inherit"}, toolPolicy: {mode: "none"},
   mcpPolicy: {mode: "none"}, permissionPolicy: "inherit", injectAgentsMd: false,
-  maxTurns: null, background: false, color: "blue", version: 1, sortOrder: 0,
+  maxTurns: null, background: false, color: "blue", version: 1,
   enabled: true, updatedAt: "2026-12-29T00:00:00.000Z",
 });
 const owners: {runtime: ReturnType<typeof createTestAgentRuntime>; root: string}[] = [];

@@ -17,10 +17,12 @@ const cases = [
   { name: "packaged-argv", packaged: true, input: "argv", expected: "trusted" },
   { name: "packaged-env", packaged: true, input: "env", expected: "trusted" },
   { name: "packaged-direct", packaged: true, input: "direct", expected: "trusted" },
-  { name: "packaged-backend-override", packaged: true, input: "backend", expected: "trusted" },
   { name: "packaged-deep-link", packaged: true, input: "deep-link", expected: "trusted" },
   ...(useNsisUpdater
-    ? [{ name: "packaged-fallback-invalid", packaged: true, input: "direct", expected: "trusted" }]
+    ? [
+      { name: "packaged-fallback-invalid", packaged: true, input: "direct", expected: "trusted" },
+      { name: "packaged-fallback-unavailable", packaged: true, input: "direct", expected: "trusted" },
+    ]
     : []),
   { name: "dev-argv", packaged: false, input: "argv", expected: "override" },
   { name: "dev-env", packaged: false, input: "env", expected: "override" },
@@ -40,7 +42,6 @@ import { resolve } from 'node:path';
 import { writeFile } from 'node:fs/promises';
 import pkg from 'electron-updater';
 import { initAutoUpdater, getAutoUpdaterState, resolveUpdateFeedSourceFromStartupConfig } from './src/main/autoUpdater.ts';
-import { setSecuritySmokeOrigin } from 'security-smoke-origin';
 import { extractDeepLinkUrlFromArgs } from './src/main/desktopDeepLinkUrl.ts';
 const scenario = JSON.parse(process.env.ZCODE_SECURITY_SCENARIO);
 const root = process.env.ZCODE_SECURITY_ROOT;
@@ -60,8 +61,8 @@ async function listen(label) {
       res.end('update-auth-download-fixture');
       return;
     }
-    res.writeHead(200, { 'Content-Type': 'text/yaml' });
-    res.end('version: 0.0.1\\nfiles: []\\n');
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({release:null,minimumVersion:null}));
   });
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
@@ -71,7 +72,6 @@ async function listen(label) {
   await app.whenReady();
   const trusted = await listen('trusted');
   const override = await listen('override');
-  setSecuritySmokeOrigin(trusted.url);
   const argv = ['app'];
   const env = {};
   if (scenario.input === 'argv') argv.push('--zcode-update-feed-url=' + override.url);
@@ -89,25 +89,20 @@ async function listen(label) {
   const originalHandle = ipcMain.handle.bind(ipcMain);
   ipcMain.handle = (channel, handler) => { handlers.set(channel, handler); originalHandle(channel, handler); };
   const installOrder = [];
-  let loginToken = null;
-  let failCredentialRead = false;
   // 分开模拟打包版 Windows 与原生查询。这个夹具也会在 macOS 运行。
   const realPlatform = Object.getOwnPropertyDescriptor(process, 'platform');
   if (scenario.packaged && autoUpdater instanceof pkg.NsisUpdater) {
     Object.defineProperty(process, 'platform', {value: 'win32'});
   }
-  await initAutoUpdater({ onBeforeQuitAndInstall: async () => { installOrder.push('prepare'); }, updateFeedSource, deviceMid: '00000000-0000-4000-8000-000000000000', resolveZcodeJwtToken: async () => {
-    if (failCredentialRead) throw new Error('sensitive-fixture-credential-error');
-    return loginToken;
-  }, resolveEndpointOrigin: () => scenario.input === "backend" ? override.url : trusted.url });
+  await initAutoUpdater({
+    enterpriseOrigin: new URL(trusted.url).origin, updateFeedSource,
+    onBeforeQuitAndInstall: async () => { installOrder.push('prepare'); },
+  });
   await completed;
-  // 等待启动检查的 Promise 收口，再在同一更新器上验证登录、换账号和退出。
   await autoUpdater.checkForUpdates();
-  for (const token of [' fixture-account-a ', 'fixture-account-b', '   ', 'bad' + String.fromCharCode(10) + 'token', '非ascii', null, 'fixture-recovered']) {
-    loginToken = token;
-    failCredentialRead = token === null;
+  for (let i=0;i<2;i++) {
     await autoUpdater.checkForUpdates();
-    if (token?.trim() === 'fixture-account-a') {
+    if (i===0) {
       const provider = await autoUpdater.clientPromise;
       await autoUpdater.httpExecutor.download(new URL('/package.bin', trusted.url), resolve(root, 'package.bin'), {
         cancellationToken: new pkg.CancellationToken(),
@@ -125,7 +120,7 @@ async function listen(label) {
       'packaged-argv': { code: 0x80092013, order: 'verify,powershell,prepare,install', failure: null },
       'packaged-env': { launchFails: true, order: 'verify,powershell,prepare,install', failure: null },
       'packaged-direct': { invalid: true, order: 'verify', failure: 'invalid' },
-      'packaged-backend-override': { code: 0x800B010E, powershellFails: true, order: 'verify,powershell', failure: 'unavailable' },
+      'packaged-fallback-unavailable': { code: 0x800B010E, powershellFails: true, order: 'verify,powershell', failure: 'unavailable' },
       'packaged-deep-link': { code: 0x800B0004, order: 'verify', failure: 'unavailable' },
       'packaged-fallback-invalid': { code: 0x80092013, powershellStatus: 3, order: 'verify,powershell', failure: 'invalid' },
     }[scenario.name];
@@ -197,32 +192,9 @@ async function listen(label) {
   bundle: true,
   platform: "node",
   format: "cjs",
+  define: { __ZCODE_DESKTOP_APP__: JSON.stringify({ productName: "YZCode" }) },
   external: ["electron", "electron-updater", "semver"],
   plugins: [
-    {
-      name: "security-smoke-official-origin",
-      setup(api) {
-        api.onResolve({ filter: /^security-smoke-origin$/ }, () => ({
-          path: "origin",
-          namespace: "security-origin",
-        }));
-        api.onLoad({ filter: /.*/, namespace: "security-origin" }, () => ({
-          contents:
-            "export let origin; export function setSecuritySmokeOrigin(value) { origin = value; }",
-        }));
-        api.onResolve({ filter: /^@zcode\/shared$/ }, () => ({
-          path: "shared",
-          namespace: "security-shared",
-        }));
-        api.onLoad({ filter: /.*/, namespace: "security-shared" }, () => ({
-          contents:
-            "export * from " +
-            JSON.stringify(resolve(repoRoot, "packages/shared/src/index.ts")) +
-            '; export { origin as DEFAULT_ZCODE_ENDPOINT_ORIGIN } from "security-smoke-origin";',
-          resolveDir: desktopDir,
-        }));
-      },
-    },
     ...(useAppImageUpdater || useNsisUpdater
       ? [
           {
@@ -294,30 +266,23 @@ for (const scenario of cases) {
     await writeFile(resolve(artifactDir, "results.json"), JSON.stringify(results, null, 2));
     assert.deepEqual(
       result.requests.filter((item) => item.url !== "/package.bin").map((item) => item.label),
-      Array(8).fill(scenario.expected),
+      Array(3).fill(scenario.expected),
       scenario.name,
     );
-    assert.deepEqual(
-      result.requests
-        .filter((item) => item.url !== "/package.bin")
-        .map((item) => item.headers.authorization ?? null),
-      [
-        null,
-        "Bearer fixture-account-a",
-        "Bearer fixture-account-b",
-        null,
-        null,
-        null,
-        null,
-        "Bearer fixture-recovered",
-      ],
-      `${scenario.name}: current login token must be read for each manifest request`,
-    );
-    assert.match(output, /credential read failed; checking manifest without authorization/);
-    assert.ok(
-      !output.includes("sensitive-fixture-credential-error"),
-      "credential errors must not leak into logs",
-    );
+    for (const request of result.requests) {
+      assert.equal(request.headers.authorization, undefined);
+      assert.equal(request.headers.cookie, undefined);
+      assert.equal(request.headers["x-device-mid"], undefined);
+      assert.ok(!request.url.includes("device_mid"));
+      if (request.url !== "/package.bin") {
+        const url = new URL(request.url, "http://localhost");
+        assert.equal(url.searchParams.get("channel"), "stable");
+        assert.equal(
+          url.pathname,
+          scenario.expected === "trusted" ? "/api/desktop/updates/manifest" : "/manifest",
+        );
+      }
+    }
     const downloadRequests = result.requests.filter((item) => item.url === "/package.bin");
     assert.equal(downloadRequests.length, 1);
     assert.equal(

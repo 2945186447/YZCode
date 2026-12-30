@@ -62,7 +62,7 @@ import { createGenUiService } from "./gen-ui/node.js";
 import { createHash, randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { join } from "node:path";
+import { isAbsolute, join } from "node:path";
 import { prependPathEntries } from "#src/runtime-tools/runtimeToolResolver.js";
 import {
   createNodeProviderRuntimePathEnv,
@@ -269,7 +269,6 @@ export type {
 } from "./model-provider/providerRuntime.js";
 export {
   createProviderProvisioningSource,
-  listProviderProvisioningCredentialKeys,
   type ProviderProvisioningSource,
   type ProviderProvisioningSourceOptions,
 } from "./model-provider/providerProvisioningSource.js";
@@ -525,7 +524,6 @@ import {
 import { createProviderSettingsConnectivityTester } from "./model-provider/providerSettingsConnectivity.js";
 import {
   createProviderProvisioningSource,
-  listProviderProvisioningCredentialKeys,
   PROVIDER_PROVISIONING_OAUTH_CREDENTIAL_KEYS,
   type ProviderProvisioningSource,
 } from "./model-provider/providerProvisioningSource.js";
@@ -2566,7 +2564,13 @@ export function createLocalServices(options: {
             };
       const cuaPluginEnabled = isCuaEnabledForContext(context);
       let cuaProductHelperEnv: Record<string, string> = {};
-      if (cuaPluginEnabled && (process.platform === "darwin" || process.platform === "win32")) {
+      if (options?.serviceAuthorityMode === "desktop-local" &&
+          (process.platform === "darwin" || process.platform === "win32")) {
+        // 插件可以在 Agent 存活期间启停。Host 仅提供本地绝对路径，是否注册由动态插件目录决定。
+        // 开源树的私有 broker 为空实现，继续注入会把模型引回不可用的 node_repl。
+        const entry = process.env.ZCODE_OPEN_COMPUTER_USE;
+        if (entry && isAbsolute(entry)) cuaProductHelperEnv.ZCODE_OPEN_COMPUTER_USE = entry;
+      } else if (cuaPluginEnabled && (process.platform === "darwin" || process.platform === "win32")) {
         const brokerSocket =
           process.platform === "win32" ? getStableCuaPipeName() : resolveBrokerSocketPath();
         cuaProductHelperEnv = {
@@ -3352,8 +3356,6 @@ export function createLocalServices(options: {
         settingService,
         personalConfigFilePath: join(resolveAppConfigDir(), PERSONAL_PROVIDER_CONFIG_FILE_NAME),
         stateFilePath: join(resolveAppConfigDir(), "runtime", "provider", "provisioning.json"),
-        listProvisioningCredentialKeys: () =>
-          listProviderProvisioningCredentialKeys(getCredentialsFilePath()),
       }),
     );
   }

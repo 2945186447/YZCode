@@ -202,13 +202,12 @@ snapshot、queue、owner/lease 和 `workspaceIdentity` 边界不变。
 - 同主会话绑定的 `oauth:linked_bigmodel`；
 - `zcodejwttoken`。
 
-新 Source 固定输出 `schemaVersion=3`。v3 表示上述完整 OAuth 会话组；旧 Target 在解析阶段拒绝，任何 Store 写入之前终止，不能降级信封。新 Target 接受 v1/v2/v3：v1 历史账号 Key 只校验不应用，v1/v2 只允许旧 OAuth 字段；应用旧信封时清除新字段，不能拼接目标原有关联。每次实际应用和成功回滚均生成新的目标会话 revision，不复用 Source 或回滚前的 revision；同 syncId 重放仍零写入。
+Source 和 Target 统一使用 `schemaVersion=3` 的完整 OAuth 会话组。其他格式和会话范围之外的凭据在解析阶段拒绝，任何 Store 写入之前终止。每次实际应用和成功回滚均生成新的目标会话 revision，不复用 Source 或回滚前的 revision；同 syncId 重放仍零写入。
 
 Source 从一次凭据文件原子快照读取。Target 通过 Host 私有 `loadMany` 捕获整组旧值、`updateMany(expected)` 在凭据文件锁内比较并替换整组，单次通知。回滚也只做整组 CAS：当前值已等于旧值则无需写；等于本次已写快照才能恢复内容，同时生成新 revision，拒绝回滚前启动的旧请求。期间另一次登录/登出改动整组时，保留新登录并报告 `rollback_failed`，不能逐键回滚为混合会话。其余 Personal Config/窄设置沿原事务与 CAS 规则。
 
 ```text
-Source 原子会话快照 → v3 信封 → 旧 Target：解析拒绝、零写入
-                              → 新 Target：整组 CAS → Registry 刷新 → 完成
+Source 原子会话快照 → 当前信封 → Target：整组 CAS → Registry 刷新 → 完成
                                                       └失败：整组 CAS 回滚
                                                                └会话已更新：保留新会话，报告失败
 ```

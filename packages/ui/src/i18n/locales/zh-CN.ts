@@ -867,7 +867,7 @@ const zhCN: Record<string, string> = {
   "offPeak.nav.listUnavailable": "闲时任务列表加载失败，请刷新后重试",
   "offPeak.boundSession.hint": "任务将在该会话中执行；执行期间停止会话会取消任务。",
   "offPeak.chatCreated.boundHint": "将在本会话中运行",
-  "settings.computerUse.disabledToast": "电脑控制已关闭，已有对话需重启 YZCode 后生效。",
+  "settings.computerUse.disabledToast": "电脑控制已关闭。",
   "settings.modelProvider.connectionUnavailableNotice": "当前套餐已不可用。",
   "settings.modelProvider.switchConnection": "切换至「{connection}」",
   "settings.modelProvider.connectionSuggestionStale": "套餐状态已变化，请在模型设置中重新选择。",
@@ -8325,7 +8325,8 @@ const zhCN: Record<string, string> = {
     "首个会话启动时，YZCode 会针对该会话精确验证电脑控制工具。",
   "settings.computerUse.title": "电脑控制",
   "settings.computerUse.toggleLabel": "启用电脑控制",
-  "settings.computerUse.toggleDescription": "开启后将启用电脑控制及其 MCP 与技能。",
+  "settings.computerUse.toggleDescription": "通过本机 Open Computer Use MCP 查看窗口、截图和操作键鼠。截图可能发送给当前模型。",
+  "settings.computerUse.macDescription": "Open Computer Use 需要 macOS 14 或更高版本。请在“系统设置 → 隐私与安全性”中允许辅助功能和屏幕录制。截图可能发送给当前模型。",
   "settings.computerUse.composerEntry.label": "在输入框显示电脑操作按钮",
   "settings.computerUse.composerEntry.description": "关闭后输入框不再显示电脑操作按钮。",
   "settings.computerUse.composerEntry.requiresEnabled":

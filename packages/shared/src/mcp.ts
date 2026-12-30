@@ -8,6 +8,8 @@ import type { McpServerFailureKind, WorkspaceMcpTrustReview } from "./zcode-prot
 
 // CUA official plugin 身份常量（port 自 feat；UI 设置面板 + bootstrap 复用以避免字面量漂移）。
 export const ZCODE_CUA_OFFICIAL_PLUGIN_ID = "computer-use@zcode-plugins-official";
+/** 独立原生 MCP，只用于路由和限制，不能据此授予官方 broker 权限。 */
+export const OPEN_COMPUTER_USE_SERVER = "plugin:computer-use:ocu";
 // CUA server 身份串（port 自 feat mcp.ts）：server key = 模型可见工具前缀段（刻意不带 zcode-）；
 // namespace name = official plugin 运行时命名空间 plugin:<pluginId>:<serverKey>。
 export const ZCODE_CUA_OFFICIAL_MCP_NAMESPACE_NAME = "plugin:computer-use:computer-use";

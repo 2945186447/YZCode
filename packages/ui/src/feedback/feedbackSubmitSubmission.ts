@@ -1,4 +1,5 @@
 import {
+  ZCODE_APP_NAME,
   DEFAULT_FEEDBACK_TICKET_FRAMEWORK,
   type FeedbackTicketModule,
   type FeedbackTicketSeverity,
@@ -20,7 +21,7 @@ import {
   type FeedbackSubmissionJob,
 } from "@/feedback/feedbackSubmissionJob.js";
 
-const FEEDBACK_ZCODE_AGENT_LABEL = "YZCode Agent";
+const FEEDBACK_ZCODE_AGENT_LABEL = `${ZCODE_APP_NAME} Agent`;
 
 export const DEFAULT_FEEDBACK_TYPE: FeedbackTicketType = "bug";
 export const DEFAULT_FEEDBACK_SEVERITY: FeedbackTicketSeverity = "P2-中";

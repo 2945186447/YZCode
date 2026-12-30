@@ -19,7 +19,7 @@ try{
       const base={version:1,sortOrder:0,enabled:true,updatedAt:'2026-12-29T00:00:00.000Z'};
       const mcp={...base,id,code:'FIXTURE',name:'财务 MCP',description:'由企业授权的财务工具目录',connectionType:'stdio',executionLocation:'desktop',executionConfigRevision:1,platformTargets:[{platform:'win32',arch:'x64'}]};
       const agent={...base,id:'22222222-2222-4222-8222-222222222222',code:'AGENT',name:'财务助手',runtimeName:'finance-assistant',description:'使用获授权的 MCP 分析数据',executionType:'desktop-profile',systemPrompt:'fixture',modelPolicy:{mode:'inherit'},toolPolicy:{mode:'none'},mcpPolicy:{mode:'references',references:[{mcpServiceId:id,toolAccess:{mode:'all'}}]},permissionPolicy:'inherit',injectAgentsMd:false,maxTurns:null,background:false,color:'blue'};
-      const bootstrap={bootstrapSchemaVersion:3,modelCatalogSchemaVersion:2,mcpCatalogSchemaVersion:1,agentCatalogSchemaVersion:1,configRevision:1,employee:{id:'fixture',username:'fixture',realName:'测试员工'},modelCapabilities:[{id:'fixture-model'}],mcpServices:[mcp],agentProfiles:[agent],featureFlags:{},desktopUpdate:{latestVersion:null}};
+      const bootstrap={bootstrapSchemaVersion:3,modelCatalogSchemaVersion:2,mcpCatalogSchemaVersion:1,agentCatalogSchemaVersion:1,configRevision:1,employee:{id:'fixture',username:'fixture',realName:'测试员工'},modelCapabilities:[{id:'fixture-model'}],mcpServices:[mcp],agentProfiles:[agent],featureFlags:{}};
       let state={revision:1,status:'ready',bootstrap,error:null,syncedAt:null,models:{status:'ready',generation:1,configRevision:1,errorCode:null,minimumVersion:null}};
       const listeners=new Set();const emit=()=>{for(const listener of listeners)listener(state);return state;};
       window.fixtureCalls=[];

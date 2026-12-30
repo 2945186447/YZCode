@@ -84,6 +84,7 @@ describe("desktop E2E build cache", () => {
 
   it("declares every environment variable read by the production build configs", () => {
     const configPaths = [
+      "scripts/build-time-config.mjs",
       "packages/desktop/scripts/build-metadata.mjs",
       "packages/desktop/scripts/run-production-build.mjs",
       "packages/desktop/tsup.config.ts",
@@ -105,7 +106,13 @@ describe("desktop E2E build cache", () => {
     }
 
     expect(E2E_DESKTOP_BUILD_ENV_NAMES).toEqual(
-      expect.arrayContaining([...referencedEnvNames].sort()),
+      expect.arrayContaining([
+        ...referencedEnvNames,
+        "ENTERPRISE_API_BASE_URL",
+        "ENTERPRISE_API_TIMEOUT_MS",
+        "ENTERPRISE_SYNC_INTERVAL_MS",
+        "ENTERPRISE_SYNC_RETRY_MS",
+      ]),
     );
   });
 

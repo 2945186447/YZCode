@@ -382,6 +382,7 @@ describe("v4 原生 createSession（firstInput 附件）", () => {
 
 describe("gateway v4 chunked attachment transaction", () => {
   function makeGateway(overrides: {
+    isDeliveredSubagentImage?: (sessionId: string, ref: string) => Promise<boolean>;
     putSessionAttachment?: (
       sessionId: string,
       input: { fileName: string; mime: string; bytes: Uint8Array },
@@ -1123,6 +1124,36 @@ describe("gateway v4 chunked attachment transaction", () => {
       }),
     ).resolves.toEqual({ kind: "chunked" });
     expect(resolveSource).not.toHaveBeenCalled();
+    gateway.dispose();
+  });
+
+  it("父助手只可分块读取宿主确认交付且当前行显示的子代理图片", async () => {
+    const ref =
+      "zcode-artifact://sess_subagent_agent_demo/tool-result-534cfee0-603e-4fb0-a956-3a2b91c21a16";
+    const read = vi.fn().mockResolvedValue({ bytes: Buffer.from("image"), mediaType: "image/png" });
+    const verify = vi.fn().mockResolvedValue(false);
+    const gateway = makeGateway({ readSessionAttachment: read, isDeliveredSubagentImage: verify });
+    ingestAssistantArtifactImage(gateway, ref);
+    const request = { sessionId: "s1", ref, offset: 0, limit: 3 };
+    await expect(gateway.attachmentRead({ ...request, ref: ref + "x" })).rejects.toThrow(
+      "fault.attachment.previewRefNotAuthorized",
+    );
+    expect(verify).not.toHaveBeenCalled();
+    await expect(gateway.attachmentRead(request)).rejects.toThrow(
+      "fault.attachment.previewRefNotAuthorized",
+    );
+    expect(read).not.toHaveBeenCalled();
+    verify.mockResolvedValue(true);
+    await expect(gateway.attachmentRead(request)).resolves.toMatchObject({
+      nextOffset: 3,
+      dataBase64: Buffer.from("ima").toString("base64"),
+    });
+    await expect(gateway.attachmentRead({ ...request, offset: 3 })).resolves.toMatchObject({
+      nextOffset: null,
+      dataBase64: Buffer.from("ge").toString("base64"),
+    });
+    expect(verify).toHaveBeenCalledWith("s1", ref);
+    expect(read).toHaveBeenCalledTimes(1);
     gateway.dispose();
   });
 

@@ -89,16 +89,6 @@ export async function startModelContextBudgetConfigMockServer(
       return;
     }
 
-    if (request.method === "GET" && url.pathname === "/api/v2/releases/latest") {
-      // provider preset 同步与 client/configs 共享 endpoint；返回固定 config_version，
-      // 让它继续复用上面的完整本地 fixture，不能因 strategy mock 等待远端超时。
-      sendJson(response, {
-        config_version: "0.0.13",
-        version: "0.25.1",
-      });
-      return;
-    }
-
     sendJson(
       response,
       {

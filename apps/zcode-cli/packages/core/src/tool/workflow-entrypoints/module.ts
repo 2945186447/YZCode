@@ -4,9 +4,9 @@
  */
 export const workflowToolEntrypointsModule = {
   id: "workflow-tool-entrypoints",
-  requires: ["zcode-cli"],
+  requires: ["shared", "zcode-cli"],
   provides: ["workflow-tool-entrypoints"],
-  publicEntrypoints: [
+  publicEntrypoints: ["../../../../bootstrap/src/zcode-protocol/saved-workflows-run.ts","../../permission/workflow-draft-path.ts","../handlers/workflow-drafts.ts",
     "../handlers/amend-workflow.ts",
     "../handlers/list-models.ts",
     "../handlers/fill-workflow-hole.ts",

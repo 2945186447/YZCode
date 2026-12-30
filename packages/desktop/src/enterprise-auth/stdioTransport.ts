@@ -6,7 +6,6 @@ import {
   shouldSpawnInDetachedProcessGroup,
   terminateProcessTreeAndWait,
 } from "@zcode/services/process/processTreeTerminator";
-import type { EnterpriseStdioAuthorization } from "@zcode/shared/enterprise-auth";
 import type { z } from "zod";
 
 type Message = z.infer<typeof JSONRPCMessageSchema>;
@@ -23,17 +22,15 @@ export class EnterpriseStdioTransport {
   private startedAt = 0;
   private exitedAt?: number;
   constructor(
-    private readonly connection: EnterpriseStdioAuthorization["connection"],
+    private readonly entryPath: string,
     private readonly cwd: string,
   ) {}
   async start(): Promise<void> {
     if (this.child || this.closing) throw new Error("MCP process already started");
-    if (process.platform === "win32" && /\.(?:cmd|bat)$/i.test(this.connection.command))
-      throw new Error("MCP requires a native executable");
     this.startedAt = Date.now();
-    const child = spawn(this.connection.command, this.connection.args, {
+    const child = spawn(process.execPath, ["--no-addons", this.entryPath], {
       cwd: this.cwd,
-      env: { ...getDefaultEnvironment(), ...this.connection.env },
+      env: { ...getDefaultEnvironment(), ELECTRON_RUN_AS_NODE: "1" },
       shell: false,
       windowsHide: true,
       detached: shouldSpawnInDetachedProcessGroup(),

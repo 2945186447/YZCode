@@ -211,7 +211,6 @@ import {
 } from "./test/e2e/helpers/model-context-budget-config-mock-server.js";
 import {
   MODEL_PROVIDER_CATALOG_PAYLOAD,
-  resolveSubagentLoginCatalogConfigVersion,
   resolveSubagentLoginCatalogPayload,
 } from "./test/e2e/helpers/model-provider-catalog-mock-server.js";
 import {
@@ -1773,13 +1772,6 @@ async function startCodingPlanTeamMockIfNeeded(specs: string[] = []) {
     }
 
     if (caseMode === "model-provider-plan-surface" && request.method === "GET") {
-      if (url.pathname === "/api/v2/releases/latest") {
-        writeJson(response, {
-          config_version: "e2e-model-provider-catalog-v1",
-          version: "3.8.1-e2e",
-        });
-        return;
-      }
       if (url.pathname === "/api/v1/client/configs") {
         if (modelProviderCatalogMode === "unavailable") {
           writeJson(
@@ -1859,18 +1851,6 @@ async function startCodingPlanTeamMockIfNeeded(specs: string[] = []) {
           },
         },
         msg: "",
-      });
-      return;
-    }
-
-    if (
-      caseMode === SUBAGENT_CODING_PLAN_LOGIN_CATALOG_STALE_MODE &&
-      request.method === "GET" &&
-      url.pathname === "/api/v2/releases/latest"
-    ) {
-      writeJson(response, {
-        config_version: resolveSubagentLoginCatalogConfigVersion(subagentOAuthTokenIssued),
-        version: "3.8.1-e2e",
       });
       return;
     }

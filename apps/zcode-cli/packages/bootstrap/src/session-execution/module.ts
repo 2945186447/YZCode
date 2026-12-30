@@ -6,7 +6,7 @@ export const cliSessionExecutionModule = {
   id: "cli-session-execution",
   requires: ["shared", "zcode-cli"],
   provides: ["cli-session-execution"],
-  publicEntrypoints: [
+  publicEntrypoints: ["../zcode-protocol/runtime-resources.ts","../../../cli/src/tui-prompt-handler-runtime.ts",
     "index.ts",
     "contract.ts",
     "../../../core/src/runtime/permission-full-access.ts",

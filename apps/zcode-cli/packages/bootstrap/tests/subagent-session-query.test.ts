@@ -20,6 +20,7 @@ import { ProductProjection } from "../src/zcode-protocol-v4/product-projection.j
 import { listSessionSubagents } from "../src/zcode-protocol/server-operations.js";
 import {
   collectSubagentParentMessageIds,
+  isDeliveredSubagentImage,
   loadPreviousRuntimeRunMetadata,
   paginateEndedSubagents,
   projectSessionSubagents,
@@ -146,6 +147,47 @@ function subagentEvent(
 }
 
 describe("subagent session query", () => {
+  it("只承认直接子代理成功交付的完整图片引用，历史回复在后续轮次仍可用", async () => {
+    const child = session("sess_subagent_agent_demo");
+    child.parentID = session("parent").id;
+    const ref =
+      "zcode-artifact://sess_subagent_agent_demo/tool-result-534cfee0-603e-4fb0-a956-3a2b91c21a16";
+    const result = toolMessage({ id: "completed" });
+    result.info.sessionID = child.id;
+    const text = {
+      ...result.parts[0]!,
+      type: "text" as const,
+      sessionID: child.id,
+      text: "![preview](" + ref + ")",
+    };
+    result.parts = [text];
+    const store = {
+      getSession: async () => child,
+      messages: async () => [result, toolMessage({ id: "next" })],
+    };
+    const check = (uri = ref) => isDeliveredSubagentImage(store, "parent", uri);
+    expect(await check()).toBe(true);
+    expect(await check(ref.slice(0, -1))).toBe(false);
+    expect(await check(ref + "?extra")).toBe(false);
+    expect(await isDeliveredSubagentImage(store, "unrelated", ref)).toBe(false);
+    child.taskType = "fork";
+    expect(await check()).toBe(false);
+    child.taskType = "subagent_child";
+    child.time.deleted = 42;
+    expect(await check()).toBe(false);
+    delete child.time.deleted;
+    result.parts = [{ ...text, ignored: true }];
+    expect(await check()).toBe(false);
+    result.parts = [{ ...text, text: "[link](" + ref + ")" }];
+    expect(await check()).toBe(false);
+    result.parts = [text, ...toolMessage({ id: "intermediate" }).parts];
+    expect(await check()).toBe(false);
+    result.parts = [text];
+    if (result.info.role !== "assistant") throw new Error("expected assistant");
+    result.info.error = { name: "failed", data: {} };
+    expect(await check()).toBe(false);
+  });
+
   it("真实冷查询来源驱动无行 child 回退，与重新读取活动分支一致", async () => {
     const parent = session("parent", "interactive");
     const messages = [

@@ -1,5 +1,6 @@
 import { rm } from "node:fs/promises";
 import process from "node:process";
+import { beginDesktopBuild, recordDesktopBuild } from "./desktop-build-stamp.mjs";
 import { spawn } from "node:child_process";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -91,6 +92,7 @@ function runCommandAsync(step) {
 }
 
 export async function runDesktopProductionBuild({ cwd = resolveDesktopBuildCwd() } = {}) {
+  const digest = await beginDesktopBuild(cwd);
   await cleanDesktopProductionOutput({ cwd });
   for (const step of createDesktopProductionBuildPlan({ cwd })) {
     if (step.parallel) {
@@ -102,6 +104,7 @@ export async function runDesktopProductionBuild({ cwd = resolveDesktopBuildCwd()
 
     await runCommandAsync(step);
   }
+  await recordDesktopBuild(cwd, digest);
 }
 
 const isEntrypoint = process.argv[1] === fileURLToPath(import.meta.url);

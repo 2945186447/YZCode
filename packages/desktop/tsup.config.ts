@@ -1,4 +1,4 @@
-import { readFileSync, existsSync, readdirSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { resolve, relative } from "node:path";
 import { pathToFileURL } from "node:url";
 import { defineConfig } from "tsup";
@@ -32,7 +32,12 @@ const { copyGenUiRuntimeAssets } = await import(
 const { loadBuiltinProviderConfig } = await import(
   pathToFileURL(resolve(import.meta.dirname, "../../scripts/builtin-provider-config.mjs")).href
 );
-const { resolveBuildTimeConfig, createBuildTimeConfigDefines } = await import(
+const {
+  resolveBuildTimeConfig,
+  createBuildTimeConfigDefines,
+  resolveDesktopMainBuildConfig,
+  resolveDesktopAppConfig,
+} = await import(
   pathToFileURL(resolve(import.meta.dirname, "../../scripts/build-time-config.mjs")).href
 );
 // 构建期可选能力（ARMS、事件上报、自动更新），见 docs/desktop/build-time-optional-capabilities.md
@@ -40,59 +45,14 @@ const buildTimeConfigDefines = createBuildTimeConfigDefines(
   await resolveBuildTimeConfig(process.env),
 );
 
-const buildMetadata = getBuildMetadata();
+const appConfig = await resolveDesktopAppConfig();
+const buildMetadata = getBuildMetadata(appConfig.APP_VERSION);
 
 function resolveZCodeEnv(value: string | undefined): "test" | "production" {
   return value?.trim().toLowerCase() === "production" ? "production" : "test";
 }
 
-// 手动加载 .env 文件，tsup 不像 Vite 会自动读取 .env.*；这些文件只提供链接常量。
-function loadEnvFiles(): Record<string, string> {
-  const vars: Record<string, string> = {};
-  const files = ["../../.env"];
-  if (process.env.NODE_ENV === "production") {
-    files.push("../../.env.production");
-  } else {
-    files.push("../../.env.development", "../../.env.development.local");
-  }
-  for (const file of files) {
-    if (existsSync(file)) {
-      for (const line of readFileSync(file, "utf-8").split("\n")) {
-        const match = line.match(/^(\w+)=(.*)$/);
-        if (match) vars[match[1]] = match[2];
-      }
-    }
-  }
-  // 真实环境变量优先级最高
-  if (process.env.ZCODE_ENV) vars.ZCODE_ENV = process.env.ZCODE_ENV;
-  if (process.env.ZCODE_BASE_URL) vars.ZCODE_BASE_URL = process.env.ZCODE_BASE_URL;
-  if (process.env.VITE_ZCODE_BASE_URL) vars.VITE_ZCODE_BASE_URL = process.env.VITE_ZCODE_BASE_URL;
-  // OAuth origin/client_id 由 host runtime 读取；这里保留覆盖入口，方便开发构建时观察统一 env 来源。
-  if (process.env.ZAI_OAUTH_CLIENT_ID) vars.ZAI_OAUTH_CLIENT_ID = process.env.ZAI_OAUTH_CLIENT_ID;
-  if (process.env.ZAI_OAUTH_ORIGIN) vars.ZAI_OAUTH_ORIGIN = process.env.ZAI_OAUTH_ORIGIN;
-  if (process.env.ZAI_BUSINESS_BASE_URL) {
-    vars.ZAI_BUSINESS_BASE_URL = process.env.ZAI_BUSINESS_BASE_URL;
-  }
-  if (process.env.ZAI_BUSINESS_LOGIN_URL) {
-    vars.ZAI_BUSINESS_LOGIN_URL = process.env.ZAI_BUSINESS_LOGIN_URL;
-  }
-  if (process.env.CDN_DOMAIN) vars.CDN_DOMAIN = process.env.CDN_DOMAIN;
-  if (process.env.OSS_PATH_PREFIX) vars.OSS_PATH_PREFIX = process.env.OSS_PATH_PREFIX;
-  if (process.env.VITE_ZAI_OAUTH_CLIENT_ID) {
-    vars.VITE_ZAI_OAUTH_CLIENT_ID = process.env.VITE_ZAI_OAUTH_CLIENT_ID;
-  }
-  if (process.env.VITE_ZAI_OAUTH_ORIGIN) {
-    vars.VITE_ZAI_OAUTH_ORIGIN = process.env.VITE_ZAI_OAUTH_ORIGIN;
-  }
-  return vars;
-}
-
-const env = loadEnvFiles();
-const enterpriseApiBaseUrl =
-  process.env.ENTERPRISE_API_BASE_URL?.trim() || env.ENTERPRISE_API_BASE_URL?.trim();
-if (process.env.NODE_ENV === "production" && !enterpriseApiBaseUrl) {
-  throw new Error("Enterprise production builds require ENTERPRISE_API_BASE_URL (HTTPS).");
-}
+const { enterprise, cdn } = await resolveDesktopMainBuildConfig();
 const { environment: zcodeEnv } = await loadBuiltinProviderConfig();
 // 安装包身份与后端环境分轴：ZCODE_PREVIEW_IDENTITY=1 让生产后端的构建仍以 YZCode 身份打包运行。
 const zcodeProductFlavor = resolveDesktopProductFlavor({ ...process.env, ZCODE_ENV: zcodeEnv });
@@ -223,11 +183,9 @@ export function resolvePreinstalledToolsTestBuild(
 
 function createSharedDefines() {
   return {
-    __ZCODE_ENTERPRISE_API_BASE_URL__: JSON.stringify(
-      enterpriseApiBaseUrl || "http://127.0.0.1:8787",
-    ),
     __ZCODE_PREINSTALL_TEST_BUILD__: JSON.stringify(resolvePreinstalledToolsTestBuild(process.env)),
     __ZCODE_VERSION__: JSON.stringify(buildMetadata.appVersion),
+    __ZCODE_DESKTOP_APP__: JSON.stringify({ productName: appConfig.APP_NAME }),
     __ZCODE_MIN_COMPATIBLE_VERSION__: JSON.stringify(buildMetadata.minCompatibleVersion),
     __ZCODE_COMMIT__: JSON.stringify(buildMetadata.buildCommitId),
     __ZCODE_BUILD_TIME__: JSON.stringify(buildMetadata.buildTime),
@@ -242,13 +200,20 @@ function createSharedDefines() {
     ),
     // Bugfix: remote runtime CDN 根之前硬编码在 main bundle 里，OSS/CDN 切换必须改代码。
     // 这里改成构建期从 CI 的 CDN_DOMAIN/OSS_PATH_PREFIX 注入；没有配置时保留旧默认。
-    __ZCODE_REMOTE_CDN_RELEASE_ROOTS__: JSON.stringify(resolveBuildRemoteCdnReleaseRoots(env)),
+    __ZCODE_REMOTE_CDN_RELEASE_ROOTS__: JSON.stringify(resolveBuildRemoteCdnReleaseRoots(cdn)),
   };
 }
 
 function createMainDefines() {
   return {
     ...createSharedDefines(),
+    __ZCODE_DESKTOP_APP__: JSON.stringify({
+      productName: appConfig.APP_NAME,
+      appId: appConfig.APP_ID,
+      author: appConfig.APP_AUTHOR,
+      icon: appConfig.APP_ICON,
+    }),
+    __ZCODE_ENTERPRISE_CONFIG__: JSON.stringify(enterprise),
     // 正式安装包无法继承 GitLab Runner 或开发终端环境。这里只把 CI 提供的低权限写入配置
     // 编译进 Desktop Main，再由既有 Main -> Host -> Agent 安全边界定向传递。
     __ZCODE_PACKAGED_AGENT_TELEMETRY_ENV__: JSON.stringify(

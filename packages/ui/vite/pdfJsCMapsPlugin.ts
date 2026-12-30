@@ -31,7 +31,9 @@ export async function listPdfJsCMapAssets(): Promise<PdfJsCMapAsset[]> {
 export function pdfJsCMapsPlugin(): Plugin {
   return {
     name: "zcode:pdfjs-cmaps",
-    async buildStart() {
+    // Vite 开发服务器也会执行 buildStart，但不支持 emitFile。
+    // 只在生成构建产物时输出 CMap，开发时由 configureServer 按需读取。
+    async renderStart() {
       for (const asset of await listPdfJsCMapAssets()) {
         this.emitFile({
           type: "asset",

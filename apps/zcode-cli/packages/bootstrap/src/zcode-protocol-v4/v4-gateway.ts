@@ -380,6 +380,8 @@ export interface V4GatewayHost {
     sessionId: string,
     input: { fileName: string; mime: string; bytes: Uint8Array },
   ): Promise<{ ref: string }>;
+  /** 仅依据持久化父子关系及成功的图片交付记录授权，旧宿主缺少此能力时拒绝。 */
+  isDeliveredSubagentImage?(sessionId: string, ref: string): Promise<boolean>;
   /** 已发送 image/video/PDF 只读查询；gateway 完成 row/ref 授权后才允许进入宿主。 */
   readSessionAttachment?(
     sessionId: string,
@@ -2262,7 +2264,7 @@ export class ConversationV4Gateway {
       : !this.host.sessionExists(params.sessionId)
         ? await this.ensureColdReadyPublisher(params.sessionId, undefined, params.workspace)
         : await this.hydratePublisher(params.sessionId);
-    const resolution = this.resolveReadableMediaAttachment(
+    const resolution = await this.resolveReadableMediaAttachment(
       publisher,
       params.sessionId,
       params.ref,
@@ -2271,7 +2273,7 @@ export class ConversationV4Gateway {
     );
     if (!resolution) {
       // renderer 传来的 ref 不能直接成为文件路径；必须先由当前 session
-      // 的权威 user row 证明归属，避免跨 session 或任意路径读取。
+      // 的权威消息及必要的子代理交付记录证明归属。
       throw new Error("fault.attachment.previewRefNotAuthorized");
     }
 
@@ -2303,7 +2305,7 @@ export class ConversationV4Gateway {
       : !this.host.sessionExists(params.sessionId)
         ? await this.ensureColdReadyPublisher(params.sessionId, undefined, params.workspace)
         : await this.hydratePublisher(params.sessionId);
-    const resolution = this.resolveReadableMediaAttachment(
+    const resolution = await this.resolveReadableMediaAttachment(
       publisher,
       params.sessionId,
       params.ref,
@@ -2331,13 +2333,13 @@ export class ConversationV4Gateway {
     return v4AttachmentPreviewSourceResultSchema.parse(result);
   }
 
-  private resolveReadableMediaAttachment(
+  private async resolveReadableMediaAttachment(
     publisher: ConversationTopicPublisher,
     sessionId: string,
     ref: string,
     target?: { rowId: number; entityId: string },
     attachmentIndex?: number,
-  ): { attachment: AttachmentRef; messageId?: string; attachmentIndex?: number } | null {
+  ): Promise<{ attachment: AttachmentRef; messageId?: string; attachmentIndex?: number } | null> {
     const isPreviewableMaterial = (attachment: AttachmentRef) => {
       const mime = attachment.mime.split(";", 1)[0]?.trim().toLowerCase() ?? "";
       // 文本只开放既有材料标记，后续仍须通过权威行、附件索引和 ref 的归属校验。
@@ -2390,15 +2392,25 @@ export class ConversationV4Gateway {
       }
       if (
         row.kind === "assistantText" &&
-        artifactRefBelongsToSession(ref, sessionId) &&
+        row.text.includes(ref) &&
         extractMarkdownArtifactImageRefs(row.text).includes(ref)
       ) {
-        // assistant Markdown 可以引用工具产出的 session artifact，
-        // 但旧授权只查看 userInput.attachments，导致合法图片到 UI 后被 harden
-        // 拦截。仍以当前 session 的权威投影做精确 ref 授权，绝不接受 renderer
-        // 自报的任意 artifact/path。Markdown 是模型可控文本，所以 URI authority
-        // 还必须与当前请求 session 精确匹配；仅“当前投影里出现过”不能证明它有权
-        // 读取另一个 session 的 artifact。
+        // 子代理图片仍归子会话。父消息只能展示宿主确认交付的那一张，不能凭模型文本跨会话读文件。
+        if (!artifactRefBelongsToSession(ref, sessionId)) {
+          if (!(await this.host.isDeliveredSubagentImage?.(sessionId, ref))) return null;
+          // 查询持久化记录期间，父消息可能已被撤回或被另一条消息替换。
+          const current = publisher
+            .getSnapshot()
+            .rows.window.find(
+              (candidate) => candidate.rowId === row.rowId && candidate.entityId === row.entityId,
+            );
+          if (
+            current?.kind !== "assistantText" ||
+            !extractMarkdownArtifactImageRefs(current.text).includes(ref)
+          ) {
+            return null;
+          }
+        }
         return {
           attachment: {
             ref,
@@ -2455,6 +2467,9 @@ export class ConversationV4Gateway {
     })
       .then((result) => {
         const resultMime = result.mediaType.split(";", 1)[0]?.trim().toLowerCase() ?? "";
+        if (mime === "image/*" && !resultMime.startsWith("image/")) {
+          throw new ZCodeAttachmentFaultError(ZCODE_ATTACHMENT_FAULT_CODES.previewNotMedia);
+        }
         if (
           !allowGeneric &&
           !resultMime.startsWith("image/") &&

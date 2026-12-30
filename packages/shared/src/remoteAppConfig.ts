@@ -6,7 +6,6 @@ interface RemoteAppConfigLike {
   feedback_api_base?: unknown;
   feedback_use_external_form?: unknown;
   community_urls?: unknown;
-  forceUpdate?: unknown;
 }
 
 type LocaleUrlMap = Partial<Record<Locale, string>>;
@@ -79,20 +78,4 @@ export function getCommunityUrlFromConfigs(
   // 社群只配置中英两套；ja-JP/ru-RU/ko-KR 等非中文界面语言走英文渠道。
   const urlLocale = toZhOrEnLocale(locale);
   return remoteUrls[urlLocale] ?? localUrls[urlLocale];
-}
-
-export function getForceUpdateMinimalVersionFromConfig(config: unknown): string | undefined {
-  if (!isRecord(config)) {
-    return undefined;
-  }
-
-  const forceUpdate = (config as RemoteAppConfigLike).forceUpdate;
-  if (!isRecord(forceUpdate)) {
-    return undefined;
-  }
-
-  const minimalVersion = forceUpdate.minimalVersion;
-  return typeof minimalVersion === "string" && minimalVersion.trim() !== ""
-    ? minimalVersion.trim()
-    : undefined;
 }

@@ -3,14 +3,15 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { spawn } from "node:child_process";
 import { toZhOrEnLocale, type Locale } from "@zcode/shared";
+import { desktopApp } from "../../scripts/desktop-product-identity.mjs";
 
-const WORKFLOW_NAME = "Open in YZCode.workflow";
-const WORKFLOW_BUNDLE_ID = "dev.yzcode.app.finder-open-workflow";
+const WORKFLOW_NAME = `Open in ${desktopApp.productName}.workflow`;
+const WORKFLOW_BUNDLE_ID = `${desktopApp.appId}.finder-open-workflow`;
 const WORKFLOW_VERSION = "5";
 // Finder 服务菜单只内置中英；其它界面语言用英文。
 const SERVICES_MENU_LABELS: Record<"zh-CN" | "en-US", string> = {
-  "zh-CN": "在YZCode中打开",
-  "en-US": "Open in YZCode",
+  "zh-CN": `在${desktopApp.productName}中打开`,
+  "en-US": `Open in ${desktopApp.productName}`,
 };
 
 const workflowScript = `first=""

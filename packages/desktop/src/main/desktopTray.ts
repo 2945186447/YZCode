@@ -1,5 +1,5 @@
 import { app, Menu, Tray } from "electron";
-import { join } from "node:path";
+import { resolveDesktopIconPath } from "../../scripts/desktop-product-identity.mjs";
 import {
   DesktopCommandIds,
   desktopMenuMessageIds,
@@ -13,16 +13,7 @@ let desktopTray: Tray | null = null;
 let rebuildDesktopTrayContextMenu: (() => void) | null = null;
 
 export function resolveDesktopTrayIconPath(platform: NodeJS.Platform = process.platform) {
-  // Linux 托盘只接受 PNG（.ico 不会渲染）；打包态 icon.png 已由 extraResources 无条件放入
-  // resources 目录（electron-builder.config.js），Windows 继续用独立托盘 .ico 避免高 DPI 模糊。
-  if (platform === "linux") {
-    return app.isPackaged
-      ? join(process.resourcesPath, "icon.png")
-      : join(import.meta.dirname, "../../build/icon.png");
-  }
-  return app.isPackaged
-    ? join(process.resourcesPath, "tray_icon.ico")
-    : join(import.meta.dirname, "../../build/icon.ico");
+  return resolveDesktopIconPath(app.isPackaged, platform);
 }
 
 export function createDesktopTray(options: {

@@ -596,8 +596,7 @@ Recommended implementation pieces:
 
 - 默认最小宽度为 192px，宽度跟随最长模型名称、Vision 标签及选中标记所需空间增长，不使用固定宽度提前截断。
 - 最大宽度受 Radix 当前方向可用空间约束；空间不足时允许低于最小宽度，名称省略，标签与选中标记保留。
-- 手机远控已有的窄屏样式覆盖继续生效。验证桌面深浅主题、长短名称、窗口边缘，以及手机样式覆盖下的选择行为。
-- 浏览器回归：`node --test packages/ui/test/browser/manual-review/pending/model-submenu-width.test.mjs`（真实组件，非完整远控链路）。
+- 在 Desktop 深浅主题下分别检查长短模型名。将菜单移至窗口边缘，确认名称可省略、选中标记可见且能正常切换模型。
 
 ### 窄屏连接方式布局
 

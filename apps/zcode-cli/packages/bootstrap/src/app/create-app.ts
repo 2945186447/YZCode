@@ -42,6 +42,7 @@ import {
 } from "@zcode/core";
 import { createModelTelemetry } from "@zcode/telemetry";
 import {
+  detectImageMediaType,
   createRootTraceContext,
   ModelRequestSessionFeature,
   traceContextToLogContext,
@@ -1428,10 +1429,36 @@ export async function createZCodeApp(options: ZCodeAppOptions): Promise<ZCodeApp
         // 读取必须留在 session runtime 内：artifact 走 session store，路径走当前
         // FileSystemPort，SSH/WSL/Docker 才会命中正确的远端文件系统。
         if (ref.startsWith("zcode-artifact://")) {
-          const artifact = await artifactStore.readToolResultArtifact({
-            uri: ref,
-            trace: traceContext,
-          });
+          const request = { uri: ref, trace: traceContext };
+          // 生成工具落盘的是原始图片，上传附件才是 data URL。不能把二进制读成
+          // base64 后再交给只识别 data: 前缀的解码器，也不能仅凭文件名认定图片。
+          if (mediaType === "image/*" && artifactStore.readToolResultBinaryArtifact) {
+            const stat = await artifactStore.statToolResultArtifact?.(request);
+            if (stat && (stat.dataUrlPayloadBytes ?? stat.bytes) > input.maxBytes) {
+              throw new Error("fault.attachment.previewTooLarge");
+            }
+            const raw = await artifactStore.readToolResultBinaryArtifact(request);
+            if (raw.contentType.startsWith("image/")) {
+              if (raw.bytes.byteLength > input.maxBytes)
+                throw new Error("fault.attachment.previewTooLarge");
+              const detected = detectImageMediaType(raw.bytes);
+              if (!detected || detected !== raw.contentType)
+                throw new Error("fault.attachment.previewNotMedia");
+              return { bytes: raw.bytes, mediaType: detected };
+            }
+            if (raw.contentType !== "text/plain")
+              throw new Error("fault.attachment.previewNotMedia");
+            const decoded = decodePromptAttachmentDataUrl(
+              Buffer.from(raw.bytes).toString("utf8"),
+              mediaType,
+              input.maxBytes,
+            );
+            if (detectImageMediaType(decoded.bytes) !== decoded.mediaType) {
+              throw new Error("fault.attachment.previewNotMedia");
+            }
+            return decoded;
+          }
+          const artifact = await artifactStore.readToolResultArtifact(request);
           return decodePromptAttachmentDataUrl(artifact.content, mediaType, input.maxBytes);
         }
         const read = await fileSystemPort.readBinaryFile({

@@ -1,6 +1,11 @@
 # Remote connection flow
 
-连接向导的单一 hook owner；控制器在同一闭包持有表单、当前阶段、requestId 与 entryEpoch，不维护第二份连接或项目真值。
+连接向导由 `useRemoteConnectionFlow` 统一编排。表单、当前阶段、requestId 与 entryEpoch 由同一个状态钩子持有。生命周期、连接执行、操作、入口恢复和展示逻辑按固定顺序读取同一组状态及引用，不复制会话状态，不改变异步回执的代际检查。
+
+```text
+显式入口或已保存线路 → 连接请求 → 校验 requestId / entryEpoch → 完成或恢复 → 展示
+取消或切换入口 → 使旧请求失效 → 丢弃迟到的结果
+```
 
 `requestRemoteProjectConnection` 是已有项目向此 owner 交接失败的公共入口，原目录与 Host 确认的升级 `profileId` 一并保留。向导按最新快照核验该线路，并以实际连接参数继续；不从 WSL 的省略用户参数猜测账户。该入口从 Root 移入本模块，侧栏与 Root 共同消费 `contract.ts`。
 

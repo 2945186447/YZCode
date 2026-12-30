@@ -119,9 +119,10 @@ function sanitizeSegment(value: string): string {
  */
 function sanitizeFileName(fileName: string, artifactId: string): string {
   const leaf = fileName.split(/[\\/]/u).at(-1) ?? "";
-  let cleaned = leaf
-    // oxlint-disable-next-line no-control-regex -- 控制字符正是要替换掉的东西。
-    .replace(/[<>:"|?*\u0000-\u001f]/gu, "_")
+  // 只替换 C0 控制字符和文件名禁用字符，保留其他 Unicode 字符。
+  let cleaned = Array.from(leaf, (char) => (char.charCodeAt(0) < 32 ? "_" : char))
+    .join("")
+    .replace(/[<>:"|?*]/gu, "_")
     .trim()
     .replace(/^\.+/u, "")
     .replace(/[. ]+$/u, "");

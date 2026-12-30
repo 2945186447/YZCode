@@ -99,6 +99,7 @@ const browserUseRequiredRuntimePaths = [
 ];
 // 文档插件（documents / pdf / presentations / spreadsheets）的查看面板由共享包
 // @zcode/office-runtime 构建进各插件 dist/；插件包自身没有 TypeScript 源码。
+// 宏文件名属于 LibreOffice 模块标识，须与启动器 Standard.ZCode 调用及源文件一致。
 const officeInvocationPaths = [
   "scripts/zcode_libreoffice.py",
   "scripts/libreoffice-profile/user/registrymodifications.xcu",
@@ -106,7 +107,7 @@ const officeInvocationPaths = [
   "scripts/libreoffice-profile/user/basic/dialog.xlc",
   "scripts/libreoffice-profile/user/basic/Standard/script.xlb",
   "scripts/libreoffice-profile/user/basic/Standard/dialog.xlb",
-  "scripts/libreoffice-profile/user/basic/Standard/YZCode.xba",
+  "scripts/libreoffice-profile/user/basic/Standard/ZCode.xba",
 ];
 
 const officeViewerRuntimePaths = ["dist/server.mjs", "dist/ui/assets.json", "dist/ui/panel.html"];

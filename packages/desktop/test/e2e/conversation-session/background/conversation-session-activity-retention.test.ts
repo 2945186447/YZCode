@@ -160,8 +160,9 @@ describe("Activity retention desktop candidate", () => {
         ).toBe(false);
         const banner = $('[data-testid="chat-error-banner"]');
         await banner.waitForDisplayed({ timeout: 15000 });
-        const buttons = await banner.$$("button");
-        await buttons[(await buttons.length) - 1]!.click();
+        expect(await banner.$('button[aria-label="Report issue"]').isExisting()).toBe(false);
+        expect(await banner.$('button[aria-label="Copy"]').isDisplayed()).toBe(true);
+        await banner.$('button[aria-label="Dismiss error"]').click();
         await openActivity();
         await $(ended).waitForDisplayed({ timeout: 15000 });
         await browser.keys("Escape");

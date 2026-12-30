@@ -166,8 +166,8 @@ SPT-E2E-009 补充：末标签关闭后面板收起且无补建；重新展开�
 
 - Setup：完整视图浮窗，背后为独立插件页面；有两个可用模型及一个锁定模型。
 - Action：打开模型菜单后点击插件区域；再次打开并选择模型（包括当前模型和键盘确认），再点击外侧关闭；调档和切换 Provider；Escape 关闭。
-- Assertions：一次外侧点击关闭菜单，且不触发底层插件操作；可用模型被选择后选择生效、菜单保持打开，锁定模型不关闭；调档与 Provider 导航保持打开；选模型后仍可点击外侧一次关闭，关闭后插件仍可交互。桌面 Electron 使用真实 webview，浏览器手机宽度使用独立 iframe，覆盖深浅主题。
-- 候选自动化：`packages/ui/test/browser/manual-review/pending/composer-menu-dismiss.test.mjs`；配合既有 `ui-shell/panels/side-pane-full-view.test.ts` 验证完整 App 的浮窗行为。组件级夹具不覆盖插件安装、Agent 握手和远控连接。
+- 在 Desktop 深浅主题下使用真实插件 webview 手动验收。选中可用模型后选择生效，菜单保持打开。点击锁定模型、调节思考强度和切换 Provider 时菜单也保持打开。首次点击外侧只关闭菜单，关闭后插件仍可交互。
+- 完整 App 浮窗的相关自动化用例见 `ui-shell/panels/side-pane-full-view.test.ts`。
 
 ### SPFV-E2E-005 展开与收起消息流
 

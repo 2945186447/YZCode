@@ -59,6 +59,21 @@ describe("desktop renderer Vite dependency aliases", () => {
     },
   );
 
+  it("binds the desktop dev server to the IPv4 loopback used by Electron", async () => {
+    const desktopRoot = resolve(import.meta.dirname, "..");
+    const result = await loadConfigFromFile(
+      { command: "serve", mode: "development" },
+      resolve(desktopRoot, "vite.config.ts"),
+      desktopRoot,
+      "silent",
+    );
+    expect(result?.config.server).toMatchObject({
+      host: "127.0.0.1",
+      port: 5174,
+      strictPort: true,
+    });
+  });
+
   it("marks non-production renderer builds as local development runtime", async () => {
     vi.stubEnv("ZCODE_ENV", "production");
     const desktopRoot = resolve(import.meta.dirname, "..");
@@ -83,24 +98,26 @@ describe("desktop renderer Vite dependency aliases", () => {
     });
   });
 
-  it("publishes PDF.js CMaps for non-latin PDF rendering", async () => {
+  it.each([
+    ["serve", "development"],
+    ["build", "production"],
+  ] as const)("keeps PDF.js CMaps available during %s", async (command, mode) => {
     const desktopRoot = resolve(import.meta.dirname, "..");
-    const configFile = resolve(desktopRoot, "vite.config.ts");
     const result = await loadConfigFromFile(
-      {
-        command: "build",
-        mode: "production",
-        isPreview: false,
-        isSsrBuild: false,
-      },
-      configFile,
+      { command, mode },
+      resolve(desktopRoot, "vite.config.ts"),
       desktopRoot,
       "silent",
     );
-
-    expect(result?.config.plugins?.some((plugin) => plugin.name === "zcode:pdfjs-cmaps")).toBe(
-      true,
+    const plugin = result?.config.plugins?.find(
+      (item) => item && "name" in item && item.name === "zcode:pdfjs-cmaps",
     );
+    if (command === "serve") {
+      expect(plugin).toHaveProperty("configureServer", expect.any(Function));
+      expect(plugin).not.toHaveProperty("buildStart");
+    } else {
+      expect(plugin).toHaveProperty("renderStart", expect.any(Function));
+    }
   });
 
   it("injects the E2E store bridge only from the runner flag", async () => {
@@ -122,14 +139,16 @@ describe("desktop renderer Vite dependency aliases", () => {
 
     expect(result?.config.define).toMatchObject({
       __ZCODE_ENV__: JSON.stringify("test"),
-      __ZCODE_PRODUCT_FLAVOR__: JSON.stringify("preview"),
+      __ZCODE_PRODUCT_FLAVOR__: JSON.stringify("production"),
       "import.meta.env.VITE_ZCODE_E2E_STORE_BRIDGE": JSON.stringify("1"),
     });
   });
 
-  it("ZCODE_PREVIEW_IDENTITY=1 让生产后端的 renderer 编译成 Preview 身份", async () => {
+  it("旧 Preview 开关不会改变桌面应用身份或覆盖配置的版本和名称", async () => {
     vi.stubEnv("ZCODE_ENV", "production");
     vi.stubEnv("ZCODE_PREVIEW_IDENTITY", "1");
+    vi.stubEnv("APP_VERSION", "8.9.10");
+    vi.stubEnv("APP_NAME", "Demo & Team");
     const desktopRoot = resolve(import.meta.dirname, "..");
     const configFile = resolve(desktopRoot, "vite.config.ts");
     const result = await loadConfigFromFile(
@@ -146,8 +165,26 @@ describe("desktop renderer Vite dependency aliases", () => {
 
     expect(result?.config.define).toMatchObject({
       __ZCODE_ENV__: JSON.stringify("production"),
-      __ZCODE_PRODUCT_FLAVOR__: JSON.stringify("preview"),
+      __ZCODE_PRODUCT_FLAVOR__: JSON.stringify("production"),
+      __ZCODE_VERSION__: JSON.stringify("8.9.10"),
+      __ZCODE_DESKTOP_APP__: JSON.stringify({ productName: "Demo & Team" }),
     });
+    const title = result?.config.plugins?.flat().find((p) => p?.name === "yzcode:app-title");
+    const server = await createServer({
+      configFile: false,
+      plugins: [title],
+      server: { middlewareMode: true, watch: null },
+      optimizeDeps: { noDiscovery: true, include: [] },
+    });
+    try {
+      const html = await server.transformIndexHtml(
+        "/index.html",
+        "<title>__YZCODE_APP_NAME__</title>",
+      );
+      expect(html).toContain("<title>Demo &amp; Team</title>");
+    } finally {
+      await server.close();
+    }
   });
 });
 

@@ -6,5 +6,5 @@ export const desktopUpdateUiModule = {
   id: "desktop-update-ui",
   requires: ["ui", "shared"],
   provides: ["desktop-update-ui"],
-  publicEntrypoints: ["index.ts", "contract.ts"],
+  publicEntrypoints: ["../lib/desktopUpdateMenu.ts", "index.ts", "contract.ts"],
 } as const;

@@ -36,7 +36,7 @@ try {
  const agentConfig=new NodeProviderConfigRuntime({...paths,watch:false,personalPollingIntervalMs:false});
  try{await agentConfig.start();const agentSnapshot=await agentConfig.configService.read();assert.equal(agentSnapshot.personalProviders.keys().length,0);assert.equal(agentSnapshot.zcodeBuiltinProviders.keys().length,0);}finally{agentConfig.dispose()}
  assert.equal(await readFile(file,"utf8"),historical);
- const state={revision:7,status:"ready" as const,bootstrap:{employee:{id:"test",username:"test",realName:"test",status:"active" as const},configRevision:1,modelCapabilities:[{id:"cap",provider:"old-local",model:"same-model",displayName:"企业目录",capabilities:[],updatedAt:"2026-12-25T00:00:00Z"}],mcpAgents:[],featureFlags:{},desktopUpdate:{latestVersion:null}},error:null,syncedAt:null};
+ const state={revision:7,status:"ready" as const,bootstrap:{employee:{id:"test",username:"test",realName:"test",status:"active" as const},configRevision:1,modelCapabilities:[{id:"cap",provider:"old-local",model:"same-model",displayName:"企业目录",capabilities:[],updatedAt:"2026-12-25T00:00:00Z"}],mcpAgents:[],featureFlags:{}},error:null,syncedAt:null};
  const oldView={revision:3,providers:[{providerId:"old-local",config:{},models:[{modelId:"same-model",config:{}}]}],preferredSelection:{providerId:"old-local",modelId:"same-model"},effectiveSelection:{providerId:"old-local",modelId:"same-model"}};
  const projected=projectEnterpriseModelView(oldView,state);
  assert.deepEqual(projected.providers,[]);assert.equal(projected.preferredSelection,undefined);assert.equal(projected.effectiveSelection,null);

@@ -101,12 +101,6 @@ export const MODEL_PROVIDER_CATALOG_PAYLOAD = {
   msg: "",
 } as const;
 
-export function resolveSubagentLoginCatalogConfigVersion(oauthTokenIssued: boolean): string {
-  return oauthTokenIssued
-    ? SUBAGENT_LOGIN_CATALOG_POST_LOGIN_CONFIG_VERSION
-    : SUBAGENT_LOGIN_CATALOG_PRE_LOGIN_CONFIG_VERSION;
-}
-
 export function resolveSubagentLoginCatalogPayload(params: {
   configVersion: string | null;
   oauthTokenIssued: boolean;

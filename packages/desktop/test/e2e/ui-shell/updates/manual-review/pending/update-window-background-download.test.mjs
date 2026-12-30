@@ -115,6 +115,7 @@ async function runtime() {
   }
   await app.whenReady();
   await initAutoUpdater({
+    enterpriseOrigin: "http://127.0.0.1:1",
     onBeforeQuitAndInstall: () => {
       installPreparations++;
     },
@@ -163,7 +164,7 @@ async function runtime() {
     },
     offer(version) {
       offeredVersion = version;
-      const info = { version };
+      const info = { version, releaseNotes: "企业版更新说明\n" + "长内容测试\n".repeat(30) };
       if (WINDOWS_VERIFICATION) {
         // 两个版本使用不同哈希。否则 SDK 会跨文件名复用第一份包，绕过第二次下载。
         bytes = Buffer.alloc(bytes.length, Number(version.split(".").at(-1)));
@@ -335,7 +336,7 @@ async function runUpdateFixture(windowsVerification = false) {
         'import React,{useEffect,useState} from "react";import {createRoot} from "react-dom/client";',
         'import {UpdateStatusButton} from "@/UpdateStatusButton";import {TooltipProvider} from "@/components/ui/tooltip";',
         'import {UpdateStatusWindowRoot} from "@/UpdateStatusWindowRoot";',
-        'import {ZCodeIntlProvider} from "@/i18n/IntlProvider";import "@/styles.css";',
+        'import {ZCodeIntlProvider} from "@/i18n/IntlProvider.js";import "@/styles.css";',
         'const params=new URLSearchParams(location.search);const locale=params.get("locale")||"zh-CN";',
         'document.documentElement.classList.add("theme-"+(params.get("theme")||"zai-light"));',
         'document.body.style.background="var(--color-background)";const platform=window.updateFixture;',
@@ -349,7 +350,8 @@ async function runUpdateFixture(windowsVerification = false) {
       cacheDir: resolve(artifacts, "vite-cache"),
       plugins: [react(), tailwind()],
       resolve: { alias: { "@": resolve(root, "packages/ui/src") } },
-      server: { host: "127.0.0.1", port: 0, fs: { allow: [root] } },
+      // 夹具持续写入下载产物和截图，热刷新会重复挂载 React 并破坏多窗口快照验证。
+      server: { host: "127.0.0.1", port: 0, fs: { allow: [root] }, hmr: false, watch: null },
       optimizeDeps: { include: ["react", "react-dom/client", "react/jsx-runtime"] },
       logLevel: "error",
     });
@@ -371,7 +373,8 @@ async function runUpdateFixture(windowsVerification = false) {
       'const windowsCuaOperationIndicator={ownsWindow:()=>false};const iconPath=undefined;const deviceMid="update-fixture";',
       'const preloadPath=PRELOAD_PATH;let currentApplicationLocale="zh-CN";let theme="zai-light";let offeredVersion="99.0.1";',
       "const localMediaPreviewPathRegistry={clear(){}};let hasPreparedAppQuit=false;let preparationCalls=0;",
-      "function shouldConfirmAppQuit(){return false}function confirmAppQuit(){return true}",
+      // 生产 before-quit 会先读取确认框状态，夹具缺少此变量会在写退出证据前抛错。
+      "const quitConfirmationOpen=false;function shouldConfirmAppQuit(){return false}function confirmAppQuit(){return true}",
       'async function prepareAppQuit(){preparationCalls++;hasPreparedAppQuit=true;forceQuitRef.current=true;await writeFile(FIXTURE_DIR+"/quit.json",JSON.stringify(globalThis.finalEvidence?.()??{}));}',
       "function exitPreparedApp(){app.exit(0)}",
       "let deferLoadResult=false;let rejectLoadResult;",
@@ -390,6 +393,7 @@ async function runUpdateFixture(windowsVerification = false) {
         banner: { js: `(${mockNativeSignatureProcess.toString()})();` },
       }),
       define: {
+        __ZCODE_DESKTOP_APP__:JSON.stringify({productName:"YZCode"}),
         "import.meta.dirname": JSON.stringify(resolve(desktop, "src/main")),
         WINDOWS_VERIFICATION: JSON.stringify(windowsVerification),
         FIXTURE_DIR: JSON.stringify(artifacts),
@@ -586,7 +590,12 @@ async function runUpdateFixture(windowsVerification = false) {
     await invoke("offer", "99.0.0");
     await until(async () => (await snapshot()).state.kind === "update-available", "失败场景未就绪");
     await invoke("open");
-    await (await updatePage()).getByRole("button", { name: "下载更新", exact: true }).click();
+    const initialUpdate = await updatePage();
+    const notes = initialUpdate.getByTestId("update-release-notes");
+    await notes.waitFor();
+    assert.match(await notes.innerText(), /企业版更新说明/);
+    assert.ok(await notes.evaluate((el) => el.scrollHeight > el.clientHeight && el.clientHeight > 0));
+    await initialUpdate.getByRole("button", { name: "下载更新", exact: true }).click();
     await until(async () => (await snapshot()).downloads === 1, "失败下载未开始");
     await invoke("advance", 65536);
     await until(async () => (await invoke("bytes")) >= 65536, "失败场景首段未收到");

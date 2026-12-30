@@ -7,7 +7,7 @@ try {
   const page=await browser.newPage({viewport:{width:390,height:700}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.addInitScript(mode=>{
    window.localSettingsReads=0;
-   const bootstrap={employee:{id:'test',username:'test',realName:'测试员工',status:'active'},configRevision:2,modelCapabilities:mode==='empty'?[]:[{id:'model',provider:'enterprise',model:'company-model',displayName:'企业授权模型',capabilities:['chat'],updatedAt:'2026-12-25T00:00:00Z'}],mcpAgents:[{id:'agent',name:'企业助手',type:'agent',description:'',entryUrl:'https://example.invalid/agent',enabled:true,updatedAt:'2026-12-25T00:00:00Z'}],featureFlags:{},desktopUpdate:{latestVersion:null}};
+   const bootstrap={employee:{id:'test',username:'test',realName:'测试员工',status:'active'},configRevision:2,modelCapabilities:mode==='empty'?[]:[{id:'model',provider:'enterprise',model:'company-model',displayName:'企业授权模型',capabilities:['chat'],updatedAt:'2026-12-25T00:00:00Z'}],mcpAgents:[{id:'agent',name:'企业助手',type:'agent',description:'',entryUrl:'https://example.invalid/agent',enabled:true,updatedAt:'2026-12-25T00:00:00Z'}],featureFlags:{}};
    const state={revision:1,status:mode==='offline'?'offline':'ready',bootstrap,error:null,syncedAt:null};
    window.fixtureAuth={getState:async()=>state,onStateChanged:()=>()=>{},retry:async()=>state};
   },mode);

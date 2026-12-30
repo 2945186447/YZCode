@@ -5,6 +5,7 @@ import { extname, isAbsolute, resolve } from "node:path";
 import { app, BrowserWindow, dialog } from "electron";
 import type { WebContents } from "electron";
 import {
+  ZCODE_APP_NAME,
   type Locale,
   type OAuthProviderId,
   type OAuthStateRegistration,
@@ -123,16 +124,16 @@ export function resolveExternalWorkspaceOpenDialogCopy(
   if (locale === "zh-CN") {
     return {
       buttons: ["打开文件夹", "取消"],
-      title: "打开外部 YZCode 链接？",
-      message: "是否在 YZCode 中打开此文件夹？",
+      title: `打开外部 ${ZCODE_APP_NAME} 链接？`,
+      message: `是否在 ${ZCODE_APP_NAME} 中打开此文件夹？`,
       detail: (path) => `${path}\n\n只打开你信任来源的文件夹。项目设置可能影响 agent runtime。`,
     };
   }
 
   return {
     buttons: ["Open folder", "Cancel"],
-    title: "Open external YZCode link?",
-    message: "Open this folder in YZCode?",
+    title: `Open external ${ZCODE_APP_NAME} link?`,
+    message: `Open this folder in ${ZCODE_APP_NAME}?`,
     detail: (path) =>
       `${path}\n\nOnly open folders from sources you trust. Project settings may affect the agent runtime.`,
   };

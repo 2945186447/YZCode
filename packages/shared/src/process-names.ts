@@ -1,3 +1,5 @@
+import { ZCODE_APP_NAME } from "./version.js";
+
 const ZCODE_PROCESS_PREFIX = "zcode";
 const MAX_PROCESS_NAME_SEGMENT_LENGTH = 24;
 
@@ -49,7 +51,7 @@ export function formatZCodeHostProcessName(label?: string): string {
 
 export function formatZCodeRendererProcessName(windowTitle?: string): string {
   const normalizedTitle = windowTitle?.trim();
-  if (!normalizedTitle || normalizedTitle === "YZCode") {
+  if (!normalizedTitle || normalizedTitle === ZCODE_APP_NAME) {
     return joinZCodeProcessName("renderer", "main");
   }
 
@@ -57,7 +59,7 @@ export function formatZCodeRendererProcessName(windowTitle?: string): string {
     return joinZCodeProcessName("renderer", "resource-manager");
   }
 
-  const remoteWindowPrefix = "YZCode - ";
+  const remoteWindowPrefix = `${ZCODE_APP_NAME} - `;
   if (normalizedTitle.startsWith(remoteWindowPrefix)) {
     return joinZCodeProcessName(
       "renderer",

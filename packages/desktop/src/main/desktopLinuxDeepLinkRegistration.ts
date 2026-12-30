@@ -1,4 +1,5 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { desktopApp } from "../../scripts/desktop-product-identity.mjs";
 import { dirname, join } from "node:path";
 import { installLinuxAppImageDesktopIconBestEffort } from "./desktopLinuxAppImageIcon.js";
 import {
@@ -109,7 +110,7 @@ export function createLinuxDeepLinkDesktopEntry(params: {
   productName?: string;
   iconName?: string;
 }): string {
-  const productName = params.productName ?? "YZCode";
+  const productName = params.productName ?? desktopApp.productName;
   const iconName = params.iconName ?? "yzcode";
   const command = {
     executablePath: params.executablePath,

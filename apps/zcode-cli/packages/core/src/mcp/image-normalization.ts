@@ -167,6 +167,7 @@ async function normalizeMcpContentBlockForModel(
     };
   }
 
+  const dimensions = pngDimensions(base64Payload);
   const artifact = await writeMcpImageArtifact({
     base64Payload,
     context: input.context,
@@ -182,8 +183,27 @@ async function normalizeMcpContentBlockForModel(
       `MCP image content saved instead of being inlined: ${mimeType}, base64=${formatByteSize(base64Bytes)}, inlineLimit=${formatByteSize(MCP_IMAGE_INLINE_BASE64_BYTES)}.`,
       `Artifact: ${artifact.path ?? artifact.uri}`,
       `Artifact URI: ${artifact.uri}`,
+      ...(dimensions ? [`Actual image dimensions: ${dimensions} px`] : []),
     ].join("\n"),
   };
+}
+
+// 生成工具可能返回与请求不同的像素尺寸。只解码 PNG 签名、首个 IHDR 和宽高，
+// 不把整张超限图片再次解码或发送给模型。无法确认时省略，避免把请求值当成实际值。
+const PNG_IHDR_PREFIX = Buffer.from("89504e470d0a1a0a0000000d49484452", "hex");
+const PNG_DIMENSION_HEADER_BYTES = PNG_IHDR_PREFIX.length + 8;
+const PNG_HEADER_BASE64_CHARS = Math.ceil(PNG_DIMENSION_HEADER_BYTES / 3) * 4;
+
+function pngDimensions(payload: string): string | undefined {
+  const header = Buffer.from(payload.slice(0, PNG_HEADER_BASE64_CHARS), "base64");
+  if (
+    header.length < PNG_DIMENSION_HEADER_BYTES ||
+    !header.subarray(0, PNG_IHDR_PREFIX.length).equals(PNG_IHDR_PREFIX)
+  )
+    return undefined;
+  const width = header.readInt32BE(PNG_IHDR_PREFIX.length);
+  const height = header.readInt32BE(PNG_IHDR_PREFIX.length + 4);
+  return width > 0 && height > 0 ? `${width}×${height}` : undefined;
 }
 
 interface BrowserScreenshotArtifact {

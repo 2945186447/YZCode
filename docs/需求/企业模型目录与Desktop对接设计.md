@@ -1,66 +1,44 @@
 # 企业模型目录与 Desktop 对接设计
 
-本文只描述 YZCode Desktop 需要的模型目录和凭据契约。管理端继续沿用现有“新增自定义模型 / 编辑模型草稿 / 发布模型”的流程，不为 Desktop 另建一套模型表单。
+本文描述当前 YZCode Desktop 使用的模型目录和员工模型凭据契约。管理端继续使用现有模型草稿、模板、预览和发布接口，不为 Desktop 创建另一套模型表。
 
-## 1. 结论
+## 1. 业务对象
 
-模型配置分成两层业务对象和一个运行时凭据对象：
+系统维护两个对象：模型目录项和员工模型凭据。模型目录项描述模型 ID、供应商标识、显示名称、支持协议和完整能力；员工模型凭据只提供 Desktop 调用模型 API 所需的 `baseUrl` 和员工专属 Key。
 
-1. **模型目录项**：描述有哪些模型、显示什么名称、支持哪些协议以及模型能力。
-2. **员工模型凭据**：描述 Desktop 请求模型 API 时使用的 `baseUrl` 和员工 Key。
+模型目录不保存 `baseUrl` 或 `apiKey`。当前阶段不新增供应商资源表，`provider` 是模型目录项的归属标识；协议模板、协议覆盖和专家覆盖由模型表单维护。
 
-供应商协议是模型目录的上层配置，不应复制到每个模型记录中。
+## 2. 模型表单与发布
 
-模型目录不保存 `baseUrl` 或 `apiKey`。员工凭据也不承担模型展示和模型能力配置。
+管理员操作顺序：
 
-Desktop 只读取已发布的模型目录和当前员工凭据。用户不能在 Desktop 中新增模型、修改模型能力、修改 URL 或修改 Key。
+1. 选择内置协议模板或已确认的自定义模板。
+2. 从 CLIProxyAPI 同步模型，或手动填写 `provider`、`model`、`displayName`。
+3. 需要时填写公共覆盖、协议覆盖和专家覆盖。
+4. 调用预览接口，确认后端合成的每个协议完整配置。
+5. 只有 `validation.publishable=true` 才发布并启用。
 
-## 2. 现有自定义模型流程
+表单字段为 `formSchemaVersion`、`provider`、`model`、`displayName`、`commonOverrides` 和 `protocols[]`。协议项包含 `apiType`、`templateRef`、`overrides` 和 `expertOverrides`。
 
-管理端按三层维护模型：
+后端内置三个完整的保守默认模板：
+
+- `custom-responses@1`
+- `custom-chat-completion-tokens@1`
+- `custom-chat-legacy-tokens@1`
+
+模板已经提供文本输入/输出、默认上下文窗口、默认输出 Token 上限、关闭未确认能力以及 `disabled` 推理档位。管理员只需对已确认的特殊能力填写覆盖项。自定义模板必须提供完整 `modelConfig`。
+
+合成顺序为：
 
 ```text
-供应商
-  └─ 供应商协议配置（总协议、协议模板、默认能力）
-       └─ 模型目录项（模型 ID、展示名、模型级覆盖）
+固定版本模板 → commonOverrides → protocols[].overrides → protocols[].expertOverrides → 完整校验
 ```
 
-协议属于供应商连接能力。供应商配置完成后，供应商下的模型继承该供应商已启用的协议；模型表单不重复添加协议。
-
-模型草稿表单只保留以下模型自身字段：
-
-| 字段 | 必填 | 用途 |
-|---|---:|---|
-| `displayName` | 是 | Desktop 展示名称 |
-| `provider` | 是 | 目录归属，例如 `openai`、`cliproxy` |
-| `model` | 是 | CLIProxyAPI 使用的上游模型 ID |
-| `sortOrder` | 否 | Desktop 目录排序，默认 `0` |
-| `modelConfigOverrides` | 否 | 只覆盖该模型与供应商默认能力不同的字段 |
-
-供应商协议配置保留以下字段：
-
-| 字段 | 必填 | 用途 |
-|---|---:|---|
-| `apiType` | 是 | `openai-responses` 或 `openai-chat-completions` |
-| `templateRef` | 是 | 对应协议的能力模板和默认参数 |
-| `protocolOverrides` | 否 | 覆盖供应商协议的默认能力 |
-
-供应商协议可以配置 `commonOverrides` 和 `expertOverrides`，但不应要求管理员为每个模型手动填写所有布尔值和数值。协议模板必须先提供完整默认值，模型覆盖字段只用于修正特殊模型。
-
-管理员的正常操作顺序：
-
-1. 创建或选择供应商。
-2. 为供应商配置一个或多个总协议，并选择协议模板。
-3. 从 CLIProxyAPI 同步模型，或手动填写模型 `model` 和 `displayName`。
-4. 需要时为单个模型修改少量能力覆盖项。
-5. 预览供应商协议与模型覆盖合成后的完整配置。
-6. 只有完整配置通过校验后，才允许发布和启用。
-
-截图中的 `INCOMPLETE_CONFIG` 表示供应商协议已经选择，但模板没有生成完整的协议默认配置。后端应修正为“供应商协议模板先合成完整默认值，再应用供应商协议覆盖和模型级覆盖”，而不是要求管理员手动填写 `requiresMfjsToolSchema`、`contextWindow`、输入模态等全部字段。
+`resolvedByApiType` 是后端生成的完整配置，前端不应把它反推成编辑表单。
 
 ## 3. Desktop 下发的模型目录
 
-Desktop bootstrap 只返回已发布且启用的完整目录项：
+Desktop 调用 `GET /api/desktop/bootstrap`，`data.modelCapabilities` 只包含已发布且启用的完整目录项：
 
 ```json
 {
@@ -69,113 +47,62 @@ Desktop bootstrap 只返回已发布且启用的完整目录项：
   "model": "glm-4.5",
   "displayName": "GLM 4.5",
   "apiTypes": ["openai-chat-completions"],
-  "sortOrder": 0,
   "modelConfig": {
     "enabled": true,
     "properties": {
       "requiresMfjsToolSchema": false,
-      "contextWindow": 128000,
-      "inputFormat": {
-        "supportsText": true,
-        "supportsImage": false,
-        "supportsVideo": false,
-        "supportsAudio": false,
-        "supportsPdf": false
-      },
-      "outputFormat": { "supportsText": true },
-      "supportsToolCall": true,
-      "supportsJsonSchemaOutput": true,
+      "contextWindow": 32768,
+      "inputFormat": {"supportsText": true, "supportsImage": false, "supportsVideo": false, "supportsAudio": false, "supportsPdf": false},
+      "outputFormat": {"supportsText": true},
+      "supportsToolCall": false,
+      "supportsJsonSchemaOutput": false,
       "supportsNativeWebSearch": false,
-      "supportsMidConversationSystem": true
+      "supportsMidConversationSystem": false
     },
     "optionSpecs": {
-      "reasoningLevel": { "values": ["disabled"], "map": "{}" },
-      "maxOutputTokens": { "max": 8192, "map": "{}" }
+      "reasoningLevel": {"values": ["disabled"], "map": "{}"},
+      "maxOutputTokens": {"max": 4096, "map": "{\"max_completion_tokens\":maxOutputTokens}"}
     }
   },
+  "modelConfigByApiType": {},
   "updatedAt": "2026-12-29T00:00:00.000Z"
 }
 ```
 
-供应商启用了多个协议时，旗下模型可以同时返回多个 `apiTypes`。如果协议能力不同，发布投影使用 `modelConfigByApiType` 保存每个协议的最终配置；该字段是后端合成结果，不是模型表单要求管理员重复填写的协议配置。
-
-Desktop 使用这些字段：
-
-- `id`：模型目录身份和企业智能体固定模型引用。
-- `provider`、`model`：构造模型调用和展示信息。
-- `displayName`：模型选择器和模型设置页显示名称。
-- `apiTypes`：决定 Responses 和 Chat 两个入口是否可用。
-- `modelConfig`、`modelConfigByApiType`：校验工具、上下文、推理和输出能力。
-- `sortOrder`：目录排序。
-- `updatedAt`：目录变更信息。
-
-以下管理端字段不应下发给 Desktop：草稿版本、模板来源、字段来源、管理员备注、未发布状态、审计字段和表单内部版本。
+当前契约没有人工排序字段。目录由后端按名称、创建时间和 ID 稳定返回。模板来源、草稿版本、字段来源、管理员备注、审计字段和未发布状态不会下发给 Desktop。
 
 ## 4. 员工模型凭据
-
-模型凭据使用独立接口：
 
 ```http
 GET /api/desktop/model-credentials
 Authorization: Bearer <employee-token>
 ```
 
-成功返回：
-
-```json
-{
-  "configRevision": 42,
-  "baseUrl": "http://cliproxy.example.internal:8090/v1",
-  "apiKey": "员工专属 Key"
-}
-```
-
-约束：
-
-- `baseUrl` 是 Desktop 可访问的 CLIProxyAPI OpenAI 兼容 API 根地址。
-- `baseUrl` 不包含 `/responses` 或 `/chat/completions`。
-- `apiKey` 只在员工自己的凭据响应中出现。
-- `apiKey` 不进入 bootstrap、模型目录、Renderer 状态、日志或导出文件。
-- Desktop 将凭据写入操作系统安全凭据存储。
-- 没有员工凭据返回 `404`，不能返回空字符串假装已配置。
-- URL 或凭据配置无效返回 `503`。
-
-Desktop 会根据协议拼接请求地址：
-
-```text
-{baseUrl}/responses
-{baseUrl}/chat/completions
-```
+响应 `data` 为 `{ configRevision, baseUrl, apiKey }`。`baseUrl` 不包含 `/responses` 或 `/chat/completions`，Desktop 根据协议拼接请求地址。`apiKey` 只在员工自己的凭据响应中出现，写入操作系统安全凭据存储，不进入 bootstrap、模型目录、日志或导出文件。没有员工 Key 返回 `404 MODEL_KEY_NOT_ASSIGNED`；URL 或凭据服务不可用返回 `503`。
 
 ## 5. Revision 规则
 
-模型目录和员工凭据共用 Desktop `configRevision`：
+模型目录和员工模型凭据使用同一个 Desktop `configRevision`。发布、停用、删除模型、修改模型能力或协议、修改模型 API 地址、Key 绑定、Key 撤销或 Key 同步状态都会递增 revision。Desktop 发现变化后重新读取 bootstrap 和 credentials；两个接口 revision 不一致时，不应用混合配置。
 
-- 发布、停用、删除模型时递增。
-- 修改模型能力或协议时递增。
-- 修改员工模型 URL 或 Key 绑定时递增。
-- Desktop 发现 revision 变化后重新获取 bootstrap 和 model credentials。
-- Bootstrap 与 credentials 的 revision 不一致时，Desktop 不应用混合配置。
+当前 revision 是企业全局 revision，因此 MCP、智能体、部门或 Desktop 发布配置变化也会触发重新同步。
 
 ## 6. 后端实现边界
 
-后端可以继续使用现有模块：
+- `src/application/models/model-form.ts`：表单 schema、内置模板和配置合成。
+- `src/application/models/model-catalog.service.ts`：模型目录 CRUD、草稿和发布。
+- `src/application/models/cliproxy-model-discovery.ts`：CLIProxyAPI 模型发现。
+- `src/application/models/employee-cliproxy-credential.service.ts`：员工 Key 和凭据响应。
+- `src/application/desktop/desktop-bootstrap.service.ts`：Bootstrap 原子快照。
+- `GET /api/desktop/model-credentials`：员工模型凭据接口。
 
-- 模型草稿和模板解析：`src/application/models/model-form.ts`
-- 模型目录和发布：`src/application/models/model-catalog.service.ts`
-- CLIProxyAPI 模型发现：`src/application/models/cliproxy-model-discovery.ts`
-- 员工模型凭据：`src/application/models/employee-cliproxy-credential.service.ts`
-- Desktop bootstrap：`src/application/desktop/desktop-bootstrap.service.ts`
-- Desktop 凭据接口：`GET /api/desktop/model-credentials`
+后端不把 URL 或 Key 加到模型目录表，也不在 Desktop bootstrap 中返回模型调用凭据。
 
-后端不应新增 Desktop 专用的“模型 URL 字段”或“模型 Key 字段”到模型目录表。URL 和 Key 属于凭据绑定；模型目录只描述模型身份、协议和能力。
+## 7. 验收场景
 
-## 7. 最小验收场景
-
-1. 先为供应商配置总协议和协议模板，再新建模型；模型只填写基础信息和必要的模型级覆盖，发布投影能生成完整 `modelConfig`。
-2. 模型只支持 Chat 时，Desktop 只出现 Chat 入口。
-3. 模型同时支持 Responses 和 Chat 时，Desktop 生成两个协议绑定。
+1. 只填写模型基础信息并选择内置模板时，预览可以生成完整配置并允许发布。
+2. 通过覆盖项把模型标记为支持 Chat、Responses、图片或工具调用后，发布结果只包含已确认能力。
+3. 只支持 Chat 的模型只返回 Chat 协议；同时支持两种协议的模型返回两个协议配置。
 4. 未发布或停用模型不出现在 bootstrap。
-5. 员工没有 Key 时，Desktop 显示“尚未分配模型 Key”，不把模型目录误判为空。
-6. 模型目录和凭据 revision 不一致时，Desktop 重新同步，不应用旧目录和新凭据的混合结果。
-7. Desktop 能使用 `baseUrl + apiKey` 调用 CLIProxyAPI，并完成非流式、SSE 流式、401 和取消请求。
+5. 员工没有 Key 时返回明确的 `404 MODEL_KEY_NOT_ASSIGNED`，Desktop 不把它误判为模型目录为空。
+6. bootstrap 和 model-credentials 的 revision 不一致时，Desktop 重新同步，不应用混合配置。
+7. Desktop 运行时单独验证非流式、SSE、401、取消请求和模型 API 地址可达性。

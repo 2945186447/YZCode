@@ -545,7 +545,7 @@ Account Source 根据当前主体的关联信息投影可用套餐；设置页�
 
 ### 远端 OAuth 会话同步补充
 
-远端执行镜像沿用 [Provider Provisioning](remote/provider-provisioning.md) 的唯一 Source/Target 与 Main lane。v3 将国内字段、关联块和 revision 纳入现有会话组；旧 Target 零写入拒绝。目标只以整组批量 CAS 提交和回滚，不把多个单键保存当作原子登录。v1/v2 兼容输入不继承目标旧关联。具体边界与验收以该文档为准。
+远端执行镜像沿用 [Provider Provisioning](remote/provider-provisioning.md) 的唯一 Source/Target 与 Main lane。v3 将国内字段、关联块和 revision 纳入现有会话组；旧 Target 零写入拒绝。目标只以整组批量 CAS 提交和回滚，不把多个单键保存当作原子登录。Target 写入前拒绝所有非当前格式。具体边界与验收以该文档为准。
 
 ### 购买页与奖励页的凭据交接
 

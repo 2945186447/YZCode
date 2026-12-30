@@ -510,15 +510,6 @@ async function handleRequest(
     return;
   }
 
-  if (request.method === "GET" && url.pathname === "/api/v2/releases/latest") {
-    sendJson(response, {
-      code: 0,
-      data: { config_version: "coding-plan-upgrade-e2e" },
-      config_version: "coding-plan-upgrade-e2e",
-    });
-    return;
-  }
-
   if (
     request.method === "GET" &&
     url.pathname === "/api/v1/oauth/profile" &&

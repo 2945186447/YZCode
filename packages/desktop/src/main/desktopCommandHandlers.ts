@@ -2,6 +2,7 @@ import { getPluginSandboxHost } from "./pluginSandbox/index.js";
 /* eslint-disable max-lines -- 桌面命令分发需要共享窗口与平台上下文，集中维护更便于一致性 */
 import { readZCodeStdioTapDevState, setZCodeStdioTapDevEnabled } from "@zcode/services/node";
 import {
+  ZCODE_APP_NAME,
   buildZCodeEndpointUrls,
   DEFAULT_ZCODE_ENDPOINT_ORIGIN,
   DesktopCommandIds,
@@ -54,69 +55,69 @@ const CRASH_RECOVERY_MESSAGES: Record<
 > = {
   "zh-CN": {
     message: "应用界面已崩溃",
-    detail: "可以重启 YZCode 继续使用。所有应用窗口将关闭，未保存的内容可能丢失。",
+    detail: `可以重启 ${ZCODE_APP_NAME} 继续使用。所有应用窗口将关闭，未保存的内容可能丢失。`,
     restart: "重启应用",
     later: "稍后",
   },
   "en-US": {
     message: "The app window has crashed",
-    detail: "Restart YZCode to continue. All app windows will close. Unsaved changes may be lost.",
+    detail: `Restart ${ZCODE_APP_NAME} to continue. All app windows will close. Unsaved changes may be lost.`,
     restart: "Restart app",
     later: "Later",
   },
   "ja-JP": {
     message: "アプリ画面がクラッシュしました",
     detail:
-      "YZCode を再起動して続行できます。すべてのアプリウィンドウが閉じ、未保存の内容が失われる場合があります。",
+      `${ZCODE_APP_NAME} を再起動して続行できます。すべてのアプリウィンドウが閉じ、未保存の内容が失われる場合があります。`,
     restart: "アプリを再起動",
     later: "後で",
   },
   "ru-RU": {
     message: "Окно приложения аварийно завершило работу",
     detail:
-      "Перезапустите YZCode, чтобы продолжить. Все окна приложения будут закрыты. Несохранённые изменения могут быть потеряны.",
+      `Перезапустите ${ZCODE_APP_NAME}, чтобы продолжить. Все окна приложения будут закрыты. Несохранённые изменения могут быть потеряны.`,
     restart: "Перезапустить приложение",
     later: "Позже",
   },
   "ko-KR": {
     message: "앱 화면이 비정상 종료되었습니다",
     detail:
-      "YZCode를 다시 시작하여 계속할 수 있습니다. 모든 앱 창이 닫히며 저장하지 않은 내용이 손실될 수 있습니다.",
+      `${ZCODE_APP_NAME}를 다시 시작하여 계속할 수 있습니다. 모든 앱 창이 닫히며 저장하지 않은 내용이 손실될 수 있습니다.`,
     restart: "앱 다시 시작",
     later: "나중에",
   },
   "es-ES": {
     message: "La ventana de la aplicación se ha bloqueado",
     detail:
-      "Reinicia YZCode para continuar. Se cerrarán todas las ventanas de la aplicación y es posible que se pierdan los cambios no guardados.",
+      `Reinicia ${ZCODE_APP_NAME} para continuar. Se cerrarán todas las ventanas de la aplicación y es posible que se pierdan los cambios no guardados.`,
     restart: "Reiniciar aplicación",
     later: "Más tarde",
   },
   "pt-BR": {
     message: "A janela do aplicativo travou",
     detail:
-      "Reinicie o YZCode para continuar. Todas as janelas do aplicativo serão fechadas e alterações não salvas podem ser perdidas.",
+      `Reinicie o ${ZCODE_APP_NAME} para continuar. Todas as janelas do aplicativo serão fechadas e alterações não salvas podem ser perdidas.`,
     restart: "Reiniciar aplicativo",
     later: "Mais tarde",
   },
   "id-ID": {
     message: "Jendela aplikasi mengalami crash",
     detail:
-      "Mulai ulang YZCode untuk melanjutkan. Semua jendela aplikasi akan ditutup dan perubahan yang belum disimpan mungkin hilang.",
+      `Mulai ulang ${ZCODE_APP_NAME} untuk melanjutkan. Semua jendela aplikasi akan ditutup dan perubahan yang belum disimpan mungkin hilang.`,
     restart: "Mulai ulang aplikasi",
     later: "Nanti",
   },
   "hi-IN": {
     message: "ऐप विंडो क्रैश हो गई है",
     detail:
-      "जारी रखने के लिए YZCode को रीस्टार्ट करें। सभी ऐप विंडो बंद हो जाएँगी और बिना सहेजे बदलाव खो सकते हैं।",
+      `जारी रखने के लिए ${ZCODE_APP_NAME} को रीस्टार्ट करें। सभी ऐप विंडो बंद हो जाएँगी और बिना सहेजे बदलाव खो सकते हैं।`,
     restart: "ऐप रीस्टार्ट करें",
     later: "बाद में",
   },
   "tr-TR": {
     message: "Uygulama penceresi çöktü",
     detail:
-      "Devam etmek için YZCode'u yeniden başlatın. Tüm uygulama pencereleri kapanacak ve kaydedilmemiş değişiklikler kaybolabilir.",
+      `Devam etmek için ${ZCODE_APP_NAME}'u yeniden başlatın. Tüm uygulama pencereleri kapanacak ve kaydedilmemiş değişiklikler kaybolabilir.`,
     restart: "Uygulamayı yeniden başlat",
     later: "Daha sonra",
   },
@@ -153,7 +154,7 @@ export async function showRendererCrashDialog(options: {
     win.show();
     const result = await dialog.showMessageBox(win, {
       type: "error",
-      title: "YZCode",
+      title: ZCODE_APP_NAME,
       message: messages.message,
       detail: messages.detail,
       buttons: [messages.restart, messages.later],
@@ -447,7 +448,7 @@ function buildZCodeEndpointPromptHtml(currentValue: string): string {
 <html>
   <head>
     <meta charset="utf-8" />
-    <title>YZCode Endpoint</title>
+    <title>${escapeHtmlAttribute(ZCODE_APP_NAME)} Endpoint</title>
     <style>
       :root { color-scheme: light dark; }
       body { margin: 0; padding: 20px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
@@ -460,7 +461,7 @@ function buildZCodeEndpointPromptHtml(currentValue: string): string {
   </head>
   <body>
     <form id="form">
-      <label for="endpoint">YZCode endpoint origin</label>
+      <label for="endpoint">${escapeHtmlAttribute(ZCODE_APP_NAME)} endpoint origin</label>
       <input id="endpoint" value="${value}" placeholder="https://zcode.z.ai" spellcheck="false" />
       <div class="hint">Use an http or https origin, for example https://zcode.z.ai.</div>
       <div class="actions">
@@ -499,7 +500,7 @@ function showZCodeEndpointPromptWindow(options: {
       resizable: false,
       minimizable: false,
       maximizable: false,
-      title: "YZCode Endpoint",
+      title: `${ZCODE_APP_NAME} Endpoint`,
       webPreferences: {
         contextIsolation: true,
         nodeIntegration: false,
@@ -800,7 +801,7 @@ export async function executeDesktopCommand(options: {
       } catch (error) {
         await showMessageBoxWithOptionalParent(targetWindow, {
           type: "error",
-          title: "YZCode Endpoint",
+          title: `${ZCODE_APP_NAME} Endpoint`,
           message: "Endpoint 无效",
           detail: error instanceof Error ? error.message : String(error),
         });

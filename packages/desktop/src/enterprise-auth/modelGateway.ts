@@ -4,6 +4,7 @@ import {
   type EnterpriseModelReply,
 } from "@zcode/shared/enterprise-auth";
 import type { EnterpriseSession } from "./session.js";
+import { ENTERPRISE_MCP_REQUEST_TIMEOUT_MS } from "./contract.js";
 import { randomUUID } from "node:crypto";
 
 /** 每个可信 Host 的有界拉取桥；句柄不能跨 Host 使用。 */
@@ -56,7 +57,15 @@ export function createEnterpriseModelGateway(owner: EnterpriseSession) {
           const snapshot = owner.getModelSnapshot();
           return {
             kind: "snapshot",
-            snapshot: snapshot ? { ...snapshot, models: [...snapshot.models] } : null,
+            snapshot: snapshot
+              ? {
+                  ...snapshot,
+                  models: [...snapshot.models],
+                  availableMcpServiceIds: snapshot.availableMcpServiceIds
+                    ? [...snapshot.availableMcpServiceIds]
+                    : undefined,
+                }
+              : null,
           };
         }
       case "cancel":
@@ -71,7 +80,7 @@ export function createEnterpriseModelGateway(owner: EnterpriseSession) {
         opening.set(input.handle, controller);
         const deadline = setTimeout(
           () => controller.abort(),
-          input.operation === "mcp-open" ? 300_000 : 120_000,
+          input.operation === "mcp-open" ? ENTERPRISE_MCP_REQUEST_TIMEOUT_MS : 120_000,
         );
         try {
           const response =

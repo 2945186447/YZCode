@@ -9,6 +9,7 @@ export const contextCompositionModule = {
   requires: ["rpc", "services", "shared", "tool-discovery", "zcode-cli"],
   provides: ["context-composition"],
   publicEntrypoints: [
+    "../../../../../apps/zcode-cli/packages/core/src/system-reminder/incoming-message.ts",
     "contract.ts",
     "../../../../../apps/zcode-cli/packages/core/src/runtime/context-composition/index.ts",
     "../../../../../apps/zcode-cli/packages/core/src/runtime/context-composition/state.ts",

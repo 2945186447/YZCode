@@ -38,6 +38,7 @@ Var newStartMenuLink
 Var newDesktopLink
 Var keepShortcuts
 
+!define PRODUCT_NAME "YZCode"
 !include "${ZCODE_INSTALLER_NSH}"
 ; 与正式构建保持顺序：common.nsh 的常量在自定义 include 之后才可用。
 !define UNINSTALL_FILENAME "uninstaller.exe"

@@ -26,6 +26,7 @@ Var appExe
   Var installationDir
 !endif
 
+!define PRODUCT_NAME "YZCode"
 !include "${ZCODE_INSTALLER_NSH}"
 ; 正式构建先加载自定义 include，再由 common.nsh 声明卸载器名称。
 !define UNINSTALL_FILENAME "uninstaller.exe"

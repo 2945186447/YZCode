@@ -174,7 +174,8 @@ export function createEnterpriseProviderLayer(snapshot: EnterpriseModelSnapshot 
       const providerId = `enterprise:${model.id}:${apiType}`;
       providers.push({
         providerId,
-        providerName: `${model.displayName} · ${apiType === "openai-responses" ? "Responses" : "Chat"}`,
+        // 分类使用企业发布方；模型名和协议仍由目录中的 model 与 api.type 表达。
+        providerName: model.provider,
         enabled: snapshot!.state.status === "ready",
         config: new ProviderConfig({
           group: "standard-personal",

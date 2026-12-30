@@ -22,7 +22,7 @@ try {
     window.finishLogin=mode=>{
       if(mode==='ipc-error'){pending.reject(new Error('Synthetic IPC failure'));return;}
       state={...state,revision:state.revision+1,status:mode==='success'?'ready':'signed-out',error:mode==='success'?null:'账号或密码错误'};
-      if(mode==='success')state.bootstrap={employee:{id:'fixture',username:'employee',realName:'验收员工',status:'active'},configRevision:1,mcpAgents:[],modelCapabilities:[],featureFlags:{},desktopUpdate:{latestVersion:null}};
+      if(mode==='success')state.bootstrap={employee:{id:'fixture',username:'employee',realName:'验收员工',status:'active'},configRevision:1,mcpAgents:[],modelCapabilities:[],featureFlags:{}};
       for(const listener of listeners)listener(state);
       pending.resolve(state);
     };

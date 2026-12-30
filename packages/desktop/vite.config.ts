@@ -1,5 +1,5 @@
 import { createRequire } from "node:module";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, extname, isAbsolute, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { defineConfig, loadEnv, type Plugin } from "vite";
@@ -8,18 +8,17 @@ import tailwindcss from "@tailwindcss/vite";
 import { resolveZCodeEndpointOrigin } from "@zcode/shared/zcodeEndpoint";
 import { pdfJsCMapsPlugin } from "../ui/vite/pdfJsCMapsPlugin.js";
 import { getBuildMetadata } from "./scripts/build-metadata.mjs";
+import { rendererServer } from "./scripts/devRendererServer.mjs";
 import { resolveDesktopProductFlavor } from "./scripts/desktop-product-identity.mjs";
 
 // 动态加载仓库根的构建工具，避免配置打包后其 import.meta.dirname 被重定位到 desktop。
 // 构建期可选能力（ARMS、事件上报、自动更新），见 docs/desktop/build-time-optional-capabilities.md
-const { resolveBuildTimeConfig, createBuildTimeConfigDefines } = await import(
-  pathToFileURL(resolve(__dirname, "../../scripts/build-time-config.mjs")).href
-);
+const { resolveBuildTimeConfig, createBuildTimeConfigDefines, resolveDesktopAppConfig } =
+  await import(pathToFileURL(resolve(__dirname, "../../scripts/build-time-config.mjs")).href);
 const buildTimeConfigDefines = createBuildTimeConfigDefines(
   await resolveBuildTimeConfig(process.env),
 );
 
-const buildMetadata = getBuildMetadata();
 const desktopRequire = createRequire(import.meta.url);
 
 interface IstanbulInstrumenter {
@@ -150,6 +149,27 @@ function stripViteRequestQuery(id: string) {
   return id.split("?")[0] ?? id;
 }
 
+const enterpriseContracts = "@2945186447/enterprise-contracts";
+
+function createEnterpriseContractsDevPlugin(): Plugin {
+  return {
+    name: "zcode:enterprise-contracts-dev",
+    apply: "serve",
+    enforce: "pre",
+    async resolveId(source, importer) {
+      const entry = source === enterpriseContracts || source.startsWith(`${enterpriseContracts}/`);
+      const internal = source.startsWith(".") && importer?.includes(`/${enterpriseContracts}/`);
+      if (!entry && !internal) return null;
+
+      // 同路径替换本地协议包后，Vite 的依赖版本号可能不变。入口和内部模块都要
+      // 去掉 Vite 自动附加的版本，避免 Electron 一年内直接复用缺少新导出的旧文件。
+      const resolved = await this.resolve(source, importer, { skipSelf: true });
+      if (!resolved) return null;
+      return { ...resolved, id: resolved.id.replace(/\?v=[\w-]+$/u, "") };
+    },
+  };
+}
+
 function createReactScanDevPlugin(): Plugin {
   const scriptPath = normalizePathForVite(desktopRequire.resolve("react-scan/dist/auto.global.js"));
   return {
@@ -166,8 +186,11 @@ function createReactScanDevPlugin(): Plugin {
   };
 }
 
-export default defineConfig(({ command, mode }) => {
-  // `.env*` 只提供链接常量；当前产品环境由启动脚本或 CI 注入 ZCODE_ENV。
+export default defineConfig(async ({ command, mode }) => {
+  const appConfig = await resolveDesktopAppConfig({ production: mode === "production" });
+  const buildMetadata = getBuildMetadata(appConfig.APP_VERSION);
+  const appIcon = readFileSync(resolve(__dirname, appConfig.APP_ICON)).toString("base64");
+  // 当前产品环境由启动脚本或 CI 注入 ZCODE_ENV。
   const env = loadEnv(mode, "../..", "");
   const repoRoot = resolve(__dirname, "../..");
   const zcodeEnv = resolveZCodeEnv(env.ZCODE_ENV);
@@ -191,6 +214,16 @@ export default defineConfig(({ command, mode }) => {
   const codingPlanWebviewOrigin =
     env.VITE_CODING_PLAN_WEBVIEW_ORIGIN ?? process.env.VITE_CODING_PLAN_WEBVIEW_ORIGIN ?? "";
   const plugins = [
+    {
+      name: "yzcode:app-title",
+      transformIndexHtml(html: string) {
+        const title = appConfig.APP_NAME.replaceAll("&", "&amp;").replaceAll("<", "&lt;");
+        return html
+          .replaceAll("__YZCODE_APP_ICON__", appIcon)
+          .replaceAll("__YZCODE_APP_NAME__", () => title);
+      },
+    },
+    createEnterpriseContractsDevPlugin(),
     // 仅开发服务器装配，所有 build 都不注入；后端 ZCODE_ENV 不决定是否开启开发工具。
     ...(command === "serve" && mode !== "production" && env.ZCODE_REACT_SCAN !== "0"
       ? [createReactScanDevPlugin()]
@@ -204,10 +237,15 @@ export default defineConfig(({ command, mode }) => {
   return {
     root: "src/renderer",
     plugins,
+    // 本地协议 tarball 会在同一路径更新。预构建可能继续提供旧导出，导致渲染入口加载失败。
+    optimizeDeps: { exclude: [enterpriseContracts] },
     resolve: {
       alias: {
         // 新认证协议需在已运行的 dev server 中立即解析，避免 package exports 旧缓存导致 HMR 白屏。
-        "@zcode/shared/enterprise-auth": resolve(__dirname, "../shared/src/enterprise-auth/index.ts"),
+        "@zcode/shared/enterprise-auth": resolve(
+          __dirname,
+          "../shared/src/enterprise-auth/index.ts",
+        ),
         // 修复 UI 组件库中的 @ 别名解析失败。
         // 问题原因：desktop 会直接打包 packages/ui 的源码，但当前 Vite 配置不知道 @ 应该指向 packages/ui/src，
         // 导致 spinner、alert 等组件里的内部导入在构建时全部失效。
@@ -221,9 +259,10 @@ export default defineConfig(({ command, mode }) => {
       },
       dedupe: ["react", "react-dom", "lucide-react"],
     },
-    server: { port: 5174, strictPort: true },
+    server: { ...rendererServer },
     define: {
       __ZCODE_VERSION__: JSON.stringify(buildMetadata.appVersion),
+      __ZCODE_DESKTOP_APP__: JSON.stringify({ productName: appConfig.APP_NAME }),
       __ZCODE_MIN_COMPATIBLE_VERSION__: JSON.stringify(buildMetadata.minCompatibleVersion),
       __ZCODE_COMMIT__: JSON.stringify(buildMetadata.buildCommitId),
       __ZCODE_BUILD_TIME__: JSON.stringify(buildMetadata.buildTime),

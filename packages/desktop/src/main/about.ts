@@ -12,6 +12,7 @@ import {
   ZCODE_VERSION,
 } from "@zcode/shared";
 import { createCustomAboutDialogHtml } from "./aboutWindow.js";
+import { desktopApp, resolveDesktopIconPath } from "../../scripts/desktop-product-identity.mjs";
 
 interface DesktopBuildMetadata {
   appVersion?: string;
@@ -53,7 +54,7 @@ interface AboutSnapshotOptions {
   };
 }
 
-const ABOUT_APPLICATION_NAME = "YZCode Desktop App";
+const ABOUT_APPLICATION_NAME = desktopApp.productName;
 // 自定义 About 内容本体是 256x280；原生窗口如果同尺寸会让内容贴满透明窗口边界。
 // 这里给 BrowserWindow 额外留出背景呼吸空间，避免正式 About 看起来比 demo 更局促。
 const ABOUT_WINDOW_WIDTH = 256;
@@ -70,18 +71,18 @@ const ABOUT_MESSAGES: Record<
   }
 > = {
   "zh-CN": {
-    aboutTitle: "关于 YZCode",
+    aboutTitle: `关于 ${desktopApp.productName}`,
     versionLabel: "版本",
     okButtonLabel: "确定",
     optimizedForAppleSilicon: "已针对 Apple Silicon 优化。",
-    copyright: (year) => `版权所有 © ${year} YZCode。`,
+    copyright: (year) => `版权所有 © ${year} ${desktopApp.author}。`,
   },
   "en-US": {
-    aboutTitle: "About YZCode",
+    aboutTitle: `About ${desktopApp.productName}`,
     versionLabel: "version",
     okButtonLabel: "OK",
     optimizedForAppleSilicon: "Optimized for Apple Silicon.",
-    copyright: (year) => `Copyright © ${year} YZCode.`,
+    copyright: (year) => `Copyright © ${year} ${desktopApp.author}.`,
   },
 };
 
@@ -152,7 +153,7 @@ export function createAboutSnapshot(options: AboutSnapshotOptions = {}): AboutSn
   };
 
   return {
-    appVersion: normalizeValue(options.appVersion ?? buildMetadata?.appVersion ?? ZCODE_VERSION),
+    appVersion: normalizeValue(options.appVersion ?? ZCODE_VERSION),
     buildCommitId: normalizeValue(buildMetadata?.buildCommitId ?? ZCODE_COMMIT),
     buildTime: normalizeValue(buildMetadata?.buildTime ?? ZCODE_BUILD_TIME),
     environment: normalizeValue(options.environment ?? ZCODE_ENV),
@@ -227,26 +228,20 @@ export function createSystemAboutPanelOptions(
   };
 }
 
-function resolveAboutIconPath(isPackaged: boolean): string {
-  return isPackaged
-    ? join(process.resourcesPath, "icon.png")
-    : join(import.meta.dirname, "../../build/icon.png");
-}
-
 export async function showAboutDialog(
   parentWindow?: BrowserWindow,
   locale: Locale = DEFAULT_LOCALE,
 ): Promise<MessageBoxReturnValue> {
   const { app, BrowserWindow } = await import("electron");
   const snapshot = createAboutSnapshot({
-    appVersion: app.getVersion(),
+    appVersion: app.isPackaged ? app.getVersion() : ZCODE_VERSION,
     buildMetadata: readBuildMetadata(),
   });
   const aboutMessages = getAboutMessages(locale);
   // 之前只有 macOS 使用自绘 About，Windows/Linux 仍走原生 message box。
   // 问题原因：各平台原生消息框的排版、图标和按钮样式差异很大，无法复用 macOS 参考样式。
   // 这里统一使用自绘 modal，保证 About 的品牌展示和多语言文案在三端一致。
-  const iconPath = resolveAboutIconPath(app.isPackaged);
+  const iconPath = resolveDesktopIconPath(app.isPackaged);
   const aboutWindow = new BrowserWindow({
     width: ABOUT_WINDOW_WIDTH,
     height: ABOUT_WINDOW_HEIGHT,

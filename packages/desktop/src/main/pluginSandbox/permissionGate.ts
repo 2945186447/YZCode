@@ -1,3 +1,4 @@
+import { ZCODE_APP_NAME } from "@zcode/shared";
 import type { McpAppsResourcePermission } from "@zcode/shared/mcp-apps";
 import type { PluginSandboxRecord, PluginSandboxRegistryPort } from "./contract.js";
 import {
@@ -109,7 +110,7 @@ export function createPluginSandboxPermissionGate(deps: {
               allowed = allowed && valid();
               deps.logger?.info?.("[plugin-sandbox] permission prompt settled", {
                 sandboxId: record.sandboxId,
-                serverName: record.serverName ?? "YZCode Gen UI",
+                serverName: record.serverName ?? `${ZCODE_APP_NAME} Gen UI`,
                 permissions: pending,
                 allowed,
               });

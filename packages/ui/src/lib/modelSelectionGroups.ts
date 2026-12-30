@@ -35,7 +35,7 @@ export function buildRegistryModelSelectGroups(
   view: ModelSelectionView,
   labels: ModelProviderGroupLabelOptions = {},
 ): ModelSelectGroup[] {
-  return view.providers.flatMap((provider) => {
+  const groups = view.providers.flatMap((provider) => {
     if (!supportsRegistryApiFormat(selectedProvider, provider.config.api?.type)) {
       return [];
     }
@@ -64,6 +64,11 @@ export function buildRegistryModelSelectGroups(
           key: `registry-provider:${provider.providerId}:${modelId}`,
           value: encodeCustomModelValue(provider.providerId, modelId),
           name: modelId,
+          ...((provider.providerId.startsWith("enterprise:") ||
+            provider.config.access?.type === "enterprise-managed") &&
+          provider.config.api?.type === "openai-chat-completions"
+            ? { badgeLabel: "Chat" }
+            : {}),
           ...(shouldShowModelVisionBadge(
             modelId,
             config.properties?.inputFormat?.supportsImage,
@@ -75,6 +80,32 @@ export function buildRegistryModelSelectGroups(
       },
     ];
   });
+
+  // 企业目录按发布方建类目；Responses/Chat 是同一模型的传输绑定，不拆成多个 Provider 行。
+  const grouped = new Map<string, ModelSelectGroup>();
+  for (const group of groups) {
+    const providerId = group.key.startsWith("registry-provider:")
+      ? group.key.slice("registry-provider:".length)
+      : group.key;
+    const enterpriseProvider =
+      providerId.startsWith("enterprise:") ||
+      view.providers.find((provider) => provider.providerId === providerId)?.config.access?.type ===
+        "enterprise-managed";
+    // 企业托管目录统一归在 Yonzee；展示名可能携带模型名或协议，不能用作类目身份。
+    const key = enterpriseProvider ? "enterprise-provider:yonzee" : group.key;
+    const current = grouped.get(key);
+    if (!current) {
+      grouped.set(key, {
+        ...group,
+        key,
+        ...(enterpriseProvider ? { label: "Yonzee" } : {}),
+        items: [...group.items],
+      });
+      continue;
+    }
+    grouped.set(key, { ...current, items: [...current.items, ...group.items] });
+  }
+  return [...grouped.values()];
 }
 
 function getRegistryAccountProviderGroupPresentation(

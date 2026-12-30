@@ -1,12 +1,8 @@
 import { posix } from "node:path";
-import type { CustomPublishOptions, PackageFileInfo } from "builder-util-runtime";
-import {
-  DEFAULT_ZCODE_ENDPOINT_ORIGIN,
-  normalizeZCodeEndpointOrigin,
-  toBearerAuthorization,
-  type ElectronReleaseChannel,
-} from "@zcode/shared";
-import {
+import type { CustomPublishOptions } from "builder-util-runtime";
+import type { ElectronReleaseChannel } from "@zcode/shared";
+import { desktopManifestPath, desktopManifestSchema } from "@zcode/shared/enterprise-auth";
+import electronUpdater, {
   Provider,
   AppImageUpdater,
   DebUpdater,
@@ -14,115 +10,55 @@ import {
   PacmanUpdater,
   type AppUpdater,
   type ResolvedUpdateFileInfo,
-  type UpdateFileInfo,
   type UpdateInfo,
 } from "electron-updater";
 import type { ProviderRuntimeOptions } from "electron-updater/out/providers/Provider.js";
-import { parse as parseYaml } from "yaml";
 
-export const ELECTRON_MANIFEST_API_PATH = "/api/v1/releases/electron/manifest";
-
-const MANIFEST_ACCEPT_HEADER = "application/x-yaml,text/yaml,text/plain,*/*";
-
-export interface ManifestUpdateProviderOptions extends CustomPublishOptions {
-  endpointOrigin?: string;
-  manifestUrl?: string;
-  deviceMid?: string;
-  releasePlatform?: string;
-  releaseChannel?: ElectronReleaseChannel;
-  resolveEndpointOrigin?: () => string | Promise<string>;
-  resolveReleaseChannel?: () => ElectronReleaseChannel | Promise<ElectronReleaseChannel>;
-  resolveZcodeJwtToken?: () => Promise<string | null | undefined>;
-}
-
-function normalizeReleaseChannel(channel: string | null | undefined): ElectronReleaseChannel {
-  return channel === "preview" ? "preview" : "stable";
-}
-
-function mapReleaseChannelToApiValue(channel: ElectronReleaseChannel): string {
-  return channel === "preview" ? "3" : "1";
-}
-
-function mapElectronReleaseArch(arch: string): string {
-  switch (arch) {
-    case "arm64":
-      return "aarch64";
-    case "x64":
-      return "x86_64";
-    case "ia32":
-      return "x86";
-    default:
-      return arch;
-  }
-}
-
-function mapElectronReleasePlatform(platform: NodeJS.Platform): string {
-  switch (platform) {
-    case "win32":
-      return "windows";
-    case "darwin":
-      return "darwin";
-    case "linux":
-      return "linux";
-    default:
-      return platform;
-  }
-}
-
-export function getElectronReleasePlatform(
-  platform: NodeJS.Platform = process.platform,
-  arch = process.env["TEST_UPDATER_ARCH"] || process.arch,
-): string {
-  return `${mapElectronReleasePlatform(platform)}-${mapElectronReleaseArch(arch)}`;
-}
-
-export function buildElectronManifestUrl(options: {
+interface ManifestUpdateProviderOptions {
   endpointOrigin: string;
   manifestUrl?: string;
-  platform: string;
-  deviceMid?: string;
-  channel: ElectronReleaseChannel;
-}): URL {
-  const url = options.manifestUrl?.trim()
-    ? new URL(options.manifestUrl.trim())
-    : new URL(ELECTRON_MANIFEST_API_PATH, normalizeZCodeEndpointOrigin(options.endpointOrigin));
-  url.searchParams.set("platform", options.platform);
-  if (options.deviceMid?.trim()) {
-    url.searchParams.set("device_mid", options.deviceMid.trim());
-  }
-  url.searchParams.set("channel", mapReleaseChannelToApiValue(options.channel));
-  return url;
+  resolveReleaseChannel: () => Promise<ElectronReleaseChannel>;
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === "object";
+export function getElectronReleasePlatform(): string {
+  const platform = process.platform === "win32" ? "windows" : process.platform;
+  const arch = process.arch;
+  const cpu =
+    arch === "x64" ? "x86_64" : arch === "arm64" ? "aarch64" : arch === "ia32" ? "x86" : arch;
+  return platform + "-" + cpu;
 }
 
-function readManifestFileList(updateInfo: UpdateInfo): UpdateFileInfo[] {
-  if (Array.isArray(updateInfo.files) && updateInfo.files.length > 0) {
-    return updateInfo.files;
+// 强更和常规检查使用同一份企业清单。禁止转发登录 Cookie 或跟随重定向更换发布源。
+export async function fetchDesktopManifest(
+  origin: string,
+  channel: ElectronReleaseChannel,
+  manifestUrl?: string,
+) {
+  const url = new URL(manifestUrl ?? desktopManifestPath, origin);
+  url.searchParams.set("platform", getElectronReleasePlatform());
+  url.searchParams.set("channel", channel);
+  const response = await electronUpdater.autoUpdater.netSession.fetch(url.href, {
+    headers: { Accept: "application/json" },
+    credentials: "omit",
+    cache: "no-store",
+    redirect: "error",
+    signal: AbortSignal.timeout(10000),
+  });
+  if (!response.ok || !response.body) throw new Error("Update manifest HTTP " + response.status);
+  const reader = response.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > 1024 * 1024) {
+      await reader.cancel();
+      throw new Error("Update manifest too large");
+    }
+    chunks.push(value);
   }
-
-  const legacyInfo = updateInfo as UpdateInfo & {
-    path?: unknown;
-    sha2?: unknown;
-    sha512?: unknown;
-  };
-  if (typeof legacyInfo.path === "string") {
-    return [
-      {
-        url: legacyInfo.path,
-        ...(typeof legacyInfo.sha2 === "string" ? { sha2: legacyInfo.sha2 } : {}),
-        ...(typeof legacyInfo.sha512 === "string" ? { sha512: legacyInfo.sha512 } : {}),
-      } as UpdateFileInfo,
-    ];
-  }
-
-  throw new Error("Manifest update info does not contain files or path");
-}
-
-function resolveManifestUrl(pathname: string, baseUrl: URL): URL {
-  return new URL(pathname, baseUrl);
+  return desktopManifestSchema.parse(JSON.parse(Buffer.concat(chunks).toString("utf8")));
 }
 
 function getLinuxUpdateExtensions(updater: AppUpdater): readonly string[] | null {
@@ -135,141 +71,59 @@ function getLinuxUpdateExtensions(updater: AppUpdater): readonly string[] | null
   return null;
 }
 
-function resolveManifestFiles(
-  updateInfo: UpdateInfo,
-  baseUrl: URL,
-  linuxExtensions: readonly string[] | null,
-): ResolvedUpdateFileInfo[] {
-  const updateFiles = readManifestFileList(updateInfo).filter((file) => {
-    const pathname = resolveManifestUrl(file.url, baseUrl).pathname.toLowerCase();
-    return !linuxExtensions || linuxExtensions.some((extension) => pathname.endsWith(extension));
-  });
-  // 缺少当前格式时，上游 findFile 会回退其他包或返回 undefined，
-  // 随后报非法缓存路径/TypeError；在解析边界失败，禁止跨安装格式更新。
-  if (updateFiles.length === 0) {
-    throw new Error(`Manifest contains no update file for ${linuxExtensions?.join(" / ")}`);
-  }
-  const resolved: ResolvedUpdateFileInfo[] = updateFiles.map((fileInfo) => {
-    if (!fileInfo.sha512 && !("sha2" in fileInfo && fileInfo.sha2)) {
-      throw new Error(`Manifest file is missing checksum: ${fileInfo.url}`);
+export function createManifestUpdateProvider(options: ManifestUpdateProviderOptions) {
+  return class ManifestUpdateProvider extends Provider<UpdateInfo> {
+    private readonly linuxExtensions: readonly string[] | null;
+    private readonly baseUrl: URL;
+
+    constructor(
+      _config: CustomPublishOptions,
+      updater: AppUpdater,
+      runtimeOptions: ProviderRuntimeOptions,
+    ) {
+      super(runtimeOptions);
+      this.linuxExtensions = getLinuxUpdateExtensions(updater);
+      this.baseUrl = new URL(options.manifestUrl ?? desktopManifestPath, options.endpointOrigin);
     }
 
-    const url = resolveManifestUrl(fileInfo.url, baseUrl);
-    // PacmanUpdater 仍用 .pacman 后缀识别缓存名，.pkg.tar.zst 会退回
-    // info.url；只给缓存提供文件名，避免完整 URL 被拼进 pending/temp-https:/...。
-    const info = linuxExtensions?.includes(".pkg.tar.zst")
-      ? { ...fileInfo, url: posix.basename(decodeURIComponent(url.pathname)) }
-      : fileInfo;
-    return {
-      url,
-      info,
-    } satisfies ResolvedUpdateFileInfo;
-  });
+    override get isUseMultipleRangeRequest(): boolean {
+      return false;
+    }
 
-  const packages = isRecord((updateInfo as { packages?: unknown }).packages)
-    ? ((updateInfo as { packages?: Record<string, PackageFileInfo> }).packages ?? null)
-    : null;
-  const packageInfo = packages?.[process.arch] ?? packages?.ia32;
-  if (packageInfo && resolved[0]) {
-    resolved[0].packageInfo = {
-      ...packageInfo,
-      path: resolveManifestUrl(packageInfo.path, baseUrl).href,
-    };
-  }
-
-  return resolved;
-}
-
-export class ManifestUpdateProvider extends Provider<UpdateInfo> {
-  private readonly options: ManifestUpdateProviderOptions;
-  private readonly releasePlatform: string;
-  private readonly linuxExtensions: readonly string[] | null;
-  private readonly logger: AppUpdater["logger"];
-  private resolveBaseUrl = new URL(DEFAULT_ZCODE_ENDPOINT_ORIGIN);
-
-  constructor(
-    options: ManifestUpdateProviderOptions,
-    updater: AppUpdater,
-    runtimeOptions: ProviderRuntimeOptions,
-  ) {
-    super(runtimeOptions);
-    this.options = options;
-    this.logger = updater.logger;
-    this.linuxExtensions = getLinuxUpdateExtensions(updater);
-    this.releasePlatform = options.releasePlatform?.trim() || getElectronReleasePlatform();
-    this.resolveBaseUrl = new URL(
-      normalizeZCodeEndpointOrigin(options.endpointOrigin ?? DEFAULT_ZCODE_ENDPOINT_ORIGIN),
-    );
-  }
-
-  override get isUseMultipleRangeRequest(): boolean {
-    return false;
-  }
-
-  override async getLatestVersion(): Promise<UpdateInfo> {
-    const endpointOrigin = await this.resolveEndpointOrigin();
-    const releaseChannel = await this.resolveReleaseChannel();
-    const manifestUrl = buildElectronManifestUrl({
-      endpointOrigin,
-      manifestUrl: this.options.manifestUrl,
-      platform: this.releasePlatform,
-      deviceMid: this.options.deviceMid,
-      channel: releaseChannel,
-    });
-    this.resolveBaseUrl = new URL("/", manifestUrl);
-    const releaseChannelApiValue = mapReleaseChannelToApiValue(releaseChannel);
-    // 更新器独立于业务 API 客户端，原先漏传登录凭据；每次读取当前 Token，避免换号或退出后复用旧值。
-    // 只加到本次 manifest 请求，不设 updater 全局请求头，以免把登录凭据带到 CDN 下载。
-    let authorization: string | null = null;
-    try {
-      authorization = toBearerAuthorization(await this.options.resolveZcodeJwtToken?.());
-    } catch {
-      // 登录凭据是可选信息；读取失败不能阻断更新恢复通道，也不能把异常中的凭据写入日志。
-      this.logger?.warn(
-        "[auto-update] credential read failed; checking manifest without authorization",
+    override async getLatestVersion(): Promise<UpdateInfo> {
+      const channel = await options.resolveReleaseChannel();
+      const { release } = await fetchDesktopManifest(
+        options.endpointOrigin,
+        channel,
+        options.manifestUrl,
       );
+      // electron-updater 需要可比较的版本号，空清单只在此处转换。保留请求渠道供 Main 丢弃迟到响应。
+      const info: UpdateInfo & { zcodeReleaseChannel: ElectronReleaseChannel } = {
+        version: release?.version ?? "0.0.0",
+        files: release ? [release.file] : [],
+        // 仅用于满足 electron-updater 类型，企业接口只传单个 file。
+        path: release?.file.url ?? "",
+        sha512: release?.file.sha512 ?? "",
+        releaseDate: "",
+        releaseNotes: release?.releaseNotes,
+        zcodeReleaseChannel: channel,
+      };
+      return info;
     }
 
-    const raw = await this.httpRequest(manifestUrl, {
-      accept: MANIFEST_ACCEPT_HEADER,
-      "X-Platform": this.releasePlatform,
-      "X-Release-Channel": releaseChannelApiValue,
-      ...(authorization ? { Authorization: authorization } : {}),
-      ...(this.options.deviceMid?.trim() ? { "X-Device-Mid": this.options.deviceMid.trim() } : {}),
-    });
-    if (!raw) {
-      throw new Error(`Empty electron update manifest: ${manifestUrl.toString()}`);
+    override resolveFiles(updateInfo: UpdateInfo): ResolvedUpdateFileInfo[] {
+      const [file] = updateInfo.files;
+      if (!file?.sha512) throw new Error("Update file missing or invalid");
+      const url = new URL(file.url, this.baseUrl);
+      const extensions = this.linuxExtensions;
+      if (extensions && !extensions.some((ext) => url.pathname.toLowerCase().endsWith(ext))) {
+        throw new Error("Update package does not match the installed Linux format");
+      }
+      // PacmanUpdater 用 info.url 计算缓存名，不能传入完整 URL。
+      const info = extensions?.includes(".pkg.tar.zst")
+        ? { ...file, url: posix.basename(url.pathname) }
+        : file;
+      return [{ url, info }];
     }
-
-    const parsed = parseYaml(raw);
-    if (!isRecord(parsed) || typeof parsed.version !== "string") {
-      throw new Error(`Invalid electron update manifest: ${manifestUrl.toString()}`);
-    }
-
-    return {
-      ...(parsed as unknown as UpdateInfo),
-      // Bugfix: preview/stable 切换时旧 manifest 请求可能晚于新请求返回。
-      // electron-updater 的 update-available 事件默认不带请求通道，main 进程无法识别过期结果；
-      // 这里把本次请求通道随 UpdateInfo 带回去，避免旧通道覆盖更新弹窗内容。
-      zcodeReleaseChannel: releaseChannel,
-    } as UpdateInfo;
-  }
-
-  override resolveFiles(updateInfo: UpdateInfo): ResolvedUpdateFileInfo[] {
-    return resolveManifestFiles(updateInfo, this.resolveBaseUrl, this.linuxExtensions);
-  }
-
-  private async resolveEndpointOrigin(): Promise<string> {
-    const resolved =
-      (await this.options.resolveEndpointOrigin?.()) ??
-      this.options.endpointOrigin ??
-      DEFAULT_ZCODE_ENDPOINT_ORIGIN;
-    return normalizeZCodeEndpointOrigin(resolved);
-  }
-
-  private async resolveReleaseChannel(): Promise<ElectronReleaseChannel> {
-    const resolved =
-      (await this.options.resolveReleaseChannel?.()) ?? this.options.releaseChannel ?? "stable";
-    return normalizeReleaseChannel(resolved);
-  }
+  };
 }

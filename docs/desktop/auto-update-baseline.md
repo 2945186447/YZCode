@@ -29,7 +29,7 @@ https://${CDN_DOMAIN}/${OSS_PATH_PREFIX}/update/mac/arm64/latest-mac.yml
 
 ## 当前替代方案
 
-- 新客户端：使用 `GET /api/v1/releases/electron/manifest`，由服务端根据 `platform`、`device_mid` 和 `channel` 返回 stable 或 preview 版本。
+- 企业客户端的当前行为见[企业桌面在线更新](../../specs/enterprise-desktop-updates.md)。
 - 灰度：CI publish 阶段发送 `status=3`，服务端按 `device_mid` 策略决定是否返回 preview 版本。
 - 全量：CI promote 阶段发送 `status=1`，服务端 stable manifest 返回同一批版本化 CDN 文件。
 - 旧 generic feed：仅作为诊断、应急或历史兼容入口保留，不由当前 CI 自动上传。

@@ -16,7 +16,7 @@ import { decodeProviderConfigFile, encodeProviderConfigFile } from "@zcode/provi
 import { type CredentialCipherProvider } from "../credential/providers/credentialCipherProvider.js";
 import type { ISettingService } from "../setting/setting.js";
 
-export const PROVIDER_PROVISIONING_LEGACY_OAUTH_CREDENTIAL_KEYS = [
+export const PROVIDER_PROVISIONING_OAUTH_CREDENTIAL_KEYS = [
   "oauth:active_provider",
   "oauth:zai:access_token",
   "oauth:zai:refresh_token",
@@ -25,11 +25,6 @@ export const PROVIDER_PROVISIONING_LEGACY_OAUTH_CREDENTIAL_KEYS = [
   "oauth:bigmodel:refresh_token",
   "oauth:bigmodel:user_info",
   "zcodejwttoken",
-] as const;
-
-/** v3 的 OAuth 会话组；旧信封不允许声明新增字段。 */
-export const PROVIDER_PROVISIONING_OAUTH_CREDENTIAL_KEYS = [
-  ...PROVIDER_PROVISIONING_LEGACY_OAUTH_CREDENTIAL_KEYS,
   OAUTH_SESSION_REVISION_KEY,
   OAUTH_LINKED_BIGMODEL_KEY,
   "oauth:zai_cn:access_token",
@@ -163,21 +158,4 @@ function isFileNotFound(error: unknown): boolean {
     "code" in error &&
     (error as { code?: unknown }).code === "ENOENT"
   );
-}
-
-/** 只枚举 Provisioning allowlist 的物理 key，供目标端实现 replace-allowlist 删除语义。 */
-export async function listProviderProvisioningCredentialKeys(
-  credentialFilePath: string,
-): Promise<readonly string[]> {
-  let raw: string;
-  try {
-    raw = await readFile(credentialFilePath, "utf8");
-  } catch (error) {
-    if (isFileNotFound(error)) return [];
-    throw error;
-  }
-  const parsed = JSON.parse(raw) as unknown;
-  if (!isRecord(parsed)) throw new Error("Credential Store 必须是 JSON 对象");
-  const oauthKeys = new Set<string>(PROVIDER_PROVISIONING_OAUTH_CREDENTIAL_KEYS);
-  return Object.keys(parsed).filter((key) => oauthKeys.has(key));
 }

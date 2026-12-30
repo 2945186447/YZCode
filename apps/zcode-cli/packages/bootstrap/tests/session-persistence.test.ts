@@ -295,6 +295,88 @@ describe("session persistence", () => {
     }
   });
 
+  it("reads generated binary images and legacy uploaded images without treating other outputs as images", async () => {
+    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-sent-media-preview-"));
+    const artifactStore = createNodeToolArtifactStore({
+      imageCacheRootDir: join(tempRoot, "image-cache"),
+      rootDir: join(tempRoot, "artifacts"),
+      videoCacheRootDir: join(tempRoot, "video-cache"),
+    });
+    const store = await createSqliteSessionStore({ dbPath: ":memory:" });
+    const sessionId = createSessionId("sent-media-preview");
+    let app: Awaited<ReturnType<typeof createZCodeApp>> | undefined;
+
+    try {
+      await store.createSession({
+        id: sessionId,
+        projectID: createProjectId("sent-media-preview-project"),
+        slug: "sent-media-preview",
+        directory: tempRoot,
+        title: "Sent media preview",
+        version: "test",
+      });
+      app = await createZCodeApp({
+        artifactStore,
+        bootstrapModelConfig: {
+          main: {
+            apiKeyRequired: false,
+            baseURL: "https://api.example.test/anthropic",
+            kind: "anthropic",
+            model: "agent-model",
+            provider: "custom-provider",
+          },
+        },
+        env: {},
+        runtimeConfig: { workingDirectory: process.cwd() },
+        sessionId,
+        sessionStore: store,
+        skipUserConfig: true,
+      });
+      const bytes = Buffer.from(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p9sAAAAASUVORK5CYII=",
+        "base64",
+      );
+      const tool = {
+        sessionId,
+        toolCallId: "call_image",
+        toolName: "generate_image",
+        content: bytes,
+      };
+      const image = await artifactStore.writeToolResultBinaryArtifact!({
+        ...tool,
+        contentType: "image/png",
+      });
+      const uploaded = await app.writePromptAttachment({
+        bytes,
+        fileName: "shot.png",
+        mime: "image/png",
+      });
+      const read = (ref: string, maxBytes = 1024) =>
+        app!.readPromptAttachment({ ref, mime: "image/*", maxBytes });
+      for (const ref of [image.uri, uploaded.ref]) {
+        const result = await read(ref);
+        expect(result.mediaType).toBe("image/png");
+        expect(Buffer.from(result.bytes)).toEqual(bytes);
+        await expect(read(ref, 1)).rejects.toThrow("fault.attachment.previewTooLarge");
+      }
+      const other = await artifactStore.writeToolResultBinaryArtifact!({
+        ...tool,
+        contentType: "application/pdf",
+      });
+      await expect(read(other.uri)).rejects.toThrow("fault.attachment.previewNotMedia");
+      const fake = await artifactStore.writeToolResultBinaryArtifact!({
+        ...tool,
+        content: Buffer.from("not an image"),
+        contentType: "image/png",
+      });
+      await expect(read(fake.uri)).rejects.toThrow("fault.attachment.previewNotMedia");
+    } finally {
+      await app?.close?.();
+      store.close();
+      await rm(tempRoot, { force: true, recursive: true, maxRetries: 5 });
+    }
+  });
+
   it("previews the exact persisted media artifact before a mutable original path", async () => {
     const tempRoot = await mkdtemp(join(tmpdir(), "zcode-sent-media-preview-"));
     const originalPath = join(tempRoot, "same.mov");

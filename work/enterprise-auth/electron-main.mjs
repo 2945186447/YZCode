@@ -21,7 +21,7 @@ if(req.url==='/api/desktop/auth/login'){
 }
 if(req.url==='/api/desktop/auth/me')return send({employee});
 if(req.url==='/api/desktop/config/version')return send({configRevision:revision});
-if(req.url==='/api/desktop/bootstrap')return send({employee,configRevision:revision,mcpAgents:[],modelCapabilities:[],featureFlags:{},desktopUpdate:{latestVersion:null}});
+if(req.url==='/api/desktop/bootstrap')return send({employee,configRevision:revision,mcpAgents:[],modelCapabilities:[],featureFlags:{}});
 if(req.url==='/api/desktop/auth/logout')return send(null);
 res.writeHead(404).end();});
 await new Promise(resolve=>fixture.listen(18787,'127.0.0.1',resolve));

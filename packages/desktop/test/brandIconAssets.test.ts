@@ -12,13 +12,13 @@ describe("YZCode brand assets", () => {
   it("Windows/macOS 应用、安装器与运行时引用统一资源", () => {
     const config = read("packages/desktop/electron-builder.config.js").toString("utf8");
     expect(config).toContain('icon: "build/icon.icns"');
-    expect(config).toContain('icon: "build/icon.ico"');
-    for (const path of [
-      "build/icon_installer.ico",
-      "build/icon_installer.icns",
-      "build/icon_windows.png",
-      "build/icon.png",
-    ])
+    const defaults = read(".env.app").toString("utf8");
+    expect(defaults).toMatch(/^APP_ICON=.+[.]ico$/im);
+    expect(defaults).toMatch(/^APP_INSTALLER_ICON=.+[.]ico$/im);
+    expect(config).toContain("icon: appConfig.APP_ICON");
+    expect(config).not.toContain("build/icon_windows.png");
+    expect(config).toContain("installerIcon: appConfig.APP_INSTALLER_ICON");
+    for (const path of ["build/icon_installer.icns", "build/icon.png"])
       expect(config).toContain(path);
     for (const file of [
       "packages/ui/src/App.tsx",

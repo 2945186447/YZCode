@@ -48,6 +48,8 @@ export function formatProviderModelLabel(
   if (providerId && resolveModelProviderFamilyIdByProviderId(providerId)) {
     return modelName;
   }
+  // 企业发布方用于菜单分类；触发器和切换提示仍只显示用户选择的模型名。
+  if (providerId?.startsWith("enterprise:")) return modelName;
 
   const normalizedProviderName = providerName?.trim();
   return normalizedProviderName ? `${normalizedProviderName}/${modelName}` : modelName;
@@ -116,7 +118,8 @@ export function resolveV4ModelTriggerDisplay({
   const normalizedProviderName = providerName?.trim() || providerId;
   if (
     !normalizedProviderName ||
-    (providerId && resolveModelProviderFamilyIdByProviderId(providerId))
+    (providerId && resolveModelProviderFamilyIdByProviderId(providerId)) ||
+    providerId?.startsWith("enterprise:")
   ) {
     return { fullLabel, modelLabel };
   }

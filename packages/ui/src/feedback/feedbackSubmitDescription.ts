@@ -1,4 +1,4 @@
-import { redactFeedbackText } from "@zcode/shared";
+import { ZCODE_APP_NAME, redactFeedbackText } from "@zcode/shared";
 import type {
   FeedbackAgentModelContext,
   FeedbackModelMissingReason,
@@ -12,7 +12,7 @@ import type {
 } from "@zcode/shared";
 
 const TITLE_MAX = 80;
-const FEEDBACK_ZCODE_AGENT_LABEL = "YZCode Agent";
+const FEEDBACK_ZCODE_AGENT_LABEL = `${ZCODE_APP_NAME} Agent`;
 
 type MessageFormatter = (descriptor: { id: string }, values?: Record<string, string>) => string;
 

@@ -31,6 +31,7 @@ export function UpdateStatusDialog({
   installVerificationKind,
   intl,
   isUpdateActionPending,
+  localizedUpdateReleaseNotes,
   autoDownloadAndInstallUpdates,
   onAutoDownloadAndInstallUpdatesChange,
   onCancelDownload,
@@ -71,6 +72,7 @@ export function UpdateStatusDialog({
   skippableVersion: string | null;
 }) {
   const isBeforeDownload = phase === "before-download";
+  const releaseNotes = isBeforeDownload ? localizedUpdateReleaseNotes?.markdown.trim() : null;
   const isDownloading = phase === "downloading";
   const isDownloaded = phase === "downloaded";
   const isInvalidInstaller = installVerificationKind === "invalid";
@@ -99,7 +101,7 @@ export function UpdateStatusDialog({
   );
   const contentClassName = cn(
     "max-h-[calc(100vh-2rem)] max-w-[calc(100vw-2rem)] overflow-hidden p-5 sm:max-w-lg",
-    edgeToEdge && !isDownloading && !installVerificationKind
+    edgeToEdge && !isDownloading && !installVerificationKind && !releaseNotes
       ? // 普通状态没有中间内容，不能继续使用 minmax(0,1fr)。
         // 否则 footer 会占满剩余窗口高度，按钮被垂直居中后看起来像中间有大块空白。
         "grid-rows-[auto_auto]"
@@ -136,6 +138,17 @@ export function UpdateStatusDialog({
           </div>
         </div>
       </DialogHeader>
+
+      {releaseNotes ? (
+        <section
+          data-testid="update-release-notes"
+          aria-label={intl.formatMessage({ id: "postUpdateReleaseNotes.title" })}
+          tabIndex={0}
+          className="min-h-0 max-h-40 select-text overflow-y-auto whitespace-pre-wrap break-words text-ui-base leading-5 text-foreground-subtle [app-region:no-drag]"
+        >
+          {releaseNotes}
+        </section>
+      ) : null}
 
       {isDownloading ? (
         <div className="min-h-0 overflow-y-auto [app-region:no-drag]">

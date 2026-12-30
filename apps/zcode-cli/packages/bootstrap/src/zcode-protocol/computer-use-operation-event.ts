@@ -1,5 +1,7 @@
 import { SessionEventType, type SessionEvent } from "@zcode/contracts";
-import type { ZCodeComputerUseOperationEvent } from "@zcode/shared";
+import { OPEN_COMPUTER_USE_SERVER, type ZCodeComputerUseOperationEvent } from "@zcode/shared";
+
+const desktopToolPrefix = `mcp__${OPEN_COMPUTER_USE_SERVER.replaceAll(":", "_")}__`;
 
 function asRecord(value: unknown): Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value)
@@ -62,7 +64,8 @@ export function mapComputerUseOperationEvent(
             turnId,
             toolCallId,
             toolName,
-            ...(toolName === "mcp__node_repl__js" && usesComputerUse(payload.input)
+            ...(toolName.startsWith(desktopToolPrefix) ||
+            (toolName === "mcp__node_repl__js" && usesComputerUse(payload.input))
               ? { computerUse: true as const }
               : {}),
           }

@@ -98,6 +98,9 @@ importers:
       knip:
         specifier: ^6.0.6
         version: 6.4.1(@emnapi/core@1.11.2)(@emnapi/runtime@1.11.2)
+      open-computer-use:
+        specifier: 1.1.7
+        version: 1.1.7
       oxfmt:
         specifier: ^0.41.0
         version: 0.41.0
@@ -1961,8 +1964,8 @@ importers:
 packages:
 
   '@2945186447/enterprise-contracts@file:vendor/enterprise-contracts.tgz':
-    resolution: {integrity: sha512-6vUfPMxi7jruqOPor29XjjNIMRjo65rnEADcLWYxczokzlq7XorW3alnpYUsfx2x2S3OlAmRf5rfPhSqIZhVdQ==, tarball: file:vendor/enterprise-contracts.tgz}
-    version: 3.0.0
+    resolution: {integrity: sha512-PP4xDq7Tkgf53rr7txIU8zfpXl5fTR0+8zFw+Xi3yBQ8Qron593a0qT/hcfBrYlK069JUIh5H83G2sQc3YFjmw==, tarball: file:vendor/enterprise-contracts.tgz}
+    version: 5.0.0
 
   '@agentclientprotocol/sdk@0.21.1':
     resolution: {integrity: sha512-ZTLH+o9QxcZDLX/9ww+W7C2iExnXFM+vD/uGFVSlR61Kzj9FaxUqBC6Rv/kwgA7qVWYUEI9c5ZNqCuO9PM4rKg==}
@@ -10680,6 +10683,11 @@ packages:
 
   oniguruma-to-es@4.3.6:
     resolution: {integrity: sha512-csuQ9x3Yr0cEIs/Zgx/OEt9iBw9vqIunAPQkx19R/fiMq2oGVTgcMqO/V3Ybqefr1TBvosI6jU539ksaBULJyA==}
+
+  open-computer-use@1.1.7:
+    resolution: {integrity: sha512-xDCqvaDGL1xuQDf1AbkHmmd6lqo91eNs1XUe30CuXNMm5t4jb2Ety8AQRsy4VH8PoMo3iisEofVJKH+xF4BZ9Q==}
+    engines: {node: '>=18'}
+    hasBin: true
 
   open@10.2.0:
     resolution: {integrity: sha512-YgBpdJHPyQ2UE5x+hlSXcnejzAvD0b22U2OuAP+8OnlJT+PjWPxtgmGqKKc+RgTM63U9gN0YzrYc71R2WT/hTA==}
@@ -22830,6 +22838,8 @@ snapshots:
       oniguruma-parser: 0.12.2
       regex: 6.1.0
       regex-recursion: 6.0.2
+
+  open-computer-use@1.1.7: {}
 
   open@10.2.0:
     dependencies:

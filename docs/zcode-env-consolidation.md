@@ -17,10 +17,65 @@
 桌面默认启动和远程初始化入口显式选择 production，具体规则见下文。本地调试能力
 由运行形态判断，例如 Electron 是否 packaged、Vite dev mode 或专用 debug 开关。
 
-## 配置规则
+## 桌面应用和安装包
 
-`.env*` 文件只保存链接和公开 OAuth client id 等配置，不保存当前产品环境选择。
-链接配置按环境前缀分组，避免 host、Vite 和业务代码重复声明同一 URL：
+根目录 `.env.app` 管理桌面应用信息。开发和打包共用，按环境调整时在下文的
+企业配置文件中覆盖同名项，构建进程变量优先。执行 `pnpm bundle:desktop` 和
+生成生产元数据时始终选用生产配置，与后端测试标记 `_TEST` 无关。
+
+| 配置 | 作用 |
+| --- | --- |
+| `APP_NAME` | 安装包、应用名称、运行时默认名称及数据目录名。重命名不会迁移原用户数据 |
+| `APP_ID` | Electron Builder 和 Windows 任务栏标识。已发布应用应保持稳定 |
+| `APP_VERSION` | 三段数字版本号。留空跟随根 package.json，覆盖只影响桌面构建，不修改仓库版本和发布标签 |
+| `APP_AUTHOR`、`APP_DESCRIPTION` | 安装包作者、描述及关于窗口的版权信息 |
+| `APP_ICON` | Windows 可执行文件、窗口、托盘和渲染页 favicon 共用的 ICO 文件，路径相对 packages/desktop |
+| `APP_INSTALLER_ICON` | Windows 安装和卸载程序的 ICO 文件，路径相对 packages/desktop |
+| `APP_DIST_DIR` | 安装包输出目录，相对 packages/desktop。兼容已有 CI 变量 `ZCODE_DESKTOP_DIST_DIR` |
+
+修改后重新启动开发命令或完整打包。生产编译成功才记录应用配置、图标内容和企业配置的摘要。
+打包前核对摘要，缺失或不符时拒绝复用旧产物，包括 `--skip-build`。
+仅调整输出目录不影响已编译的应用。
+验收时核对主进程、渲染进程、关于窗口和安装包版本一致，重用旧缓存不会覆盖新值，
+打包后不再读取本机 APP 配置。未编译的身份模块从 `.env.app` 读取默认值，macOS 发布检查未传路径时按生产应用名查找安装目录。后端切换不改变应用身份。Linux 包名、协议和平台签名保持原规则。
+
+应用名也用于企业登录、欢迎页、工作区标题、各语言的界面文案、托盘、系统右键菜单、
+重启与升级提示和 Windows 安装界面。主进程与渲染进程接收同一构建值。
+翻译只处理应用自带的模板，保留用户输入和服务端数据。验收时用含空格和 & 的名称检查
+窗口标题、翻译、原生菜单、安装包名称及升级提示，确认不会改写占位参数。
+协议头、URL scheme、凭据库、已有存储目录、系统注册项的归属标记以及独立组件的
+签名身份保持稳定，不用显示名替换。演示更新允许独立的模拟版本。
+验收时检查 Windows 各窗口与托盘解析到同一份随包 ICO，页面图标取自同一文件。
+macOS 和 Linux 的系统图标仍使用平台专用的 ICNS 和 PNG，应用内插画和 SVG 独立维护。
+
+## YZCode 企业桌面配置
+
+桌面主进程构建时读取仓库根目录的四项企业配置。所有 `pnpm dev:desktop*`
+启动命令使用 `.env.development`，生产构建（`NODE_ENV=production`）使用
+`.env.production`。`ZCODE_ENV` 仍由脚本选择，不决定企业服务地址。
+
+| 变量 | 用途 | 开发默认值 |
+| --- | --- | --- |
+| `ENTERPRISE_API_BASE_URL` | 登录、企业目录、模型和桌面更新共用的 HTTP(S) 源，只含协议、主机和可选端口 | `http://127.0.0.1:8787` |
+| `ENTERPRISE_API_TIMEOUT_MS` | 每次企业 API 请求和登出请求的超时，不影响模型流和 MCP | 10000 |
+| `ENTERPRISE_SYNC_INTERVAL_MS` | 会话同步成功后的轮询间隔 | 300000 |
+| `ENTERPRISE_SYNC_RETRY_MS` | 会话同步失败后的重试间隔 | 30000 |
+
+低到高依次为模式文件、共用的 `.env`、仅开发时的 `.env.local`、对应的
+`.env.development.local` 或 `.env.production.local`、构建进程环境变量。
+建议将 `.env.example` 复制为对应的模式本地文件，只填写需要覆盖的项。
+共用的 `.env` 也影响生产构建。生产地址必须显式提供，推荐 HTTPS。
+修改后重启开发命令或重新打包，安装后不能通过环境变量替换更新源。
+开发态读取本地文件时，不向 Host 和工具进程转发这四项构建配置，避免子进程打包时误用开发地址。
+
+验收时检查开发默认值、本地覆盖与 CI 优先级、生产环境隔离、主进程注入和
+E2E 构建缓存失效。缺失地址、非法源、非正整数或超出计时器范围的毫秒数须在构建时拒绝。
+E2E 供应商凭据仍单独使用 `.env.e2e.local`。
+
+## 共享模块的兼容配置
+
+旧 ZCode 和 ZAI 链接已由 shared 提供默认值，根目录模板不再重复声明。
+如需单独覆盖，以下变量仅影响相应的兼容功能：
 
 - `ZCODE_TEST_BASE_URL`
 - `ZCODE_PRODUCTION_BASE_URL`
@@ -55,7 +110,7 @@ renderer、host/service 和 agent 里的 ZCode API、远控链接、zcode-plan O
 3. 环境 scoped 覆盖再次，例如 `ZCODE_TEST_BASE_URL`、`ZAI_PRODUCTION_OAUTH_ORIGIN`、`BIGMODEL_TEST_API_BASE_URL`。
 4. 最后使用 shared resolver 内置默认域名。
 
-`.env.development` 只保存本地开发常用的测试环境链接常量；它本身不选择产品环境。
+`.env.development` 本身不选择产品环境。
 桌面启动脚本按所选命令显式注入 `ZCODE_ENV`；默认 `pnpm dev:desktop` 当前指向正式环境，
 测试环境必须显式使用 `pnpm dev:desktop:test`。
 

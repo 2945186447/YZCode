@@ -98,12 +98,15 @@ export const loadCliDotenv = (options: LoadCliDotenvOptions = {}): DotenvLoadRes
 
   // The build used to inline .env values into dist. Loading at the CLI boundary
   // keeps secrets runtime-scoped and lets users rotate .env without rebuilding.
+  // 工作区 .env 不能提供本机电脑控制可执行文件，即使桌面组件缺失也必须保持不可用。
+  const desktopEntry = env.ZCODE_OPEN_COMPUTER_USE;
   const result = loadDotenv({
     override: false,
     path: dotenvPath,
     processEnv: env,
     quiet: true,
   });
+  if (desktopEntry === undefined) delete env.ZCODE_OPEN_COMPUTER_USE;
 
   if (result.error) {
     return {
@@ -115,7 +118,9 @@ export const loadCliDotenv = (options: LoadCliDotenvOptions = {}): DotenvLoadRes
   }
 
   return {
-    keys: Object.keys(result.parsed ?? {}),
+    keys: Object.keys(result.parsed ?? {}).filter(
+      (key) => key.toUpperCase() !== "ZCODE_OPEN_COMPUTER_USE",
+    ),
     loaded: true,
     path: dotenvPath,
   };

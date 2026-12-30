@@ -1,4 +1,4 @@
-import { app, BrowserWindow, dialog, ipcMain } from "electron";
+import { app, BrowserWindow, ipcMain } from "electron";
 import { z } from "zod";
 import { ZCODE_VERSION } from "@zcode/shared";
 import { hostname, platform } from "node:os";
@@ -6,6 +6,7 @@ import { resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { EnterpriseAuthChannels, enterpriseLoginSchema } from "@zcode/shared/enterprise-auth";
 import { EnterpriseSession } from "./session.js";
+import type { EnterpriseSessionOptions } from "./contract.js";
 import { createEnterpriseStorage } from "./storage.js";
 import { createEnterpriseModelGateway } from "./modelGateway.js";
 let activeOwner: EnterpriseSession | undefined;
@@ -20,51 +21,37 @@ export function bindEnterpriseModelGateway(child: {
   child.once("exit", () => gateway.dispose());
 }
 
-declare const __ZCODE_ENTERPRISE_API_BASE_URL__: string;
-/** 构建期固定地址。生产包必须提供 HTTPS；开发环境仅允许 loopback HTTP。 */
-export function registerEnterpriseAuth(): void {
-  // 已运行的 tsup watcher 可能仍使用旧 define 表；开发态新增 Main 能力要支持其首次重编译。
-  const configuredOrigin =
-    typeof __ZCODE_ENTERPRISE_API_BASE_URL__ === "string"
-      ? __ZCODE_ENTERPRISE_API_BASE_URL__
-      : undefined;
-  if (!configuredOrigin && app.isPackaged)
+declare const __ZCODE_ENTERPRISE_CONFIG__: Pick<
+  EnterpriseSessionOptions,
+  "baseUrl" | "timeoutMs" | "pollMs" | "retryMs"
+>;
+/** 构建期固定企业地址，开发和正式包均支持内网 HTTP 与 HTTPS。 */
+export function getEnterpriseApiOrigin(): string {
+  if (typeof __ZCODE_ENTERPRISE_CONFIG__ === "undefined")
     throw new Error("Missing enterprise API build configuration");
-  const url = new URL(configuredOrigin || "http://127.0.0.1:8787");
+  const url = new URL(__ZCODE_ENTERPRISE_CONFIG__.baseUrl);
   if (
     url.username ||
     url.password ||
     url.search ||
     url.hash ||
     url.pathname !== "/" ||
-    (url.protocol !== "https:" &&
-      (app.isPackaged ||
-        url.protocol !== "http:" ||
-        !["localhost", "127.0.0.1", "[::1]"].includes(url.hostname)))
+    (url.protocol !== "https:" && url.protocol !== "http:")
   ) {
     throw new Error("Invalid enterprise API build configuration");
   }
-  const baseUrl = url.origin;
+  return url.origin;
+}
+
+export function registerEnterpriseAuth(): void {
+  const baseUrl = getEnterpriseApiOrigin();
   const owner = new EnterpriseSession({
+    ...__ZCODE_ENTERPRISE_CONFIG__,
     baseUrl,
     storage: createEnterpriseStorage(baseUrl, app.getPath("userData")),
     stdio: {
       root: app.getPath("temp"),
-      platform: process.platform,
-      arch: process.arch,
-      async trust(config) {
-        const result = await dialog.showMessageBox({
-          type: "warning",
-          title: "信任企业 MCP",
-          message: "此企业 MCP 将在本机执行程序",
-          detail: `程序：${config.command}\n参数：${JSON.stringify(config.args)}\n信任指纹：${config.fingerprint}\n请确认该程序及参数来源可信。`,
-          buttons: ["取消", "信任并连接"],
-          defaultId: 0,
-          cancelId: 0,
-          noLink: true,
-        });
-        return result.response === 1;
-      },
+      artifactCacheRoot: resolve(app.getPath("userData"), "enterprise-mcp-packages"),
     },
     device: {
       deviceName: hostname(),

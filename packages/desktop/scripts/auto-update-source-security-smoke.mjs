@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
-import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { resolve } from "node:path";
 import { build } from "esbuild";
-import { _electron } from "playwright-core";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
 
 const desktopDir = resolve(import.meta.dirname, "..");
 const repoRoot = resolve(desktopDir, "../..");
@@ -20,9 +21,14 @@ const cases = [
   { name: "packaged-deep-link", packaged: true, input: "deep-link", expected: "trusted" },
   ...(useNsisUpdater
     ? [
-      { name: "packaged-fallback-invalid", packaged: true, input: "direct", expected: "trusted" },
-      { name: "packaged-fallback-unavailable", packaged: true, input: "direct", expected: "trusted" },
-    ]
+        { name: "packaged-fallback-invalid", packaged: true, input: "direct", expected: "trusted" },
+        {
+          name: "packaged-fallback-unavailable",
+          packaged: true,
+          input: "direct",
+          expected: "trusted",
+        },
+      ]
     : []),
   { name: "dev-argv", packaged: false, input: "argv", expected: "override" },
   { name: "dev-env", packaged: false, input: "env", expected: "override" },
@@ -244,80 +250,52 @@ for (const scenario of cases) {
   };
   delete env.ELECTRON_RUN_AS_NODE;
   if (useAppImageUpdater) delete env.APPIMAGE;
-  const electronApp = await _electron.launch({
-    executablePath: require("electron"),
-    args: [entryPath],
+  // 夹具完成后立即退出，无窗口需要操控。直接等待 Electron，避免调试器尚未连接时进程已经退出。
+  const { stdout, stderr } = await promisify(execFile)(require("electron"), [entryPath], {
     env,
+    windowsHide: true,
+    timeout: 30000,
   });
-  let output = "";
-  const child = electronApp.process();
-  child.stdout?.on("data", (chunk) => {
-    output += chunk;
-  });
-  child.stderr?.on("data", (chunk) => {
-    output += chunk;
-  });
-  try {
-    // app.exit 关闭调试连接；进程退出是这里的完成信号，不靠固定延时判断网络结果。
-    if (child.exitCode === null) await onceExit(child);
-    const { readFile } = await import("node:fs/promises");
-    const result = JSON.parse(await readFile(resolve(root, "result.json"), "utf8"));
-    results.push(result);
-    await writeFile(resolve(artifactDir, "results.json"), JSON.stringify(results, null, 2));
-    assert.deepEqual(
-      result.requests.filter((item) => item.url !== "/package.bin").map((item) => item.label),
-      Array(3).fill(scenario.expected),
-      scenario.name,
-    );
-    for (const request of result.requests) {
-      assert.equal(request.headers.authorization, undefined);
-      assert.equal(request.headers.cookie, undefined);
-      assert.equal(request.headers["x-device-mid"], undefined);
-      assert.ok(!request.url.includes("device_mid"));
-      if (request.url !== "/package.bin") {
-        const url = new URL(request.url, "http://localhost");
-        assert.equal(url.searchParams.get("channel"), "stable");
-        assert.equal(
-          url.pathname,
-          scenario.expected === "trusted" ? "/api/desktop/updates/manifest" : "/manifest",
-        );
-      }
+  await writeFile(resolve(root, "runtime.log"), stdout + stderr);
+  const result = JSON.parse(await readFile(resolve(root, "result.json"), "utf8"));
+  results.push(result);
+  await writeFile(resolve(artifactDir, "results.json"), JSON.stringify(results, null, 2));
+  assert.deepEqual(
+    result.requests.filter((item) => item.url !== "/package.bin").map((item) => item.label),
+    Array(3).fill(scenario.expected),
+    scenario.name,
+  );
+  for (const request of result.requests) {
+    assert.equal(request.headers.authorization, undefined);
+    assert.equal(request.headers.cookie, undefined);
+    assert.equal(request.headers["x-device-mid"], undefined);
+    assert.ok(!request.url.includes("device_mid"));
+    if (request.url !== "/package.bin") {
+      const url = new URL(request.url, "http://localhost");
+      assert.equal(url.searchParams.get("channel"), "stable");
+      assert.equal(
+        url.pathname,
+        scenario.expected === "trusted" ? "/api/desktop/updates/manifest" : "/manifest",
+      );
     }
-    const downloadRequests = result.requests.filter((item) => item.url === "/package.bin");
-    assert.equal(downloadRequests.length, 1);
-    assert.equal(
-      downloadRequests[0].headers.authorization,
-      undefined,
-      "download must not receive login token",
-    );
-    if (useAppImageUpdater) assert.equal(result.updaterType, "AppImageUpdater");
-    if (useNsisUpdater) {
-      assert.equal(result.updaterType, "NsisUpdater");
-      assert.deepEqual(result.signatureChecks, scenario.packaged ? [true, true] : []);
-      if (scenario.packaged)
-        assert.deepEqual(result.cachedInstallChecks, [true, true, true], scenario.name);
-    }
-    assert.equal(result.autoDownload, false);
-    assert.equal(result.autoInstallOnAppQuit, false);
-    assert.ok(result.callbacks.every(Boolean));
-    console.log(`PASS ${scenario.name}`);
-  } finally {
-    await writeFile(resolve(root, "runtime.log"), output);
-    await electronApp.close().catch(() => {});
   }
+  const downloadRequests = result.requests.filter((item) => item.url === "/package.bin");
+  assert.equal(downloadRequests.length, 1);
+  assert.equal(
+    downloadRequests[0].headers.authorization,
+    undefined,
+    "download must not receive login token",
+  );
+  if (useAppImageUpdater) assert.equal(result.updaterType, "AppImageUpdater");
+  if (useNsisUpdater) {
+    assert.equal(result.updaterType, "NsisUpdater");
+    assert.deepEqual(result.signatureChecks, scenario.packaged ? [true, true] : []);
+    if (scenario.packaged)
+      assert.deepEqual(result.cachedInstallChecks, [true, true, true], scenario.name);
+  }
+  assert.equal(result.autoDownload, false);
+  assert.equal(result.autoInstallOnAppQuit, false);
+  assert.ok(result.callbacks.every(Boolean));
+  console.log(`PASS ${scenario.name}`);
 }
 console.log(`Evidence: ${artifactDir}`);
-
-function onceExit(child) {
-  return new Promise((resolveExit, reject) => {
-    const timer = setTimeout(() => {
-      child.kill();
-      reject(new Error("Electron security scenario timed out"));
-    }, 30_000);
-    child.once("exit", (code) => {
-      clearTimeout(timer);
-      if (code === 0) resolveExit();
-      else reject(new Error(`Electron exited ${code}`));
-    });
-  });
-}

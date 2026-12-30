@@ -66,7 +66,6 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import pkg from 'electron-updater';
 import { getAutoUpdaterState, hydratePendingPostUpdateReleaseNotes, initAutoUpdater } from './src/main/autoUpdater.ts';
-import { origin as DEFAULT_ZCODE_ENDPOINT_ORIGIN, setSmokeOrigin } from 'smoke-origin';
 const scenario = JSON.parse(process.env.ZCODE_ROLLBACK_SCENARIO);
 const phase = process.env.ZCODE_ROLLBACK_PHASE;
 const root = process.env.ZCODE_ROLLBACK_ROOT;
@@ -157,14 +156,10 @@ async function clickInstall() {
 (async () => {
   await app.whenReady();
   const feed = phase === 'A' ? await listen('3.19.1') : await listen(scenario.remoteVersion);
-  setSmokeOrigin(feed.url);
   await initAutoUpdater({
     settingService,
     onBeforeQuitAndInstall: async () => { installOrder.push('prepare'); },
     enterpriseOrigin: new URL(feed.url).origin,
-    deviceMid: '00000000-0000-4000-8000-000000000000',
-    resolveZcodeJwtToken: async () => null,
-    resolveEndpointOrigin: () => feed.url,
   });
   let result = {};
   if (phase === 'A') {
@@ -240,29 +235,6 @@ await build({
   define: { __ZCODE_DESKTOP_APP__: JSON.stringify({ productName: "YZCode" }) },
   external: ["electron", "electron-updater", "semver"],
   plugins: [
-    {
-      name: "rollback-smoke-official-origin",
-      setup(api) {
-        api.onResolve({ filter: /^smoke-origin$/ }, () => ({
-          path: "origin",
-          namespace: "smoke-origin",
-        }));
-        api.onLoad({ filter: /.*/, namespace: "smoke-origin" }, () => ({
-          contents: "export let origin; export function setSmokeOrigin(value) { origin = value; }",
-        }));
-        api.onResolve({ filter: /^@zcode\/shared$/ }, () => ({
-          path: "shared",
-          namespace: "smoke-shared",
-        }));
-        api.onLoad({ filter: /.*/, namespace: "smoke-shared" }, () => ({
-          contents:
-            "export * from " +
-            JSON.stringify(resolve(repoRoot, "packages/shared/src/index.ts")) +
-            '; export { origin as DEFAULT_ZCODE_ENDPOINT_ORIGIN } from "smoke-origin";',
-          resolveDir: desktopDir,
-        }));
-      },
-    },
     {
       // 工单平台是 Linux AppImage；使用真实 AppImageUpdater 的下载与缓存命中路径。
       name: "isolated-platform-updater",

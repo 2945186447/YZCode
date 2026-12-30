@@ -393,14 +393,13 @@ async function runUpdateFixture(windowsVerification = false) {
         banner: { js: `(${mockNativeSignatureProcess.toString()})();` },
       }),
       define: {
-        __ZCODE_DESKTOP_APP__:JSON.stringify({productName:"YZCode"}),
+        __ZCODE_DESKTOP_APP__: JSON.stringify({ productName: "YZCode" }),
         "import.meta.dirname": JSON.stringify(resolve(desktop, "src/main")),
         WINDOWS_VERIFICATION: JSON.stringify(windowsVerification),
         FIXTURE_DIR: JSON.stringify(artifacts),
         PRELOAD_PATH: JSON.stringify(preload),
         RENDERER_URL: JSON.stringify(vite.resolvedUrls.local[0]),
       },
-      alias: { "@zcode/shared": resolve(root, "packages/shared/src/index.ts") },
       plugins: [
         {
           name: "isolated-logger",

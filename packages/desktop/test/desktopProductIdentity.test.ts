@@ -13,6 +13,7 @@ import { resolve } from "node:path";
 import {
   desktopProductIdentities,
   resolveDesktopIconPath,
+  resolveDesktopUserDataName,
   isPreviewIdentityRequested,
   resolveDesktopArtifactSuffix,
   resolveDesktopProductFlavor,
@@ -185,15 +186,29 @@ describe("YZCode product identity", () => {
         expect(resolveDesktopProductFlavor(env)).toBe("production");
         expect(isPreviewIdentityRequested(env)).toBe(false);
         expect(resolveWindowsAppUserModelId(env)).toBe(defaults.APP_ID);
-        expect(resolveWindowsAppUserModelId(env, { isPackaged: false })).toBe(defaults.APP_ID);
+        expect(resolveWindowsAppUserModelId(env, { isPackaged: false })).toBe(
+          defaults.APP_ID + ".dev",
+        );
       }
     }
     expect(desktopProductIdentities.preview).toBe(desktopProductIdentities.production);
     for (const flavor of ["production", "preview"] as const) {
       expect(resolveWindowsAppUserModelIdForFlavor(flavor)).toBe(defaults.APP_ID);
+      expect(resolveWindowsAppUserModelIdForFlavor(flavor, { isPackaged: false })).toBe(
+        defaults.APP_ID + ".dev",
+      );
       expect(normalizeZCodeProductFlavor(flavor, "test")).toBe("production");
       expect(normalizeZCodeProductFlavor(flavor, "production")).toBe("production");
     }
+  });
+  it("Windows 开发进程的任务栏和单实例锁与安装版隔离", () => {
+    expect(resolveWindowsAppUserModelId({ APP_ID: "example.desktop" }, { isPackaged: false })).toBe(
+      "example.desktop.dev",
+    );
+    expect(resolveDesktopUserDataName(true, "win32")).toBe(defaults.APP_NAME);
+    expect(resolveDesktopUserDataName(false, "win32")).toBe(defaults.APP_NAME + " Dev");
+    expect(resolveDesktopUserDataName(false, "win32", "Demo")).toBe("Demo");
+    expect(resolveDesktopUserDataName(false, "linux")).toBe(defaults.APP_NAME);
   });
   it("产物后缀只区分后端环境", () => {
     expect(resolveDesktopArtifactSuffix({ ZCODE_ENV: "production" })).toBe("");

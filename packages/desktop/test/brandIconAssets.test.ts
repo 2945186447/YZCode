@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { createRequire } from "node:module";
 import { describe, expect, it } from "vitest";
@@ -9,6 +9,28 @@ const { PNG } = createRequire(import.meta.url)("pngjs");
 const dimensions = (buffer: Buffer) => [buffer.readUInt32BE(16), buffer.readUInt32BE(20)];
 
 describe("YZCode brand assets", () => {
+  it("随包技能和命令使用运行时数据目录，保留插件清单和宿主 API 名称", () => {
+    const packages = resolve(root, "apps/zcode-cli/packages");
+    const stale: string[] = [];
+    for (const pkg of readdirSync(packages)) {
+      // 旧会话恢复插件的 .zcode 路径是迁移协议，不能替换成当前运行目录。
+      if (
+        (!pkg.endsWith("-plugin") && pkg !== "bundled-skills") ||
+        pkg === "restore-legacy-sessions-plugin"
+      )
+        continue;
+      const dir = resolve(packages, pkg);
+      for (const sub of readdirSync(dir).filter((name) => ["skills", "commands"].includes(name))) {
+        for (const file of readdirSync(resolve(dir, sub), { recursive: true, encoding: "utf8" })) {
+          if (!file.endsWith(".md")) continue;
+          const text = readFileSync(resolve(dir, sub, file), "utf8");
+          if (/(?:^|[\s/`'"(])\.zcode(?=[/\\`'"])/m.test(text))
+            stale.push([pkg, sub, file].join("/"));
+        }
+      }
+    }
+    expect(stale).toEqual([]);
+  });
   it("Windows/macOS 应用、安装器与运行时引用统一资源", () => {
     const config = read("packages/desktop/electron-builder.config.js").toString("utf8");
     expect(config).toContain('icon: "build/icon.icns"');

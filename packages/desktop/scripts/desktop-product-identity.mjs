@@ -62,9 +62,25 @@ export function resolveDesktopProductIdentity(env = process.env) {
 export function resolveDesktopArtifactSuffix(env = process.env) {
   return env.ZCODE_ENV?.trim().toLowerCase() === "production" ? "" : "_TEST";
 }
-export function resolveWindowsAppUserModelIdForFlavor(_flavor, _runtime = { isPackaged: true }) {
-  return desktopApp.appId;
+// Windows 按 AUMID 关联快捷方式和任务栏图标，开发态 Electron 不能占用安装版的分组。
+function windowsAppId(appId, runtime) {
+  return runtime?.isPackaged === false ? `${appId}.dev` : appId;
 }
-export function resolveWindowsAppUserModelId(env = process.env, _runtime = { isPackaged: true }) {
-  return resolveDesktopProductIdentity(env).appId;
+export function resolveWindowsAppUserModelIdForFlavor(_flavor, runtime) {
+  return windowsAppId(desktopApp.appId, runtime);
+}
+export function resolveWindowsAppUserModelId(env = process.env, runtime) {
+  return windowsAppId(resolveDesktopProductIdentity(env).appId, runtime);
+}
+
+// Windows 的单实例锁和 Chromium 会话跟随 userData。测试提供的显式名称优先。
+export function resolveDesktopUserDataName(
+  isPackaged,
+  platform = process.platform,
+  applicationName,
+) {
+  return (
+    applicationName ??
+    (!isPackaged && platform === "win32" ? `${desktopApp.productName} Dev` : desktopApp.productName)
+  );
 }

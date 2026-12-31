@@ -1,6 +1,6 @@
-# App types on ZCode Sites
+# App types on YZCode Sites
 
-Build and start the app the way its framework documents for production; this page only covers what is specific to ZCode Sites. Every app binds `0.0.0.0:$PORT` (3000) and answers 200 on `/`.
+Build and start the app the way its framework documents for production; this page only covers what is specific to YZCode Sites. Every app binds `0.0.0.0:$PORT` (3000) and answers 200 on `/`.
 
 ## Static sites
 

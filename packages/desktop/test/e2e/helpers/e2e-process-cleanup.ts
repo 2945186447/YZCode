@@ -171,7 +171,7 @@ function isE2EProcessAncestorCandidate(command: string, includeChromeDriverAnces
     (includeChromeDriverAncestors &&
       /(?:^|\/)chromedriver(?:\.exe)?(?:\s|$)/u.test(normalizedCommand)) ||
     /(?:^|\/)electron(?:\.exe)?(?:\s|$)/u.test(normalizedCommand) ||
-    /(?:^|\/)zcode e2e(?:\.exe)?(?:\s|$)/u.test(normalizedCommand)
+    /(?:^|\/)yzcode e2e(?:\.exe)?(?:\s|$)/u.test(normalizedCommand)
   );
 }
 

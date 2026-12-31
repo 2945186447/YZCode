@@ -138,7 +138,7 @@ export function SavedWorkflowProjectGroup({
 
   useSavedWorkflowsDirectoryWatch({
     fileWatcherService,
-    workspacePath: project.workspacePath,
+    directory: state.dir,
     enabled: rpcReady,
     refresh,
   });

@@ -40,6 +40,11 @@ export function resolveWindowsAppUserModelId(
   env?: Record<string, string | undefined>,
   runtime?: { isPackaged: boolean },
 ): string;
+export function resolveDesktopUserDataName(
+  isPackaged: boolean,
+  platform?: NodeJS.Platform,
+  applicationName?: string,
+): string;
 export const desktopProductIdentities: Readonly<{
   production: DesktopProductIdentity;
   preview: DesktopProductIdentity;

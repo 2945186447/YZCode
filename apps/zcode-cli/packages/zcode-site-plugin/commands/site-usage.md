@@ -1,5 +1,5 @@
 ---
-description: Show ZCode Sites usage and plan limits.
+description: Show YZCode Sites usage and plan limits.
 skills: site-deploy
 ---
 

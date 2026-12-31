@@ -71,7 +71,14 @@ function getLinuxUpdateExtensions(updater: AppUpdater): readonly string[] | null
   return null;
 }
 
-export function createManifestUpdateProvider(options: ManifestUpdateProviderOptions) {
+// 导出公开构造签名，避免生成声明时展开匿名子类及其继承的私有字段（TS4094）。
+export function createManifestUpdateProvider(
+  options: ManifestUpdateProviderOptions,
+): new (
+  config: CustomPublishOptions,
+  updater: AppUpdater,
+  runtimeOptions: ProviderRuntimeOptions,
+) => Provider<UpdateInfo> {
   return class ManifestUpdateProvider extends Provider<UpdateInfo> {
     private readonly linuxExtensions: readonly string[] | null;
     private readonly baseUrl: URL;

@@ -71,7 +71,8 @@ export const OFFICIAL_OFFICE_INVOCATION_PATHS = [
   "scripts/libreoffice-profile/user/basic/dialog.xlc",
   "scripts/libreoffice-profile/user/basic/Standard/script.xlb",
   "scripts/libreoffice-profile/user/basic/Standard/dialog.xlb",
-  "scripts/libreoffice-profile/user/basic/Standard/YZCode.xba",
+  // ZCode 是 LibreOffice 注册的宏模块名，随产品改名会导致四个文档插件全部跳过初始化。
+  "scripts/libreoffice-profile/user/basic/Standard/ZCode.xba",
 ] as const;
 
 export const OFFICIAL_OFFICE_VIEWER_RUNTIME_PATHS = [

@@ -44,6 +44,10 @@ import {
 } from "../src/plugins.js";
 import { StartupTimer } from "../src/startup-logging.js";
 
+// 市场统计不含内部 node-repl-host，不能把内置插件总数当作可见数量。
+const VISIBLE_OFFICIAL_PLUGIN_COUNT = OFFICIAL_PLUGIN_DEFINITIONS.filter(
+  (plugin) => plugin.name !== "node-repl-host",
+).length;
 const IOS_SIMULATOR_PLUGIN_ID = "ios-simulator@zcode-plugins-official";
 
 it("Settings 默认启用集合与 CLI 的官方插件声明一致", () => {
@@ -262,7 +266,9 @@ describe("YZCode plugins", () => {
     }
   });
 
-  it("declares the LibreOffice launcher and full private profile for every document cache", () => {
+  it("declares the LibreOffice launcher and full private profile for every document cache", async () => {
+    const packagesRoot = fileURLToPath(new URL("../../", import.meta.url));
+    const macroPath = "scripts/libreoffice-profile/user/basic/Standard/ZCode.xba";
     for (const [name, version] of [
       ["documents", "0.2.10"],
       ["pdf", "0.2.11"],
@@ -279,9 +285,11 @@ describe("YZCode plugins", () => {
           "scripts/libreoffice-profile/user/basic/dialog.xlc",
           "scripts/libreoffice-profile/user/basic/Standard/script.xlb",
           "scripts/libreoffice-profile/user/basic/Standard/dialog.xlb",
-          "scripts/libreoffice-profile/user/basic/Standard/YZCode.xba",
+          macroPath,
         ]),
       );
+      const macro = await readFile(join(packagesRoot, `${name}-plugin`, macroPath), "utf8");
+      expect(macro, name).toContain('script:name="ZCode"');
     }
   });
 
@@ -859,7 +867,7 @@ describe("YZCode plugins", () => {
             id: "zcode-plugins-official",
             isOfficial: true,
             name: "zcode-plugins-official",
-            pluginCount: 16,
+            pluginCount: VISIBLE_OFFICIAL_PLUGIN_COUNT,
             source: {
               source: "url",
               url: "https://cdn-zcode.z.ai/zcode/official-plugin/marketplace.json",
@@ -2811,7 +2819,7 @@ describe("YZCode plugins", () => {
       expect(
         overview.marketplaces.find((marketplace) => marketplace.id === "zcode-plugins-official"),
       ).toMatchObject({
-        pluginCount: 16,
+        pluginCount: VISIBLE_OFFICIAL_PLUGIN_COUNT,
         source: {
           source: "url",
           url: "https://cdn-zcode.z.ai/zcode/official-plugin/marketplace.json",
@@ -2968,7 +2976,7 @@ describe("YZCode plugins", () => {
   });
 
   it("matches Workspace config paths case-insensitively on Windows", () => {
-    expect(isWorkspacePluginConfigPath("C:\\repo\\.ZCODE\\CONFIG.JSON", "win32")).toBe(true);
+    expect(isWorkspacePluginConfigPath("C:\\repo\\.YZCODE\\CONFIG.JSON", "win32")).toBe(true);
     expect(isWorkspacePluginConfigPath("C:\\repo\\zcode.json", "win32")).toBe(false);
   });
 
@@ -2997,21 +3005,27 @@ describe("YZCode plugins", () => {
 
       const plugin = outcome.plugins.find((item) => item.id === SKILL_CREATOR_PLUGIN_ID);
       const browserUsePlugin = outcome.plugins.find((item) => item.id === BROWSER_USE_PLUGIN_ID);
-      const documentPlugin = outcome.plugins.find((item) => item.id === DOCUMENTS_PLUGIN_ID);
       expect(plugin).toMatchObject({
         enabled: true,
         name: "skill-creator",
         skillCount: 1,
         skillRootCount: 1,
       });
-      // 0.2.0 起 documents 同时提供 docx 与 docx-viewer 两个 skill，并带查看面板的 MCP server。
-      expect(documentPlugin).toMatchObject({
-        enabled: true,
-        mcpServerNames: ["plugin:documents:documents"],
-        name: "documents",
-        skillCount: 2,
-        skillRootCount: 1,
-      });
+      // 宏资源错名时市场仍能列出插件，但新缓存中不会注册对应的 MCP。
+      for (const name of ["documents", "pdf", "presentations", "spreadsheets"]) {
+        const serverId = `plugin:${name}:${name}`;
+        const documentPlugin = outcome.plugins.find(
+          (item) => item.id === `${name}@zcode-plugins-official`,
+        );
+        expect(documentPlugin, name).toMatchObject({
+          enabled: true,
+          mcpServerNames: [serverId],
+          name,
+          skillCount: 2,
+          skillRootCount: 1,
+        });
+        expect(outcome.mcpServers[serverId], name).toBeDefined();
+      }
       // 回归原因：启动发现链路与 overview 使用同一份 browser-use 内置内容，
       // web-gui-tester 加入后这里也必须稳定报告两个 skill。
       expect(browserUsePlugin).toMatchObject({

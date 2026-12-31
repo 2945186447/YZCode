@@ -1,7 +1,7 @@
 import type { ProviderEndpointRoutingPort, TraceContext } from "@zcode/contracts";
 import type {EnterpriseModelPort,EnterpriseModelApiType,EnterpriseModelOperation} from "@zcode/shared/enterprise-auth";
 
-const TRACE_HEADER = "x-yzcode-trace-id";
+const TRACE_HEADER = "x-zcode-trace-id";
 
 export type ProviderEndpointRoutingFetch = typeof globalThis.fetch;
 

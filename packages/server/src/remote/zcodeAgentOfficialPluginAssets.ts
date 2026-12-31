@@ -46,7 +46,8 @@ const officeInvocationPaths = [
   "scripts/libreoffice-profile/user/basic/dialog.xlc",
   "scripts/libreoffice-profile/user/basic/Standard/script.xlb",
   "scripts/libreoffice-profile/user/basic/Standard/dialog.xlb",
-  "scripts/libreoffice-profile/user/basic/Standard/YZCode.xba",
+  // 远端校验必须与本地 LibreOffice 宏模块名一致，不能使用产品显示名。
+  "scripts/libreoffice-profile/user/basic/Standard/ZCode.xba",
 ] as const;
 
 export const REMOTE_AGENT_OFFICIAL_PLUGIN_REQUIRED_RELATIVE_PATHS = [

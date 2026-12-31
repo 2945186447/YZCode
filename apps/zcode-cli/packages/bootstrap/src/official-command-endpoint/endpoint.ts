@@ -145,7 +145,7 @@ export function createOfficialCommandEndpoint(
       if (typeof value === "string") headers.set(name, value);
     }
     for (const [name, value] of Object.entries(auth.headers)) headers.set(name, value);
-    if (options.appVersion) headers.set("X-YZCode-App-Version", options.appVersion);
+    if (options.appVersion) headers.set("X-ZCode-App-Version", options.appVersion);
     // 建站所在的会话：zcode-site 在 createSite 时记成站点的 sessionId（契约 0.23.0），面板据此跳回会话。
     headers.set("X-Zcode-Session-Id", sessionId);
 

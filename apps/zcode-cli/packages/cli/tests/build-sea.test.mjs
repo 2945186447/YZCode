@@ -739,7 +739,10 @@ test("includes bundled official plugin assets", async () => {
     assert.equal(typeof assets[seaOfficialPluginManifestAssetKey], "string");
     assert.equal(iosPlugin?.marketplace, "zcode-plugins-official");
     assert.equal(androidPlugin?.marketplace, "zcode-plugins-official");
-    assert.equal(androidPlugin?.version, "0.1.2");
+    const androidManifest = JSON.parse(
+      await readFile(join(root, "packages/android-emulator-plugin/.zcode-plugin/plugin.json"), "utf8"),
+    );
+    assert.equal(androidPlugin?.version, androidManifest.version);
     assert.equal(browserUsePlugin?.marketplace, "zcode-plugins-official");
     assert.equal(documentPlugin?.marketplace, "zcode-plugins-official");
     assert.equal(restorePlugin?.marketplace, "zcode-plugins-official");
@@ -1390,7 +1393,7 @@ async function writeDocumentPluginFixtures(root) {
       "scripts/libreoffice-profile/user/basic/dialog.xlc",
       "scripts/libreoffice-profile/user/basic/Standard/script.xlb",
       "scripts/libreoffice-profile/user/basic/Standard/dialog.xlb",
-      "scripts/libreoffice-profile/user/basic/Standard/YZCode.xba",
+      "scripts/libreoffice-profile/user/basic/Standard/ZCode.xba",
     ]) {
       await writeTestFile(root, `packages/${name}-plugin/${path}`, "fixture");
     }

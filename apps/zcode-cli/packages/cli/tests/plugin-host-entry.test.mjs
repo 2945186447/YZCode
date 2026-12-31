@@ -99,7 +99,7 @@ export async function main() {
 
       for (const [pluginId, expectedTitle] of [
         ["documents@zcode-plugins-official", "zcode-mcp-documents"],
-        [" YZCode-Site@example-marketplace ", "zcode-mcp-zcode-site"],
+        [" ZCode-Site@example-marketplace ", "zcode-mcp-zcode-site"],
         ["invalid/name@example-marketplace", "zcode-mcp"],
       ]) {
         const named = await execFileAsync(

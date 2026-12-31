@@ -35,7 +35,7 @@ describe("createRuntimeAiSdkModelExecutionConfig", () => {
     expect(config).toMatchObject({
       defaultHeaders: {
         "User-Agent": "YZCode/3.9.0",
-        "X-YZCode-App-Version": "3.9.0",
+        "X-ZCode-App-Version": "3.9.0",
         "X-Title": "Z Code@electron",
       },
       endpointRoutingPort,
@@ -64,7 +64,7 @@ describe("buildCliZCodeSourceHeaders", () => {
     ).toMatchObject({
       "User-Agent": "YZCode/3.9.0",
       "X-Title": "Z Code@cli",
-      "X-YZCode-App-Version": "3.9.0",
+      "X-ZCode-App-Version": "3.9.0",
     });
   });
 

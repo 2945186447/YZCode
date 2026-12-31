@@ -46,9 +46,11 @@ Bootstrap 官方 definition 是内置目录与默认启用的权威来源；Sett
 其他市场的同名插件和用户自行配置的 MCP 不受影响。重启客户端后生效，已有会话历史不改写。
 
 移除验证：官方目录及实时 MCP 读取回归 9 项、旧安装记录/默认名单回归 2 项通过；
-商店相关浏览器验收 20 项通过（桌面/窄屏、中英文、深浅主题）。完整 SEA 测试 44/45 通过，
-剩余失败为现有文档插件缺少 `scripts/libreoffice-profile/user/basic/Standard/YZCode.xba`；
-全量 Bootstrap 测试另有既有资源缺失和 seed 超时，未将其计为通过。
+商店相关浏览器验收 20 项通过（桌面/窄屏、中英文、深浅主题）。当时的 SEA 测试 44/45 通过，
+剩余失败为文档插件的宏文件名与清单不一致；全量 Bootstrap 测试另有既有资源缺失和 seed 超时，未将其计为通过。
+
+四个插件的 LibreOffice 模块名固定为 `ZCode`。本地、SEA 和远程资源清单均须校验
+`scripts/libreoffice-profile/user/basic/Standard/ZCode.xba`，与 `script.xlb` 和 Python 启动脚本一致，不随产品显示名更改。
 
 ## 打包与验收
 

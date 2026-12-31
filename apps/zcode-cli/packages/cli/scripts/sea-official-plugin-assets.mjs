@@ -26,7 +26,8 @@ const officeInvocationPaths = [
   "scripts/libreoffice-profile/user/basic/dialog.xlc",
   "scripts/libreoffice-profile/user/basic/Standard/script.xlb",
   "scripts/libreoffice-profile/user/basic/Standard/dialog.xlb",
-  "scripts/libreoffice-profile/user/basic/Standard/YZCode.xba",
+  // 宏模块名由 script.xlb 注册，不跟随产品显示名变化。
+  "scripts/libreoffice-profile/user/basic/Standard/ZCode.xba",
 ];
 
 const officeViewerRuntimePaths = ["dist/server.mjs", "dist/ui/assets.json", "dist/ui/panel.html"];

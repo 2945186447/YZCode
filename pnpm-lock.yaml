@@ -1965,7 +1965,7 @@ packages:
 
   '@2945186447/enterprise-contracts@file:vendor/enterprise-contracts.tgz':
     resolution: {integrity: sha512-PP4xDq7Tkgf53rr7txIU8zfpXl5fTR0+8zFw+Xi3yBQ8Qron593a0qT/hcfBrYlK069JUIh5H83G2sQc3YFjmw==, tarball: file:vendor/enterprise-contracts.tgz}
-    version: 5.0.0
+    version: 6.0.0
 
   '@agentclientprotocol/sdk@0.21.1':
     resolution: {integrity: sha512-ZTLH+o9QxcZDLX/9ww+W7C2iExnXFM+vD/uGFVSlR61Kzj9FaxUqBC6Rv/kwgA7qVWYUEI9c5ZNqCuO9PM4rKg==}

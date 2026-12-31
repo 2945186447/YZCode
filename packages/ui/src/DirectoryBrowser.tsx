@@ -100,8 +100,7 @@ export function DirectoryBrowser({
       void services.systemService
         .info()
         .then((info) => {
-          if (!disposed && requestGuard.isCurrent(homeRequestId))
-            void navigateTo(info.homedir);
+          if (!disposed && requestGuard.isCurrent(homeRequestId)) void navigateTo(info.homedir);
         })
         .catch((err) => {
           if (disposed || !requestGuard.isCurrent(homeRequestId)) return;

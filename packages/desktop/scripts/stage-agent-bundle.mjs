@@ -1,5 +1,5 @@
 // Agent bundle 的暂存动作：把 apps/zcode-cli/packages/cli/dist/zcode.cjs 放进
-// bundled-agents/<平台>/glm，并写 meta。
+// bundled-agents/<平台> 下的开发或安装包目录，并写 meta。
 //
 // dev 与打包**必须**用同一份暂存实现。
 // 只有打包链（prepare-agent-node-bundle.mjs）会暂存是不够的，dev 链
@@ -36,8 +36,18 @@ const STAGED_NODE_REPL_HOST_ENTRIES = [
   "scripts",
 ];
 
-export function resolveAgentBundlePaths({ repoRoot, platformKey }) {
-  const glmDir = resolve(repoRoot, "packages", "desktop", "bundled-agents", platformKey, "glm");
+export function resolveAgentBundlePaths({ repoRoot, platformKey, purpose = "development" }) {
+  if (purpose !== "development" && purpose !== "package")
+    throw new Error(`Unsupported agent bundle staging purpose: ${purpose}`);
+  // 开发启动会清空暂存目录；与安装包共用 glm 会在 Builder 复制前删掉 koffi 和插件。
+  const glmDir = resolve(
+    repoRoot,
+    "packages",
+    "desktop",
+    "bundled-agents",
+    platformKey,
+    purpose === "package" ? "packaged-glm" : "glm",
+  );
   return {
     cliBundlePath: resolve(repoRoot, AGENT_BUNDLE_SOURCE_RELATIVE),
     glmDir,
@@ -48,13 +58,19 @@ export function resolveAgentBundlePaths({ repoRoot, platformKey }) {
 
 /**
  * 干净重建 glm 目录再拷贝。清空是刻意的：electron-builder 整目录拷贝
- * bundled-agents/<平台>/glm → resources/glm，本地工作树里上一次构建残留的原生二进制
+ * bundled-agents/<平台>/packaged-glm → resources/glm，本地工作树里上一次构建残留的原生二进制
  * （zcode-agent / zcode-acp 等）和旧 meta 会被一并打进安装包（CI 干净检出不会有，本地会）。
  */
-export async function stageAgentBundle({ repoRoot, platformKey, log = console.log }) {
+export async function stageAgentBundle({
+  repoRoot,
+  platformKey,
+  purpose = "development",
+  log = console.log,
+}) {
   const { cliBundlePath, glmDir, stagedBundlePath, stagedMetaPath } = resolveAgentBundlePaths({
     repoRoot,
     platformKey,
+    purpose,
   });
   if (!existsSync(cliBundlePath)) {
     throw new Error(`[stage:agent-bundle] agent bundle 源产物不存在：${cliBundlePath}`);

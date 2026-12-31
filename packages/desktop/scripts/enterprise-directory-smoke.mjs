@@ -8,6 +8,7 @@ import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 import { mock } from "node:test";
 import { hostResponseMessageSchema } from "@zcode/shared";
+import { getBuildMetadata } from "./build-metadata.mjs";
 import { EnterpriseSession } from "../src/enterprise-auth/session.ts";
 import { createEnterpriseStorage } from "../src/enterprise-auth/storage.ts";
 import { createEnterpriseModelGateway } from "../src/enterprise-auth/modelGateway.ts";
@@ -41,6 +42,7 @@ import { createMcpAdapter } from "../../../apps/zcode-cli/packages/adapters/src/
   }
 }
 
+const { appVersion: desktopVersion } = getBuildMetadata();
 const root = await mkdtemp(join(tmpdir(), "yzcode-directory-v3-"));
 const token = randomUUID(),
   mcpId = randomUUID(),
@@ -91,7 +93,7 @@ const server = createServer(async (req, res) => {
     res.setHeader("content-type", "application/json");
     res.end(JSON.stringify({ code: status, msg: "fixture", data: { errorCode } }));
   };
-  assert.equal(req.headers["x-yzcode-desktop-version"], "4.3.0");
+  assert.equal(req.headers["x-yzcode-desktop-version"], desktopVersion);
   if (req.url.endsWith("auth/login"))
     return send({ employee, accessToken: token, tokenType: "Bearer" });
   assert.equal(req.headers.authorization, `Bearer ${token}`);
@@ -199,7 +201,7 @@ const storage = createEnterpriseStorage(baseUrl, root);
 const owner = new EnterpriseSession({
   baseUrl,
   storage,
-  device: { deviceName: "directory-fixture", platform: "Windows", desktopVersion: "4.3.0" },
+  device: { deviceName: "directory-fixture", platform: "Windows", desktopVersion },
 });
 const open = (
   method = "POST",

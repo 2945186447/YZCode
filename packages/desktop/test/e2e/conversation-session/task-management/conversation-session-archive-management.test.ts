@@ -360,10 +360,12 @@ describe("归档管理", () => {
     await expect(days).toHaveText("7 天后归档");
     await toggle.click();
     await expect(toggle).toHaveAttribute("aria-checked", "true");
-    expect(JSON.parse(await readFile(join(home, ".yzcode/v2/setting.json"), "utf8"))).toMatchObject({
-      taskAutoArchiveEnabled: true,
-      taskAutoArchiveOlderThanDays: 7,
-    });
+    expect(JSON.parse(await readFile(join(home, ".yzcode/v2/setting.json"), "utf8"))).toMatchObject(
+      {
+        taskAutoArchiveEnabled: true,
+        taskAutoArchiveOlderThanDays: 7,
+      },
+    );
     await days.click();
     await $('[role="option"]*=14 天后归档').click();
     await expect(days).toHaveText("14 天后归档");

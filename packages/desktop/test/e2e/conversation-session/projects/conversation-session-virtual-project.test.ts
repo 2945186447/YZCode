@@ -1445,7 +1445,9 @@ describe("虚拟项目", () => {
     expect(second.path).toBe(first.path);
     const testHome = process.env.ZCODE_E2E_HOME_DIR!;
     await browser.waitUntil(async () => {
-      const settings = JSON.parse(await readFile(join(testHome, ".yzcode/v2/setting.json"), "utf8"));
+      const settings = JSON.parse(
+        await readFile(join(testHome, ".yzcode/v2/setting.json"), "utf8"),
+      );
       return settings.lastActiveWorkspace?.workspacePath === second.path;
     });
     // 此场景使用内存登录夹具；刷新后沿已有真实 API key 入口恢复认证，再检查原目录。

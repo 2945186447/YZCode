@@ -579,12 +579,7 @@ export function useDraftConfigControl(params: {
       pending.baseDraft = currentState.draft;
       pending.persist = draftPersistenceRef.current;
     }
-  }, [
-    bumpScopeContentRevision,
-    currentState.draft,
-    scopeKey,
-    scopePersistenceTarget,
-  ]);
+  }, [bumpScopeContentRevision, currentState.draft, scopeKey, scopePersistenceTarget]);
   useEffect(
     () => () => {
       const pending = stagedContentRef.current;
@@ -879,13 +874,7 @@ export function useDraftConfigControl(params: {
         setStoredState(nextState);
       }
     },
-    [
-      bumpScopeContentRevision,
-      incarnation,
-      isCurrentScope,
-      scopeKey,
-      scopePersistenceTarget,
-    ],
+    [bumpScopeContentRevision, incarnation, isCurrentScope, scopeKey, scopePersistenceTarget],
   );
   const captureComposerContentLifecycleCommit = useCallback(() => {
     const target = scopePersistenceTarget;

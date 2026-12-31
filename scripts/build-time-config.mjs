@@ -108,8 +108,7 @@ export async function resolveDesktopMainBuildConfig({
 }
 
 /**
- * 桌面构建期可选能力的唯一解析入口：ARMS RUM 上报、事件上报、自动更新。
- * 优先级：构建进程环境变量 > config/private/build-defaults.json（仅内部仓库存在）> 关闭。
+ * 私有默认配置只用于 ARMS RUM 和事件上报。自动更新与企业地址共用桌面环境文件。
  * 规则见 docs/desktop/build-time-optional-capabilities.md。
  */
 export const PRIVATE_BUILD_DEFAULTS_PATH = resolve(
@@ -141,15 +140,16 @@ function pickValue(env, defaults, key) {
 
 export async function resolveBuildTimeConfig(
   env = process.env,
-  { defaultsPath = PRIVATE_BUILD_DEFAULTS_PATH } = {},
+  { root = resolve(import.meta.dirname, ".."), defaultsPath = PRIVATE_BUILD_DEFAULTS_PATH } = {},
 ) {
-  const defaults = await readPrivateDefaults(defaultsPath);
+  const [defaults, { values }] = await Promise.all([
+    readPrivateDefaults(defaultsPath),
+    readDesktopEnv(root, env, env.NODE_ENV === "production"),
+  ]);
   return {
     armsRumEndpoint: pickValue(env, defaults, "ZCODE_ARMS_RUM_ENDPOINT"),
     telemetryReportEndpoint: pickValue(env, defaults, "ZCODE_TELEMETRY_REPORT_ENDPOINT"),
-    autoUpdateEnabled: ENABLED_VALUES.has(
-      pickValue(env, defaults, "ZCODE_AUTO_UPDATE").toLowerCase(),
-    ),
+    autoUpdateEnabled: ENABLED_VALUES.has(values.ZCODE_AUTO_UPDATE?.trim().toLowerCase()),
   };
 }
 

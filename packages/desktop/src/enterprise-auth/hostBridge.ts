@@ -18,10 +18,13 @@ export function createEnterpriseModelHostBridge(send: (message: unknown) => void
   const port: EnterpriseModelPort = (input) =>
     new Promise((resolve, reject) => {
       const requestId = randomUUID();
-      const timer = setTimeout(() => {
-        pending.delete(requestId);
-        reject(new Error("Enterprise model bridge timeout"));
-      }, input.operation === "mcp-open" ? ENTERPRISE_MCP_REQUEST_TIMEOUT_MS : 120_000);
+      const timer = setTimeout(
+        () => {
+          pending.delete(requestId);
+          reject(new Error("Enterprise model bridge timeout"));
+        },
+        input.operation === "mcp-open" ? ENTERPRISE_MCP_REQUEST_TIMEOUT_MS : 120_000,
+      );
       pending.set(requestId, { resolve, reject, timer });
       try {
         send({ type: "enterprise-model-request", requestId, input });

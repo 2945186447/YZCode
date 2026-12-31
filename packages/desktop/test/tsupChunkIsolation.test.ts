@@ -65,7 +65,10 @@ describe("desktop tsup chunk isolation", () => {
     const root = mkdtempSync(join(tmpdir(), "yzcode-source-shadow-"));
     try {
       mkdirSync(join(root, "nested"));
-      writeFileSync(join(root, "nested", "session.ts"), "export class Session { openMcpRequest() {} }");
+      writeFileSync(
+        join(root, "nested", "session.ts"),
+        "export class Session { openMcpRequest() {} }",
+      );
       writeFileSync(join(root, "independent.js"), "export const helper = true;");
       expect(() => assertNoShadowingDesktopJavaScript(root)).not.toThrow();
       writeFileSync(join(root, "nested", "session.js"), "export class Session {}");

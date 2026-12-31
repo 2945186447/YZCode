@@ -37,7 +37,14 @@ export function usePluginCreator(
     target?.workspaceIdentity,
   );
   const scope = useMemo(
-    () => ({ active: true, targetKey, services: resolution.services, remoteSessionId: resolution.remoteSessionId, rpcReady: resolution.rpcReady, onCreateTask }),
+    () => ({
+      active: true,
+      targetKey,
+      services: resolution.services,
+      remoteSessionId: resolution.remoteSessionId,
+      rpcReady: resolution.rpcReady,
+      onCreateTask,
+    }),
     [targetKey, resolution.services, resolution.remoteSessionId, resolution.rpcReady, onCreateTask],
   );
   useEffect(() => {

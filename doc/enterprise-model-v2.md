@@ -1,8 +1,8 @@
-# YZCode 4.3.0 企业模型接入
+# YZCode 4.2.0 企业模型接入
 
 ## 已确认范围
 
-默认 Responses，可手动切 Chat；单协议仅选其支持项。MCP 本轮仅解析、展示目录。先固定本地 2.0.0 契约 tarball，正式发布切 registry 同版；首个正式支持版本 4.3.0。个人 Provider/API Key 保持禁用，历史数据不读取。独立 CLI/Server 不自动获得 Desktop 凭据。
+默认 Responses，可手动切 Chat；单协议仅选其支持项。MCP 本轮仅解析、展示目录。先固定本地 2.0.0 契约 tarball，正式发布切 registry 同版；首个正式支持版本 4.2.0。个人 Provider/API Key 保持禁用，历史数据不读取。独立 CLI/Server 不自动获得 Desktop 凭据。
 
 用户后续修正：企业 MCP 必须放入现有“MCP 服务器”栏目，不在模型设置展示。HTTP MCP（含财务 MCP）接通企业后端网关，Main 在请求时注入当前员工 Bearer Token；不把 Token 放进 bootstrap、Renderer/store、普通 MCP JSON。后端负责向上游签发短期 MCP JWT。stdio 的单项授权、运行配置、元数据注入另按其独立契约接入，不伪装 HTTP 或自动执行管理员命令。
 
@@ -45,7 +45,7 @@ sequenceDiagram
 - [ ] 受管 Provider/只读目录/协议与能力绑定
 - [ ] 本地 Agent—Host—Main 请求、流式、取消、401
 - [ ] 模型选择器与协议切换，真实执行准入
-- [ ] SSH/WSL 与多窗口隔离、清洁安装、4.3.0 构建
+- [ ] SSH/WSL 与多窗口隔离、清洁安装、4.2.0 构建
 - [ ] 工程/CLI/浏览器集成回归、lint、typecheck、架构差异与构建
 
 真实企业服务与模型代理联调、macOS 实机测试若不可用需如实标注，不以 fixture 代替上线验收。

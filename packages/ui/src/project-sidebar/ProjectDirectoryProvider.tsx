@@ -39,10 +39,7 @@ function useDirectoryState(isDesktop: boolean) {
   // 手机有项目目录不代表拥有 Source 管理权限；名称注册表仅在桌面订阅，手机沿用 Host 目录标签。
   const deviceNames = useSourceServerDisplayNames(isDesktop);
   const groups = useTaskGroups(result.factTree);
-  const sortedProjects = useMemo(
-    () => selectSortedProjects(result.factTree),
-    [result.factTree],
-  );
+  const sortedProjects = useMemo(() => selectSortedProjects(result.factTree), [result.factTree]);
   const preferences = useProjectSidebarPreferences(
     sortedProjects,
     result.loading,

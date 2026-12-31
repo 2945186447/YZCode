@@ -167,10 +167,12 @@ export function Root(props: RootProps) {
               initialIsRestoringOAuthSession
             >
               <EnterpriseAuthGate>
-              <TabStoreProvider>
-                <ProjectDirectoryProvider isDesktop={props.isDesktop}>
-                  <DiffsWorkerPoolProvider>
-                    <AssistantCodeCommentFeatureProvider enabled={props.assistantCodeCommentCardsEnabled}>
+                <TabStoreProvider>
+                  <ProjectDirectoryProvider isDesktop={props.isDesktop}>
+                    <DiffsWorkerPoolProvider>
+                      <AssistantCodeCommentFeatureProvider
+                        enabled={props.assistantCodeCommentCardsEnabled}
+                      >
                         <CodingPlanUpgradeDialogProvider>
                           <RewardsProvider desktop={props.isDesktop === true}>
                             <RequestSecurityHost />
@@ -183,10 +185,10 @@ export function Root(props: RootProps) {
                             </MarketingTouchProvider>
                           </RewardsProvider>
                         </CodingPlanUpgradeDialogProvider>
-                    </AssistantCodeCommentFeatureProvider>
-                  </DiffsWorkerPoolProvider>
-                </ProjectDirectoryProvider>
-              </TabStoreProvider>
+                      </AssistantCodeCommentFeatureProvider>
+                    </DiffsWorkerPoolProvider>
+                  </ProjectDirectoryProvider>
+                </TabStoreProvider>
               </EnterpriseAuthGate>
             </StoreProvider>
           </PlatformProvider>
@@ -419,11 +421,7 @@ function RootInner({
       .catch((error) => {
         logger.warn("[settings] 初始化 Bot 运行时偏好失败", error);
       });
-  }, [
-    appSettings,
-    services.botsService,
-    services.zcodeAgentService,
-  ]);
+  }, [appSettings, services.botsService, services.zcodeAgentService]);
 
   const tabs = useTabStore((state) => state.tabs);
   const windowWorkspaceTabs = useMemo(() => tabs.filter(isWorkspaceTab), [tabs]);
@@ -1582,7 +1580,7 @@ function RootInner({
               reconnectingKeys={reconnectingRemoteWorkspaceKeys}
               errors={remoteWorkspaceErrorByWorkspaceKey}
               recovery={remoteWorkspaceRecoveryByWorkspaceKey}
-                onReconnect={handleReconnectRemoteWorkspace}
+              onReconnect={handleReconnectRemoteWorkspace}
             >
               <RootWorkspaceContent
                 workspaceScopedServices={workspaceScopedServices}

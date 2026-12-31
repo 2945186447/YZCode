@@ -88,3 +88,9 @@ watch root 显式覆盖 `packages/desktop/src` 以及 `services`、`server`、`s
 `pre-dev` 与 `pre-dev:local-cli` 只清除本轮构建就绪标记，不删除整个 `out`。Agent 编译可能较长；提前删除目录会让已有桌面进程或此时重新打开的 Electron 失去 `package.json.main`，出现 “Cannot find module out/main/index.js”。现有 Main/Host/Preload 等产物保留到各目标重编译替换；`dev.mjs` 仍等待本轮所有标记和 main 入口存在才启动。正式打包继续采用独立的全量清理规则。
 
 回归：临时桌面根预置 main/host 入口与全部 marker，执行重置后入口字节保持不变、marker 全部消失；无 out 目录和重复重置均可正常结束。
+
+## 正式编译日志
+
+正式构建的 tsup 与 Vite 继续并行，但各自的 stdout/stderr 直接写入 `out/metadata/build-logs/tsup.log`、`vite.log`，不让两个编译器同时写 Windows ConPTY。子进程禁用颜色输出；终端只显示日志路径、阶段启动、每 15 秒的运行耗时和完成状态。失败必须返回非零状态，并附日志末尾及路径。日志目录不随 Main/Renderer 清理而删除，electron-builder 必须排除该目录，诊断日志不进入安装包。
+
+验收：真实子进程在 stdout/stderr 写入大量内容时，输出句柄为普通文件；成功和非零退出都保留完整日志。并行启动仍有效。使用相同源码分别验证 tsup 和 Vite 的实际生产构建，不能用耗时提示代表编译完成。

@@ -117,7 +117,12 @@ function ActiveEnterpriseGate({
       state.status === "ready"
         ? (state.bootstrap?.mcpServices ?? [])
             .filter(
-              (item) => item.enabled && (item.connectionType === "http" || ["authorized", "connected"].includes(state.mcpConnections?.[item.id]?.status ?? "")),
+              (item) =>
+                item.enabled &&
+                (item.connectionType === "http" ||
+                  ["authorized", "connected"].includes(
+                    state.mcpConnections?.[item.id]?.status ?? "",
+                  )),
             )
             .map((item) => ({
               name: `enterprise:${item.id}:${item.name}`,

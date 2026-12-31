@@ -3,7 +3,12 @@ import { SidebarNativeTooltip, ControlHintTooltip } from "@/ControlHintTooltip.j
 /* oxlint-disable eslint(max-lines) -- footer 聚合账户、主题、模式和快捷键菜单。 */
 import type { Locale, UserInfo } from "@zcode/shared";
 import { memo, useCallback, useEffect, useState, type ReactNode } from "react";
-import { ZCODE_APP_NAME, DesktopCommandIds, LOCALE_NATIVE_NAMES, SUPPORTED_LOCALES } from "@zcode/shared";
+import {
+  ZCODE_APP_NAME,
+  DesktopCommandIds,
+  LOCALE_NATIVE_NAMES,
+  SUPPORTED_LOCALES,
+} from "@zcode/shared";
 import {
   TID_LOGIN_MENU_ITEM,
   TID_LOGIN_TRIGGER,
@@ -252,11 +257,7 @@ export const WorkspaceSidebarFooter = memo(function WorkspaceSidebarFooterCompon
             </Button>
           </DropdownMenuTrigger>
           {/* Bugfix: 菜单内容保持挂载，避免每次点击头像菜单都重建 footer 内部状态。 */}
-          <DropdownMenuContent
-            align="start"
-            className="w-60 max-w-[calc(100vw-2rem)]"
-            forceMount
-          >
+          <DropdownMenuContent align="start" className="w-60 max-w-[calc(100vw-2rem)]" forceMount>
             {user ? (
               <>
                 <div
@@ -283,7 +284,9 @@ export const WorkspaceSidebarFooter = memo(function WorkspaceSidebarFooterCompon
                         data-testid="profile-menu-plan"
                         className="flex shrink-0 [&>span]:border-border/50 [&>span]:bg-transparent [&>span]:font-normal"
                       >
-                        {!platform.enterpriseAuth ? <WorkspaceSidebarFooterPlanBadge state={usageSummaryState} /> : null}
+                        {!platform.enterpriseAuth ? (
+                          <WorkspaceSidebarFooterPlanBadge state={usageSummaryState} />
+                        ) : null}
                       </span>
                     </div>
                     {user.id ? (
@@ -426,11 +429,13 @@ export const WorkspaceSidebarFooter = memo(function WorkspaceSidebarFooterCompon
               </DropdownMenuSub>
             ) : null}
             {/* Bugfix: 升级入口状态不再以菜单开关为生命周期边界。 */}
-            {!platform.enterpriseAuth ? <WorkspaceSidebarFooterUsageSummaryContent
-              state={usageSummaryState}
-              onUsageClick={usageButtonClick}
-              onUpgradeClick={onUpgradeClick}
-            /> : null}
+            {!platform.enterpriseAuth ? (
+              <WorkspaceSidebarFooterUsageSummaryContent
+                state={usageSummaryState}
+                onUsageClick={usageButtonClick}
+                onUpgradeClick={onUpgradeClick}
+              />
+            ) : null}
             {user && !platform.enterpriseAuth ? (
               <DropdownMenuItem onSelect={() => openRewards?.()} data-testid="rewards-menu-item">
                 <Gift className="size-4" />

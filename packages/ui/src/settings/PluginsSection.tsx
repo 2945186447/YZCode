@@ -434,7 +434,15 @@ function PluginList({
       }
       toast(intl.formatMessage({ id: "settings.plugins.scope.restored" }, { plugin: pluginLabel }));
     },
-    [intl, locale, pluginManagementService, plugins, resetPluginConfig, storeItemById, usePluginManagementStore],
+    [
+      intl,
+      locale,
+      pluginManagementService,
+      plugins,
+      resetPluginConfig,
+      storeItemById,
+      usePluginManagementStore,
+    ],
   );
   const uninstall = usePluginUninstall({
     store: usePluginManagementStore,
@@ -1140,38 +1148,26 @@ export function PluginsSection({
     <SettingsScopeBlockedNotice state={scopeBlocked} device={scope.device} />
   ) : null;
 
-  const updatePluginCount = useCallback(
-    (count: number) => {
-      setCapabilityCounts((current) =>
-        current.plugins === count ? current : { ...current, plugins: count },
-      );
-    },
-    [],
-  );
-  const updateMcpCount = useCallback(
-    (count: number) => {
-      setCapabilityCounts((current) =>
-        current.mcps === count ? current : { ...current, mcps: count },
-      );
-    },
-    [],
-  );
-  const updateSkillCount = useCallback(
-    (count: number) => {
-      setCapabilityCounts((current) =>
-        current.skills === count ? current : { ...current, skills: count },
-      );
-    },
-    [],
-  );
-  const updateCommandCount = useCallback(
-    (count: number) => {
-      setCapabilityCounts((current) =>
-        current.commands === count ? current : { ...current, commands: count },
-      );
-    },
-    [],
-  );
+  const updatePluginCount = useCallback((count: number) => {
+    setCapabilityCounts((current) =>
+      current.plugins === count ? current : { ...current, plugins: count },
+    );
+  }, []);
+  const updateMcpCount = useCallback((count: number) => {
+    setCapabilityCounts((current) =>
+      current.mcps === count ? current : { ...current, mcps: count },
+    );
+  }, []);
+  const updateSkillCount = useCallback((count: number) => {
+    setCapabilityCounts((current) =>
+      current.skills === count ? current : { ...current, skills: count },
+    );
+  }, []);
+  const updateCommandCount = useCallback((count: number) => {
+    setCapabilityCounts((current) =>
+      current.commands === count ? current : { ...current, commands: count },
+    );
+  }, []);
   const handleMcpEditorOpenChange = useCallback((open: boolean) => {
     setMcpEditorOpen(open);
     if (!open) setMcpFormScopeKey(null);

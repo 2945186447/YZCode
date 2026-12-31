@@ -38,7 +38,9 @@ export async function seedSessionHistoryFirstFixture(options: {
       },
     });
     // 通用 fixture 用于测试缺失 provider；此处补齐正式会话的 durable 模型选择，验证 ready 后续发。
-    const database = new DatabaseSync(join(options.e2eHomeDir, ".yzcode", "cli", "db", "db.sqlite"));
+    const database = new DatabaseSync(
+      join(options.e2eHomeDir, ".yzcode", "cli", "db", "db.sqlite"),
+    );
     try {
       // 旧版本可能保存不同的词法路径表示；真实 Host 仍从原 attachment 打开，不能靠迁库修正。
       if (sessionId === HISTORY_FIRST_SESSION) {
@@ -83,7 +85,9 @@ export async function seedSessionHistoryFirstFixture(options: {
       database.close();
     }
   } else {
-    const database = new DatabaseSync(join(options.e2eHomeDir, ".yzcode", "cli", "db", "db.sqlite"));
+    const database = new DatabaseSync(
+      join(options.e2eHomeDir, ".yzcode", "cli", "db", "db.sqlite"),
+    );
     try {
       // 两端标题不同，必须观察交接实际落盘，不能用本来相同的标题制造通过。
       database

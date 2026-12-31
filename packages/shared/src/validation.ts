@@ -9,9 +9,7 @@ import {
   DATA_BASE_DIR_MIGRATION_SYMLINK_ERROR_CODE,
   DATA_BASE_DIR_MIGRATION_UNVERIFIED_ERROR_CODE,
 } from "./settings-errors.js";
-import {
-  automationSessionCreateTelemetrySchema,
-} from "./sessionCreateTelemetry.js";
+import { automationSessionCreateTelemetrySchema } from "./sessionCreateTelemetry.js";
 /* eslint-disable max-lines -- 运行时 schema 当前集中在共享包入口，外部 relay payload 校验加入后先保持单一导出面。 */
 import { z } from "zod";
 

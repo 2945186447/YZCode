@@ -145,7 +145,10 @@ test("企业配置拒绝含凭据、路径或参数的地址和无效的计时�
 });
 
 test("没有私有默认配置也没有环境变量时三项能力都关闭", async () => {
-  const config = await resolveBuildTimeConfig({}, { defaultsPath: join(dir, "missing.json") });
+  const config = await resolveBuildTimeConfig(
+    {},
+    { root: dir, defaultsPath: join(dir, "missing.json") },
+  );
   assert.deepEqual(config, {
     armsRumEndpoint: "",
     telemetryReportEndpoint: "",
@@ -153,16 +156,37 @@ test("没有私有默认配置也没有环境变量时三项能力都关闭", as
   });
 });
 
-test("私有默认配置启用三项能力", async () => {
+test("自动更新跟随桌面构建模式，本地与进程配置可显式关闭", async () => {
+  const root = await mkdtemp(join(dir, "updates-"));
+  const load = async (env = {}) =>
+    (await resolveBuildTimeConfig(env, { root, defaultsPath: join(root, "missing.json") }))
+      .autoUpdateEnabled;
+  const production = { NODE_ENV: "production" };
+  await writeFile(join(root, ".env.production"), "ZCODE_AUTO_UPDATE=1");
+  await writeFile(join(root, ".env.development"), "ZCODE_AUTO_UPDATE=0");
+  assert.equal(await load(), false);
+  assert.equal(await load(production), true);
+  await writeFile(join(root, ".env.local"), "ZCODE_AUTO_UPDATE=0");
+  assert.equal(await load(production), true);
+  await writeFile(join(root, ".env"), "ZCODE_AUTO_UPDATE=0");
+  assert.equal(await load(production), false);
+  await writeFile(join(root, ".env.production.local"), "ZCODE_AUTO_UPDATE=yes");
+  assert.equal(await load(production), true);
+  assert.equal(await load({ ...production, ZCODE_AUTO_UPDATE: "" }), false);
+  assert.equal(await load({ ...production, ZCODE_AUTO_UPDATE: "0" }), false);
+  assert.equal(await load({ ZCODE_AUTO_UPDATE: "TRUE" }), true);
+});
+
+test("私有默认配置只控制上报，不覆盖桌面更新开关", async () => {
   const defaultsPath = await writeDefaults("defaults.json", {
     ZCODE_ARMS_RUM_ENDPOINT: " https://rum.example.com/x ",
     ZCODE_TELEMETRY_REPORT_ENDPOINT: "https://report.example.com/event",
     ZCODE_AUTO_UPDATE: "1",
   });
-  assert.deepEqual(await resolveBuildTimeConfig({}, { defaultsPath }), {
+  assert.deepEqual(await resolveBuildTimeConfig({}, { root: dir, defaultsPath }), {
     armsRumEndpoint: "https://rum.example.com/x",
     telemetryReportEndpoint: "https://report.example.com/event",
-    autoUpdateEnabled: true,
+    autoUpdateEnabled: false,
   });
 });
 

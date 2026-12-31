@@ -76,9 +76,11 @@ import { EnterpriseModelSettings } from "@/enterprise-auth/index.js";
 
 export function ModelProviderSection(props: Parameters<typeof LegacyModelProviderSection>[0] = {}) {
   const platform = usePlatform();
-  return platform.enterpriseAuth
-    ? <EnterpriseModelSettings />
-    : <LegacyModelProviderSection {...props} />;
+  return platform.enterpriseAuth ? (
+    <EnterpriseModelSettings />
+  ) : (
+    <LegacyModelProviderSection {...props} />
+  );
 }
 
 export {
@@ -545,12 +547,12 @@ function LegacyModelProviderSection({
       });
     },
     [
-	refresh,
-	refreshAuthenticatedEnterpriseProducts,
-	refreshCodingPlanEntitlements,
-	refreshCodingPlanProducts,
-	refreshCodingPlanPurchaseTokenState
-],
+      refresh,
+      refreshAuthenticatedEnterpriseProducts,
+      refreshCodingPlanEntitlements,
+      refreshCodingPlanProducts,
+      refreshCodingPlanPurchaseTokenState,
+    ],
   );
 
   const syncCodingPlanProviderOnce = useCallback(

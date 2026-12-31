@@ -11,7 +11,10 @@ export type WebRemoteControlWorkspaceListResult = { workspaces: unknown[] };
 export type WebRemoteControlWorkspaceSwitchOptions = Record<string, unknown>;
 export interface WebRemoteControlWorkspaceSwitcherApi {
   listWorkspaces(): Promise<WebRemoteControlWorkspaceListResult>;
-  switchWorkspace(workspaceKey: string, options?: WebRemoteControlWorkspaceSwitchOptions): Promise<void>;
+  switchWorkspace(
+    workspaceKey: string,
+    options?: WebRemoteControlWorkspaceSwitchOptions,
+  ): Promise<void>;
   [key: string]: unknown;
 }
 
@@ -71,7 +74,11 @@ export interface WorkspaceSettingsLayerProps {
   captionWorkspacePath?: string | null;
   onBack?: () => void;
   onCreateTask?: (request?: CreateTaskRequest) => void;
-  onOpenTask?: (target: { workspacePath: string; workspaceIdentity?: string; taskId: string }) => void;
+  onOpenTask?: (target: {
+    workspacePath: string;
+    workspaceIdentity?: string;
+    taskId: string;
+  }) => void;
   onOpenWorkspace?: () => void;
   onOpenRemoteWorkspace?: () => void;
   allowOpenWorkspace?: RootProps["allowOpenWorkspace"];

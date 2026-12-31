@@ -648,7 +648,11 @@ export function createZCodeTaskIndexSyncer(
         // 终态读取完整 snapshot：v4 命令路径（createSession/sendText 走 v4/command）
         // 不经过 zcodeSessionService 的 op 驱动 snapshot 同步，行缺失/正文搜索/lastError
         // 全靠这里收敛；readSession(existing-only) 只读现有 runtime，不重新恢复 session。
-        void resyncTaskIndexRowFromAgent(target, failed ? "phase.error" : "phase.completed", (meta || !unreadSignal ? {} : { unreadSignal }));
+        void resyncTaskIndexRowFromAgent(
+          target,
+          failed ? "phase.error" : "phase.completed",
+          meta || !unreadSignal ? {} : { unreadSignal },
+        );
       })
       .catch((error) => {
         logger.warn(

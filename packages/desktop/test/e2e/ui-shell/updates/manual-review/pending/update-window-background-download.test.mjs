@@ -593,7 +593,9 @@ async function runUpdateFixture(windowsVerification = false) {
     const notes = initialUpdate.getByTestId("update-release-notes");
     await notes.waitFor();
     assert.match(await notes.innerText(), /企业版更新说明/);
-    assert.ok(await notes.evaluate((el) => el.scrollHeight > el.clientHeight && el.clientHeight > 0));
+    assert.ok(
+      await notes.evaluate((el) => el.scrollHeight > el.clientHeight && el.clientHeight > 0),
+    );
     await initialUpdate.getByRole("button", { name: "下载更新", exact: true }).click();
     await until(async () => (await snapshot()).downloads === 1, "失败下载未开始");
     await invoke("advance", 65536);

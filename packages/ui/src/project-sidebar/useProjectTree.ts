@@ -70,10 +70,7 @@ export function useProjectTree(_isDesktop = false) {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const serial = useRef(0);
-  const reads = useMemo(
-    () => ({ flight: null as Promise<void> | null, dirty: false }),
-    [],
-  );
+  const reads = useMemo(() => ({ flight: null as Promise<void> | null, dirty: false }), []);
   const pendingCommits = useRef(
     new Set<{
       target: ProjectTaskRef;

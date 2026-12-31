@@ -30,10 +30,7 @@ describe("Coding Plan E2E mock env", () => {
   it.each(["", "manual-review/pending/"])(
     "分享发布用例在 %s 路径提供登录态和本地分享 API",
     (_directory) => {
-      expect(
-        shouldPrepareCodingPlanTeamMock([
-        ]),
-      ).toBe(true);
+      expect(shouldPrepareCodingPlanTeamMock([])).toBe(true);
     },
   );
   it("商店登录区域用例把 Z.ai 业务域也留在 team mock，换用例时只清理自己写入的值", () => {

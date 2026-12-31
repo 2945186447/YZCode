@@ -41,14 +41,22 @@ const localRuntimeScripts = [
   ...(shouldPrepareMacosWindowBounds ? ["prepare:macos-window-bounds"] : []),
 ];
 
-function runTimedPnpmScript(scriptName) {
+function runTimedRuntimeScript(scriptName) {
   const startMs = Date.now();
   console.log(`[ci][timer] prepare-runtime-assets:${scriptName} start`);
   try {
-    runCommand(pnpmCommand, [scriptName], {
-      cwd: desktopRoot,
-      env: process.env,
-    });
+    // Agent 编译是长任务，直接等待 Node 入口，避免额外的 Windows cmd 和 pnpm 包装进程。
+    if (scriptName === "prepare:agent-bundle") {
+      runCommand(process.execPath, [resolve(scriptDir, "prepare-agent-node-bundle.mjs")], {
+        cwd: desktopRoot,
+      });
+    } else {
+      const args =
+        scriptName === "prepare:windows-runtime-host"
+          ? [scriptName, "--for-package"]
+          : [scriptName];
+      runCommand(pnpmCommand, args, { cwd: desktopRoot });
+    }
   } finally {
     console.log(
       `[ci][timer] prepare-runtime-assets:${scriptName} end duration_ms=${Date.now() - startMs}`,
@@ -57,5 +65,5 @@ function runTimedPnpmScript(scriptName) {
 }
 
 for (const scriptName of localRuntimeScripts) {
-  runTimedPnpmScript(scriptName);
+  runTimedRuntimeScript(scriptName);
 }

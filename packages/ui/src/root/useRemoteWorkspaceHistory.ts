@@ -1660,9 +1660,7 @@ export function useRemoteWorkspaceHistory({
       });
       if (groups.length === 0) return;
       for (const group of groups) {
-        reconnectState.currentRendererDisconnectedSourceServerIds.delete(
-          group.sourceServerId,
-        );
+        reconnectState.currentRendererDisconnectedSourceServerIds.delete(group.sourceServerId);
         for (const entry of group.entries) {
           attemptedWorkspaceKeys.add(buildWorkspaceSessionKey(entry));
         }
@@ -2280,7 +2278,12 @@ export function useRemoteWorkspaceHistory({
         );
       }
     },
-    [commitRemoteWorkspaceSessionMutation, getRemoteWorkspaceReconnectRendererState, intl, tabStoreApi],
+    [
+      commitRemoteWorkspaceSessionMutation,
+      getRemoteWorkspaceReconnectRendererState,
+      intl,
+      tabStoreApi,
+    ],
   );
 
   const handleRemoteWorkspaceSessionReconnected = useCallback(

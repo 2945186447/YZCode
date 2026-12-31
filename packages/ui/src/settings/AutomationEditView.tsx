@@ -1333,7 +1333,13 @@ export function AutomationEditView({
         }),
       );
     }
-  }, [editing, initialDraft, defaultWorkspacePath, defaultWorkspaceIdentity, localizedDefaultCreateTitle]);
+  }, [
+    editing,
+    initialDraft,
+    defaultWorkspacePath,
+    defaultWorkspaceIdentity,
+    localizedDefaultCreateTitle,
+  ]);
 
   useEffect(() => {
     const nextTitle = resolveLocalizedAutomationCreateTitle({

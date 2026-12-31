@@ -141,7 +141,12 @@ export function ThoughtLevelCycleControl({
       window.removeEventListener("resize", debouncedUpdateInlineLabelVisible);
       if (rafId.current !== null) cancelAnimationFrame(rafId.current);
     };
-  }, [currentLabel, labelVisibilityClassName, updateInlineLabelVisible, debouncedUpdateInlineLabelVisible]);
+  }, [
+    currentLabel,
+    labelVisibilityClassName,
+    updateInlineLabelVisible,
+    debouncedUpdateInlineLabelVisible,
+  ]);
 
   // 配置顺序不再经过名称排序，关闭项可能位于任意位置；只计算当前项之前的非关闭项。
   // 未选／失效及关闭值始终为零进度，不能把缺失选择投影成首档。

@@ -45,13 +45,13 @@ Host → 独立空配置文件 → Agent 保留桌面基础能力，不恢复旧
 
 企业接口来自前端对接文档：
 
-| 路径 | 请求 | 处理 |
-|---|---|---|
-| `POST /api/desktop/auth/login` | username、password、deviceName、platform、desktopVersion | 200 `data.accessToken` 与 employee；Token 写 OS credential store |
-| `GET /api/desktop/auth/me` | Bearer Token | 200 校验会话；401 清 Token 并回登录 |
-| `POST /api/desktop/auth/logout` | Bearer Token | 本地先清 Token；撤销失败进入安全重试队列 |
-| `GET /api/desktop/bootstrap` | Bearer Token | employee、configRevision、mcpAgents、modelCapabilities、featureFlags |
-| `GET /api/desktop/config/version` | Bearer Token | 返回 configRevision；每 5 分钟轮询，变化后拉 bootstrap |
+| 路径                              | 请求                                                     | 处理                                                                 |
+| --------------------------------- | -------------------------------------------------------- | -------------------------------------------------------------------- |
+| `POST /api/desktop/auth/login`    | username、password、deviceName、platform、desktopVersion | 200 `data.accessToken` 与 employee；Token 写 OS credential store     |
+| `GET /api/desktop/auth/me`        | Bearer Token                                             | 200 校验会话；401 清 Token 并回登录                                  |
+| `POST /api/desktop/auth/logout`   | Bearer Token                                             | 本地先清 Token；撤销失败进入安全重试队列                             |
+| `GET /api/desktop/bootstrap`      | Bearer Token                                             | employee、configRevision、mcpAgents、modelCapabilities、featureFlags |
+| `GET /api/desktop/config/version` | Bearer Token                                             | 返回 configRevision；每 5 分钟轮询，变化后拉 bootstrap               |
 
 响应统一为 `{code,msg,data}`。成功 `code=0`；失败码与 HTTP 状态码一致。401 视为会话无效；500/网络失败保留 Token 与上次有效配置并重试。模型目录不含 provider 凭据，API Key 不由企业 bootstrap 下发。
 

@@ -1171,7 +1171,6 @@ let startupOpenWorkspaceRequest: ExplicitStartupWorkspaceRequest | null =
       ? { path: startupDeepLinkWorkspacePath, source: "deep-link" }
       : null;
 
-
 registerChromeExtensionIpcHandlers({ bridge: chromeExtensionBrowserBridge, logger });
 // E2E 运行不监听扩展端口：开发者本机 Chrome 若装了扩展，会连进测试实例并改变 browser discovery 结果。
 if (!process.env.ZCODE_E2E_RUN_ID?.trim()) {
@@ -2797,7 +2796,8 @@ app.whenReady().then(async () => {
     setAutoDownloadAndInstallUpdates,
     getDesktopSessionActivity: () => ({
       runningAgentSessionCount: getRunningAgentSessionCount(),
-    }),    syncAppSettings: syncImmediateAppSettings,
+    }),
+    syncAppSettings: syncImmediateAppSettings,
     // 设置页置灰查询：monitor 带 stale 缓存，装完 AppIndicator 扩展重开设置页即可刷新。
     // 设置页置灰查询：先确保托盘实例就绪（用户装扩展后首次查询会补建），再返回合并了
     // trayReady 的最终能力，避免设置页显示可开启但关窗实际走确认退出的不一致（CR-01）。

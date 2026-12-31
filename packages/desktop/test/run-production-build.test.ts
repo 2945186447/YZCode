@@ -1,4 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import * as productionBuild from "../scripts/run-production-build.mjs";
 import {
   createDesktopProductionBuildPlan,
   resolveDesktopBuildCwd,
@@ -9,6 +13,45 @@ import {
 const isWindows = process.platform === "win32";
 
 describe("createDesktopProductionBuildPlan", () => {
+  it("编译器的大量 stdout/stderr 写普通日志文件，保留失败输出", async () => {
+    expect(typeof productionBuild.runDesktopBuildCommand).toBe("function");
+    const cwd = await mkdtemp(join(tmpdir(), "zcode-production-build-log-"));
+    try {
+      const args = [
+        "-e",
+        `
+        const fs = require('node:fs');
+        if (!fs.fstatSync(1).isFile() || !fs.fstatSync(2).isFile()) process.exit(9);
+        process.stdout.write('x'.repeat(1024 * 1024));
+        process.stderr.write('compiler-detail');
+        process.stdout.write(process.env.FORCE_COLOR === '0' ? 'no-color' : 'color');
+      `,
+      ];
+      await productionBuild.runDesktopBuildCommand({
+        label: "fixture",
+        command: process.execPath,
+        args,
+        cwd,
+        env: process.env,
+      });
+      const log = await readFile(join(cwd, "out/metadata/build-logs/fixture.log"), "utf8");
+      expect(log).toContain("x".repeat(1024 * 1024));
+      expect(log).toContain("compiler-detail");
+      expect(log).toContain("no-color");
+      await expect(
+        productionBuild.runDesktopBuildCommand({
+          label: "failure",
+          command: process.execPath,
+          args: ["-e", "console.error('compile-failed'); process.exit(7)"],
+          cwd,
+          env: process.env,
+        }),
+      ).rejects.toThrow(/code 7[\s\S]*compile-failed/);
+    } finally {
+      await rm(cwd, { recursive: true, force: true });
+    }
+  });
+
   it("应通过显式环境变量在各平台统一开启 production 构建", () => {
     const plan = createDesktopProductionBuildPlan({
       cwd: "/repo/packages/desktop",

@@ -104,12 +104,7 @@ export function useWorkflowRunPaneSettings({
       ...(tab.workflowName ? { workflowName: tab.workflowName } : {}),
       replaceRunId: tab.runId,
     });
-  }, [
-    follow,
-    onOpenWorkflowRun,
-    successorArrived,
-    tab,
-  ]);
+  }, [follow, onOpenWorkflowRun, successorArrived, tab]);
 
   return {
     configurable,

@@ -1,7 +1,10 @@
 import { requestVerificationReasons } from "../request-security-edition/verification-policy.js";
 import { zcodeProtocolTraceSchema } from "./trace.js";
 export * from "../app-control/contract.js";
-export { enterpriseModelOperationSchema, enterpriseModelReplySchema } from "../enterprise-auth/contract.js";
+export {
+  enterpriseModelOperationSchema,
+  enterpriseModelReplySchema,
+} from "../enterprise-auth/contract.js";
 import { appControlProtocol, appControlCancelMethod } from "../app-control/contract.js";
 // Bot 反向回复的名字解析/待澄清结果与 App、CLI 使用同一严格 schema。
 export { channelReplyRequestSchema, channelReplyResultSchema } from "../channel-mention.js";
@@ -4568,7 +4571,7 @@ export const zcodeProtocolMethods = {
   interactionRequestProviderRuntimeHeaders: "interaction/requestProviderRuntimeHeaders",
   interactionRequestOfficialMcpAuthHeaders: "interaction/requestOfficialMcpAuthHeaders",
   interactionRequestCredentialCipher: "interaction/requestCredentialCipher",
-  enterpriseModelTransport:"enterprise/modelTransport",
+  enterpriseModelTransport: "enterprise/modelTransport",
   // browser-use 反向请求由 agent 发起，host 转给 main 中的 CDP executor。
   interactionBrowserList: "interaction/browserList",
   interactionBrowserExecute: "interaction/browserExecute",

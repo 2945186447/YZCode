@@ -69,11 +69,7 @@ export function SidePaneTabOverview({
           searchFields: buildSearchFields(title, hint, typeLabel),
         };
       }),
-    [
-      currentTime,
-      labels,
-      tabs,
-    ],
+    [currentTime, labels, tabs],
   );
   const recentClosedItems = useMemo(
     () =>
@@ -89,10 +85,7 @@ export function SidePaneTabOverview({
           searchFields: buildSearchFields(title, hint, typeLabel),
         };
       }),
-    [
-      labels,
-      recentClosedTabs,
-    ],
+    [labels, recentClosedTabs],
   );
   const filteredTabItems = useMemo(
     () => filterAndRankSearchItems(tabItems, queryParts),

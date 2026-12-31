@@ -75,7 +75,11 @@ export function HighspeedShareNoticeCard({
             data-highspeed-card-background="dark"
           />
           <div className="highspeed-sidebar-share-card__content">
-            <div className="highspeed-sidebar-share-card__title" role="img" aria-label={ZCODE_APP_NAME}>
+            <div
+              className="highspeed-sidebar-share-card__title"
+              role="img"
+              aria-label={ZCODE_APP_NAME}
+            >
               <ZCodeWordmarkLogo className="highspeed-sidebar-share-card__wordmark" />
             </div>
             <Button

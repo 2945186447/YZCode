@@ -12,7 +12,6 @@ schema 由 project-storage 的启动迁移准备。本模块仅操作 hosts 与 
 
 历史影子 host 的 target_json=NULL 占位不属于连接入口，不展示。未改变缓存内容的刷新仍推进 CAS 版本，但不广播项目变化。
 
-
 connectHost 从成员表取得已保存连接，再通过装配端口调用既有连接器的 retain 路径；自身不加载凭据、不重试、不创建 Host/runtime，不增加入口。readDirectory 可附加连接管理器提供的当前 connectionStatus，字段仅为实时展示投影，禁止落盘或成为连接实例的第二 owner。
 
 连接成员实例由 membership_id 标识；显式移除/重加换代。握手 bindHost 比较开始时的实例 ID，条件不匹配不得插入。旧地址与稳定 Source 合并时只迁移本机入口，重复的已解析项目保留目标现有 entry ID；旧稳定 Source 不允许直接改绑成另一个稳定 Source。连接实例和 Profile 路由依然归既有连接管理器/Directory。

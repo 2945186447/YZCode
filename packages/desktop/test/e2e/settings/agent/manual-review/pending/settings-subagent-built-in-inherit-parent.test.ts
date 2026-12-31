@@ -50,7 +50,9 @@ describe("Settings 内置子智能体默认继承主模型 E2E", () => {
       this.timeout(CASE_TIMEOUT_MS);
       await expectTrigger(name, "inherit", DEFAULT_LABEL);
       await openTrigger(name);
-      expect(await $(`[data-model-footer-action="${FOOTER_FOLLOW_MAIN}"]`).isExisting()).toBe(false);
+      expect(await $(`[data-model-footer-action="${FOOTER_FOLLOW_MAIN}"]`).isExisting()).toBe(
+        false,
+      );
       await browser.keys("Escape");
 
       await selectModel(name, PRIMARY_MODEL);

@@ -2,12 +2,108 @@ import { afterEach, expect, it, vi } from "vitest";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
 import { parse as parseYaml } from "yaml";
 import { NsisUpdater } from "electron-updater";
 import { writeWindowsUpdatePublisher } from "../scripts/windows-update-publisher.mjs";
+import { stageAgentBundle, resolveAgentBundlePaths } from "../scripts/stage-agent-bundle.mjs";
+import { verifyStagedKoffi } from "../scripts/koffi-package-assets.mjs";
 
 const require = createRequire(import.meta.url);
+
+it("Windows 原生资源准备与 Builder 使用独立的安装包宿主目录", async () => {
+  vi.stubEnv("ZCODE_TARGET_OS", "win32");
+  vi.stubEnv("ZCODE_TARGET_ARCH", "x64");
+  const { default: config } = await import("../electron-builder.config.js");
+  const resources = config.extraResources as { from: string; to: string }[];
+  for (const name of [
+    "zcode-runtime-host.exe",
+    "zcode-installer-process-helper.exe",
+    "zcode-update-signature.exe",
+  ]) {
+    const resource = resources.find((entry) =>
+      entry.from.replaceAll("\\", "/").endsWith("/" + name),
+    );
+    expect(resource?.from.replaceAll("\\", "/")).toContain("/packaged-runtime-host/");
+  }
+  const preparation = await readFile(
+    new URL("../scripts/prepare-runtime-assets.mjs", import.meta.url),
+    "utf8",
+  );
+  expect(preparation).toContain('"--for-package"');
+});
+
+it("开发重建不删除安装包插件，Builder 复制保留 koffi 和 keyring", async () => {
+  vi.stubEnv("ZCODE_TARGET_OS", "win32");
+  vi.stubEnv("ZCODE_TARGET_ARCH", "x64");
+  const { default: config } = await import("../electron-builder.config.js");
+  const { getFileMatchers, copyFiles } = require("app-builder-lib/out/fileMatcher.js");
+  const root = await mkdtemp(join(tmpdir(), "zcode-package-agent-isolation-"));
+  const desktop = join(root, "packages/desktop");
+  const put = async (path: string, data = "fixture") => {
+    await mkdir(join(path, ".."), { recursive: true });
+    await writeFile(path, data);
+  };
+  try {
+    await put(join(root, "apps/zcode-cli/packages/cli/dist/zcode.cjs"), "agent");
+    await put(join(root, "packages/shared/package.json"), "{}");
+    for (const name of ["keyring", "keyring-win32-x64-msvc"]) {
+      const dependency = join(root, "node_modules/@napi-rs", name);
+      await put(join(dependency, "package.json"), JSON.stringify({ main: "index.js" }));
+      await put(join(dependency, "index.js"), `keyring-${name}`);
+    }
+    const cua = join(root, "apps/zcode-cli/packages/zcode-cua-plugin");
+    for (const name of [".zcode-plugin", "skills", "docs", "scripts"])
+      await put(join(cua, name, "fixture.txt"));
+    await put(join(cua, "package.json"), "{}");
+    const common = { repoRoot: root, platformKey: "win32-x64", log: () => {} };
+    await stageAgentBundle({ ...common, purpose: "package" });
+    const packaged = resolveAgentBundlePaths({ ...common, purpose: "package" }).glmDir;
+    const development = resolveAgentBundlePaths(common).glmDir;
+    expect(packaged).not.toBe(development);
+    const native = "packages/zcode-cua-plugin/node_modules/koffi/build/koffi/win32_x64/koffi.node";
+    await put(join(packaged, native), "native-addon");
+    await put(join(packaged, "packages/zcode-cua-plugin/node_modules/koffi/index.js"), "koffi");
+    await put(join(packaged, "packages/documents-plugin/dist/server.mjs"), "office-runtime");
+    await put(join(development, "stale.txt"));
+    await stageAgentBundle(common);
+    await expect(readFile(join(development, "stale.txt"))).rejects.toMatchObject({
+      code: "ENOENT",
+    });
+    expect(await readFile(join(packaged, native), "utf8")).toBe("native-addon");
+    const resources = join(root, "app/resources");
+    const extraResources = (config.extraResources as { from: string; to: string }[])
+      .filter((entry) => entry.to === "glm" || entry.to.startsWith("glm/"))
+      .map((entry) => ({
+        ...entry,
+        from: join(desktop, relative(fileURLToPath(new URL("..", import.meta.url)), entry.from)),
+      }));
+    const matchers = getFileMatchers({ extraResources }, "extraResources", resources, {
+      defaultSrc: desktop,
+      macroExpander: (value: string) => value,
+      customBuildOptions: {},
+      globalOutDir: join(root, "dist"),
+    });
+    await copyFiles(matchers, null, false);
+    expect(
+      verifyStagedKoffi({ resourcesDir: resources, targetPlatform: { os: "win32", arch: "x64" } }),
+    ).toEqual([]);
+    expect(await readFile(join(resources, "glm", native), "utf8")).toBe("native-addon");
+    expect(
+      await readFile(join(resources, "glm/node_modules/@napi-rs/keyring/index.js"), "utf8"),
+    ).toBe("keyring-keyring");
+    expect(
+      await readFile(join(resources, "glm/packages/documents-plugin/dist/server.mjs"), "utf8"),
+    ).toBe("office-runtime");
+    await rm(join(resources, "glm", native));
+    expect(
+      verifyStagedKoffi({ resourcesDir: resources, targetPlatform: { os: "win32", arch: "x64" } }),
+    ).toHaveLength(1);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
 
 it("Windows 更新发布者来自已签名应用，并保留原更新配置", async () => {
   const root = await mkdtemp(join(tmpdir(), "zcode-update-publisher-"));
@@ -236,6 +332,11 @@ it("DMG contents 不得引用镜像内生成的隐藏文件", async () => {
 it("files 规则裁剪已核实为构建期的依赖，且保留 @babel/runtime", async () => {
   const { default: config } = await import("../electron-builder.config.js");
   const files = config.files as string[];
+
+  // 编译日志位于 out 下，必须在通配包含之后排除，避免诊断产物进入安装包。
+  expect(files.indexOf("!out/metadata/build-logs{,/**/*}")).toBeGreaterThan(
+    files.indexOf("out/**/*"),
+  );
 
   // 26.17 收集器按 lockfile 全平台图收包，以下依赖经全仓运行时代码 grep
   // 确认零引用，属于构建链被误收进 app.asar 的部分（2026-10-26 asar 逐包对账）。

@@ -201,9 +201,7 @@ export function PreviewPaneContent({
         cacheKey: `new:${diffSource.path ?? diffSource.title}:${diffSource.afterContent.length}:${diffSource.afterContent.slice(0, 100)}:${diffSource.afterContent.slice(-100)}`,
       },
     };
-  }, [
-    diffSource,
-  ]);
+  }, [diffSource]);
 
   if (source.type === "patch") {
     return (

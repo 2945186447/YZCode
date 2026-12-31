@@ -305,8 +305,6 @@ export function useRootPlatformEffects({
     platform.syncWindowTabs(paths);
   }, [hasCompletedFullTabRestore, isDesktop, platform, tabs]);
 
-
-
   useEffect(() => {
     if (isDesktop) {
       return;

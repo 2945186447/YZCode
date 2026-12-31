@@ -9,9 +9,7 @@
     "commonOverrides": {
       "contextWindow": 64000,
       "maxOutputTokens": 4096,
-      "inputModalities": [
-        "text"
-      ],
+      "inputModalities": ["text"],
       "supportsJsonSchemaOutput": false,
       "supportsNativeWebSearch": false,
       "supportsMidConversationSystem": true,
@@ -40,9 +38,7 @@
           "provider": "custom",
           "model": "example-review-model",
           "displayName": "代码审查模型",
-          "apiTypes": [
-            "openai-responses"
-          ],
+          "apiTypes": ["openai-responses"],
           "sortOrder": 0,
           "modelConfig": {
             "enabled": true,
@@ -66,9 +62,7 @@
             },
             "optionSpecs": {
               "reasoningLevel": {
-                "values": [
-                  "disabled"
-                ],
+                "values": ["disabled"],
                 "map": "{}"
               },
               "maxOutputTokens": {
@@ -91,9 +85,7 @@
     "commonOverrides": {
       "contextWindow": 64000,
       "maxOutputTokens": 4096,
-      "inputModalities": [
-        "text"
-      ],
+      "inputModalities": ["text"],
       "supportsJsonSchemaOutput": false,
       "supportsNativeWebSearch": false,
       "supportsMidConversationSystem": true,
@@ -118,11 +110,7 @@
         "overrides": {
           "reasoning": {
             "mode": "levels",
-            "levels": [
-              "low",
-              "medium",
-              "high"
-            ]
+            "levels": ["low", "medium", "high"]
           }
         }
       }
@@ -139,10 +127,7 @@
           "provider": "custom",
           "model": "example-dual-model",
           "displayName": "代码审查模型",
-          "apiTypes": [
-            "openai-responses",
-            "openai-chat-completions"
-          ],
+          "apiTypes": ["openai-responses", "openai-chat-completions"],
           "sortOrder": 0,
           "modelConfig": {
             "enabled": true,
@@ -166,9 +151,7 @@
             },
             "optionSpecs": {
               "reasoningLevel": {
-                "values": [
-                  "disabled"
-                ],
+                "values": ["disabled"],
                 "map": "{}"
               },
               "maxOutputTokens": {
@@ -201,11 +184,7 @@
               },
               "optionSpecs": {
                 "reasoningLevel": {
-                  "values": [
-                    "low",
-                    "medium",
-                    "high"
-                  ],
+                  "values": ["low", "medium", "high"],
                   "map": "{\"reasoning_effort\":reasoningLevel}"
                 },
                 "maxOutputTokens": {

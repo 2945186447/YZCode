@@ -8325,8 +8325,10 @@ const zhCN: Record<string, string> = {
     "首个会话启动时，YZCode 会针对该会话精确验证电脑控制工具。",
   "settings.computerUse.title": "电脑控制",
   "settings.computerUse.toggleLabel": "启用电脑控制",
-  "settings.computerUse.toggleDescription": "通过本机 Open Computer Use MCP 查看窗口、截图和操作键鼠。截图可能发送给当前模型。",
-  "settings.computerUse.macDescription": "Open Computer Use 需要 macOS 14 或更高版本。请在“系统设置 → 隐私与安全性”中允许辅助功能和屏幕录制。截图可能发送给当前模型。",
+  "settings.computerUse.toggleDescription":
+    "通过本机 Open Computer Use MCP 查看窗口、截图和操作键鼠。截图可能发送给当前模型。",
+  "settings.computerUse.macDescription":
+    "Open Computer Use 需要 macOS 14 或更高版本。请在“系统设置 → 隐私与安全性”中允许辅助功能和屏幕录制。截图可能发送给当前模型。",
   "settings.computerUse.composerEntry.label": "在输入框显示电脑操作按钮",
   "settings.computerUse.composerEntry.description": "关闭后输入框不再显示电脑操作按钮。",
   "settings.computerUse.composerEntry.requiresEnabled":

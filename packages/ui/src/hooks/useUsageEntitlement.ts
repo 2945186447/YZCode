@@ -342,7 +342,10 @@ export function useUsageEntitlementWithService(
     "unscoped",
   );
   const enabled =
-    !enterprise && (options.enabled ?? true) && Boolean(usageStatsService) && authScope !== "signed-out";
+    !enterprise &&
+    (options.enabled ?? true) &&
+    Boolean(usageStatsService) &&
+    authScope !== "signed-out";
   const suppliedCacheKey = options.cacheKey?.trim() ?? "";
   const freshnessCacheKey = `${authScope === "unscoped" ? suppliedCacheKey : `${suppliedCacheKey}:auth:${authScope}`}${options.requestScopeKey ? `:scope:${options.requestScopeKey}` : ""}`;
   // 保留空 cacheKey 的不落盘合同；账号隔离仍适用于共享请求和快照。

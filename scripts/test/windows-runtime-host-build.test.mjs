@@ -1,6 +1,21 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { resolveRuntimeHostBuild, verifyRuntimeHostPe } from "../build-windows-runtime-host.mjs";
+import * as runtimeHostBuilder from "../build-windows-runtime-host.mjs";
+import { basename, dirname } from "node:path";
+
+test("packaging native helpers never overwrite the running development host", () => {
+  assert.equal(typeof runtimeHostBuilder.resolveRuntimeHostOutputDir, "function");
+  for (const arch of ["x64", "arm64"]) {
+    const development = runtimeHostBuilder.resolveRuntimeHostOutputDir(arch);
+    const packaged = runtimeHostBuilder.resolveRuntimeHostOutputDir(arch, { forPackaging: true });
+    assert.notEqual(packaged, development);
+    assert.equal(basename(development), "runtime-host");
+    assert.equal(basename(packaged), "packaged-runtime-host");
+    assert.equal(dirname(packaged), dirname(development));
+    assert.equal(basename(dirname(packaged)), `win32-${arch}`);
+  }
+});
 
 test("Windows builds both supported architectures with the matching MSVC target", () => {
   assert.deepEqual(resolveRuntimeHostBuild("x64", "win32").configureArgs, [

@@ -8,10 +8,16 @@ import { resolve } from "node:path";
 import { build } from "esbuild";
 import { once } from "node:events";
 import { createInterface } from "node:readline";
+import { getBuildMetadata } from "../packages/desktop/scripts/build-metadata.mjs";
+import { resolveDesktopAppConfig } from "./build-time-config.mjs";
 
 const desktop = resolve(import.meta.dirname, "../packages/desktop");
 const backend = resolve(process.argv[2] ?? resolve(import.meta.dirname, "../../enterprise-server"));
 const require = createRequire(resolve(desktop, "package.json"));
+const app = await resolveDesktopAppConfig({ production: false });
+const { appVersion } = getBuildMetadata(app.APP_VERSION);
+const nextVersion = require("semver").inc(appVersion, "patch");
+assert.ok(nextVersion);
 const cache = resolve(desktop, ".e2e-artifacts");
 await mkdir(cache, { recursive: true });
 const dir = await mkdtemp(resolve(cache, "enterprise-update-"));
@@ -32,7 +38,7 @@ await build({
  const packaged=process.env.TRIAL_PACKAGED==="1";
  if(packaged) Object.defineProperty(app,"isPackaged",{value:true});
  const updater=pkg.autoUpdater;
- if(packaged) Object.defineProperty(updater,"currentVersion",{value:require("semver").parse("4.3.0")});
+ if(packaged) Object.defineProperty(updater,"currentVersion",{value:require("semver").parse(__ZCODE_VERSION__)});
  const config=join(root,"dev-app-update.yml");
  writeFileSync(config,"provider: generic\\nurl: "+origin+"\\nupdaterCacheDirName: "+basename(root)+"\\n");
  updater.updateConfigPath=config;
@@ -41,7 +47,7 @@ await build({
  const requirement=await resolveDesktopForceUpdateRequirement({endpointOrigin:origin,logger:console});
  const settings={autoDownloadAndInstallUpdates:true};
  const complete=(result)=>{
-  writeFileSync(join(root,"result.json"),JSON.stringify({result,minimum:requirement?.minimalVersion,state:getAutoUpdaterState().kind}));
+  writeFileSync(join(root,"result.json"),JSON.stringify({result,local:updater.currentVersion.version,minimum:requirement?.minimalVersion,state:getAutoUpdaterState().kind}));
   app.exit(0);
  };
  updater.once("error",error=>{
@@ -66,7 +72,7 @@ await build({
   external: ["electron", "electron-updater", "semver"],
   define: {
     __ZCODE_DESKTOP_APP__: JSON.stringify({ productName: "YZCode" }),
-    __ZCODE_VERSION__: JSON.stringify("4.3.0"),
+    __ZCODE_VERSION__: JSON.stringify(appVersion),
   },
   plugins: [
     {
@@ -86,14 +92,23 @@ await build({
 });
 for (const [flags, expected, packaged = false] of [
   [["--mandatory"], "downloaded", true],
-  [["--version", "4.3.0"], "current"],
+  [[], "current"],
   [["--mandatory"], "downloaded"],
   [["--corrupt"], "ERR_CHECKSUM_MISMATCH"],
   [["--withdraw-after-download"], "withdrawn"],
 ]) {
   const service = spawn(
     process.execPath,
-    ["--import", "tsx", "scripts/desktop-update-demo.mjs", "--port", "0", ...flags],
+    [
+      "--import",
+      "tsx",
+      "scripts/desktop-update-demo.mjs",
+      "--port",
+      "0",
+      "--version",
+      expected === "current" ? appVersion : nextVersion,
+      ...flags,
+    ],
     { cwd: backend, stdio: ["ignore", "pipe", "inherit"], windowsHide: true },
   );
   try {
@@ -115,10 +130,10 @@ for (const [flags, expected, packaged = false] of [
       UPDATE_ORIGIN: origin,
       TRIAL_PACKAGED: packaged ? "1" : "0",
       ZCODE_AUTO_UPDATE_DEV: "1",
-      ZCODE_AUTO_UPDATE_DEV_VERSION: "4.3.0",
       LOCALAPPDATA: root,
     };
     delete env.ELECTRON_RUN_AS_NODE;
+    delete env.ZCODE_AUTO_UPDATE_DEV_VERSION;
     if (expected === "withdrawn") env.TRIAL_WITHDRAW = "1";
     await promisify(execFile)(require("electron"), [entry], {
       env,
@@ -127,8 +142,9 @@ for (const [flags, expected, packaged = false] of [
     });
     const observed = JSON.parse(await readFile(resolve(root, "result.json"), "utf8"));
     console.log({ packaged, ...observed });
+    assert.equal(observed.local, appVersion);
     assert.equal(observed.result, expected);
-    assert.equal(observed.minimum, flags.includes("--mandatory") ? "4.3.1" : undefined);
+    assert.equal(observed.minimum, flags.includes("--mandatory") ? nextVersion : undefined);
     if (expected === "downloaded") assert.equal(observed.state, "update-downloaded");
     if (expected === "ERR_CHECKSUM_MISMATCH") assert.equal(observed.state, "update-available");
     if (expected === "current" || expected === "withdrawn") assert.equal(observed.state, "idle");

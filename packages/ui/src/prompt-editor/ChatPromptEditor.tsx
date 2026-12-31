@@ -287,7 +287,14 @@ export function ChatPromptEditor({
 
       onDragOver?.(event);
     },
-    [enableExternalFileDrop, enableWorkspaceFileDrop, onDragOver, setWorkspaceFileDragging, setInternalDragging, setExternalFileDragging],
+    [
+      enableExternalFileDrop,
+      enableWorkspaceFileDrop,
+      onDragOver,
+      setWorkspaceFileDragging,
+      setInternalDragging,
+      setExternalFileDragging,
+    ],
   );
 
   const handleDragLeave: DragEventHandler<HTMLDivElement> = useCallback(

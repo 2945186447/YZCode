@@ -335,7 +335,10 @@ async function attach(port, tabId) {
   const owner = debuggees.get(tabId);
   if (owner === port) return;
   if (owner !== undefined) {
-    throw new BridgeError(ERROR_CODES.attachFailed, "Another YZCode window is controlling this tab");
+    throw new BridgeError(
+      ERROR_CODES.attachFailed,
+      "Another YZCode window is controlling this tab",
+    );
   }
   const tab = await getTab(tabId);
   const url = tab.url ?? tab.pendingUrl ?? "";

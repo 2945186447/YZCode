@@ -176,11 +176,13 @@ describe("当前任务元数据与自动归档", () => {
     const toggle = $('[data-testid="archive-auto-archive-switch"]');
     await toggle.waitForDisplayed();
     expect(await toggle.getAttribute("aria-checked")).toBe("false");
-    expect(JSON.parse(await readFile(join(home, ".yzcode/v2/setting.json"), "utf8"))).toMatchObject({
-      taskAutoArchiveEnabled: false,
-      taskAutoArchiveOlderThanDays: 7,
-      taskAutoArchiveResetVersion: 1,
-    });
+    expect(JSON.parse(await readFile(join(home, ".yzcode/v2/setting.json"), "utf8"))).toMatchObject(
+      {
+        taskAutoArchiveEnabled: false,
+        taskAutoArchiveOlderThanDays: 7,
+        taskAutoArchiveResetVersion: 1,
+      },
+    );
     expect(facts(oldRead).archived).toBe(0);
     expect(facts(oldUnread).archived).toBe(0);
     await browser.saveScreenshot(
@@ -239,10 +241,12 @@ describe("当前任务元数据与自动归档", () => {
     expect(
       await $('[data-testid="archive-auto-archive-switch"]').getAttribute("aria-checked"),
     ).toBe("true");
-    expect(JSON.parse(await readFile(join(home, ".yzcode/v2/setting.json"), "utf8"))).toMatchObject({
-      taskAutoArchiveEnabled: true,
-      taskAutoArchiveResetVersion: 1,
-    });
+    expect(JSON.parse(await readFile(join(home, ".yzcode/v2/setting.json"), "utf8"))).toMatchObject(
+      {
+        taskAutoArchiveEnabled: true,
+        taskAutoArchiveResetVersion: 1,
+      },
+    );
     await browser.saveScreenshot(
       join(process.env.ZCODE_E2E_ARTIFACT_DIR!, "AMT05-reenabled-restart.png"),
     );

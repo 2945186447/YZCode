@@ -165,9 +165,9 @@ describe(`${MARKER}: 版本兼容策略`, () => {
       });
     } else if (requiredOld) {
       // 其他旧版本场景代表从未升级过的远端，不能带降级标记，否则向导不会自动更新。
-      expect((await runSSHCommand(config, 'rm -f "$HOME/.yzcode/server/downgrade.json"')).code).toBe(
-        0,
-      );
+      expect(
+        (await runSSHCommand(config, 'rm -f "$HOME/.yzcode/server/downgrade.json"')).code,
+      ).toBe(0);
     }
 
     if (scenario === "automatic-required") {

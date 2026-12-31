@@ -80,7 +80,10 @@ function ProjectManagementContent() {
     [state.deviceNames],
   );
   // 「最近活动」与疑似原因按目录版本取一次当前时间，渲染之间保持稳定。
-  const now = useMemo(() => ({ version: state.tree, timestamp: Date.now() }), [state.tree]).timestamp;
+  const now = useMemo(
+    () => ({ version: state.tree, timestamp: Date.now() }),
+    [state.tree],
+  ).timestamp;
   const rows = useMemo(
     () =>
       buildProjectManagementRows({

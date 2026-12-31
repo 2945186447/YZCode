@@ -239,7 +239,15 @@ export function useRootOAuthEffects({
       disposed = true;
       disposable.dispose();
     };
-  }, [enabled, intl, onReauthenticationRequired, requestAlert, services.broadcastService, services.oauthService, setUser]);
+  }, [
+    enabled,
+    intl,
+    onReauthenticationRequired,
+    requestAlert,
+    services.broadcastService,
+    services.oauthService,
+    setUser,
+  ]);
 
   useEffect(() => {
     if (!enabled || !oauthPollingActive) {

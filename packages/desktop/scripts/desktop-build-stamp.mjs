@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import {
+  resolveBuildTimeConfig,
   resolveDesktopAppConfig,
   resolveDesktopMainBuildConfig,
 } from "../../../scripts/build-time-config.mjs";
@@ -11,13 +12,22 @@ const stampPath = (cwd) => resolve(cwd, "out/metadata/desktop-config.sha256");
 
 // 仅存摘要。输出目录由每个打包任务独立决定，不属于编译输入。
 export async function desktopConfigDigest(cwd, env = process.env) {
-  const app = await resolveDesktopAppConfig({ env, production: true });
-  const { enterprise } = await resolveDesktopMainBuildConfig({
-    env: { ...env, NODE_ENV: "production" },
-  });
+  // 打包进程不一定设置 NODE_ENV。必须与正式编译使用同一更新开关，防止复用旧包。
+  const productionEnv = { ...env, NODE_ENV: "production" };
+  const [app, { enterprise }, { autoUpdateEnabled }] = await Promise.all([
+    resolveDesktopAppConfig({ env: productionEnv }),
+    resolveDesktopMainBuildConfig({ env: productionEnv }),
+    resolveBuildTimeConfig(productionEnv),
+  ]);
   const version = getBuildMetadata(app.APP_VERSION).appVersion;
   const hash = createHash("sha256").update(
-    JSON.stringify({ ...app, APP_VERSION: version, APP_DIST_DIR: undefined, enterprise }),
+    JSON.stringify({
+      ...app,
+      APP_VERSION: version,
+      APP_DIST_DIR: undefined,
+      enterprise,
+      autoUpdateEnabled,
+    }),
   );
   hash.update(await readFile(resolve(cwd, app.APP_ICON)));
   return hash.digest("hex");

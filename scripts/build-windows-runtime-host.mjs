@@ -14,6 +14,18 @@ const binaryDigests = {
 };
 const digest = (bytes) => createHash("sha256").update(bytes).digest("hex");
 
+export function resolveRuntimeHostOutputDir(arch, { forPackaging = false } = {}) {
+  if (arch !== "x64" && arch !== "arm64")
+    throw new Error(`Unsupported runtime host architecture: ${arch}`);
+  // 开发宿主可能正在执行并被 Windows 锁定，安装包构建必须写入独立目录。
+  return join(
+    root,
+    "packages/desktop/bundled-tools",
+    `win32-${arch}`,
+    forPackaging ? "packaged-runtime-host" : "runtime-host",
+  );
+}
+
 export function resolveRuntimeHostBuild(
   arch,
   hostPlatform = process.platform,
@@ -128,6 +140,19 @@ export async function buildRuntimeHost({ arch, outputDir, withUpdateSignature = 
   }
 }
 
+// 独立安装器测试没有 afterPack 生成的 NSIS 头文件。缺少可复用的原生程序时，
+// 在各自的临时目录构建，避免并行测试覆盖开发或打包任务的产物。
+export async function prepareInstallerTestHelper(tempRoot) {
+  const arch = process.arch;
+  const bundled = join(root, "packages/desktop/bundled-tools", `win32-${arch}`, "runtime-host");
+  let outputDir = bundled;
+  if (!(await isRuntimeHostReady(bundled, arch))) {
+    outputDir = join(tempRoot, "runtime-host");
+    await buildRuntimeHost({ arch, outputDir });
+  }
+  return join(outputDir, "zcode-installer-process-helper.exe");
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const args = process.argv.slice(2);
   const arch =
@@ -136,7 +161,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     process.arch;
   const outputDir =
     args.find((arg) => arg.startsWith("--output-dir="))?.slice(13) ||
-    join(root, "packages/desktop/bundled-tools", `win32-${arch}`, "runtime-host");
+    resolveRuntimeHostOutputDir(arch, { forPackaging: args.includes("--for-package") });
   const withUpdateSignature = args.includes("--with-update-signature");
   if (!args.includes("--if-windows") || process.platform === "win32") {
     if (

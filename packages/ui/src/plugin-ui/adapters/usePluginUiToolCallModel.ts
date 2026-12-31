@@ -129,12 +129,7 @@ export function usePluginUiToolCallModel(
       resourceUri: presentation.resourceUri,
       title: toolCall.title ?? presentation.pluginId,
     });
-  }, [
-    onOpenSidePane,
-    presentation,
-    toolCall.title,
-    toolCall.toolId,
-  ]);
+  }, [onOpenSidePane, presentation, toolCall.title, toolCall.toolId]);
 
   const handleDisplayModeRequest = useCallback(
     (mode: McpAppsDisplayMode) => {

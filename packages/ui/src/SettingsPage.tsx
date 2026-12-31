@@ -330,7 +330,11 @@ export function SettingsPage({
   windowsWindowControlsRightPaddingPx?: number;
   captionWorkspacePath?: string | null;
   onBack?: () => void;
-  onOpenTask?: (target: { workspacePath: string; workspaceIdentity?: string; taskId: string }) => void;
+  onOpenTask?: (target: {
+    workspacePath: string;
+    workspaceIdentity?: string;
+    taskId: string;
+  }) => void;
   onCreateTask?: (request?: CreateTaskRequest) => void;
   onOpenWorkspace?: () => void;
   onOpenRemoteWorkspace?: (preference?: RemoteConnectionOpenPreference) => void;
@@ -1734,9 +1738,7 @@ export function SettingsPage({
               )}
             >
               {!usesInlineWindowControls ? (
-                <div
-                  className="absolute right-2.5 top-2.5 z-50 pointer-events-auto [app-region:no-drag]"
-                >
+                <div className="absolute right-2.5 top-2.5 z-50 pointer-events-auto [app-region:no-drag]">
                   <DesktopUpdateButton
                     className="relative z-50 [app-region:no-drag]"
                     isDesktop={Boolean(isDesktop)}

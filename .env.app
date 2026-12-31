@@ -2,7 +2,7 @@
 # 改名会改变默认用户数据目录。已发布的应用请保持 APP_ID 稳定。
 APP_NAME=YZCode
 APP_ID=dev.yzcode.app
-# 留空跟随根 package.json，也可填写三段数字版本号，例如 4.3.0。
+# 留空跟随根 package.json，也可填写三段数字版本号。
 APP_VERSION=
 APP_AUTHOR=YZCode
 APP_DESCRIPTION=YZCode Desktop App

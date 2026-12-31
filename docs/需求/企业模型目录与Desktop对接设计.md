@@ -52,16 +52,22 @@ Desktop 调用 `GET /api/desktop/bootstrap`，`data.modelCapabilities` 只包含
     "properties": {
       "requiresMfjsToolSchema": false,
       "contextWindow": 32768,
-      "inputFormat": {"supportsText": true, "supportsImage": false, "supportsVideo": false, "supportsAudio": false, "supportsPdf": false},
-      "outputFormat": {"supportsText": true},
+      "inputFormat": {
+        "supportsText": true,
+        "supportsImage": false,
+        "supportsVideo": false,
+        "supportsAudio": false,
+        "supportsPdf": false
+      },
+      "outputFormat": { "supportsText": true },
       "supportsToolCall": false,
       "supportsJsonSchemaOutput": false,
       "supportsNativeWebSearch": false,
       "supportsMidConversationSystem": false
     },
     "optionSpecs": {
-      "reasoningLevel": {"values": ["disabled"], "map": "{}"},
-      "maxOutputTokens": {"max": 4096, "map": "{\"max_completion_tokens\":maxOutputTokens}"}
+      "reasoningLevel": { "values": ["disabled"], "map": "{}" },
+      "maxOutputTokens": { "max": 4096, "map": "{\"max_completion_tokens\":maxOutputTokens}" }
     }
   },
   "modelConfigByApiType": {},

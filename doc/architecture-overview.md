@@ -80,30 +80,30 @@ flowchart TB
 
 ### 3.1 产品与运行入口
 
-| 模块 | 位置 | 主要职责 |
-|---|---|---|
-| Desktop | `packages/desktop` | Electron 应用、窗口生命周期、主进程、Preload bridge、Host、Renderer、原生进程、升级和跨平台打包。源码明确分为 `src/main`、`src/preload`、`src/host`、`src/renderer`，并有 extension-host、scheduler 等子域。 |
-| Web | `packages/web` | 浏览器端入口和平台实现；包括认证、会话分享、分享管理、Web 远程控制等功能域。通过 `@zcode/ui` 复用主体界面。 |
-| Server | `packages/server` | Node 服务入口；Hono HTTP/WS 服务、stdio 服务、远程 SSH/连接/握手/部署，以及 Source Server 能力。可承载 Web 静态资源和工作区 Agent 服务。 |
-| Server CLI | `packages/zcode-server-cli` | 独立 Server 启动、参数解析与进程管理入口。 |
-| Agent CLI | `apps/zcode-cli/packages/cli` | `zcode` Agent CLI 命令入口，负责命令路由、参数解析、构建为 `zcode.cjs`；根发行命令还可分流到 TUI/Web。 |
-| TUI | `apps/zcode-cli/packages/tui` | 终端交互界面。 |
+| 模块       | 位置                          | 主要职责                                                                                                                                                                                                     |
+| ---------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Desktop    | `packages/desktop`            | Electron 应用、窗口生命周期、主进程、Preload bridge、Host、Renderer、原生进程、升级和跨平台打包。源码明确分为 `src/main`、`src/preload`、`src/host`、`src/renderer`，并有 extension-host、scheduler 等子域。 |
+| Web        | `packages/web`                | 浏览器端入口和平台实现；包括认证、会话分享、分享管理、Web 远程控制等功能域。通过 `@zcode/ui` 复用主体界面。                                                                                                  |
+| Server     | `packages/server`             | Node 服务入口；Hono HTTP/WS 服务、stdio 服务、远程 SSH/连接/握手/部署，以及 Source Server 能力。可承载 Web 静态资源和工作区 Agent 服务。                                                                     |
+| Server CLI | `packages/zcode-server-cli`   | 独立 Server 启动、参数解析与进程管理入口。                                                                                                                                                                   |
+| Agent CLI  | `apps/zcode-cli/packages/cli` | `zcode` Agent CLI 命令入口，负责命令路由、参数解析、构建为 `zcode.cjs`；根发行命令还可分流到 TUI/Web。                                                                                                       |
+| TUI        | `apps/zcode-cli/packages/tui` | 终端交互界面。                                                                                                                                                                                               |
 
 ### 3.2 共享产品能力
 
-| 模块 | 位置 | 主要职责 |
-|---|---|---|
-| Shared UI | `packages/ui` | 共享 React 页面、对话、输入、文件树、终端、任务、设置、插件界面、远程控制、hooks、i18n、Zustand stores 和基础组件。 |
-| Services | `packages/services` | 面向应用的服务集合。目录覆盖 session/zcode-session、project/project-storage、file/fs、terminal、settings/storage、provider/model-provider、plugins/extensions/skills、remote projects/sync、MCP、Git、telemetry、credential、feedback、memory、voice、task groups 等。它为 Host/UI 提供有边界的服务接口和实现。 |
-| Client SDK | `packages/client` | 服务客户端与远程服务访问；支持 MessagePort、WebSocket 等传输和协议桥接。 |
-| RPC | `packages/rpc` | 跨进程/线程/连接的通道、IPC、代理通道、远程连接、协议、buffer、序列化及日志中间件。 |
-| Provider | `packages/provider` | 模型 Provider 的跨运行时配置/类型/公共能力。 |
-| Provider Node | `packages/provider-node` | Provider 的 Node 端实现和运行时能力。 |
-| Session Control | `packages/session-control` | 有明确 contract、domain、application 分层的会话控制逻辑；供桌面/CLI 集成。 |
-| Plugin API | `packages/plugin-api` | UI Plugin 的公开 API、扩展接口和工具支持。 |
-| Design Runtime | `packages/design-runtime` | 浏览器设计模式注入页面使用的运行时。 |
-| Web Share | `packages/web-share` | 分享体验相关的独立 Web 包。 |
-| Stream Animate | `packages/stream-animate` | 流式内容显示/动画辅助能力。 |
+| 模块            | 位置                       | 主要职责                                                                                                                                                                                                                                                                                                        |
+| --------------- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Shared UI       | `packages/ui`              | 共享 React 页面、对话、输入、文件树、终端、任务、设置、插件界面、远程控制、hooks、i18n、Zustand stores 和基础组件。                                                                                                                                                                                             |
+| Services        | `packages/services`        | 面向应用的服务集合。目录覆盖 session/zcode-session、project/project-storage、file/fs、terminal、settings/storage、provider/model-provider、plugins/extensions/skills、remote projects/sync、MCP、Git、telemetry、credential、feedback、memory、voice、task groups 等。它为 Host/UI 提供有边界的服务接口和实现。 |
+| Client SDK      | `packages/client`          | 服务客户端与远程服务访问；支持 MessagePort、WebSocket 等传输和协议桥接。                                                                                                                                                                                                                                        |
+| RPC             | `packages/rpc`             | 跨进程/线程/连接的通道、IPC、代理通道、远程连接、协议、buffer、序列化及日志中间件。                                                                                                                                                                                                                             |
+| Provider        | `packages/provider`        | 模型 Provider 的跨运行时配置/类型/公共能力。                                                                                                                                                                                                                                                                    |
+| Provider Node   | `packages/provider-node`   | Provider 的 Node 端实现和运行时能力。                                                                                                                                                                                                                                                                           |
+| Session Control | `packages/session-control` | 有明确 contract、domain、application 分层的会话控制逻辑；供桌面/CLI 集成。                                                                                                                                                                                                                                      |
+| Plugin API      | `packages/plugin-api`      | UI Plugin 的公开 API、扩展接口和工具支持。                                                                                                                                                                                                                                                                      |
+| Design Runtime  | `packages/design-runtime`  | 浏览器设计模式注入页面使用的运行时。                                                                                                                                                                                                                                                                            |
+| Web Share       | `packages/web-share`       | 分享体验相关的独立 Web 包。                                                                                                                                                                                                                                                                                     |
+| Stream Animate  | `packages/stream-animate`  | 流式内容显示/动画辅助能力。                                                                                                                                                                                                                                                                                     |
 
 ### 3.3 CLI 与插件工作区
 
@@ -129,20 +129,20 @@ flowchart TB
 
 ## 4. 技术栈
 
-| 领域 | 技术/工具 | 仓库证据与用途 |
-|---|---|---|
-| 语言 | TypeScript、JavaScript (ESM)、少量脚本语言 | 主体包使用 TypeScript；Node 运行环境为 24.x。 |
-| Monorepo | pnpm workspace；CLI 子工作区使用 Turbo | 根 `pnpm-workspace.yaml` 管理 packages、apps/dev-docs、zcode-cli 及其子包。 |
-| 桌面 | Electron、React、Vite、tsup | `packages/desktop` 的 main/preload/host/renderer 和桌面构建。 |
-| Web UI | React 19、Vite、Tailwind CSS 4 | `packages/web` 与共享 `packages/ui`。 |
-| UI 状态/组件 | Zustand、Radix/shadcn 风格组件、Lexical、xterm.js 等 | 对话输入、编辑器、终端、图表、文档/表格/演示预览等。 |
-| HTTP/WS | Hono、`@hono/node-server`、`@hono/node-ws`、`ws` | `packages/server` HTTP/WebSocket 服务。 |
-| RPC/进程通信 | 自研 `@zcode/rpc`、MessagePort、WebSocket、stdio | Desktop Host、Renderer、Web、Server 之间的消息和请求。 |
-| AI/Agent | CLI 自有 runtime/core、Provider 集成、MCP、ACP SDK、插件机制 | 模型调用、工具执行、Agent 会话和扩展。UI 依赖 `ai` 等流式呈现/协议库；不同入口的 Agent 执行职责应以各自包为准。 |
-| 本地系统能力 | Node.js APIs、`node-pty`、SSH2、系统密钥存储等 | 终端、文件/进程、凭据和远程工作区功能。 |
-| 数据与存储 | 服务层持久化；CLI 使用 Node `node:sqlite` 的 SQLite adapters | CLI session store 可直接看到 SQLite 实现；桌面/服务存储细节需按具体服务进一步追踪。 |
-| 校验/构建质量 | TypeScript project references、Oxlint、Oxfmt、Vitest/Node test、WebdriverIO/E2E | 根脚本与包级脚本定义检查、格式、工程测试和桌面 E2E。 |
-| Android | Gradle Kotlin DSL | `packages/android` 独立 Android 工程。 |
+| 领域          | 技术/工具                                                                       | 仓库证据与用途                                                                                                  |
+| ------------- | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| 语言          | TypeScript、JavaScript (ESM)、少量脚本语言                                      | 主体包使用 TypeScript；Node 运行环境为 24.x。                                                                   |
+| Monorepo      | pnpm workspace；CLI 子工作区使用 Turbo                                          | 根 `pnpm-workspace.yaml` 管理 packages、apps/dev-docs、zcode-cli 及其子包。                                     |
+| 桌面          | Electron、React、Vite、tsup                                                     | `packages/desktop` 的 main/preload/host/renderer 和桌面构建。                                                   |
+| Web UI        | React 19、Vite、Tailwind CSS 4                                                  | `packages/web` 与共享 `packages/ui`。                                                                           |
+| UI 状态/组件  | Zustand、Radix/shadcn 风格组件、Lexical、xterm.js 等                            | 对话输入、编辑器、终端、图表、文档/表格/演示预览等。                                                            |
+| HTTP/WS       | Hono、`@hono/node-server`、`@hono/node-ws`、`ws`                                | `packages/server` HTTP/WebSocket 服务。                                                                         |
+| RPC/进程通信  | 自研 `@zcode/rpc`、MessagePort、WebSocket、stdio                                | Desktop Host、Renderer、Web、Server 之间的消息和请求。                                                          |
+| AI/Agent      | CLI 自有 runtime/core、Provider 集成、MCP、ACP SDK、插件机制                    | 模型调用、工具执行、Agent 会话和扩展。UI 依赖 `ai` 等流式呈现/协议库；不同入口的 Agent 执行职责应以各自包为准。 |
+| 本地系统能力  | Node.js APIs、`node-pty`、SSH2、系统密钥存储等                                  | 终端、文件/进程、凭据和远程工作区功能。                                                                         |
+| 数据与存储    | 服务层持久化；CLI 使用 Node `node:sqlite` 的 SQLite adapters                    | CLI session store 可直接看到 SQLite 实现；桌面/服务存储细节需按具体服务进一步追踪。                             |
+| 校验/构建质量 | TypeScript project references、Oxlint、Oxfmt、Vitest/Node test、WebdriverIO/E2E | 根脚本与包级脚本定义检查、格式、工程测试和桌面 E2E。                                                            |
+| Android       | Gradle Kotlin DSL                                                               | `packages/android` 独立 Android 工程。                                                                          |
 
 ## 5. 典型运行路径
 

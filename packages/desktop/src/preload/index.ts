@@ -211,7 +211,6 @@ ipcRenderer.on(PlatformChannels.OpenAttachmentPaths, (_event: unknown, paths: st
   for (const callback of openAttachmentPathsCallbacks) callback(paths);
 });
 
-
 function updateRendererProcessTitle(): void {
   process.title = formatZCodeRendererProcessName(document.title);
 }

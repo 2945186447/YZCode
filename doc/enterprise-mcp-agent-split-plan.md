@@ -6,11 +6,11 @@
 
 ## 1. 拆分结论与边界
 
-| 对象 | 职责 | 后端管理入口 | Desktop 展示入口 | 核心配置 |
-| --- | --- | --- | --- | --- |
-| MCP 服务 | 提供可调用工具及连接协议 | 服务目录 → MCP 服务 | MCP 服务器 → 企业 MCP | HTTP 网关或 stdio、认证、超时 |
-| 智能体 | 在 Desktop 中执行特定任务的子智能体配置 | 服务目录 → 智能体 | 子智能体 → 企业智能体（新增分组） | 提示词、模型、工具、MCP 引用 |
-| 模型 | 提供模型能力与推理调用 | 沿用模型目录与中转管理 | 沿用会话模型选择器 | 模型能力、协议、授权 |
+| 对象     | 职责                                    | 后端管理入口           | Desktop 展示入口                  | 核心配置                      |
+| -------- | --------------------------------------- | ---------------------- | --------------------------------- | ----------------------------- |
+| MCP 服务 | 提供可调用工具及连接协议                | 服务目录 → MCP 服务    | MCP 服务器 → 企业 MCP             | HTTP 网关或 stdio、认证、超时 |
+| 智能体   | 在 Desktop 中执行特定任务的子智能体配置 | 服务目录 → 智能体      | 子智能体 → 企业智能体（新增分组） | 提示词、模型、工具、MCP 引用  |
+| 模型     | 提供模型能力与推理调用                  | 沿用模型目录与中转管理 | 沿用会话模型选择器                | 模型能力、协议、授权          |
 
 关系为“智能体使用模型，可使用零到多个 MCP 服务”。一个 MCP 可被多个智能体引用，也可以供普通会话使用。它们应有独立管理页、类型契约、数据存储和状态含义；继续共用员工认证、部门发布规则和全局配置版本即可，无需拆成独立部署服务。
 
@@ -20,16 +20,16 @@
 
 ## 2. 当前代码核对结果
 
-| 核对点 | 当前事实 | 本次方案要求 |
-| --- | --- | --- |
-| 后端存储 | `mcp_services.type` 同时允许 `mcp/agent`，共用连接与状态 | MCP 表最终只存 MCP；新增智能体配置表及关联表 |
-| 后端下发 | bootstrap 使用混合 `mcpAgents` 数组，两类都带连接信息 | 拆为 `mcpServices` 和 `agentProfiles` |
-| Desktop 添加智能体 | 名称、描述、提示词必填；支持模型、颜色、工具、项目指令注入 | 复用实际子智能体运行链路，增加企业配置来源与只读展示 |
-| 智能体高级字段 | 类型中有权限模式、技能、MCP 名称引用、轮数等，表单未全部暴露 | 不能把“类型中存在”等同于“企业下发已接通” |
-| 运行时工具 | 空 allowlist 或 `*` 表示继承可用工具 | 企业契约必须显式声明模式，不能把“禁用”映射成空数组 |
-| 运行时 MCP 引用 | 使用运行时名称字符串，空集合可能走继承路径 | 后端按 MCP UUID 引用；Desktop 解析名称并显式限制范围 |
-| 企业智能体来源 | 严格 profile schema 仅有 built-in/project/user | 新增企业来源元数据、加载与跨进程适配，不伪装成用户配置 |
-| 企业 MCP | 已有 HTTP 网关和 Main 员工 Token 注入链路 | 保留；stdio 仍需完成执行授权与生命周期适配 |
+| 核对点             | 当前事实                                                     | 本次方案要求                                           |
+| ------------------ | ------------------------------------------------------------ | ------------------------------------------------------ |
+| 后端存储           | `mcp_services.type` 同时允许 `mcp/agent`，共用连接与状态     | MCP 表最终只存 MCP；新增智能体配置表及关联表           |
+| 后端下发           | bootstrap 使用混合 `mcpAgents` 数组，两类都带连接信息        | 拆为 `mcpServices` 和 `agentProfiles`                  |
+| Desktop 添加智能体 | 名称、描述、提示词必填；支持模型、颜色、工具、项目指令注入   | 复用实际子智能体运行链路，增加企业配置来源与只读展示   |
+| 智能体高级字段     | 类型中有权限模式、技能、MCP 名称引用、轮数等，表单未全部暴露 | 不能把“类型中存在”等同于“企业下发已接通”               |
+| 运行时工具         | 空 allowlist 或 `*` 表示继承可用工具                         | 企业契约必须显式声明模式，不能把“禁用”映射成空数组     |
+| 运行时 MCP 引用    | 使用运行时名称字符串，空集合可能走继承路径                   | 后端按 MCP UUID 引用；Desktop 解析名称并显式限制范围   |
+| 企业智能体来源     | 严格 profile schema 仅有 built-in/project/user               | 新增企业来源元数据、加载与跨进程适配，不伪装成用户配置 |
+| 企业 MCP           | 已有 HTTP 网关和 Main 员工 Token 注入链路                    | 保留；stdio 仍需完成执行授权与生命周期适配             |
 
 源码依据：
 
@@ -47,18 +47,18 @@
 
 下表适用于后台管理 DTO。Desktop 下发采用第 7 节精简契约，不把所有管理字段原样发给员工。
 
-| 字段 | 类型 | 必填/默认 | 用途与规则 |
-| --- | --- | --- | --- |
-| id | UUID | 服务端生成 | 稳定身份；改名不变 |
-| code | string | 可自动生成 | 业务编码，不可修改；MCP 沿用现有大写字母、数字、连字符，1–50 字符 |
-| name | string | 必填 | 显示名称，支持中文；建议 1–100 字符 |
-| description | string | MCP 可空；智能体必填 | MCP 沿用最多 500 字符；智能体建议同上，说明适用任务 |
-| status | active / disabled | disabled | 管理启停；启用前验证配置，不等于运行连接成功 |
-| sortOrder | int32 | 0 | 值升序，再用稳定 ID 排序 |
-| departmentIds | UUID[] | [] | 发布到指定部门；空表示不发布，绝不表示全员 |
-| remark | string / null | null | 仅管理端，沿用最多 200 字符 |
-| version | 正整数 | 新增，初始 1 | 单条对象版本，修改可执行配置、发布范围或启停时递增 |
-| createdAt / updatedAt | ISO 8601 UTC | 服务端生成 | 时间与审计 |
+| 字段                  | 类型              | 必填/默认            | 用途与规则                                                        |
+| --------------------- | ----------------- | -------------------- | ----------------------------------------------------------------- |
+| id                    | UUID              | 服务端生成           | 稳定身份；改名不变                                                |
+| code                  | string            | 可自动生成           | 业务编码，不可修改；MCP 沿用现有大写字母、数字、连字符，1–50 字符 |
+| name                  | string            | 必填                 | 显示名称，支持中文；建议 1–100 字符                               |
+| description           | string            | MCP 可空；智能体必填 | MCP 沿用最多 500 字符；智能体建议同上，说明适用任务               |
+| status                | active / disabled | disabled             | 管理启停；启用前验证配置，不等于运行连接成功                      |
+| sortOrder             | int32             | 0                    | 值升序，再用稳定 ID 排序                                          |
+| departmentIds         | UUID[]            | []                   | 发布到指定部门；空表示不发布，绝不表示全员                        |
+| remark                | string / null     | null                 | 仅管理端，沿用最多 200 字符                                       |
+| version               | 正整数            | 新增，初始 1         | 单条对象版本，修改可执行配置、发布范围或启停时递增                |
+| createdAt / updatedAt | ISO 8601 UTC      | 服务端生成           | 时间与审计                                                        |
 
 部门授权继续沿用后端当前员工主部门规则。本次不顺带扩大到子部门、多部门或全员继承。员工身份、部门、授权范围均由后端查证，不信任 Desktop 传入的部门 ID。
 
@@ -68,23 +68,23 @@
 
 分成“基本信息、连接方式、认证、发布范围”四部分。移除 `type=mcp/agent` 下拉；这个页面只创建 MCP。
 
-| 字段 | 类型 | 必填/默认 | 当前基础与约定 |
-| --- | --- | --- | --- |
-| connectionType | http / stdio | 必填 | 已有；决定以下互斥配置 |
-| connection | discriminated object | 必填 | 管理 API 可继续映射现有 connectionConfig；不得同时提交 HTTP 与 stdio 字段 |
-| enterpriseJwtVerified | boolean | 现有门禁 | 保留现有企业 JWT 验证要求；展示为验证状态，不能仅勾选就声称实际握手成功 |
-| secretHeaders / secretEnv | string map | 按认证要求 | 单独写入秘密接口；查询只返回字段名和是否已配置 |
+| 字段                      | 类型                 | 必填/默认  | 当前基础与约定                                                            |
+| ------------------------- | -------------------- | ---------- | ------------------------------------------------------------------------- |
+| connectionType            | http / stdio         | 必填       | 已有；决定以下互斥配置                                                    |
+| connection                | discriminated object | 必填       | 管理 API 可继续映射现有 connectionConfig；不得同时提交 HTTP 与 stdio 字段 |
+| enterpriseJwtVerified     | boolean              | 现有门禁   | 保留现有企业 JWT 验证要求；展示为验证状态，不能仅勾选就声称实际握手成功   |
+| secretHeaders / secretEnv | string map           | 按认证要求 | 单独写入秘密接口；查询只返回字段名和是否已配置                            |
 
 ### 4.2 HTTP：由后端网关连接上游
 
-| connection 字段 | 类型 | 必填/默认 | 规则 |
-| --- | --- | --- | --- |
-| url | URL | 必填 | 上游 MCP 地址，仅后台维护；建议明确限定 http/https、禁用 URL 用户名密码；目的地址受部署访问策略约束 |
-| transport | streamable_http / sse | 必填 | 表示后端到上游的协议；Desktop 到企业网关固定 Streamable HTTP |
-| authType | none / bearer / custom_header | 必填 | 上游自己的认证方式，不是员工登录 Token |
-| headers | Record<string,string> | {} | 仅非敏感请求头；禁止覆盖企业认证及 MCP 会话/协议头 |
-| timeoutSeconds | integer | 10 | 已有范围 1–60；明确作为连接/初始化阶段超时 |
-| toolTimeoutSeconds | integer | 120 | 已有范围 1–300；工具调用超时，与连接超时分开 |
+| connection 字段    | 类型                          | 必填/默认 | 规则                                                                                                |
+| ------------------ | ----------------------------- | --------- | --------------------------------------------------------------------------------------------------- |
+| url                | URL                           | 必填      | 上游 MCP 地址，仅后台维护；建议明确限定 http/https、禁用 URL 用户名密码；目的地址受部署访问策略约束 |
+| transport          | streamable_http / sse         | 必填      | 表示后端到上游的协议；Desktop 到企业网关固定 Streamable HTTP                                        |
+| authType           | none / bearer / custom_header | 必填      | 上游自己的认证方式，不是员工登录 Token                                                              |
+| headers            | Record<string,string>         | {}        | 仅非敏感请求头；禁止覆盖企业认证及 MCP 会话/协议头                                                  |
+| timeoutSeconds     | integer                       | 10        | 已有范围 1–60；明确作为连接/初始化阶段超时                                                          |
+| toolTimeoutSeconds | integer                       | 120       | 已有范围 1–300；工具调用超时，与连接超时分开                                                        |
 
 管理端另行配置 `secretHeaders`：bearer 模式使用服务自己的 Authorization 值；custom_header 按指定头名保存。明文不得通过详情接口回显，也不得进入 bootstrap。清空秘密必须显式操作，提交空表单不能误删已保存秘密。
 
@@ -96,18 +96,18 @@ Desktop 只需要 MCP 元信息、`connectionType=http`、`executionLocation=bac
 
 当前后端已有 `command / args / env` 与执行授权接口，但不代表 Desktop 企业 stdio 执行已完整完成。建议作为独立阶段，HTTP 与智能体首批可以先上线。
 
-| 字段 | 类型 | 必填/默认 | 约定 |
-| --- | --- | --- | --- |
-| command | string | 必填 | 已有；可执行程序，不作为任意 shell 脚本拼接 |
-| args | string[] | [] | 已有；结构化参数，不能传一整个字符串再按空格切割 |
-| env | Record<string,string> | {} | 已有；非敏感变量 |
-| secretEnv | Record<string,string> | {} | 已有秘密写入通道；只在受控执行授权时提供必需项 |
-| platformConfigs | 平台配置数组 | 新增，跨平台必需 | 按 win32/darwin 和架构匹配 command/args/env；与旧单配置采用互斥模式，禁止不明确覆盖 |
-| runtimeRequirements | 运行依赖声明 | 新增，按需 | 例如 Node/Python/可执行文件及最低版本，只检查，不自动安装 |
-| cwdPolicy | workspace / app-managed | 新增，建议 app-managed | 不允许后台任意下发员工机器绝对路径；明确隔离和目录权限 |
-| isolation | session | 首版固定 | 暂不启用跨会话共用进程；未来 workspace 复用需额外验证员工与工作区隔离 |
+| 字段                | 类型                    | 必填/默认              | 约定                                                                                |
+| ------------------- | ----------------------- | ---------------------- | ----------------------------------------------------------------------------------- |
+| command             | string                  | 必填                   | 已有；可执行程序，不作为任意 shell 脚本拼接                                         |
+| args                | string[]                | []                     | 已有；结构化参数，不能传一整个字符串再按空格切割                                    |
+| env                 | Record<string,string>   | {}                     | 已有；非敏感变量                                                                    |
+| secretEnv           | Record<string,string>   | {}                     | 已有秘密写入通道；只在受控执行授权时提供必需项                                      |
+| platformConfigs     | 平台配置数组            | 新增，跨平台必需       | 按 win32/darwin 和架构匹配 command/args/env；与旧单配置采用互斥模式，禁止不明确覆盖 |
+| runtimeRequirements | 运行依赖声明            | 新增，按需             | 例如 Node/Python/可执行文件及最低版本，只检查，不自动安装                           |
+| cwdPolicy           | workspace / app-managed | 新增，建议 app-managed | 不允许后台任意下发员工机器绝对路径；明确隔离和目录权限                              |
+| isolation           | session                 | 首版固定               | 暂不启用跨会话共用进程；未来 workspace 复用需额外验证员工与工作区隔离               |
 
-bootstrap 仅列目录和平台可用性。运行前调用现有 `connection-authorization`，在 Main/Host 受控边界获取并使用命令和短期授权。第一次启动、命令或秘密配置版本变化需重新确认信任；不因刷新目录就自动执行未知命令。
+bootstrap 提供服务目录。Main 自动调用 `connection-authorization` 取得短期授权，校验程序包，收到 `initialize` 后重新核验授权并启动进程。服务版本或执行配置变化会淘汰旧连接。具体流程见[企业资源接入](./enterprise-resources-v3.md)。
 
 短期 MCP JWT 按现有契约写入 MCP 请求 `_meta` 的授权元数据；处理过期和续取。员工长期 Token 不写入命令参数、环境变量或 Renderer。
 
@@ -117,37 +117,37 @@ bootstrap 仅列目录和平台可用性。运行前调用现有 `connection-aut
 
 建议基础区先展示：名称、调用标识、介绍、系统提示词、模型策略、工具、引用 MCP、发布部门。高级区再展示颜色、轮数、后台执行和项目指令注入。
 
-| 字段 | 类型 | 必填/默认 | 与 Desktop 的映射及限制 |
-| --- | --- | --- | --- |
-| executionType | desktop-profile | 服务端固定 | 新增；不需要 URL、HTTP 认证头或连接类型 |
-| runtimeName | string | 必填，可自动生成 | 新增调用标识；3–50 个 ASCII 字母/数字/连字符，建议小写；租户内忽略大小写唯一、不可修改，禁止内置保留名 |
-| systemPrompt | string | 必填 | 映射运行时 systemPrompt；非空，保留正文换行；建议上限 100000 字符并限制整个响应体大小 |
-| modelPolicy | object | 必填 | 新增显式模式，见下表 |
-| toolPolicy | object | 必填 | 新增显式模式，见下表；默认 none，后台给出明确选项 |
-| mcpPolicy | object | 必填 | 新增显式模式，默认 none；按稳定 MCP ID 引用 |
-| skillRefs | string[] | [] | 对应现有 skills 名称解析的前置引用；首版建议为空，未接入企业技能目录前不允许填写无法解析的 ID |
-| permissionPolicy | inherit / plan | inherit | 首版仅继承或收紧为计划模式；不得通过下发 bypassPermissions/dontAsk 提升权限 |
-| injectAgentsMd | boolean | true | 复用当前表单默认；控制项目 AGENTS.md 注入，不是更高权限来源 |
-| maxTurns | positive integer / null | null | null 表示沿用运行时默认；建议配置上限 1000，不是模型输出 token 数 |
-| background | boolean | false | 是否以后台子任务执行；必须走现有任务生命周期和取消机制 |
-| color | 八色枚举 | 建议 blue | red/blue/green/yellow/purple/orange/pink/cyan |
+| 字段             | 类型                    | 必填/默认        | 与 Desktop 的映射及限制                                                                                |
+| ---------------- | ----------------------- | ---------------- | ------------------------------------------------------------------------------------------------------ |
+| executionType    | desktop-profile         | 服务端固定       | 新增；不需要 URL、HTTP 认证头或连接类型                                                                |
+| runtimeName      | string                  | 必填，可自动生成 | 新增调用标识；3–50 个 ASCII 字母/数字/连字符，建议小写；租户内忽略大小写唯一、不可修改，禁止内置保留名 |
+| systemPrompt     | string                  | 必填             | 映射运行时 systemPrompt；非空，保留正文换行；建议上限 100000 字符并限制整个响应体大小                  |
+| modelPolicy      | object                  | 必填             | 新增显式模式，见下表                                                                                   |
+| toolPolicy       | object                  | 必填             | 新增显式模式，见下表；默认 none，后台给出明确选项                                                      |
+| mcpPolicy        | object                  | 必填             | 新增显式模式，默认 none；按稳定 MCP ID 引用                                                            |
+| skillRefs        | string[]                | []               | 对应现有 skills 名称解析的前置引用；首版建议为空，未接入企业技能目录前不允许填写无法解析的 ID          |
+| permissionPolicy | inherit / plan          | inherit          | 首版仅继承或收紧为计划模式；不得通过下发 bypassPermissions/dontAsk 提升权限                            |
+| injectAgentsMd   | boolean                 | true             | 复用当前表单默认；控制项目 AGENTS.md 注入，不是更高权限来源                                            |
+| maxTurns         | positive integer / null | null             | null 表示沿用运行时默认；建议配置上限 1000，不是模型输出 token 数                                      |
+| background       | boolean                 | false            | 是否以后台子任务执行；必须走现有任务生命周期和取消机制                                                 |
+| color            | 八色枚举                | 建议 blue        | red/blue/green/yellow/purple/orange/pink/cyan                                                          |
 
 共用字段 `name` 在企业管理端作为中文显示名；`runtimeName` 映射当前 AgentProfile.name，不能直接把中文名称送入现有调用标识。该“显示名与调用名分离”需要 Desktop 摘要/UI 适配。运行时身份按企业 UUID 追踪，显示名更改不产生一个新智能体。
 
 ### 5.2 模型策略
 
 ```json
-{"mode":"inherit"}
+{ "mode": "inherit" }
 ```
 
 或固定为企业目录里的一个模型：
 
 ```json
 {
-  "mode":"fixed",
-  "modelCatalogId":"33333333-3333-4333-8333-333333333333",
-  "apiType":"openai-responses",
-  "options":{"reasoningLevel":"medium"}
+  "mode": "fixed",
+  "modelCatalogId": "33333333-3333-4333-8333-333333333333",
+  "apiType": "openai-responses",
+  "options": { "reasoningLevel": "medium" }
 }
 ```
 
@@ -162,30 +162,30 @@ bootstrap 仅列目录和平台可用性。运行前调用现有 `connection-aut
 ```json
 {
   "toolPolicy": {
-    "mode":"allowlist",
-    "allowedBuiltInTools":["Read","Glob","Grep"],
-    "deniedBuiltInTools":[]
+    "mode": "allowlist",
+    "allowedBuiltInTools": ["Read", "Glob", "Grep"],
+    "deniedBuiltInTools": []
   },
   "mcpPolicy": {
-    "mode":"references",
-    "references":[
+    "mode": "references",
+    "references": [
       {
-        "mcpServiceId":"11111111-1111-4111-8111-111111111111",
-        "toolAccess":{"mode":"all"}
+        "mcpServiceId": "11111111-1111-4111-8111-111111111111",
+        "toolAccess": { "mode": "all" }
       }
     ]
   }
 }
 ```
 
-| 模式 | 明确语义 |
-| --- | --- |
-| toolPolicy.mode=inherit | 继承父会话允许的内置业务工具，再应用拒绝清单；不隐含继承所有 MCP |
-| toolPolicy.mode=allowlist | 仅指定内置工具，列表必须非空；拒绝优先，且仍受父会话/企业策略限制 |
-| toolPolicy.mode=none | 不提供内置业务工具；不能直接映射成旧运行时空 allowlist |
-| mcpPolicy.mode=none | 不开放 MCP；不得用省略 mcpServers 或空数组表达，否则可能继承 |
-| mcpPolicy.mode=references | 仅开放 references 指定 MCP，列表必须非空；首版这些均为必需依赖 |
-| toolAccess.mode=all | 允许该服务当前授权范围内的工具，不等于授权其他 MCP |
+| 模式                      | 明确语义                                                                         |
+| ------------------------- | -------------------------------------------------------------------------------- |
+| toolPolicy.mode=inherit   | 继承父会话允许的内置业务工具，再应用拒绝清单；不隐含继承所有 MCP                 |
+| toolPolicy.mode=allowlist | 仅指定内置工具，列表必须非空；拒绝优先，且仍受父会话/企业策略限制                |
+| toolPolicy.mode=none      | 不提供内置业务工具；不能直接映射成旧运行时空 allowlist                           |
+| mcpPolicy.mode=none       | 不开放 MCP；不得用省略 mcpServers 或空数组表达，否则可能继承                     |
+| mcpPolicy.mode=references | 仅开放 references 指定 MCP，列表必须非空；首版这些均为必需依赖                   |
+| toolAccess.mode=all       | 允许该服务当前授权范围内的工具，不等于授权其他 MCP                               |
 | toolAccess.mode=allowlist | 必须另提供非空 toolNames 字符串数组；填写上游工具原始名称，不带 Desktop 临时前缀 |
 
 新增管理接口应返回本版客户端支持的内置工具目录，避免后台手填错名。工具和 MCP 工具在契约中分开，Desktop 最后统一解析成真实运行时工具权限。Agent 内部向父任务返回结果的控制通道可保留，不算用户可调用的业务工具。
@@ -210,17 +210,17 @@ bootstrap 仅列目录和平台可用性。运行前调用现有 `connection-aut
 
 ### 6.2 建议接口
 
-| 接口 | 用途 | 处理方式 |
-| --- | --- | --- |
-| `/api/admin/mcp-services` 及已有详情、启停、排序、部门发布、秘密、连接测试 | MCP 管理 | 保留路径，仅接受 MCP；移除 type=agent 新增入口 |
-| `/api/admin/agent-profiles` | 智能体列表、创建 | 新增，支持名称、状态、部门过滤 |
-| `/api/admin/agent-profiles/{id}` | 详情、更新、删除 | 新增；更新带 expectedVersion，冲突返回 409 |
-| `/api/admin/agent-profiles/{id}/status`、`/departments` | 启停、部门发布 | 新增，保存时验证引用关系与配置 |
-| `/api/admin/agent-profiles/{id}/validate` | 发布前静态校验 | 新增；返回字段错误、依赖和部门覆盖差异，不执行模型/业务工具 |
-| `/api/admin/agent-profile-capabilities` | 支持的字段、工具、枚举和客户端门槛 | 新增；来自维护的客户端能力清单，不宣称实时知道全部员工设备插件 |
-| `/api/desktop/bootstrap` | 员工可见模型/MCP/智能体配置 | 版本化拆分数组，见第 7 节 |
-| 现有 `/api/desktop/mcp-services/{id}/mcp` | HTTP MCP 网关 | 保持员工身份与上游授权链路 |
-| `/connection-authorization` | stdio 授权 | 仅供 MCP 使用 |
+| 接口                                                                       | 用途                               | 处理方式                                                       |
+| -------------------------------------------------------------------------- | ---------------------------------- | -------------------------------------------------------------- |
+| `/api/admin/mcp-services` 及已有详情、启停、排序、部门发布、秘密、连接测试 | MCP 管理                           | 保留路径，仅接受 MCP；移除 type=agent 新增入口                 |
+| `/api/admin/agent-profiles`                                                | 智能体列表、创建                   | 新增，支持名称、状态、部门过滤                                 |
+| `/api/admin/agent-profiles/{id}`                                           | 详情、更新、删除                   | 新增；更新带 expectedVersion，冲突返回 409                     |
+| `/api/admin/agent-profiles/{id}/status`、`/departments`                    | 启停、部门发布                     | 新增，保存时验证引用关系与配置                                 |
+| `/api/admin/agent-profiles/{id}/validate`                                  | 发布前静态校验                     | 新增；返回字段错误、依赖和部门覆盖差异，不执行模型/业务工具    |
+| `/api/admin/agent-profile-capabilities`                                    | 支持的字段、工具、枚举和客户端门槛 | 新增；来自维护的客户端能力清单，不宣称实时知道全部员工设备插件 |
+| `/api/desktop/bootstrap`                                                   | 员工可见模型/MCP/智能体配置        | 版本化拆分数组，见第 7 节                                      |
+| 现有 `/api/desktop/mcp-services/{id}/mcp`                                  | HTTP MCP 网关                      | 保持员工身份与上游授权链路                                     |
+| `/connection-authorization`                                                | stdio 授权                         | 仅供 MCP 使用                                                  |
 
 智能体没有 `test-connection`、`secrets` 或 `/{id}/mcp` 接口。需要效果预览时另设计受权限控制的测试会话，不把静态校验变成真实业务执行。
 
@@ -234,53 +234,53 @@ bootstrap 仅列目录和平台可用性。运行前调用现有 `connection-aut
 
 ```json
 {
-  "configRevision":42,
-  "mcpServices":[
+  "configRevision": 42,
+  "mcpServices": [
     {
-      "id":"11111111-1111-4111-8111-111111111111",
-      "code":"FINANCE-MCP",
-      "name":"财务 MCP",
-      "description":"提供已授权的财务查询工具",
-      "version":1,
-      "sortOrder":0,
-      "enabled":true,
-      "connectionType":"http",
-      "executionLocation":"backend",
-      "gatewayUrl":"https://enterprise.example.com/api/desktop/mcp-services/11111111-1111-4111-8111-111111111111/mcp",
-      "clientOptions":{"connectTimeoutMs":10000},
-      "updatedAt":"2026-12-29T00:00:00Z"
+      "id": "11111111-1111-4111-8111-111111111111",
+      "code": "FINANCE-MCP",
+      "name": "财务 MCP",
+      "description": "提供已授权的财务查询工具",
+      "version": 1,
+      "sortOrder": 0,
+      "enabled": true,
+      "connectionType": "http",
+      "executionLocation": "backend",
+      "gatewayUrl": "https://enterprise.example.com/api/desktop/mcp-services/11111111-1111-4111-8111-111111111111/mcp",
+      "clientOptions": { "connectTimeoutMs": 10000 },
+      "updatedAt": "2026-12-29T00:00:00Z"
     }
   ],
-  "agentProfiles":[
+  "agentProfiles": [
     {
-      "id":"22222222-2222-4222-8222-222222222222",
-      "code":"FINANCE-ASSISTANT",
-      "name":"财务助手",
-      "runtimeName":"finance-assistant",
-      "description":"使用企业授权工具协助财务分析",
-      "executionType":"desktop-profile",
-      "systemPrompt":"根据当前员工授权范围使用财务工具；结论应注明数据来源。",
-      "modelPolicy":{"mode":"inherit"},
-      "toolPolicy":{"mode":"none"},
-      "mcpPolicy":{
-        "mode":"references",
-        "references":[
+      "id": "22222222-2222-4222-8222-222222222222",
+      "code": "FINANCE-ASSISTANT",
+      "name": "财务助手",
+      "runtimeName": "finance-assistant",
+      "description": "使用企业授权工具协助财务分析",
+      "executionType": "desktop-profile",
+      "systemPrompt": "根据当前员工授权范围使用财务工具；结论应注明数据来源。",
+      "modelPolicy": { "mode": "inherit" },
+      "toolPolicy": { "mode": "none" },
+      "mcpPolicy": {
+        "mode": "references",
+        "references": [
           {
-            "mcpServiceId":"11111111-1111-4111-8111-111111111111",
-            "toolAccess":{"mode":"all"}
+            "mcpServiceId": "11111111-1111-4111-8111-111111111111",
+            "toolAccess": { "mode": "all" }
           }
         ]
       },
-      "skillRefs":[],
-      "permissionPolicy":"inherit",
-      "injectAgentsMd":true,
-      "maxTurns":null,
-      "background":false,
-      "color":"blue",
-      "version":1,
-      "sortOrder":0,
-      "enabled":true,
-      "updatedAt":"2026-12-29T00:00:00Z"
+      "skillRefs": [],
+      "permissionPolicy": "inherit",
+      "injectAgentsMd": true,
+      "maxTurns": null,
+      "background": false,
+      "color": "blue",
+      "version": 1,
+      "sortOrder": 0,
+      "enabled": true,
+      "updatedAt": "2026-12-29T00:00:00Z"
     }
   ]
 }
@@ -324,11 +324,11 @@ sequenceDiagram
 
 ## 8. 状态与撤销语义
 
-| 对象 | 管理状态 | Desktop 派生状态 | 不能混用 |
-| --- | --- | --- | --- |
-| MCP | active / disabled、发布范围 | connecting / connected / failed / disconnected / unsupported | 后台已启用不等于设备已连接 |
-| 智能体 | active / disabled、发布范围 | ready / unavailable，附 reasonCode 和 dependencyIds | 不显示“连接成功”，也不做 MCP 握手 |
-| 智能体任务 | 不属于资源发布状态 | queued / running / completed / failed / cancelled，沿用实际任务状态映射 | 一个任务结束不等于目录里的智能体停用 |
+| 对象       | 管理状态                    | Desktop 派生状态                                                        | 不能混用                             |
+| ---------- | --------------------------- | ----------------------------------------------------------------------- | ------------------------------------ |
+| MCP        | active / disabled、发布范围 | connecting / connected / failed / disconnected / unsupported            | 后台已启用不等于设备已连接           |
+| 智能体     | active / disabled、发布范围 | ready / unavailable，附 reasonCode 和 dependencyIds                     | 不显示“连接成功”，也不做 MCP 握手    |
+| 智能体任务 | 不属于资源发布状态          | queued / running / completed / failed / cancelled，沿用实际任务状态映射 | 一个任务结束不等于目录里的智能体停用 |
 
 MCP 连接状态由 Desktop Main 在本机维护，随握手、关闭、失败和撤权更新。
 
@@ -356,14 +356,14 @@ MCP 连接状态由 Desktop Main 在本机维护，随握手、关闭、失败�
 
 下表是待开发计划，当前未开始实施。
 
-| 阶段 | 后端工作 | Desktop 工作 | 完成标准 |
-| --- | --- | --- | --- |
-| P0 契约定稿 | 确认字段、版本协商、发布规则；盘点旧 agent | 核对字段映射、工具语义、只读来源 | 契约示例、失败示例和存量分类表双方认可 |
-| P1 后端拆分 | 新增智能体表/接口；MCP 管理去混合类型；更新审计和权限 | 准备新 bootstrap 解析与兼容边界 | HTTP MCP 原有行为不变，新旧响应可独立验证 |
-| P2 MCP 目录适配 | 输出独立 mcpServices，保留员工网关 | 企业 MCP 分组只收 MCP，保持真实连接状态 | 财务 MCP 展示/连接正常，不进入智能体或模型列表 |
-| P3 企业智能体 | 输出 agentProfiles，校验模型/MCP 引用 | 新增企业分组、只读详情、模型映射、权限解析、配置注入及任务生命周期 | Desktop 可选择并执行指定智能体；不落个人配置文件 |
-| P4 权限与回归 | 撤销/变更/旧版兼容；按需完成 stdio 授权 | 更新时序、撤销传播、错误状态；stdio 独立门禁 | 核心失败场景和 Desktop 主流程通过 |
-| P5 兼容退场 | 观察旧客户端后清理混合接口/字段 | 删除旧混合解析分支 | 无旧调用方，保留可回滚数据与变更记录 |
+| 阶段            | 后端工作                                              | Desktop 工作                                                       | 完成标准                                         |
+| --------------- | ----------------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------ |
+| P0 契约定稿     | 确认字段、版本协商、发布规则；盘点旧 agent            | 核对字段映射、工具语义、只读来源                                   | 契约示例、失败示例和存量分类表双方认可           |
+| P1 后端拆分     | 新增智能体表/接口；MCP 管理去混合类型；更新审计和权限 | 准备新 bootstrap 解析与兼容边界                                    | HTTP MCP 原有行为不变，新旧响应可独立验证        |
+| P2 MCP 目录适配 | 输出独立 mcpServices，保留员工网关                    | 企业 MCP 分组只收 MCP，保持真实连接状态                            | 财务 MCP 展示/连接正常，不进入智能体或模型列表   |
+| P3 企业智能体   | 输出 agentProfiles，校验模型/MCP 引用                 | 新增企业分组、只读详情、模型映射、权限解析、配置注入及任务生命周期 | Desktop 可选择并执行指定智能体；不落个人配置文件 |
+| P4 权限与回归   | 撤销/变更/旧版兼容；按需完成 stdio 授权               | 更新时序、撤销传播、错误状态；stdio 独立门禁                       | 核心失败场景和 Desktop 主流程通过                |
+| P5 兼容退场     | 观察旧客户端后清理混合接口/字段                       | 删除旧混合解析分支                                                 | 无旧调用方，保留可回滚数据与变更记录             |
 
 工作量判断：后端拆菜单只是小部分，真正的中等规模改造在“企业智能体加载、模型映射、工具与 MCP 权限边界、撤销同步”。建议先完成 HTTP MCP 与 Desktop 智能体，stdio 跨平台执行单独排期，减少同时改动的链路。
 

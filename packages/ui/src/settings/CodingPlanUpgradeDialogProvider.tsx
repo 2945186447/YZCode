@@ -32,13 +32,24 @@ const CodingPlanUpgradeDialogContext = createContext<CodingPlanUpgradeDialogCont
   null,
 );
 
-const disabledInventory: CodingPlanEntryInventory = { status: "ready", entryPlanList: "", retry: () => {} };
-const disabledValue: CodingPlanUpgradeDialogContextValue = { inventory: disabledInventory, openCodingPlanUpgrade: () => false };
+const disabledInventory: CodingPlanEntryInventory = {
+  status: "ready",
+  entryPlanList: "",
+  retry: () => {},
+};
+const disabledValue: CodingPlanUpgradeDialogContextValue = {
+  inventory: disabledInventory,
+  openCodingPlanUpgrade: () => false,
+};
 export function CodingPlanUpgradeDialogProvider({ children }: { children: ReactNode }) {
   const platform = usePlatform();
-  return platform.enterpriseAuth
-    ? <CodingPlanUpgradeDialogContext.Provider value={disabledValue}>{children}</CodingPlanUpgradeDialogContext.Provider>
-    : <OfficialCodingPlanProvider>{children}</OfficialCodingPlanProvider>;
+  return platform.enterpriseAuth ? (
+    <CodingPlanUpgradeDialogContext.Provider value={disabledValue}>
+      {children}
+    </CodingPlanUpgradeDialogContext.Provider>
+  ) : (
+    <OfficialCodingPlanProvider>{children}</OfficialCodingPlanProvider>
+  );
 }
 function OfficialCodingPlanProvider({ children }: { children: ReactNode }) {
   const platform = usePlatform();

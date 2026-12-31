@@ -317,7 +317,6 @@ export function registerPlatformIpcHandlers(options: {
     }
   });
 
-
   ipcMain.on(PlatformChannels.SyncWindowUnreadCount, (event, payload: unknown) => {
     handleWindowUnreadCountSync(
       BrowserWindow.fromWebContents(event.sender),

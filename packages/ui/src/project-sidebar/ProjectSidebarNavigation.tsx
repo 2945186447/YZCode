@@ -28,13 +28,10 @@ export const ProjectSidebarNavigation = memo(function ProjectSidebarNavigation({
 }) {
   const { intl } = useZCodeIntl();
   return (
-    <div
-      data-testid="sidebar-primary-navigation"
-      className="flex flex-col gap-1 px-2 py-3"
-    >
+    <div data-testid="sidebar-primary-navigation" className="flex flex-col gap-1 px-2 py-3">
       <NewTaskButtonGroup onCreateTask={onCreate} />
       {props.onOpenAutomations ? (
-      <Button
+        <Button
           variant="ghost"
           size="lg"
           className={`w-full justify-start gap-2 ${props.automationsActive ? "bg-selected text-foreground" : ""}`}
@@ -45,19 +42,19 @@ export const ProjectSidebarNavigation = memo(function ProjectSidebarNavigation({
         >
           <CalendarClock className="size-4" />
           {intl.formatMessage({ id: "workspace.openScheduledSettings" })}
-      </Button>
-      ) : null}
-        <Button
-          variant="ghost"
-          size="lg"
-          className={`w-full justify-start gap-2 ${props.pluginStoreActive ? "bg-selected text-foreground" : ""}`}
-          aria-pressed={props.pluginStoreActive ?? false}
-          data-testid="plugin-store-sidebar-open"
-          onClick={() => props.onOpenPluginStore?.()}
-        >
-          <Blocks className="size-4" />
-          {intl.formatMessage({ id: "workspace.openPluginsSettings" })}
         </Button>
+      ) : null}
+      <Button
+        variant="ghost"
+        size="lg"
+        className={`w-full justify-start gap-2 ${props.pluginStoreActive ? "bg-selected text-foreground" : ""}`}
+        aria-pressed={props.pluginStoreActive ?? false}
+        data-testid="plugin-store-sidebar-open"
+        onClick={() => props.onOpenPluginStore?.()}
+      >
+        <Blocks className="size-4" />
+        {intl.formatMessage({ id: "workspace.openPluginsSettings" })}
+      </Button>
       {props.navPrimarySlot ? (
         <NavPrimarySlot
           workspacePath={props.workspacePath}

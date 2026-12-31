@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-// 桌面打包态的 agent 运行时资产：把 agent 的 JS bundle（zcode.cjs）放进 bundled-agents/<platform>/glm，
+// 桌面打包态的 agent 运行时资产：把 agent 的 JS bundle（zcode.cjs）放进 bundled-agents/<platform>/packaged-glm，
 // 由 app 内置的 Electron Node runtime（ELECTRON_RUN_AS_NODE）执行，替代以前随包内置的独立 Node 二进制。
 //
 // 为什么这么做：
@@ -17,7 +17,7 @@ import { basename, dirname, resolve } from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 import { runCommand } from "../../../scripts/spawn-command.mjs";
-import { stageAgentBundle } from "./stage-agent-bundle.mjs";
+import { resolveAgentBundlePaths, stageAgentBundle } from "./stage-agent-bundle.mjs";
 import {
   isSharpRequiredByComputerUse,
   stageSharpIntoBundledAgents,
@@ -30,12 +30,6 @@ const desktopRoot = resolve(scriptDir, "..");
 const repoRoot = resolve(desktopRoot, "..", "..");
 const cliBundlePath = resolve(repoRoot, "apps/zcode-cli/packages/cli/dist/zcode.cjs");
 const adaptersRoot = resolve(repoRoot, "apps/zcode-cli/packages/adapters");
-const pnpmRunEnv = {
-  ...process.env,
-  // pnpm 11 会在 apps/zcode-cli 子 workspace 执行 run 前触发 install；
-  // 子 workspace 不能解析根 workspace 的 @zcode/shared，Docker/web app 打包会因此卡在插件 runtime 构建。
-  PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN: "false",
-};
 const BROWSER_USE_PLUGIN_PACKAGE_NAME = "@zcode/browser-use-plugin";
 const NODE_REPL_HOST_PACKAGE_NAME = "@zcode/node-repl-host";
 const CUA_PLUGIN_PACKAGE_NAME = "@zcode/zcode-cua-plugin";
@@ -78,7 +72,7 @@ const platform = normalizePlatform(process.env.ZCODE_TARGET_OS || "") || process
 const arch = normalizeArch(process.env.ZCODE_TARGET_ARCH || "") || process.arch;
 const platformKey = `${platform}-${arch}`;
 
-const glmDir = resolve(desktopRoot, "bundled-agents", platformKey, "glm");
+const glmDir = resolveAgentBundlePaths({ repoRoot, platformKey, purpose: "package" }).glmDir;
 // zcode.cjs / .node-bundle-meta.json 的落点由 stage-agent-bundle.mjs 自己解析（同源）。
 // node_repl 宿主抽成独立包
 // @zcode/node-repl-host 之后，browser-use 不再产出 dist/mcp/server.js，CUA 资产
@@ -115,6 +109,7 @@ const officialPluginPackages = [
   {
     packageName: "@zcode/android-emulator-plugin",
     relativePath: "apps/zcode-cli/packages/android-emulator-plugin",
+    compileTypeScript: true,
     requiresRuntime: true,
     requiredRuntimePaths: ["dist/mcp/server.js"],
     runtimeBuildScript: "scripts/build-mcp.mjs",
@@ -210,6 +205,7 @@ const officialPluginPackages = [
     // @zcode/node-repl-host（见上方常量注释）。
     packageName: "@zcode/browser-use-plugin",
     relativePath: "apps/zcode-cli/packages/browser-use-plugin",
+    compileTypeScript: true,
     requiresRuntime: true,
     requiredRuntimePaths: browserUseRequiredRuntimePaths,
     runtimeBuildScript: "scripts/build.mjs",
@@ -218,6 +214,7 @@ const officialPluginPackages = [
   {
     packageName: "@zcode/ios-simulator-plugin",
     relativePath: "apps/zcode-cli/packages/ios-simulator-plugin",
+    compileTypeScript: true,
     requiresRuntime: true,
     requiredRuntimePaths: ["dist/mcp/server.js"],
     runtimeBuildScript: "scripts/build-mcp.mjs",
@@ -268,6 +265,7 @@ const officialPluginPackages = [
     // 否则 bua/cua 任一开启时都会连不上 node_repl。
     packageName: "@zcode/node-repl-host",
     relativePath: "apps/zcode-cli/packages/node-repl-host",
+    compileTypeScript: true,
     requiresRuntime: true,
     requiredRuntimePaths: ["dist/mcp/server.js"],
     runtimeBuildScript: "scripts/build.mjs",
@@ -355,15 +353,15 @@ function shouldCopyOfficialPluginAsset(sourcePath) {
   const name = basename(sourcePath);
   return !excludedOfficialPluginAssetNames.has(name) && !name.endsWith(".pyc");
 }
-const isBootstrapWithRemote = process.env.ZCODE_BOOTSTRAP_WITH_REMOTE === "1";
-
 function buildCliBundle() {
   console.log("[prepare:agent-bundle] building zcode-cli app-server bundle ...");
-  // 复用仓库根脚本（turbo build:desktop-agent --filter=@zcode/cli），命中缓存时几乎瞬时。
-  runCommand(process.execPath, [resolve(repoRoot, "scripts/build-desktop-agent-cli.mjs")], {
-    cwd: repoRoot,
-    env: pnpmRunEnv,
-  });
+  runCommand(
+    process.execPath,
+    [resolve(repoRoot, "scripts/build-desktop-agent-cli.mjs"), "--package"],
+    {
+      cwd: repoRoot,
+    },
+  );
   if (!existsSync(cliBundlePath)) {
     throw new Error(
       `[prepare:agent-bundle] expected cli bundle missing after build: ${cliBundlePath}`,
@@ -375,35 +373,19 @@ function buildOfficialPluginRuntimes() {
   for (const plugin of officialPluginPackages) {
     if (!plugin.requiresRuntime) continue;
     console.log(`[prepare:agent-bundle] building ${plugin.packageName} runtime ...`);
-    if (isBootstrapWithRemote) {
-      buildOfficialPluginRuntimeForBootstrap(plugin);
-      assertOfficialPluginRuntime(plugin);
-      continue;
-    }
-
-    runCommand(
-      "pnpm",
-      ["--dir", resolve(repoRoot, "apps/zcode-cli"), "--filter", plugin.packageName, "build"],
-      {
-        cwd: repoRoot,
-        env: pnpmRunEnv,
-      },
-    );
+    buildOfficialPluginRuntime(plugin);
     assertOfficialPluginRuntime(plugin);
   }
 }
 
-function buildOfficialPluginRuntimeForBootstrap(plugin) {
+function buildOfficialPluginRuntime(plugin) {
   const pluginRoot = resolve(repoRoot, plugin.relativePath);
-  // Bugfix: bootstrap:with-remote 会连续构建 remote assets 和桌面 agent bundle。
-  // 通过 pnpm/filter 进入插件 build 时，tsc shim 在本地低内存环境中容易被 SIGKILL；
-  // 这里仅在 bootstrap 开关下用当前 Node 直接执行等价 tsc + build-mcp，不改变插件自身 build 脚本。
-  // Bug 原因：过去除 browser-use 外只要 dist 文件齐全就复用，源码变化后 bootstrap 仍会
-  // 打包上一代插件 runtime；所有代码型官方插件都必须在本轮重建。
-  rmSync(resolve(pluginRoot, "dist"), { recursive: true, force: true });
-  // 文档插件没有自己的 tsconfig（源码在 office-runtime），直接跑 tsc 会因找不到工程配置失败；
-  // 只有带 tsconfig 的插件才需要这一步。
-  if (existsSync(resolve(pluginRoot, "tsconfig.json"))) {
+  // 按插件自己的 build 命令执行，避免 Windows 多层 pnpm/cmd 中间进程先退出。
+  // Sites 自己捆绑 TypeScript，文档插件由 office-runtime 构建，都不需要另跑 tsc。
+  if (process.env.ZCODE_BOOTSTRAP_WITH_REMOTE === "1") {
+    rmSync(resolve(pluginRoot, "dist"), { recursive: true, force: true });
+  }
+  if (plugin.compileTypeScript) {
     runCommand(process.execPath, ["../../node_modules/typescript/bin/tsc"], {
       cwd: pluginRoot,
       env: process.env,
@@ -428,7 +410,7 @@ function assertOfficialPluginRuntime(plugin) {
 async function stageBundle() {
   // 实现已抽到 stage-agent-bundle.mjs：dev 链（scripts/build-desktop-agent-cli.mjs）
   // 必须用同一份，否则 dev 会继续跑上一次打包留下的陈旧 agent。
-  await stageAgentBundle({ repoRoot, platformKey });
+  await stageAgentBundle({ repoRoot, platformKey, purpose: "package" });
 }
 
 function stageOfficialPlugins() {

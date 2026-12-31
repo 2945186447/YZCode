@@ -46,8 +46,8 @@ export function useFreshFills(
     const timer = setTimeout(() => setFresh(new Set()), Math.max(0, latest + FILL_FRESH_MS - now));
     return () => clearTimeout(timer);
     // 只按补全的身份与时刻重算（`key`）：`fills` 数组每帧是新引用，按它依赖会让定时器每帧重置。
-  // `fills` is represented by its semantic identity/time key; fresh array references must not reset the timer.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // `fills` is represented by its semantic identity/time key; fresh array references must not reset the timer.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
   return fresh;
 }

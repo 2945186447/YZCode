@@ -35,7 +35,13 @@ export function MarkdownPreviewContent({
 }: MarkdownPreviewContentProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const selectionScope = useMemo(
-    () => ({ content, sourceKey, sourcePath, workspaceKey: selectionTarget?.workspaceKey, sessionId: selectionTarget?.sessionId }),
+    () => ({
+      content,
+      sourceKey,
+      sourcePath,
+      workspaceKey: selectionTarget?.workspaceKey,
+      sessionId: selectionTarget?.sessionId,
+    }),
     [content, sourceKey, sourcePath, selectionTarget?.workspaceKey, selectionTarget?.sessionId],
   );
   return (

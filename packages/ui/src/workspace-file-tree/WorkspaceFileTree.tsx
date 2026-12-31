@@ -305,13 +305,7 @@ export function WorkspaceFileTree({
     return () => {
       disposed = true;
     };
-  }, [
-    activePreviewPath,
-    revealPath,
-    loadDirectory,
-    setExpandedPaths,
-    workspacePath,
-  ]);
+  }, [activePreviewPath, revealPath, loadDirectory, setExpandedPaths, workspacePath]);
 
   useEffect(() => {
     const previewPath = revealPath?.trim() || activePreviewPath?.trim();

@@ -16,10 +16,7 @@ export interface DesktopProductIdentity {
 }
 
 export const ZCODE_PREVIEW_IDENTITY_ENV: "ZCODE_PREVIEW_IDENTITY";
-export function resolveDesktopIconPath(
-  isPackaged: boolean,
-  platform?: NodeJS.Platform,
-): string;
+export function resolveDesktopIconPath(isPackaged: boolean, platform?: NodeJS.Platform): string;
 export const desktopApp: Readonly<{
   productName: string;
   appId: string;

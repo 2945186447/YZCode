@@ -303,9 +303,7 @@ import {
   hasChatLoadingBlockingInteraction,
 } from "@/v4/chatLoadingVisibility.js";
 import type { ZCodeUiError } from "@/lib/zcodeUiError.js";
-import {
-  isModelNotInRegistryError,
-} from "@/ChatErrorBanner.js";
+import { isModelNotInRegistryError } from "@/ChatErrorBanner.js";
 import { isProviderNotReadyError } from "@/lib/chatPrepareError.js";
 import { useOptionalCodingPlanUpgradeDialog } from "@/settings/CodingPlanUpgradeDialogProvider.js";
 import { useIsMobileTextInputViewport } from "@/lib/mobileTextInput.js";
@@ -1336,8 +1334,7 @@ export function SessionPane({
   const workspaceConfigOptions = useZCodeSessionStore(
     (store) => store.getWorkspaceState(workspacePath, workspaceIdentity).configOptions,
   );
-  const currentSessionConfig =
-    snapshot?.sessionId === sessionId ? snapshot.config : null;
+  const currentSessionConfig = snapshot?.sessionId === sessionId ? snapshot.config : null;
   useEffect(() => {
     if (
       !sessionId ||
@@ -1358,13 +1355,7 @@ export function SessionPane({
         projectSessionConfigToTaskConfigOptions(workspaceConfigOptions, currentSessionConfig),
         workspaceIdentity,
       );
-  }, [
-    sessionId,
-    currentSessionConfig,
-    workspaceConfigOptions,
-    workspaceIdentity,
-    workspacePath,
-  ]);
+  }, [sessionId, currentSessionConfig, workspaceConfigOptions, workspaceIdentity, workspacePath]);
   useEffect(() => {
     const scopeKey = `${workspaceKey}\u0000${sessionId ?? "draft"}`;
     const enabled = Boolean(onAutoOpenAssistantPptx && focused && sessionId);
@@ -1412,10 +1403,7 @@ export function SessionPane({
     [workspaceIdentity, workspacePath],
   );
   // 配置/发送顺序只属于当前会话，不能让 A 的慢回执阻塞 B。
-  const configCommandBarrier = useMemo(
-    () => createConfigCommandBarrier(),
-    [],
-  );
+  const configCommandBarrier = useMemo(() => createConfigCommandBarrier(), []);
   // 软审核不是阻塞交互，不能隐藏 Composer 或禁用选区引用。
   const blockingInteractionId =
     snapshot?.pendingInteractions.find(
@@ -1776,10 +1764,7 @@ export function SessionPane({
   const commitCreatedTask = projectDirectory?.commitCreatedTask;
   const refreshTaskGroups = projectDirectory?.refreshTaskGroups;
   const revealTask = projectDirectory?.revealTask;
-  const draftNavigation = useMemo(
-    () => ({ controller: new AbortController() }),
-    [],
-  );
+  const draftNavigation = useMemo(() => ({ controller: new AbortController() }), []);
   useEffect(() => {
     // StrictMode 会重放 effect；旧 scope 的请求仍使用各自的取消信号。
     draftNavigation.controller = new AbortController();
@@ -1979,13 +1964,28 @@ export function SessionPane({
       // 离线点击/快捷键不得进入 accepted 命令恢复账本，更不能在重连后自动发送。
       if (!remoteAvailable) throw createRemoteWorkspaceDisconnectedError();
       const submission = submissionConfigFromCommand(type, payload);
-      if (platform?.enterpriseAuth && (
-        ["sendText", "sendGoalCommand", "editUserQuery", "retryTurn", "compact", "resumeGoal", "sendQueuedNow", "resumeWorkflowRun", "startSavedWorkflow", "createSelectionSideSession"].includes(type) ||
-        (type === "createSession" && Boolean(payload.firstInput))
-      )) {
+      if (
+        platform?.enterpriseAuth &&
+        ([
+          "sendText",
+          "sendGoalCommand",
+          "editUserQuery",
+          "retryTurn",
+          "compact",
+          "resumeGoal",
+          "sendQueuedNow",
+          "resumeWorkflowRun",
+          "startSavedWorkflow",
+          "createSelectionSideSession",
+        ].includes(type) ||
+          (type === "createSession" && Boolean(payload.firstInput)))
+      ) {
         // 发送前验证企业会话/配置版本；网络失败时只能展示缓存，不能创建 accepted 命令。
         const auth = await platform.enterpriseAuth.retry();
-        assertEnterpriseModelAccess(auth, submission?.modelSelection ?? snapshotRef.current?.config.modelSelection);
+        assertEnterpriseModelAccess(
+          auth,
+          submission?.modelSelection ?? snapshotRef.current?.config.modelSelection,
+        );
       }
       // 加速轮 payload 的 modelSelection 会被执行材料覆盖为隐藏加速 Provider；Recent 记录的是
       // 用户在 Composer 的原始选择（新任务草稿的模型种子），加速轮必须由调用方传入发送前
@@ -3193,13 +3193,7 @@ export function SessionPane({
     if (sessionId === null && effectiveSessionId && pluginUiRuntimeReady && snapshot) {
       observeDraftPermissionGrant(effectiveSessionId, snapshot.config);
     }
-  }, [
-    sessionId,
-    effectiveSessionId,
-    pluginUiRuntimeReady,
-    snapshot,
-    observeDraftPermissionGrant,
-  ]);
+  }, [sessionId, effectiveSessionId, pluginUiRuntimeReady, snapshot, observeDraftPermissionGrant]);
   useLayoutEffect(() => {
     if (!effectiveSessionId || !pluginUiRuntimeReady || readOnly) return;
     return registerPluginUiPaneSession(
@@ -3391,11 +3385,7 @@ export function SessionPane({
       // 消费 store 已按 deliveryKind 去重后的同一 realtime online 事件。
       showModelChangeNotice(transition.from, transition.to);
     },
-    [
-      effectiveSessionId,
-      focused,
-      showModelChangeNotice,
-    ],
+    [effectiveSessionId, focused, showModelChangeNotice],
   );
   const onlineModelTransitionHandlerRef = useRef(handleOnlineModelTransition);
   useLayoutEffect(() => {
@@ -4033,7 +4023,8 @@ export function SessionPane({
       viewWorktreeCreation,
       workspacePath,
       workspaceIdentity,
-      workspaceKey,    ],
+      workspaceKey,
+    ],
   );
 
   const dispatchSendText = useCallback(
@@ -5147,7 +5138,8 @@ export function SessionPane({
 
       workspacePath,
       provider,
-      workspaceIdentity,    ],
+      workspaceIdentity,
+    ],
   );
 
   // 模式与模型一样属于下一次 Submission；选择时只更新 Composer。
@@ -5208,11 +5200,14 @@ export function SessionPane({
         "stop",
         foregroundExecutionId ? { expectedForegroundExecutionId: foregroundExecutionId } : {},
         sessionId,
-      ).then((ack) => {
-        if (ack.status !== "accepted" && ack.status !== "duplicate") revokeIntent?.();
-      }, (error) => {
-        logger.lifecycle.warn(`[v4-pane] stop 失败: ${String(error)}`);
-      });
+      ).then(
+        (ack) => {
+          if (ack.status !== "accepted" && ack.status !== "duplicate") revokeIntent?.();
+        },
+        (error) => {
+          logger.lifecycle.warn(`[v4-pane] stop 失败: ${String(error)}`);
+        },
+      );
     },
     [conversationTelemetry, dispatchCommand, sessionId],
   );
@@ -5325,8 +5320,6 @@ export function SessionPane({
           logEpoch: snapshot?.logEpoch ?? "unknown",
         });
   }, [lease, snapshot?.logEpoch]);
-
-
 
   useEffect(() => {
     if (
@@ -6117,8 +6110,6 @@ export function SessionPane({
             compactForRemoteControl && "min-w-0",
           )}
         >
-
-
           {readOnly && controlLastError ? (
             <div
               role="alert"

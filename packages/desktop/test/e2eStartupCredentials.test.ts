@@ -89,19 +89,20 @@ describe("desktop e2e startup credentials", () => {
       }),
     ).toEqual({});
   });
-  it.each([
-    "conversation-session-r3-live-bigmodel-team.test.ts",
-  ])("真实账号导入 spec %s 不混入默认假 OAuth 身份", (spec) => {
-    expect(
-      createE2EStartupCredentialSeed({
-        specs: [
-          `/repo/packages/desktop/test/e2e/conversation-session/manual-review/pending/${spec}`,
-        ],
-        legacyAuthToken: "fake-auth-token",
-        restoredOAuthCredentials,
-      }),
-    ).toEqual({});
-  });
+  it.each(["conversation-session-r3-live-bigmodel-team.test.ts"])(
+    "真实账号导入 spec %s 不混入默认假 OAuth 身份",
+    (spec) => {
+      expect(
+        createE2EStartupCredentialSeed({
+          specs: [
+            `/repo/packages/desktop/test/e2e/conversation-session/manual-review/pending/${spec}`,
+          ],
+          legacyAuthToken: "fake-auth-token",
+          restoredOAuthCredentials,
+        }),
+      ).toEqual({});
+    },
+  );
   it.each([
     "conversation-session-offpeak-subagent-model-inheritance.test.ts",
     "conversation-session-off-peak-invalid-ticket.test.ts",

@@ -2,6 +2,10 @@
 
 ## 核心思路
 
+桌面打包由 `bundle.mjs` 顺序执行一次运行资源准备、一次 `build:no-runtime-assets` 和一次 electron-builder。两个跳过参数分别控制前两步。独立执行桌面包的 `pnpm build` 仍准备运行资源。
+
+打包时 `build-desktop-agent-cli.mjs --package` 只构建 CLI 与依赖，插件由 `prepare-agent-node-bundle.mjs` 按包清单各构建一次。使用本次 Node 直接执行 TypeScript 和插件构建脚本，等待每步退出并校验产物后才能暂存。开发模式继续准备开发目录。验收时检查 Windows x64 日志中仅有一次 node-repl-host 构建，最终包包含 `packages/node-repl-host/dist/mcp/server.js`。
+
 ZCode Agent 以前每个平台都内置一份独立的原生二进制 `zcode-agent`（SEA：官方 Node + `zcode.cjs` + TUI 资源 + 官方插件），单平台 ~180MB，里面**自带一份 Node**。
 
 但无论桌面还是远端，运行 agent 的环境里**本来就已经有一份 Node**：
@@ -33,12 +37,24 @@ process.execPath  <Electron Helper>
 esbuild `target` 从 `node26` 降到 **`node22`**，取两端运行时里最低的 Node 版本（远端 v22.16）。保证同一份 `zcode.cjs` 在桌面 Node 24 和远端 Node 22 上都不会用到目标运行时不支持的语法。
 
 **桌面**
+
 - `zcode-agent-runtime.ts`：描述符加 `nodeBundleEntryFile: "zcode.cjs"` + `resolveNodeBundleSegments()`。
 - `providerRuntimeResolver.ts`：`findZCodeAgentRuntimeNodeBundle()` 定位 `resources/glm/zcode.cjs`。
 - `zcodeAgentProcessManager.ts`：`resolveElectronRuntimeZCodeAgentCommand`，插在 monorepo dev 与 native-binary 兜底之间。
-- 打包：`prepare:agent-bundle`（`prepare-agent-node-bundle.mjs`）构建 cli、把 `zcode.cjs` stage 进 `bundled-agents/<平台>/glm/`、删掉旧原生 `zcode-agent`；`prepare:runtime-assets` 本机列表用它替换 `prepare:glm`；electron-builder 整目录拷 `resources/glm`。
+- 打包：`prepare:agent-bundle`（`prepare-agent-node-bundle.mjs`）构建 cli、把 `zcode.cjs` 和完整插件依赖 stage 进 `bundled-agents/<平台>/packaged-glm/`、删掉旧原生 `zcode-agent`；`prepare:runtime-assets` 本机列表用它替换 `prepare:glm`；electron-builder 复制到 `resources/glm`，根级 `node_modules` 单独映射。开发启动仍使用 `bundled-agents/<平台>/glm/`。两者共用暂存实现但不共用可变目录，开发重启不得清理安装包资源。
+
+回归验收：先准备安装包目录及 koffi、keyring、普通插件资源，再重建开发目录；安装包目录字节必须不变。使用锁定版本 electron-builder 的真实资源复制器复制后，koffi 和 keyring 原生依赖必须仍在目标平台目录中，包内 koffi 校验不能跳过。
+
+```mermaid
+flowchart LR
+  Dev[开发启动] --> DevStage[glm 开发暂存]
+  Prepare[安装包资源准备] --> PackageStage[packaged-glm 安装包暂存]
+  PackageStage --> Builder[electron-builder 复制]
+  Builder --> Resources[resources/glm 包内校验]
+```
 
 **远端**
+
 - `@zcode/server-cli stage:remote-assets` 为四个平台生成完整 archive；`runtime/zcode.cjs` 与 Server CLI/Core 使用同一 descriptor SHA 身份。
 - Desktop 本地下载上传与 SSH 远端直下只改变 archive 获取位置，最终都进入 `zcode update --from-archive`。
 - legacy `prepare-prebuilds.mjs`、component manifest 与散文件部署不再进入开发、CI 或发布链路。

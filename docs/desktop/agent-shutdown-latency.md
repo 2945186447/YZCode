@@ -77,6 +77,7 @@ stderr 保留至流关闭或根退出后的 250ms 有界 drain，并使用旧 ru
 
 - 原生源码、CMake 与进程验收位于 `scripts/windows-runtime-host/`；构建入口为 `scripts/build-windows-runtime-host.mjs`。
 - Desktop dev/打包、Windows Web Server dev 和 Windows Source Server stage 均准备该组件。Windows 支持 MSVC x64/ARM64；交叉构建需要对应的 MinGW 工具链。产物检查 PE 架构，开发缓存校验源代码与二进制摘要。Desktop 发布沿用现有签名与签名一致性校验。
+- Desktop 开发使用 `bundled-tools/win32-<arch>/runtime-host/`；安装包资源准备显式传入 `--for-package`，输出到同平台的 `packaged-runtime-host/`。Builder 从后者复制宿主、安装器 helper 和更新验签器到原有包内路径。运行中的开发宿主不会被打包重建覆盖，也不通过终止现有任务释放文件锁。验收时保持开发宿主运行，完成安装包原生构建及源码/PE/摘要校验，并确认开发 EXE 字节与进程保持不变。
 - 原生验收检查正常 1450ms 收尾、无响应树、根退出后代、控制断开、helper 被杀和挂起启动取消，分别持有根与后代句柄确认退出。Host 场景另检查失败后重试、共享并发、移动和被动查询。
 - 容器内交叉编译、Wine、Linux Host 与桌面/手机回归分别记录。Wine 不代表 Windows 原生验证；Windows 实机、真实 nested Job/MCP/browser、签名安装包与 ARM64 运行按约定后补。
 - 不迁移数据库。新机制在升级重启后的新 CLI 上建立，不尝试接管旧 App 留存的进程。

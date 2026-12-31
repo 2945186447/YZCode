@@ -490,7 +490,8 @@ exit 1
     const cdnUrlsIn = join(workspaceDir, "cdn-urls.txt");
     const urls = {
       failed: "https://cdn.codegeex.cn/zcode/electron/releases/1.6.0/YZCode-1.6.0-darwin-arm64.dmg",
-      unknown: "https://cdn.codegeex.cn/zcode/electron/releases/1.6.0/YZCode-1.6.0-darwin-arm64.zip",
+      unknown:
+        "https://cdn.codegeex.cn/zcode/electron/releases/1.6.0/YZCode-1.6.0-darwin-arm64.zip",
       task: "https://cdn.codegeex.cn/zcode/electron/releases/update/mac/arm64/latest-mac.yml",
     };
 
@@ -621,7 +622,8 @@ exit 1
     const cdnUrlsIn = join(workspaceDir, "cdn-urls.txt");
     const urls = {
       failed: "https://cdn-zcode.z.ai/zcode/electron/releases/1.6.0/YZCode-1.6.0-darwin-arm64.dmg",
-      untracked: "https://cdn.zcode-ai.com/zcode/electron/releases/1.6.0/YZCode-1.6.0-win-arm64.exe",
+      untracked:
+        "https://cdn.zcode-ai.com/zcode/electron/releases/1.6.0/YZCode-1.6.0-win-arm64.exe",
     };
 
     mkdirSync(binDir, { recursive: true });
@@ -704,7 +706,8 @@ exit 1
     const binDir = join(workspaceDir, "bin");
     const cdnUrlsIn = join(workspaceDir, "cdn-urls.txt");
     const urls = {
-      complete: "https://cdn-zcode.z.ai/zcode/electron/releases/1.6.0/YZCode-1.6.0-darwin-arm64.dmg",
+      complete:
+        "https://cdn-zcode.z.ai/zcode/electron/releases/1.6.0/YZCode-1.6.0-darwin-arm64.dmg",
       failed: "https://cdn.zcode-ai.com/zcode/electron/releases/1.6.0/YZCode-1.6.0-win-arm64.exe",
     };
 

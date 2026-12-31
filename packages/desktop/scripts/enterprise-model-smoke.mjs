@@ -6,9 +6,11 @@ import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { randomUUID } from "node:crypto";
+import { getBuildMetadata } from "./build-metadata.mjs";
 import { EnterpriseSession } from "../src/enterprise-auth/session.ts";
 import { createEnterpriseStorage } from "../src/enterprise-auth/storage.ts";
 
+const { appVersion: desktopVersion } = getBuildMetadata();
 const directory = await mkdtemp(join(tmpdir(), "yzcode-model-v2-"));
 const employee = {
   id: randomUUID(),
@@ -79,7 +81,7 @@ const server = createServer(async (req, res) => {
     return;
   }
   if (req.url.endsWith("logout")) return send(null);
-  assert.equal(req.headers["x-yzcode-desktop-version"], "4.3.0");
+  assert.equal(req.headers["x-yzcode-desktop-version"], desktopVersion);
   if (mode === "expired") return failure(401, "EMPLOYEE_SESSION_INVALID");
   if (req.url.endsWith("auth/login"))
     return send({ tokenType: "Bearer", accessToken: token, employee });
@@ -142,7 +144,7 @@ const storage = createEnterpriseStorage(baseUrl, directory);
 const owner = new EnterpriseSession({
   baseUrl,
   storage,
-  device: { deviceName: "model-smoke", platform: "Windows", desktopVersion: "4.3.0" },
+  device: { deviceName: "model-smoke", platform: "Windows", desktopVersion },
 });
 const login = () => owner.login({ username: "fixture", password: "fixture-only" });
 const open = () =>

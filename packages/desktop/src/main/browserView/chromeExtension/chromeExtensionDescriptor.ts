@@ -49,7 +49,9 @@ export function chromeExtensionDescriptor(
     id: browserId,
     generation,
     type: "extension",
-    name: hello.browserName ? `${hello.browserName} (YZCode extension)` : "Chrome (YZCode extension)",
+    name: hello.browserName
+      ? `${hello.browserName} (YZCode extension)`
+      : "Chrome (YZCode extension)",
     capabilities: { browser: [], tab: [] },
     // 只宣称真实实现的成员；未实现的能力按 manifest 合同隐藏，不暴露后再报 NotImplemented。
     apiSupportOverrides: {

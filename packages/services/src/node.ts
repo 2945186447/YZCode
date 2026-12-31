@@ -2564,13 +2564,18 @@ export function createLocalServices(options: {
             };
       const cuaPluginEnabled = isCuaEnabledForContext(context);
       let cuaProductHelperEnv: Record<string, string> = {};
-      if (options?.serviceAuthorityMode === "desktop-local" &&
-          (process.platform === "darwin" || process.platform === "win32")) {
+      if (
+        options?.serviceAuthorityMode === "desktop-local" &&
+        (process.platform === "darwin" || process.platform === "win32")
+      ) {
         // 插件可以在 Agent 存活期间启停。Host 仅提供本地绝对路径，是否注册由动态插件目录决定。
         // 开源树的私有 broker 为空实现，继续注入会把模型引回不可用的 node_repl。
         const entry = process.env.ZCODE_OPEN_COMPUTER_USE;
         if (entry && isAbsolute(entry)) cuaProductHelperEnv.ZCODE_OPEN_COMPUTER_USE = entry;
-      } else if (cuaPluginEnabled && (process.platform === "darwin" || process.platform === "win32")) {
+      } else if (
+        cuaPluginEnabled &&
+        (process.platform === "darwin" || process.platform === "win32")
+      ) {
         const brokerSocket =
           process.platform === "win32" ? getStableCuaPipeName() : resolveBrokerSocketPath();
         cuaProductHelperEnv = {

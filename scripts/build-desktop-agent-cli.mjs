@@ -36,7 +36,7 @@ const cliWorkspaceBuilds = [
   { packageName: "@zcode/shared-types", packageDir: "shared-types" },
   { packageName: "@zcode/contracts", packageDir: "contracts" },
   // dynamic-workflow 的 tsc 构建依赖 gitignored 的 libs.generated.ts，
-  // 而 bare-tsc 路径（runBootstrapWithRemoteBuild）不会执行 package build script，
+  // 而 bare-tsc 路径（buildCliWithNode）不会执行 package build script，
   // 所以需要先跑生成脚本；必须排在 @zcode/core 之前，core 依赖 dynamic-workflow。
   {
     packageName: "@zcode/dynamic-workflow",
@@ -122,13 +122,14 @@ async function stageDevAgentBundle() {
   });
 }
 
-function runBootstrapWithRemoteBuild() {
+function buildCliWithNode() {
   // Bug 原因：bootstrap 过去把 dist/zcode.cjs 存在当作本轮已构建，源码变化后仍会
   // 把上一代 Agent 放进 Source Server archive。bootstrap 成功必须代表本轮真实重建。
   for (const { packageDir, prepareScript } of cliWorkspaceBuilds) {
     // bootstrap:with-remote 会在 remote assets 阶段构建 agent bundle。
     // 通过 pnpm 逐包执行 tsc 时会再走 shim/env node 层，低内存本地环境里容易长时间卡住。
-    // 这里只有 bootstrap 专用环境变量生效，直接复用当前 Node 启动 TypeScript CLI。
+    // 资源准备和正式打包都直接复用当前 Node 启动 TypeScript CLI。
+    console.log(`[build-desktop-agent-cli] building ${packageDir}`);
     // bare tsc 绕过 package build script，所以带 prepareScript 的包（dynamic-workflow）
     // 必须先手动跑生成脚本补齐 gitignored 的 libs.generated.ts，否则 tsc 因缺文件报错。
     if (prepareScript) {
@@ -152,8 +153,16 @@ function runBootstrapWithRemoteBuild() {
   });
 }
 
+// 正式打包由 prepare-agent-node-bundle 统一构建并检查插件。不能再跑开发插件列表或写入开发目录。
+if (process.argv.includes("--package")) {
+  if (useBootstrapWithRemoteBuild || process.env.ZCODE_DESKTOP_AGENT_PREBUILT !== "1") {
+    buildCliWithNode();
+  }
+  process.exit(0);
+}
+
 if (useBootstrapWithRemoteBuild) {
-  runBootstrapWithRemoteBuild();
+  buildCliWithNode();
   await stageDevAgentBundle();
   stageDevCuaPluginRuntime({ env: cuaPluginRuntimeStagingEnv });
   process.exit(0);
@@ -162,7 +171,7 @@ if (useBootstrapWithRemoteBuild) {
 // 调用方担保产物就是本 checkout 刚构建的（例如测试池：准备阶段已在同一提交上跑过 bootstrap，
 // 执行机器从按源码指纹命中的构建缓存解压出 dist）时设置。跳过逐包 tsc 和插件构建，
 // 只校验入口产物、照常暂存。Windows 测试机上这一步每次 dev 启动要白跑两分钟以上。
-// 必须显式设置：不能用「dist 存在」推断已构建，见 runBootstrapWithRemoteBuild 的注释。
+// 必须显式设置：不能用「dist 存在」推断已构建，见 buildCliWithNode 的注释。
 if (process.env.ZCODE_DESKTOP_AGENT_PREBUILT === "1") {
   await verifyRequiredDevPluginRuntimeArtifacts();
   console.log("[build-desktop-agent-cli] ZCODE_DESKTOP_AGENT_PREBUILT=1：复用已构建的产物，只暂存");

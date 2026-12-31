@@ -302,6 +302,7 @@ modules:
   - id: project-sidebar
     roots:
       - packages/ui/src/project-sidebar
+      - packages/ui/src/WorkspaceSidebar/RemoteProjectDetailsPopover.tsx
     managed: true
     requires:
       - resource-manager
@@ -569,6 +570,7 @@ modules:
       - packages/ui/src/components/workflow-timeline/WorkflowSavePopover.tsx
       - packages/ui/src/components/workflow-timeline/workflowRunSave.ts
       - packages/ui/src/lib/workflowRunAckStore.ts
+      - packages/ui/src/lib/workflowRunLine.ts
       - packages/ui/src/store/workflowRunSavedStore.ts
     managed: true
     requires:
@@ -584,6 +586,7 @@ modules:
       - packages/ui/src/components/workflow-timeline/WorkflowSavePopover.tsx
       - packages/ui/src/components/workflow-timeline/workflowRunSave.ts
       - packages/ui/src/lib/workflowRunAckStore.ts
+      - packages/ui/src/lib/workflowRunLine.ts
       - packages/ui/src/store/workflowRunSavedStore.ts
     layers:
       app: .
@@ -1185,12 +1188,16 @@ modules:
     roots:
       - packages/desktop/src/main/embedded-browser-permission-contract
       - packages/desktop/src/main/embeddedBrowserPermissionPolicy.ts
+      - packages/desktop/src/main/embeddedBrowserPermissionUiBridge.ts
+      - packages/desktop/src/main/embeddedBrowserSitePermissionStore.ts
     managed: true
     requires:
       - desktop
       - shared
     publicEntrypoints:
       - packages/desktop/src/main/embeddedBrowserPermissionPolicy.ts
+      - packages/desktop/src/main/embeddedBrowserPermissionUiBridge.ts
+      - packages/desktop/src/main/embeddedBrowserSitePermissionStore.ts
       - packages/desktop/src/main/embedded-browser-permission-contract/contract.ts
     layers:
       adapters: .
@@ -2077,6 +2084,7 @@ modules:
   - id: runtime-telemetry
     roots:
       - packages/desktop/src/main/runtime-telemetry
+      - packages/desktop/src/main/desktopRemoteUsageArmsTelemetry.ts
       - packages/desktop/src/main/armsEventRedaction.ts
       - packages/desktop/src/main/desktopZCodeDataSizeTelemetry.ts
       - packages/desktop/src/main/processResourceSystemWindowAggregator.ts
@@ -2087,6 +2095,7 @@ modules:
     requires: [desktop, shared, services]
     publicEntrypoints:
       - packages/desktop/src/main/runtime-telemetry/contract.ts
+      - packages/desktop/src/main/desktopRemoteUsageArmsTelemetry.ts
       - packages/desktop/src/main/armsEventRedaction.ts
       - packages/desktop/src/main/desktopZCodeDataSizeTelemetry.ts
       - packages/desktop/src/main/processResourceSystemWindowAggregator.ts
@@ -2182,11 +2191,13 @@ modules:
   - id: browser-site-permissions
     roots:
       - packages/ui/src/hooks/browser-site-permissions
+      - packages/ui/src/browser-use/BrowserSitePermissionsPage.tsx
       - packages/ui/src/hooks/useBrowserSitePermissions.ts
     managed: true
     requires: [shared, ui]
     publicEntrypoints:
       - packages/ui/src/hooks/browser-site-permissions/contract.ts
+      - packages/ui/src/browser-use/BrowserSitePermissionsPage.tsx
       - packages/ui/src/hooks/useBrowserSitePermissions.ts
     layers: { ui: . }
     owner: browser

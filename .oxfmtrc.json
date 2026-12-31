@@ -1,5 +1,6 @@
 {
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "endOfLine": "lf",
   "ignorePatterns": [
     ".gitlab/**/*.yml",
     "apps/zcode-cli/tests/gb2312.js",

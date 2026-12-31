@@ -127,6 +127,7 @@ describe("YZCode product identity", () => {
       APP_VERSION: "8.9.10",
       APP_ICON: "test.ico",
       ENTERPRISE_API_BASE_URL: "https://example.com",
+      ZCODE_AUTO_UPDATE: "1",
     };
     try {
       await mkdir(resolve(cwd, "out/main"), { recursive: true });
@@ -142,6 +143,7 @@ describe("YZCode product identity", () => {
         { APP_ID: "demo.changed.app" },
         { APP_VERSION: "8.9.11" },
         { ENTERPRISE_API_BASE_URL: "https://example.org" },
+        { ZCODE_AUTO_UPDATE: "0" },
       ]) {
         await expect(verifyDesktopBuild(cwd, { ...env, ...change })).rejects.toThrow(
           "--skip-build",

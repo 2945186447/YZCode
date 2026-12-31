@@ -141,10 +141,7 @@ export function exposeWindowHostAttachmentServices(params: {
     // 原 project 属于 Source，替换会破坏工作区内的 mentions 等调用；窗口目录另用完整频道组。
     // 先取得所有必需服务，缺失时不发布部分频道，也不修改共享远端 ServiceCollection。
     const directory = new ServiceCollection()
-      .register(
-        IWindowProjectService,
-        params.windowServices.get(IProjectService),
-      )
+      .register(IWindowProjectService, params.windowServices.get(IProjectService))
       .register(IWindowRemoteProjectService, params.windowServices.get(IRemoteProjectService))
       .register(
         IWindowProjectChangesService,

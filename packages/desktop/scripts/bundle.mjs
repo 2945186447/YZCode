@@ -297,7 +297,7 @@ function printHelp() {
   --os, -o <mac|win|linux>     目标操作系统，默认 mac
   --arch, -a <x64|arm64>       目标 CPU 架构，默认 arm64
   --skip-prepare               跳过 prepare:runtime-assets
-  --skip-build                 跳过 pnpm build
+  --skip-build                 跳过桌面编译
   --dry-run                    只打印最终命令，不执行打包
   -h, --help                   查看帮助
 
@@ -743,6 +743,14 @@ function verifyPackagedRuntimeDependencies(os, arch) {
   }
 }
 
+// pnpm build 自带资源准备，直接调用它会重复编译 Agent，也会使 --skip-prepare 失效。
+export function desktopBuildSteps({ skipPrepare, skipBuild }) {
+  const steps = [];
+  if (!skipPrepare) steps.push("prepare:runtime-assets");
+  if (!skipBuild) steps.push("build:no-runtime-assets");
+  return steps;
+}
+
 async function main() {
   const { os, arch, skipPrepare, skipBuild, dryRun } = parseArgs(process.argv.slice(2));
   const buildArgs = [
@@ -769,12 +777,8 @@ async function main() {
     process.exit(0);
   }
 
-  if (!skipPrepare) {
-    run(pnpmCommand, ["prepare:runtime-assets"], buildEnv);
-  }
-
-  if (!skipBuild) {
-    run(pnpmCommand, ["build"], buildEnv);
+  for (const step of desktopBuildSteps({ skipPrepare, skipBuild })) {
+    run(pnpmCommand, [step], buildEnv);
   }
 
   await runTimedAsync("bundle:electron-builder", () =>

@@ -8,6 +8,7 @@ import { HELPER_APP_NAME } from "@zcode/zcode-cua/broker/helperConstants";
 import { runCommand, runCommandAndReadStdout } from "../../scripts/spawn-command.mjs";
 import {
   verifyRuntimeHostPe,
+  resolveRuntimeHostOutputDir,
   windowsUpdateSignatureFilename,
 } from "../../scripts/build-windows-runtime-host.mjs";
 import { loadBuiltinProviderConfig } from "../../scripts/builtin-provider-config.mjs";
@@ -42,6 +43,7 @@ import {
   resolveMacElectronFrameworkResourcesDir,
 } from "./scripts/mac-electron-locales.mjs";
 import { verifyStagedKoffi } from "./scripts/koffi-package-assets.mjs";
+import { resolveAgentBundlePaths } from "./scripts/stage-agent-bundle.mjs";
 import {
   finalizePackagedWindowsCuaHelper,
   resolveElectronBuilderWindowsTarget,
@@ -98,6 +100,11 @@ if (targetPlatform.os === "darwin" || targetPlatform.os === "win32") {
   );
 }
 const desktopPackageRoot = import.meta.dirname;
+const packagedAgentRoot = resolveAgentBundlePaths({
+  repoRoot: workspaceRoot,
+  platformKey: targetPlatform.key,
+  purpose: "package",
+}).glmDir;
 // Computer Use Helper（macOS .app、Windows runtime）只随真实 producer 打包；开源占位包下跳过随包资源与校验。
 const shouldPackageComputerUseHelper = isRealComputerUseProducerInstalled({ desktopPackageRoot });
 const HELPER_FILENAME = "zcode-browser-import-helper.exe";
@@ -709,6 +716,8 @@ export default {
   files: [
     "out/**/*",
     "!out/metadata/desktop-config.sha256",
+    // 编译日志只供本地诊断，不属于运行时资源。
+    "!out/metadata/build-logs{,/**/*}",
     "package.json",
     // app.asar 会把桌面端运行时 node_modules 一并打进去，依赖包自带的 .map / README
     // 默认也会原样进入安装包。这里统一在主包层做一次裁剪，只移除非运行时文件，LICENSE 继续保留。
@@ -878,15 +887,24 @@ export default {
     ...(targetPlatform.os === "win32"
       ? [
           {
-            from: `bundled-tools/${targetPlatform.key}/runtime-host/zcode-runtime-host.exe`,
+            from: join(
+              resolveRuntimeHostOutputDir(targetPlatform.arch, { forPackaging: true }),
+              "zcode-runtime-host.exe",
+            ),
             to: "tools/runtime-host/zcode-runtime-host.exe",
           },
           {
-            from: `bundled-tools/${targetPlatform.key}/runtime-host/zcode-installer-process-helper.exe`,
+            from: join(
+              resolveRuntimeHostOutputDir(targetPlatform.arch, { forPackaging: true }),
+              "zcode-installer-process-helper.exe",
+            ),
             to: "tools/runtime-host/zcode-installer-process-helper.exe",
           },
           {
-            from: `bundled-tools/${targetPlatform.key}/runtime-host/${windowsUpdateSignatureFilename}`,
+            from: join(
+              resolveRuntimeHostOutputDir(targetPlatform.arch, { forPackaging: true }),
+              windowsUpdateSignatureFilename,
+            ),
             to: WINDOWS_UPDATE_SIGNATURE,
           },
         ]
@@ -983,8 +1001,14 @@ export default {
       // 桌面端内置的是 agent 的 JS bundle（glm/zcode.cjs，由 prepare:agent-bundle 生成），
       // Host 进程用 app 自带的 Electron Node runtime（ELECTRON_RUN_AS_NODE）执行 `zcode.cjs app-server --stdio`，
       // 不再随包内置独立 Node 二进制。远端 SSH/WSL 仍走原生二进制（无 Electron）。
-      from: `bundled-agents/${targetPlatform.key}/glm`,
+      from: packagedAgentRoot,
       to: "glm",
+      filter: ["**/*", "!**/*.map", "!node_modules{,/**/*}"],
+    },
+    {
+      // Builder 默认跳过 from 根级 node_modules；单独映射才能保留 Agent 的 keyring。
+      from: resolve(packagedAgentRoot, "node_modules"),
+      to: "glm/node_modules",
       filter: ["**/*", "!**/*.map"],
     },
     {

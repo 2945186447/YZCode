@@ -7,9 +7,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { once } from "node:events";
 import { randomUUID } from "node:crypto";
+import { getBuildMetadata } from "./build-metadata.mjs";
 import { EnterpriseSession } from "../src/enterprise-auth/session.ts";
 import { createEnterpriseStorage } from "../src/enterprise-auth/storage.ts";
 
+const { appVersion: desktopVersion } = getBuildMetadata();
 const directory = await mkdtemp(join(tmpdir(), "yzcode-enterprise-auth-"));
 const token = randomUUID();
 const employee = {
@@ -32,7 +34,7 @@ const server = createServer(async (request, response) => {
   response.setHeader("content-type", "application/json");
   const send = (data) => response.end(JSON.stringify({ code: 0, msg: "ok", data }));
   if (!request.url.endsWith("auth/logout"))
-    assert.equal(request.headers["x-yzcode-desktop-version"], "4.3.0");
+    assert.equal(request.headers["x-yzcode-desktop-version"], desktopVersion);
   if (status !== 200) {
     response.statusCode = status;
     response.end(
@@ -84,7 +86,7 @@ const owner = () => {
     device: {
       deviceName: "integration-smoke",
       platform: "Windows",
-      desktopVersion: "4.3.0",
+      desktopVersion,
     },
   });
   owners.push(value);

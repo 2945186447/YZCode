@@ -103,7 +103,10 @@ export async function openEnterpriseHttpMcpRequest(options: {
       body: input.method === "POST" ? input.body : undefined,
       redirect: "error",
       cache: "no-store",
-      signal: AbortSignal.any([input.signal, AbortSignal.timeout(ENTERPRISE_MCP_REQUEST_TIMEOUT_MS)]),
+      signal: AbortSignal.any([
+        input.signal,
+        AbortSignal.timeout(ENTERPRISE_MCP_REQUEST_TIMEOUT_MS),
+      ]),
     });
     if (!options.isCurrent()) {
       await response.body?.cancel();

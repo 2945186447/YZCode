@@ -45,7 +45,10 @@ import type { ComposerMentionPrefill } from "@/store/zcodeSessionStoreTypes.js";
 import type { TaskFindDialogProps } from "@/quickpick/TaskFindDialog.js";
 import type { AutomationsNavigationTab, OpenAutomationsMain } from "@/lib/taskNavigationHistory.js";
 import type { SidePaneFullViewController } from "@/side-pane-full-view/contract.js";
-import type { WebRemoteControlWorkspaceSwitcherApi, WebRemoteControlTerminalTransportState } from "@/root/types.js";
+import type {
+  WebRemoteControlWorkspaceSwitcherApi,
+  WebRemoteControlTerminalTransportState,
+} from "@/root/types.js";
 
 export interface WorkspaceShellZCodeState {
   activeTaskId: WorkspaceZCodeUIState["activeTaskId"];

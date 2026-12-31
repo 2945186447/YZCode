@@ -8,9 +8,11 @@ import { buffer } from "node:stream/consumers";
 import { createHash, randomUUID } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
 import { startEnterpriseStdio } from "../src/enterprise-auth/stdioMcp.ts";
+import { getBuildMetadata } from "./build-metadata.mjs";
 import { EnterpriseSession } from "../src/enterprise-auth/session.ts";
 import { syncMcpArtifacts } from "../src/enterprise-auth/mcpArtifacts.ts";
 
+const { appVersion: desktopVersion } = getBuildMetadata();
 const root = await mkdtemp(join(tmpdir(), "yzcode-resources-v3-"));
 const token = randomUUID();
 const script = `
@@ -190,7 +192,7 @@ async function checkAutoConnect() {
   const directory = scopeDirectory(join(root, "cache"), baseUrl, employee.id);
   const session = new EnterpriseSession({
     baseUrl,
-    device: { deviceName: "test", platform: "Windows", desktopVersion: "4.3.0" },
+    device: { deviceName: "test", platform: "Windows", desktopVersion },
     stdio: { root, artifactCacheRoot: join(root, "cache") },
     storage: {
       readSession: async () => ({ employeeId: employee.id, token }),

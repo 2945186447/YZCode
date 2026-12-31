@@ -17,6 +17,7 @@ import { tmpdir } from "node:os";
 import { resolve, join, dirname } from "node:path";
 import { setTimeout } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
+import { prepareInstallerTestHelper } from "../../../scripts/build-windows-runtime-host.mjs";
 
 const require = createRequire(import.meta.url);
 const scriptDir = dirname(fileURLToPath(import.meta.url));
@@ -35,7 +36,13 @@ const NSIS_CHECKSUM =
 const NSIS_RESOURCES_CHECKSUM =
   "Dqd6g+2buwwvoG1Vyf6BHR1b+25QMmPcwZx40atOT57gH27rkjOei1L0JTldxZu4NFoEmW4kJgZ3DlSWVON3+Q==";
 
-async function verifyStandaloneUninstall({ makensisPath, nsisDir, nsisResourcesDir, tempRoot }) {
+async function verifyStandaloneUninstall({
+  makensisPath,
+  nsisDir,
+  nsisResourcesDir,
+  tempRoot,
+  processHelperArg,
+}) {
   const fixture = resolve(desktopDir, "test/fixtures/installer-standalone-uninstall.nsi");
   const generator = join(tempRoot, "write-uninstaller.exe");
   const uninstaller = join(tempRoot, "standalone uninstall.exe");
@@ -58,6 +65,7 @@ async function verifyStandaloneUninstall({ makensisPath, nsisDir, nsisResourcesD
       `/DNSIS_PLUGIN_DIR=${resolve(nsisResourcesDir, "plugins/x86-unicode")}`,
       `/DNSIS_UPDATED_FLAG_INCLUDE=${updatedFlagInclude}`,
       `/DZCODE_INSTALLER_NSH=${installerNshPath}`,
+      processHelperArg,
       `/DZCODE_UNINSTALLER_LOG_PATH=${log}`,
       `/DOUTPUT_FILE=${generator}`,
       `/DUNINSTALLER_OUTPUT=${uninstaller}`,
@@ -304,7 +312,9 @@ if (process.platform !== "win32") {
   const tempRoot = mkdtempSync(join(tmpdir(), "zcode-preserve-files-"));
   try {
     const makensisPath = resolve(nsisDir, "makensis.exe");
+    const processHelperArg = `/DZCODE_INSTALLER_PROCESS_HELPER=${await prepareInstallerTestHelper(tempRoot)}`;
     const { updateUninstaller, updateUninstallerLog } = await verifyStandaloneUninstall({
+      processHelperArg,
       makensisPath,
       nsisDir,
       nsisResourcesDir,
@@ -323,7 +333,7 @@ if (process.platform !== "win32") {
         `/DELECTRON_BUILDER_NSIS_INCLUDE_DIR=${resolve(appBuilderLibDir, "templates/nsis/include")}`,
         `/DNSIS_PLUGIN_DIR=${resolve(nsisResourcesDir, "plugins/x86-unicode")}`,
         `/DZCODE_INSTALLER_NSH=${installerNshPath}`,
-        `/DZCODE_INSTALLER_PROCESS_HELPER=${resolve(desktopDir, `bundled-tools/win32-${process.arch}/runtime-host/zcode-installer-process-helper.exe`)}`,
+        processHelperArg,
         // 夹具只校验文件字节，不执行该载荷；避免 32 位 NSIS 将 System32 重定向到 SysWOW64。
         `/DFIXTURE_EXE=${fixturePath}`,
         `/DOUTPUT_FILE=${uninstallerOutput}`,
@@ -359,7 +369,7 @@ if (process.platform !== "win32") {
         `/DELECTRON_BUILDER_NSIS_INCLUDE_DIR=${resolve(appBuilderLibDir, "templates/nsis/include")}`,
         `/DNSIS_PLUGIN_DIR=${resolve(nsisResourcesDir, "plugins/x86-unicode")}`,
         `/DZCODE_INSTALLER_NSH=${installerNshPath}`,
-        `/DZCODE_INSTALLER_PROCESS_HELPER=${resolve(desktopDir, `bundled-tools/win32-${process.arch}/runtime-host/zcode-installer-process-helper.exe`)}`,
+        processHelperArg,
         `/DFIXTURE_EXE=${fixturePath}`,
         "/DBUILD_UNINSTALLER",
         `/DOUTPUT_FILE=${outputPath}`,
@@ -397,7 +407,7 @@ if (process.platform !== "win32") {
       `/DELECTRON_BUILDER_NSIS_INCLUDE_DIR=${resolve(appBuilderLibDir, "templates/nsis/include")}`,
       `/DNSIS_PLUGIN_DIR=${resolve(nsisResourcesDir, "plugins/x86-unicode")}`,
       `/DZCODE_INSTALLER_NSH=${installerNshPath}`,
-      `/DZCODE_INSTALLER_PROCESS_HELPER=${resolve(desktopDir, `bundled-tools/win32-${process.arch}/runtime-host/zcode-installer-process-helper.exe`)}`,
+      processHelperArg,
       `/DFIXTURE_EXE=${fixturePath}`,
       `/DOUTPUT_FILE=${failureOutputPath}`,
       `/DZCODE_UNINSTALLER_LOG_PATH=${failureLogPath}`,

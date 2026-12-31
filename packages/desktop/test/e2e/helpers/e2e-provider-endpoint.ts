@@ -36,9 +36,7 @@ function isProductionAccountRun(specs: readonly string[]): boolean {
   // 根因：live-team 导入生产 JWT，默认测试域的 401 会清理 OAuth 并遮挡后续交互。
   // 生产控制面属于这个独立用例，不能扩散到同一 launcher 的其他 spec。
   if (!names.every((name) => name === liveSpec)) {
-    throw new Error(
-      "live-team 必须独立运行，不能与其他 spec 共用生产控制面",
-    );
+    throw new Error("live-team 必须独立运行，不能与其他 spec 共用生产控制面");
   }
   return true;
 }

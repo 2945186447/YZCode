@@ -21,13 +21,7 @@ export function RewardsProvider(props: { children: ReactNode; desktop: boolean }
   const platform = usePlatform();
   return platform.enterpriseAuth ? props.children : <OfficialRewardsProvider {...props} />;
 }
-function OfficialRewardsProvider({
-  children,
-  desktop,
-}: {
-  children: ReactNode;
-  desktop: boolean;
-}) {
+function OfficialRewardsProvider({ children, desktop }: { children: ReactNode; desktop: boolean }) {
   const [opened, setOpened] = useState(false);
   const platform = usePlatform();
   const { locale } = useZCodeIntl();

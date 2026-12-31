@@ -50,14 +50,11 @@ function Fixture() {
   const [target, setTarget] = useState("a");
   const [response, setResponse] = useState("");
   const [commits, setCommits] = useState(0);
-  const switchMode = useCallback(
-    (next: string) => {
-      setCommits((n) => n + 1);
-      if (next === "plan" || next === "plan-off") setPlan(next === "plan");
-      else setMode(next);
-    },
-    [],
-  );
+  const switchMode = useCallback((next: string) => {
+    setCommits((n) => n + 1);
+    if (next === "plan" || next === "plan-off") setPlan(next === "plan");
+    else setMode(next);
+  }, []);
   // 模拟外部导航/请求结束；产品组件自身负责取消确认，不由夹具处理。
   Object.assign(window, {
     changeYoloTarget: () => setTarget((v) => (v === "a" ? "b" : "a")),

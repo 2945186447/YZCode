@@ -270,7 +270,8 @@ export const useMcpStore = create<McpStoreState>((set, get) => {
   return {
     enterpriseServers: [],
     setEnterpriseServers: (servers) => {
-      if (JSON.stringify(get().enterpriseServers) !== JSON.stringify(servers)) set({ enterpriseServers: servers });
+      if (JSON.stringify(get().enterpriseServers) !== JSON.stringify(servers))
+        set({ enterpriseServers: servers });
     },
     config: { ...DEFAULT_MCP_CONFIG },
     nativeServers: [],

@@ -1,4 +1,9 @@
-import { ZCODE_APP_NAME, resolveLocaleFromLanguageTag, toZhOrEnLocale, type Locale } from "@zcode/shared";
+import {
+  ZCODE_APP_NAME,
+  resolveLocaleFromLanguageTag,
+  toZhOrEnLocale,
+  type Locale,
+} from "@zcode/shared";
 import { PlatformChannels } from "@zcode/shared";
 import type { PluginSandboxHandle, PluginSandboxRegisterInput } from "@zcode/shared/mcp-apps";
 import {

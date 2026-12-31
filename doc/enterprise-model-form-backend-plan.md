@@ -16,17 +16,17 @@
 
 ## 2. 本地代码核对依据
 
-| 代码 | 已确认的行为 |
-| --- | --- |
-| `packages/ui/src/settings/model-provider-section/ProviderModelMetadataDialog.tsx` | 基础区为模型 ID、上下文窗口、最大输出；高级区为输入能力、三个功能开关、推理档位与映射 |
-| 同目录 `ProviderModelMetadata.ts` | ID 非空；手动模式上下文/最大输出必填正整数；文本输入必需；推理档位非空无重复；映射必须可编译 |
-| `packages/provider/src/config/manual-model-config.ts` | 用户可编辑叶子：contextWindow、image/video/pdf、JSON Schema/原生搜索/中途系统消息、reasoningLevel、最大输出 max |
-| 同目录 `ProviderModelModalityOptions.tsx` | 文本输入固定开启；Audio 未开放设置页附件入口，不能把类型存在等同于界面可用 |
-| `packages/provider/src/config/schema.ts` | 每个目录模型按协议生成企业 Provider；有效配置为完整协议覆盖或通用完整配置，非稀疏合并 |
-| `apps/zcode-cli/packages/adapters/src/model/model-option-map-fetch.ts` | Option Map 对最终请求 JSON 生效；不是展示字段 |
-| Desktop 当前安装的 `@2945186447/enterprise-contracts@2.0.0` | 共享模型 schema 的当前消费版本 |
-| 后端 `packages/enterprise-contracts` | 本次读取到包版本 3.0.0；模型目录仍标记 v2，另有资源拆分字段；包版本不能与目录版本混为一谈 |
-| 后端 `src/application/models/model-catalog.service.ts` | 已有草稿、发布、完整校验、协议冲突检查和目录修订链路，可在其上增加表单适配层 |
+| 代码                                                                              | 已确认的行为                                                                                                    |
+| --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `packages/ui/src/settings/model-provider-section/ProviderModelMetadataDialog.tsx` | 基础区为模型 ID、上下文窗口、最大输出；高级区为输入能力、三个功能开关、推理档位与映射                           |
+| 同目录 `ProviderModelMetadata.ts`                                                 | ID 非空；手动模式上下文/最大输出必填正整数；文本输入必需；推理档位非空无重复；映射必须可编译                    |
+| `packages/provider/src/config/manual-model-config.ts`                             | 用户可编辑叶子：contextWindow、image/video/pdf、JSON Schema/原生搜索/中途系统消息、reasoningLevel、最大输出 max |
+| 同目录 `ProviderModelModalityOptions.tsx`                                         | 文本输入固定开启；Audio 未开放设置页附件入口，不能把类型存在等同于界面可用                                      |
+| `packages/provider/src/config/schema.ts`                                          | 每个目录模型按协议生成企业 Provider；有效配置为完整协议覆盖或通用完整配置，非稀疏合并                           |
+| `apps/zcode-cli/packages/adapters/src/model/model-option-map-fetch.ts`            | Option Map 对最终请求 JSON 生效；不是展示字段                                                                   |
+| Desktop 当前安装的 `@2945186447/enterprise-contracts@2.0.0`                       | 共享模型 schema 的当前消费版本                                                                                  |
+| 后端 `packages/enterprise-contracts`                                              | 本次读取到包版本 3.0.0；模型目录仍标记 v2，另有资源拆分字段；包版本不能与目录版本混为一谈                       |
+| 后端 `src/application/models/model-catalog.service.ts`                            | 已有草稿、发布、完整校验、协议冲突检查和目录修订链路，可在其上增加表单适配层                                    |
 
 历史手动 Provider 支持的协议比企业模型契约多。本期企业返回只接受 Responses 与 Chat Completions，不能因本地表单曾有 Anthropic/Google 选项，就直接下发这些新协议。
 
@@ -34,43 +34,43 @@
 
 ### 3.1 默认展开的基础区
 
-| 页面字段 | 必填与默认 | 含义 |
-| --- | --- | --- |
-| 模型 ID | 必填 | 请求 body.model 使用的精确 ID；建议把“上游模型 ID”改成“调用模型 ID”，它也可能是中转代理暴露的别名 |
-| 显示名称 | 可先自动填模型 ID，允许修改 | 不影响调用；API 最终须是非空字符串 |
-| 所属供应商 | 有序选择/可新增标签，初值 custom | 对应 provider，属于分类信息，不是连接配置，也不决定协议 |
-| 支持协议 | 至少一项，默认 Responses | Responses / Chat Completions；只有真实支持才勾选；双协议默认 Responses，员工可手动切 Chat |
-| 能力模板 | 每个协议选择固定版本模板 | 模板只做预填与补全，必须显示模板名称、版本、匹配依据，未知模型不得伪装成已确认 |
-| 上下文窗口 | 必填正整数，单位 tokens | 对应 contextWindow，例如 128000；不使用“128K”作为接口值 |
-| 最大输出 Token | 必填正整数 | 对应 maxOutputTokens.max，是模型硬上限，不是当前会话默认输出预算 |
+| 页面字段       | 必填与默认                       | 含义                                                                                              |
+| -------------- | -------------------------------- | ------------------------------------------------------------------------------------------------- |
+| 模型 ID        | 必填                             | 请求 body.model 使用的精确 ID；建议把“上游模型 ID”改成“调用模型 ID”，它也可能是中转代理暴露的别名 |
+| 显示名称       | 可先自动填模型 ID，允许修改      | 不影响调用；API 最终须是非空字符串                                                                |
+| 所属供应商     | 有序选择/可新增标签，初值 custom | 对应 provider，属于分类信息，不是连接配置，也不决定协议                                           |
+| 支持协议       | 至少一项，默认 Responses         | Responses / Chat Completions；只有真实支持才勾选；双协议默认 Responses，员工可手动切 Chat         |
+| 能力模板       | 每个协议选择固定版本模板         | 模板只做预填与补全，必须显示模板名称、版本、匹配依据，未知模型不得伪装成已确认                    |
+| 上下文窗口     | 必填正整数，单位 tokens          | 对应 contextWindow，例如 128000；不使用“128K”作为接口值                                           |
+| 最大输出 Token | 必填正整数                       | 对应 maxOutputTokens.max，是模型硬上限，不是当前会话默认输出预算                                  |
 
 底部操作：“保存草稿”“校验并启用”。排序号放列表排序或高级信息中，不占核心表单首屏。名称/供应商/排序不会决定推理能力。
 
 ### 3.2 高级配置，默认折叠
 
-| 组 | 控件与字段 | 默认/来源 |
-| --- | --- | --- |
-| 输入能力 | 多选：文本、图片、视频、PDF | 文本固定开启；其余使用已确认模板值，未配置的新草稿可显示关闭并标明待审阅 |
-| 功能能力 | 开关：结构化输出（JSON Schema）、模型原生搜索、会话中途系统指令 | 显示模板有效值，可明确覆盖 true/false；不要全屏三态下拉 |
-| 推理设置 | 不支持 / 支持；支持时编辑有序档位 | 不支持生成 values=[disabled]；支持时按真实可用档位填写，不能统一给所有模型 low/medium/high |
-| 协议差异 | 按协议切换的小面板，“继承公共设置 / 单独设置” | 只展示差异，不要求复制整份 JSON |
-| 其他 | 排序号、只读配置来源、发布校验结果 | 排序默认 0；显示错误所对应的控件 |
+| 组       | 控件与字段                                                      | 默认/来源                                                                                  |
+| -------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| 输入能力 | 多选：文本、图片、视频、PDF                                     | 文本固定开启；其余使用已确认模板值，未配置的新草稿可显示关闭并标明待审阅                   |
+| 功能能力 | 开关：结构化输出（JSON Schema）、模型原生搜索、会话中途系统指令 | 显示模板有效值，可明确覆盖 true/false；不要全屏三态下拉                                    |
+| 推理设置 | 不支持 / 支持；支持时编辑有序档位                               | 不支持生成 values=[disabled]；支持时按真实可用档位填写，不能统一给所有模型 low/medium/high |
+| 协议差异 | 按协议切换的小面板，“继承公共设置 / 单独设置”                   | 只展示差异，不要求复制整份 JSON                                                            |
+| 其他     | 排序号、只读配置来源、发布校验结果                              | 排序默认 0；显示错误所对应的控件                                                           |
 
 “原生搜索”不等于通过 MCP/网页工具搜索。“中途系统指令”不是系统提示词文本框。能力开关只描述模型与所用协议/代理实际支持的能力，不能借勾选创造能力。
 
 ### 3.3 从普通表单移走的内部项
 
-| 截图或旧配置项 | 处理建议 |
-| --- | --- |
-| MFJS 工具格式 | 移入只读模板详情/专家覆盖；普通表单不显示，不能对全部模型一概填 false |
-| 文本输入 | 对本期文字对话模型固定 true；不支持文字的模型不能发布到这个目录 |
-| 文本输出 | 固定 true；其他输出模态不在当前完整 schema 中 |
-| Audio 输入 | 本期普通表单不开放；保留旧已确认值，新增值由模板提供，不能误报 Desktop 已有音频附件入口 |
-| 工具调用 | 从模板继承；未知模型允许专家明确确认 true/false。为智能体/MCP 使用发布时必须提示是否支持 |
-| enabled | 用模型启停操作管理；不在多层表单反复出现启用开关 |
-| Option Map 表达式 | 默认由模板生成，只在专家模式开放受限表达式编辑、预览和校验 |
-| Base URL / API Key / Authorization | 属于中转连接与员工 Key 绑定，不能加入单个模型能力表单 |
-| 协议完整 JSON 覆盖 | 后端生成，只读查看最终结果；普通操作只填差异 |
+| 截图或旧配置项                     | 处理建议                                                                                 |
+| ---------------------------------- | ---------------------------------------------------------------------------------------- |
+| MFJS 工具格式                      | 移入只读模板详情/专家覆盖；普通表单不显示，不能对全部模型一概填 false                    |
+| 文本输入                           | 对本期文字对话模型固定 true；不支持文字的模型不能发布到这个目录                          |
+| 文本输出                           | 固定 true；其他输出模态不在当前完整 schema 中                                            |
+| Audio 输入                         | 本期普通表单不开放；保留旧已确认值，新增值由模板提供，不能误报 Desktop 已有音频附件入口  |
+| 工具调用                           | 从模板继承；未知模型允许专家明确确认 true/false。为智能体/MCP 使用发布时必须提示是否支持 |
+| enabled                            | 用模型启停操作管理；不在多层表单反复出现启用开关                                         |
+| Option Map 表达式                  | 默认由模板生成，只在专家模式开放受限表达式编辑、预览和校验                               |
+| Base URL / API Key / Authorization | 属于中转连接与员工 Key 绑定，不能加入单个模型能力表单                                    |
+| 协议完整 JSON 覆盖                 | 后端生成，只读查看最终结果；普通操作只填差异                                             |
 
 工具调用为 false 可以发布普通聊天模型，但必须明确不能用于需要工具的任务；不能把所有模型静默标成支持工具。
 
@@ -80,37 +80,37 @@
 
 建议新增 `POST /api/admin/models/form` 创建，`PUT /api/admin/models/{id}/form` 保存。现有启停接口继续复用。
 
-| 字段 | 类型 | 规则 |
-| --- | --- | --- |
-| formSchemaVersion | 1 | 表单编辑契约版本，和模型目录 v2 分开 |
-| provider | string | 1–50，首尾去空格；无分类时 custom |
-| model | string | 1–150，首尾去空格，保留大小写，不从显示名猜测 |
-| displayName | string | 1–150；管理端默认模型 ID，提交时必须非空 |
-| sortOrder | int32 | 默认 0 |
-| commonOverrides | object | 公共手动配置；只接收下表允许的字段 |
-| protocols | object[] | 草稿可空，发布必须非空；apiType 唯一 |
-| expectedVersion | positive integer | 仅更新必填；建议新增乐观锁，防多人覆盖；创建不提交 |
+| 字段              | 类型             | 规则                                               |
+| ----------------- | ---------------- | -------------------------------------------------- |
+| formSchemaVersion | 1                | 表单编辑契约版本，和模型目录 v2 分开               |
+| provider          | string           | 1–50，首尾去空格；无分类时 custom                  |
+| model             | string           | 1–150，首尾去空格，保留大小写，不从显示名猜测      |
+| displayName       | string           | 1–150；管理端默认模型 ID，提交时必须非空           |
+| sortOrder         | int32            | 默认 0                                             |
+| commonOverrides   | object           | 公共手动配置；只接收下表允许的字段                 |
+| protocols         | object[]         | 草稿可空，发布必须非空；apiType 唯一               |
+| expectedVersion   | positive integer | 仅更新必填；建议新增乐观锁，防多人覆盖；创建不提交 |
 
 `commonOverrides` 是稀疏的编辑意图，不是完整运行配置：
 
-| 字段 | 类型 | 生效条件 |
-| --- | --- | --- |
-| contextWindow | positive integer | 发布后的有效值必须存在 |
-| maxOutputTokens | positive integer | 发布后的有效值必须存在 |
-| inputModalities | string[] | text/image/video/pdf，非空无重复，必须包含 text；显式数组整体覆盖这四项，未勾选的三项生成 false；不修改 Audio |
-| supportsJsonSchemaOutput | boolean | false 也是明确覆盖，不可被真值判断丢弃 |
-| supportsNativeWebSearch | boolean | 只描述模型原生能力 |
-| supportsMidConversationSystem | boolean | 依协议实际能力设置 |
-| reasoning | object | mode=none，或 mode=levels 且 levels 为非空、唯一、有序字符串数组 |
+| 字段                          | 类型             | 生效条件                                                                                                      |
+| ----------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------- |
+| contextWindow                 | positive integer | 发布后的有效值必须存在                                                                                        |
+| maxOutputTokens               | positive integer | 发布后的有效值必须存在                                                                                        |
+| inputModalities               | string[]         | text/image/video/pdf，非空无重复，必须包含 text；显式数组整体覆盖这四项，未勾选的三项生成 false；不修改 Audio |
+| supportsJsonSchemaOutput      | boolean          | false 也是明确覆盖，不可被真值判断丢弃                                                                        |
+| supportsNativeWebSearch       | boolean          | 只描述模型原生能力                                                                                            |
+| supportsMidConversationSystem | boolean          | 依协议实际能力设置                                                                                            |
+| reasoning                     | object           | mode=none，或 mode=levels 且 levels 为非空、唯一、有序字符串数组                                              |
 
 `protocols[]`：
 
-| 字段 | 类型 | 规则 |
-| --- | --- | --- |
-| apiType | openai-responses / openai-chat-completions | 仅这两种 |
-| templateRef | {id:string, version:positive integer} | 模板必须绑定该协议；未知模型可用“自定义”模板，但必须补齐系统事实才能发布 |
-| overrides | 与 commonOverrides 同结构 | 可省略；只覆盖该协议 |
-| expertOverrides | 受控对象，可省略 | 仅专家权限可写完整 schema 内的内部字段或映射；禁止任意 JSON 透传 |
+| 字段            | 类型                                       | 规则                                                                     |
+| --------------- | ------------------------------------------ | ------------------------------------------------------------------------ |
+| apiType         | openai-responses / openai-chat-completions | 仅这两种                                                                 |
+| templateRef     | {id:string, version:positive integer}      | 模板必须绑定该协议；未知模型可用“自定义”模板，但必须补齐系统事实才能发布 |
+| overrides       | 与 commonOverrides 同结构                  | 可省略；只覆盖该协议                                                     |
+| expertOverrides | 受控对象，可省略                           | 仅专家权限可写完整 schema 内的内部字段或映射；禁止任意 JSON 透传         |
 
 首版 `expertOverrides` 只开放 `properties.requiresMfjsToolSchema`、`properties.supportsToolCall`、`properties.inputFormat.supportsAudio`、`optionSpecs.reasoningLevel.map`、`optionSpecs.maxOutputTokens.map`。结构沿用完整配置的嵌套路径，但每个叶子可省略。其它字段由普通表单提供，避免同一个数值有两个编辑入口。除本期固定的文本输入/输出外，系统必需事实必须来自明确模板或上述专家确认。
 
@@ -118,24 +118,24 @@
 
 ```json
 {
-  "formSchemaVersion":1,
-  "provider":"custom",
-  "model":"example-review-model",
-  "displayName":"代码审查模型",
-  "sortOrder":0,
-  "commonOverrides":{
-    "contextWindow":64000,
-    "maxOutputTokens":4096,
-    "inputModalities":["text"],
-    "supportsJsonSchemaOutput":false,
-    "supportsNativeWebSearch":false,
-    "supportsMidConversationSystem":true,
-    "reasoning":{"mode":"none"}
+  "formSchemaVersion": 1,
+  "provider": "custom",
+  "model": "example-review-model",
+  "displayName": "代码审查模型",
+  "sortOrder": 0,
+  "commonOverrides": {
+    "contextWindow": 64000,
+    "maxOutputTokens": 4096,
+    "inputModalities": ["text"],
+    "supportsJsonSchemaOutput": false,
+    "supportsNativeWebSearch": false,
+    "supportsMidConversationSystem": true,
+    "reasoning": { "mode": "none" }
   },
-  "protocols":[
+  "protocols": [
     {
-      "apiType":"openai-responses",
-      "templateRef":{"id":"reviewed-example-responses","version":1}
+      "apiType": "openai-responses",
+      "templateRef": { "id": "reviewed-example-responses", "version": 1 }
     }
   ]
 }
@@ -163,14 +163,14 @@ flowchart LR
 
 管理员点击“恢复模板”删除覆盖意图；模板版本更新不自动改写已经发布的模型，先预览差异再重新发布。未知系统字段只允许保存草稿，发布时报出缺失项；没有证据不能默认支持工具、MFJS 或其他能力。
 
-| 建议接口 | 返回/用途 |
-| --- | --- |
+| 建议接口                               | 返回/用途                                                                                                    |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | GET `/api/admin/models/form-templates` | 模板 id/version/name/apiType、完整默认配置和只读来源；可按 model/provider 过滤候选，不保证仅凭名称就匹配正确 |
-| POST `/api/admin/models/preview` | 接收表单 DTO；返回字段错误、每协议完整有效配置、覆盖来源、可发布性；不保存、不调用真实模型 |
-| POST `/api/admin/models/form` | 保存停用草稿，返回 id、version、editorConfig 与校验结果 |
-| GET `/api/admin/models/{id}/form` | 返回持久化编辑意图与有效配置；不能只返回合成结果，否则无法恢复“继承/覆盖”区别 |
-| PUT `/api/admin/models/{id}/form` | 带 expectedVersion；冲突返回 409；原子保存编辑意图、生成的 v2 配置及审计 |
-| PATCH `/api/admin/models/{id}/status` | 沿用 `{enabled:true/false}`；启用时重新进行完整校验和协议冲突检查 |
+| POST `/api/admin/models/preview`       | 接收表单 DTO；返回字段错误、每协议完整有效配置、覆盖来源、可发布性；不保存、不调用真实模型                   |
+| POST `/api/admin/models/form`          | 保存停用草稿，返回 id、version、editorConfig 与校验结果                                                      |
+| GET `/api/admin/models/{id}/form`      | 返回持久化编辑意图与有效配置；不能只返回合成结果，否则无法恢复“继承/覆盖”区别                                |
+| PUT `/api/admin/models/{id}/form`      | 带 expectedVersion；冲突返回 409；原子保存编辑意图、生成的 v2 配置及审计                                     |
+| PATCH `/api/admin/models/{id}/status`  | 沿用 `{enabled:true/false}`；启用时重新进行完整校验和协议冲突检查                                            |
 
 沿用统一 `{code,msg,data}` 响应。预览建议 `data` 字段：`publishable:boolean`、`issues:[{path,code,message}]`、`fieldSources:{字段路径:template/common/protocol/expert}`、`resolvedByApiType:{协议:完整配置}`。若不完整，不生成虚假的完整对象；该协议结果为 null 并列出缺失项。保存草稿成功与发布成功使用不同文案。
 
@@ -180,36 +180,36 @@ flowchart LR
 
 保持现有接口和模型目录 v2：`GET /api/desktop/bootstrap` 返回统一 envelope，模型部分放在 `data` 中：
 
-| 字段 | 类型 | 要求 |
-| --- | --- | --- |
-| modelCatalogSchemaVersion | 2 | 不是契约 npm 包版本 |
-| configRevision | 非负安全整数 | 与凭据配对、目录原子更新 |
-| modelCapabilities | 完整模型数组 | 仅启用且通过校验的模型；成功空数组表示无可用模型 |
-| 每项 id | UUID | 稳定目录身份，改名不变 |
-| provider / model / displayName | 非空字符串 | 分类标签 / 请求模型 ID / 展示名称 |
-| apiTypes | 非空唯一枚举数组 | 两种 OpenAI 协议之一或两者 |
-| sortOrder | integer | 排序 |
-| modelConfig | 完整对象 | 必须存在，enabled=true |
-| modelConfigByApiType | 可选对象 | 键属于 apiTypes，每个值完整且 enabled=true；不能下发稀疏覆盖 |
-| updatedAt | ISO UTC | 更新时间 |
+| 字段                           | 类型             | 要求                                                         |
+| ------------------------------ | ---------------- | ------------------------------------------------------------ |
+| modelCatalogSchemaVersion      | 2                | 不是契约 npm 包版本                                          |
+| configRevision                 | 非负安全整数     | 与凭据配对、目录原子更新                                     |
+| modelCapabilities              | 完整模型数组     | 仅启用且通过校验的模型；成功空数组表示无可用模型             |
+| 每项 id                        | UUID             | 稳定目录身份，改名不变                                       |
+| provider / model / displayName | 非空字符串       | 分类标签 / 请求模型 ID / 展示名称                            |
+| apiTypes                       | 非空唯一枚举数组 | 两种 OpenAI 协议之一或两者                                   |
+| sortOrder                      | integer          | 排序                                                         |
+| modelConfig                    | 完整对象         | 必须存在，enabled=true                                       |
+| modelConfigByApiType           | 可选对象         | 键属于 apiTypes，每个值完整且 enabled=true；不能下发稀疏覆盖 |
+| updatedAt                      | ISO UTC          | 更新时间                                                     |
 
 完整 modelConfig：
 
-| 路径 | 类型 | 说明 |
-| --- | --- | --- |
-| enabled | true | 发布目录只发启用项 |
-| properties.contextWindow | positive integer | Token 上下文上限 |
-| properties.requiresMfjsToolSchema | boolean | 模板/专家确认 |
-| properties.inputFormat | object | supportsText/Image/Video/Audio/Pdf 五个 boolean 均存在 |
-| properties.outputFormat.supportsText | boolean | 本期为 true |
-| properties.supportsToolCall | boolean | 工具循环能力，必须真实 |
-| properties.supportsJsonSchemaOutput | boolean | 结构化输出 |
-| properties.supportsNativeWebSearch | boolean | 原生搜索 |
-| properties.supportsMidConversationSystem | boolean | 会话中途系统指令 |
-| optionSpecs.reasoningLevel.values | 非空唯一 string[] | 按语义强度从低到高；不支持推理也不能是 [] |
-| optionSpecs.reasoningLevel.map | 非空可编译 string | 受限表达式，返回请求 JSON Patch 对象 |
-| optionSpecs.maxOutputTokens.max | positive integer | 模型输出硬上限 |
-| optionSpecs.maxOutputTokens.map | 非空可编译 string | 将本轮预算写到该协议真实参数 |
+| 路径                                     | 类型              | 说明                                                   |
+| ---------------------------------------- | ----------------- | ------------------------------------------------------ |
+| enabled                                  | true              | 发布目录只发启用项                                     |
+| properties.contextWindow                 | positive integer  | Token 上下文上限                                       |
+| properties.requiresMfjsToolSchema        | boolean           | 模板/专家确认                                          |
+| properties.inputFormat                   | object            | supportsText/Image/Video/Audio/Pdf 五个 boolean 均存在 |
+| properties.outputFormat.supportsText     | boolean           | 本期为 true                                            |
+| properties.supportsToolCall              | boolean           | 工具循环能力，必须真实                                 |
+| properties.supportsJsonSchemaOutput      | boolean           | 结构化输出                                             |
+| properties.supportsNativeWebSearch       | boolean           | 原生搜索                                               |
+| properties.supportsMidConversationSystem | boolean           | 会话中途系统指令                                       |
+| optionSpecs.reasoningLevel.values        | 非空唯一 string[] | 按语义强度从低到高；不支持推理也不能是 []              |
+| optionSpecs.reasoningLevel.map           | 非空可编译 string | 受限表达式，返回请求 JSON Patch 对象                   |
+| optionSpecs.maxOutputTokens.max          | positive integer  | 模型输出硬上限                                         |
+| optionSpecs.maxOutputTokens.map          | 非空可编译 string | 将本轮预算写到该协议真实参数                           |
 
 Desktop 使用 `modelConfigByApiType[apiType] ?? modelConfig`，不会替后端合并半份覆盖。建议后端公共合成结果使用 Responses 优先作为 modelConfig；对另一个协议只在结果不同的时候输出完整覆盖。两个协议映射通常不同，因此经常需要完整覆盖。
 
@@ -221,43 +221,43 @@ Desktop 使用 `modelConfigByApiType[apiType] ?? modelConfig`，不会替后端�
 
 ```json
 {
-  "code":0,
-  "msg":"ok",
-  "data":{
-    "modelCatalogSchemaVersion":2,
-    "configRevision":43,
-    "modelCapabilities":[
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "modelCatalogSchemaVersion": 2,
+    "configRevision": 43,
+    "modelCapabilities": [
       {
-        "id":"33333333-3333-4333-8333-333333333333",
-        "provider":"custom",
-        "model":"example-review-model",
-        "displayName":"代码审查模型",
-        "apiTypes":["openai-responses"],
-        "sortOrder":0,
-        "modelConfig":{
-          "enabled":true,
-          "properties":{
-            "requiresMfjsToolSchema":false,
-            "contextWindow":64000,
-            "inputFormat":{
-              "supportsText":true,
-              "supportsImage":false,
-              "supportsVideo":false,
-              "supportsAudio":false,
-              "supportsPdf":false
+        "id": "33333333-3333-4333-8333-333333333333",
+        "provider": "custom",
+        "model": "example-review-model",
+        "displayName": "代码审查模型",
+        "apiTypes": ["openai-responses"],
+        "sortOrder": 0,
+        "modelConfig": {
+          "enabled": true,
+          "properties": {
+            "requiresMfjsToolSchema": false,
+            "contextWindow": 64000,
+            "inputFormat": {
+              "supportsText": true,
+              "supportsImage": false,
+              "supportsVideo": false,
+              "supportsAudio": false,
+              "supportsPdf": false
             },
-            "outputFormat":{"supportsText":true},
-            "supportsToolCall":true,
-            "supportsJsonSchemaOutput":false,
-            "supportsNativeWebSearch":false,
-            "supportsMidConversationSystem":true
+            "outputFormat": { "supportsText": true },
+            "supportsToolCall": true,
+            "supportsJsonSchemaOutput": false,
+            "supportsNativeWebSearch": false,
+            "supportsMidConversationSystem": true
           },
-          "optionSpecs":{
-            "reasoningLevel":{"values":["disabled"],"map":"{}"},
-            "maxOutputTokens":{"max":4096,"map":"{\"max_output_tokens\": maxOutputTokens}"}
+          "optionSpecs": {
+            "reasoningLevel": { "values": ["disabled"], "map": "{}" },
+            "maxOutputTokens": { "max": 4096, "map": "{\"max_output_tokens\": maxOutputTokens}" }
           }
         },
-        "updatedAt":"2026-12-29T00:00:00Z"
+        "updatedAt": "2026-12-29T00:00:00Z"
       }
     ]
   }
@@ -268,11 +268,11 @@ Desktop 使用 `modelConfigByApiType[apiType] ?? modelConfig`，不会替后端�
 
 ## 7. 映射怎么生成，为什么必须按协议处理
 
-| 情况 | reasoningLevel.values | reasoningLevel.map | maxOutputTokens.map |
-| --- | --- | --- | --- |
-| 不支持可调推理，Responses | [disabled] | `{}` | `{"max_output_tokens": maxOutputTokens}` |
-| 支持推理的 Responses 模板 | 真实有序档位，如 low/medium/high | `{"reasoning":{"effort":reasoningLevel}}` | `{"max_output_tokens": maxOutputTokens}` |
-| 支持推理的 Chat 模板 | 真实有序档位 | `{"reasoning_effort":reasoningLevel}` | 使用模型支持的 max_completion_tokens，或旧模型支持的 max_tokens |
+| 情况                      | reasoningLevel.values            | reasoningLevel.map                        | maxOutputTokens.map                                             |
+| ------------------------- | -------------------------------- | ----------------------------------------- | --------------------------------------------------------------- |
+| 不支持可调推理，Responses | [disabled]                       | `{}`                                      | `{"max_output_tokens": maxOutputTokens}`                        |
+| 支持推理的 Responses 模板 | 真实有序档位，如 low/medium/high | `{"reasoning":{"effort":reasoningLevel}}` | `{"max_output_tokens": maxOutputTokens}`                        |
+| 支持推理的 Chat 模板      | 真实有序档位                     | `{"reasoning_effort":reasoningLevel}`     | 使用模型支持的 max_completion_tokens，或旧模型支持的 max_tokens |
 
 以上只列模板形态，不意味着所有供应商兼容这些参数。供应商标签不是模板选择的充分条件。关闭推理也不一定向上游发送 disabled：需要 none、关闭 thinking 或完全省略字段时，由对应模板明确转换。
 
@@ -303,13 +303,13 @@ Main 获取与目录一致 revision 的凭据，负责企业模型授权 generat
 
 ## 10. 分阶段改造计划
 
-| 阶段 | 后端 | 管理端 | Desktop 验收 |
-| --- | --- | --- | --- |
-| P0 定稿 | 固定编辑字段、模板归属、映射规则 | 确认首屏与高级区 | 按当前 v2 schema 校验样例 |
-| P1 模板与解析 | 新增固定版本模板、预览与字段来源，保存 editorConfig | 先接只读预览 | 单/双协议配置都完整可解析 |
-| P2 表单改造 | 新增 form DTO 适配，复用已有模型目录发布服务 | 基础/高级分组，移走内部字段，差异编辑 | 不恢复本地 Key/端点设置 |
-| P3 迁移与发布 | 历史配置无损导入、乐观锁、冲突/校验 | 恢复继承、明确启停和缺失提示 | 刷新目录、选择模型/协议、推理档位正常 |
-| P4 联调 | 发布正确权限和员工 Key | 错误定位、空目录和不可用状态 | 用真实 SDK 检查最终 raw JSON 的预算/推理参数、流式与取消 |
+| 阶段          | 后端                                                | 管理端                                | Desktop 验收                                             |
+| ------------- | --------------------------------------------------- | ------------------------------------- | -------------------------------------------------------- |
+| P0 定稿       | 固定编辑字段、模板归属、映射规则                    | 确认首屏与高级区                      | 按当前 v2 schema 校验样例                                |
+| P1 模板与解析 | 新增固定版本模板、预览与字段来源，保存 editorConfig | 先接只读预览                          | 单/双协议配置都完整可解析                                |
+| P2 表单改造   | 新增 form DTO 适配，复用已有模型目录发布服务        | 基础/高级分组，移走内部字段，差异编辑 | 不恢复本地 Key/端点设置                                  |
+| P3 迁移与发布 | 历史配置无损导入、乐观锁、冲突/校验                 | 恢复继承、明确启停和缺失提示          | 刷新目录、选择模型/协议、推理档位正常                    |
+| P4 联调       | 发布正确权限和员工 Key                              | 错误定位、空目录和不可用状态          | 用真实 SDK 检查最终 raw JSON 的预算/推理参数、流式与取消 |
 
 本轮交付的是方案与已校验格式样例，不是已实现上述新接口或模板。真实模型调用联调仍需单独具备模型发布与员工 Key 授权条件。
 

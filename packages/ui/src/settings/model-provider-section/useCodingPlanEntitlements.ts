@@ -207,10 +207,7 @@ export function useCodingPlanEntitlements({
       }
       return Promise.all(refreshJobs).then(() => undefined);
     },
-    [
-      bigmodelFamily,
-      zaiFamily,
-    ],
+    [bigmodelFamily, zaiFamily],
   );
 
   const providerFingerprint = useMemo(

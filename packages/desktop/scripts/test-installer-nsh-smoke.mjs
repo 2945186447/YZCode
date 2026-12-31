@@ -4,6 +4,7 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { prepareInstallerTestHelper } from "../../../scripts/build-windows-runtime-host.mjs";
 
 const require = createRequire(import.meta.url);
 const scriptDir = dirname(fileURLToPath(import.meta.url));
@@ -79,6 +80,7 @@ function readShortcutProperty(shortcutPath, propertyName) {
 }
 
 function compileFixture({
+  processHelperArg,
   makensisPath,
   nsisDir,
   nsisResourcesDir,
@@ -98,7 +100,7 @@ function compileFixture({
     `/DELECTRON_BUILDER_NSIS_INCLUDE_DIR=${resolve(appBuilderLibDir, "templates/nsis/include")}`,
     `/DNSIS_PLUGIN_DIR=${resolve(nsisResourcesDir, "plugins/x86-unicode")}`,
     `/DZCODE_INSTALLER_NSH=${installerNshPath}`,
-    `/DZCODE_INSTALLER_PROCESS_HELPER=${resolve(desktopDir, `bundled-tools/win32-${process.arch}/runtime-host/zcode-installer-process-helper.exe`)}`,
+    processHelperArg,
     `/DFIXTURE_EXE=${process.env.ComSpec ?? "C:\\Windows\\System32\\cmd.exe"}`,
     `/DOUTPUT_FILE=${outputPath}`,
     `/DDEFAULT_LOG_PATH=${defaultLogPath}`,
@@ -139,8 +141,10 @@ async function main() {
   const tempRoot = mkdtempSync(join(tmpdir(), "zcode-installer-nsh-smoke-"));
 
   try {
+    const processHelperArg = `/DZCODE_INSTALLER_PROCESS_HELPER=${await prepareInstallerTestHelper(tempRoot)}`;
     const uninstallerFixturePath = join(tempRoot, "uninstaller-fixture.exe");
     compileFixture({
+      processHelperArg,
       makensisPath,
       nsisDir,
       nsisResourcesDir,
@@ -160,6 +164,7 @@ async function main() {
       const installerPath = join(tempRoot, `${scenario}-fixture.exe`);
       const installDir = join(tempRoot, `${scenario}-install`);
       compileFixture({
+        processHelperArg,
         makensisPath,
         nsisDir,
         nsisResourcesDir,
@@ -221,6 +226,7 @@ async function main() {
     const attackerLogPath = join(tempRoot, "attacker.log");
     writeFileSync(attackerLogPath, "canary", "utf8");
     compileFixture({
+      processHelperArg,
       makensisPath,
       nsisDir,
       nsisResourcesDir,

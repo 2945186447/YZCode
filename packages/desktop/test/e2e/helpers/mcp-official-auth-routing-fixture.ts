@@ -77,7 +77,6 @@ export async function prepareOfficialMcpAuthRoutingFixture(options: {
       if (value === undefined) delete process.env[key];
       else process.env[key] = value;
     }
-
   };
   try {
     server.listen(0, "127.0.0.1");

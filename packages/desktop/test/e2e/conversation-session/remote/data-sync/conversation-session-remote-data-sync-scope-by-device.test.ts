@@ -644,9 +644,9 @@ describe(`${CASE_MARKER}: 设置页 Scope 菜单按设备分组`, () => {
     const remotePath = `${REMOTE_HOME}/.yzcode/commands/${REMOTE_COMMAND}.md`;
     await waitForRemotePath(container, remotePath);
     expect(await readRemoteContainerFile(container, remotePath)).toContain(`${CASE_MARKER} prompt`);
-    expect(await localPathExists(join(homeDir, ".yzcode", "commands", `${REMOTE_COMMAND}.md`))).toBe(
-      false,
-    );
+    expect(
+      await localPathExists(join(homeDir, ".yzcode", "commands", `${REMOTE_COMMAND}.md`)),
+    ).toBe(false);
     await clickTestIdByDom(TID_SETTINGS_BACK_BUTTON, { timeout: 15_000 });
   });
   it("DSYNC-15-03 MCP 只按 Scope 目标读写：本机 tab 选远端「用户」新增、开关写容器；远程 tab 选「本机 · 用户」新增写本机", async function () {

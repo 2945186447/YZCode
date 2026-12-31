@@ -2,7 +2,7 @@
 
 ## 目的
 
-开发态默认不初始化自动更新。企业更新源使用构建期 ENTERPRISE_API_BASE_URL，开发缺省指向本机 8787。正式包需要构建时设置 ZCODE_AUTO_UPDATE=1 和企业 HTTP 或 HTTPS 地址，例如 `http://desktop.example.com:8787`。企业登录共用该地址，使用 HTTP 时登录信息与令牌将明文传输。
+开发态默认不初始化自动更新。企业更新源使用构建期 ENTERPRISE_API_BASE_URL，开发缺省指向本机 8787。正式包由根目录 `.env.production` 默认开启自动更新，构建时仍需提供企业 HTTP 或 HTTPS 地址，例如 `http://desktop.example.com:8787`。如需关闭，在 `.env.production.local` 设置 `ZCODE_AUTO_UPDATE=0` 后重新构建。企业登录共用该地址，使用 HTTP 时登录信息与令牌将明文传输。
 
 企业后端提供以下入口。
 
@@ -21,7 +21,8 @@ GET /api/desktop/updates/download?platform=windows-x86_64
 pnpm dev:desktop:update
 ```
 
-- Windows 独立试跑时，在 enterprise-server 运行 `pnpm desktop:demo`，再在 YZCode 运行 `pnpm dev:desktop:update --demo`。当前版本固定为 4.3.0，默认演示 4.3.1。演示窗口使用独立数据目录并自动打开，演示包是 4 MiB 不可执行数据，不会覆盖安装。
+- 普通开发和演示模式均使用桌面构建版本。未指定 `APP_VERSION` 时取根 `package.json` 的版本，当前为 4.2.0。同版本应显示已是最新版本，只有更高版本才提示下载。
+- Windows 独立试跑时，在 enterprise-server 运行 `pnpm desktop:demo`，再在 YZCode 运行 `pnpm dev:desktop:update --demo`。默认演示版本 4.2.1 仅用于测试。演示窗口使用独立数据目录并自动打开，演示包是 4 MiB 不可执行数据，不会覆盖安装。
 - 已有本仓库 Vite 和 Main 构建监听时，使用 `pnpm dev:desktop:update --demo --reuse` 避免重启构建。确认本机 5174 为本仓库开发服务。
 - Windows 跨仓回归运行 `node scripts/enterprise-update-smoke.mjs`，默认从同级 enterprise-server 启动临时演示服务，覆盖同版本、下载、强制门槛、损坏包和撤回。可将后端目录作为首个参数。
 - `ZCODE_AUTO_UPDATE_DEV=1` 只在开发态显式开启自动更新；未设置时保持开发态不检查更新。

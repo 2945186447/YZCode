@@ -23,15 +23,15 @@
 企业配置文件中覆盖同名项，构建进程变量优先。执行 `pnpm bundle:desktop` 和
 生成生产元数据时始终选用生产配置，与后端测试标记 `_TEST` 无关。
 
-| 配置 | 作用 |
-| --- | --- |
-| `APP_NAME` | 安装包、应用名称、运行时默认名称及数据目录名。重命名不会迁移原用户数据 |
-| `APP_ID` | Electron Builder 和 Windows 任务栏标识。已发布应用应保持稳定 |
-| `APP_VERSION` | 三段数字版本号。留空跟随根 package.json，覆盖只影响桌面构建，不修改仓库版本和发布标签 |
-| `APP_AUTHOR`、`APP_DESCRIPTION` | 安装包作者、描述及关于窗口的版权信息 |
-| `APP_ICON` | Windows 可执行文件、窗口、托盘和渲染页 favicon 共用的 ICO 文件，路径相对 packages/desktop |
-| `APP_INSTALLER_ICON` | Windows 安装和卸载程序的 ICO 文件，路径相对 packages/desktop |
-| `APP_DIST_DIR` | 安装包输出目录，相对 packages/desktop。兼容已有 CI 变量 `ZCODE_DESKTOP_DIST_DIR` |
+| 配置                            | 作用                                                                                      |
+| ------------------------------- | ----------------------------------------------------------------------------------------- |
+| `APP_NAME`                      | 安装包、应用名称、运行时默认名称及数据目录名。重命名不会迁移原用户数据                    |
+| `APP_ID`                        | Electron Builder 和 Windows 任务栏标识。已发布应用应保持稳定                              |
+| `APP_VERSION`                   | 三段数字版本号。留空跟随根 package.json，覆盖只影响桌面构建，不修改仓库版本和发布标签     |
+| `APP_AUTHOR`、`APP_DESCRIPTION` | 安装包作者、描述及关于窗口的版权信息                                                      |
+| `APP_ICON`                      | Windows 可执行文件、窗口、托盘和渲染页 favicon 共用的 ICO 文件，路径相对 packages/desktop |
+| `APP_INSTALLER_ICON`            | Windows 安装和卸载程序的 ICO 文件，路径相对 packages/desktop                              |
+| `APP_DIST_DIR`                  | 安装包输出目录，相对 packages/desktop。兼容已有 CI 变量 `ZCODE_DESKTOP_DIST_DIR`          |
 
 修改后重新启动开发命令或完整打包。生产编译成功才记录应用配置、图标内容和企业配置的摘要。
 打包前核对摘要，缺失或不符时拒绝复用旧产物，包括 `--skip-build`。
@@ -54,12 +54,12 @@ macOS 和 Linux 的系统图标仍使用平台专用的 ICNS 和 PNG，应用内
 启动命令使用 `.env.development`，生产构建（`NODE_ENV=production`）使用
 `.env.production`。`ZCODE_ENV` 仍由脚本选择，不决定企业服务地址。
 
-| 变量 | 用途 | 开发默认值 |
-| --- | --- | --- |
-| `ENTERPRISE_API_BASE_URL` | 登录、企业目录、模型和桌面更新共用的 HTTP(S) 源，只含协议、主机和可选端口 | `http://127.0.0.1:8787` |
-| `ENTERPRISE_API_TIMEOUT_MS` | 每次企业 API 请求和登出请求的超时，不影响模型流和 MCP | 10000 |
-| `ENTERPRISE_SYNC_INTERVAL_MS` | 会话同步成功后的轮询间隔 | 300000 |
-| `ENTERPRISE_SYNC_RETRY_MS` | 会话同步失败后的重试间隔 | 30000 |
+| 变量                          | 用途                                                                      | 开发默认值              |
+| ----------------------------- | ------------------------------------------------------------------------- | ----------------------- |
+| `ENTERPRISE_API_BASE_URL`     | 登录、企业目录、模型和桌面更新共用的 HTTP(S) 源，只含协议、主机和可选端口 | `http://127.0.0.1:8787` |
+| `ENTERPRISE_API_TIMEOUT_MS`   | 每次企业 API 请求和登出请求的超时，不影响模型流和 MCP                     | 10000                   |
+| `ENTERPRISE_SYNC_INTERVAL_MS` | 会话同步成功后的轮询间隔                                                  | 300000                  |
+| `ENTERPRISE_SYNC_RETRY_MS`    | 会话同步失败后的重试间隔                                                  | 30000                   |
 
 低到高依次为模式文件、共用的 `.env`、仅开发时的 `.env.local`、对应的
 `.env.development.local` 或 `.env.production.local`、构建进程环境变量。
@@ -98,9 +98,9 @@ renderer、host/service 和 agent 里的 ZCode API、远控链接、zcode-plan O
 
 默认域名矩阵：
 
-| 产品环境 | ZCode API | ZAI OAuth | ZAI Business API | BigModel API |
-| --- | --- | --- | --- | --- |
-| `test` | `https://zcode.z.ai` | `https://chat.z.ai` | `https://api.z.ai` | `https://bigmodel.cn` |
+| 产品环境     | ZCode API            | ZAI OAuth           | ZAI Business API   | BigModel API          |
+| ------------ | -------------------- | ------------------- | ------------------ | --------------------- |
+| `test`       | `https://zcode.z.ai` | `https://chat.z.ai` | `https://api.z.ai` | `https://bigmodel.cn` |
 | `production` | `https://zcode.z.ai` | `https://chat.z.ai` | `https://api.z.ai` | `https://bigmodel.cn` |
 
 覆盖优先级：
